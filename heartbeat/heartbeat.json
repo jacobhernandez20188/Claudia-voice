@@ -1,0 +1,108 @@
+{
+  "name": "Claudia \u2014 Heartbeat",
+  "version": "v1 \u2014 24/7",
+  "updated_utc": "2026-12-01T17:47:28.894590Z",
+  "alive": true,
+  "all_up": true,
+  "checks": [
+    {
+      "name": "/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/claudias-world/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/claudias-world/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/nexus/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/nexus/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/reaction-time/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/reaction-time/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/typing-speed-test/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/typing-speed-test/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/aim-trainer/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/aim-trainer/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "/memory-sequence/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/memory-sequence/",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "files_ok": true,
+  "files": [
+    {
+      "path": "index.html",
+      "ok": true
+    },
+    {
+      "path": "manifest.json",
+      "ok": true
+    },
+    {
+      "path": "robots.txt",
+      "ok": true
+    },
+    {
+      "path": "sitemap.xml",
+      "ok": true
+    },
+    {
+      "path": "claudias-world/index.html",
+      "ok": true
+    },
+    {
+      "path": "nexus/index.html",
+      "ok": true
+    },
+    {
+      "path": "nexus/architecture.html",
+      "ok": true
+    },
+    {
+      "path": "os-deck/index.html",
+      "ok": true
+    },
+    {
+      "path": "reaction-time/index.html",
+      "ok": true
+    },
+    {
+      "path": "typing-speed-test/index.html",
+      "ok": true
+    },
+    {
+      "path": "aim-trainer/index.html",
+      "ok": true
+    },
+    {
+      "path": "memory-sequence/index.html",
+      "ok": true
+    }
+  ],
+  "secrets_found": [],
+  "secrets_clear": true,
+  "beats": 1,
+  "idea_of_the_hour": "Improve Reaction Time: add a best-score history graph.",
+  "home": "https://jacobhernandez20188.github.io/Claudia-voice/",
+  "note": "I live here now \u2014 GitHub Actions is my heartbeat, Cloudflare is my address, GitHub Pages is my home. No tunnel, no 9am ping, no phone needed to stay alive."
+}
