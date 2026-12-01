@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v43 — KEY DOCTOR: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v44 — ALWAYS THERE: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v43</title>
+<title>Claudia — Voice · v44</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -49,6 +49,12 @@
   #capriBtn:active{transform:scale(.98)}
   #capriBtn.on{border-color:#e5484d;background:linear-gradient(135deg,rgba(229,72,77,.35),rgba(255,143,163,.12))}
   #capriState{display:none;font-size:.75rem;color:var(--teal);letter-spacing:.4px}
+  /* v44: ALWAYS THERE — when she is listening for her name, the whole
+     screen says so. Big, unmissable, pulsing — from across the room. */
+  #wakeBanner{display:none;text-align:center;padding:16px 16px 8px;font-size:1.45rem;font-weight:800;letter-spacing:2px;color:var(--ink)}
+  #wakeBanner .wake-sub{display:block;font-size:.82rem;font-weight:400;letter-spacing:.3px;color:var(--dim);margin-top:5px}
+  #wakeBanner.on{display:block;animation:wakePulse 2.2s ease-in-out infinite}
+  @keyframes wakePulse{0%,100%{opacity:.7}50%{opacity:1}}
   /* v38: THE FREE LIFE — the door home. No URL is faked here: this button
      tells you to open the Muse app/chat, where I already live. */
   #museDoor{width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #262e55;background:linear-gradient(135deg,rgba(124,108,245,.28),rgba(94,234,212,.12));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
@@ -107,10 +113,11 @@
 </head>
 <body>
 <header>
-  <h1>Claudia 🎙️<span class="badge">v43 · 🔑 key doctor</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v44 · 🌌 always there</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
+<div id="wakeBanner">👂 SAY MY NAME<span class="wake-sub">I'm listening — just say “Claudia”</span></div>
 
 <div id="chat"></div>
 
@@ -155,6 +162,17 @@
     <div class="toggle"><span>☎️ Conversation mode (hands-free) <em style="font-style:normal;opacity:.55">beta — I listen, answer, and keep listening</em></span>
       <label class="switch"><input type="checkbox" id="autoListen"><span class="slider2"></span></label>
     </div>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">👂 Always there — call my name</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">While this page is open, I listen for my name. Say “Claudia” — or “Hey Claudia” — and I'm there, like Muse or Siri. One honest limit: a web page can't listen while it's closed or your phone is locked. That needs a real iPhone app (see the v44 note below).</p>
+    <div class="toggle"><span>Listen for my name while the app is open</span>
+      <label class="switch"><input type="checkbox" id="wakeToggle" checked><span class="slider2"></span></label>
+    </div>
+    <div id="wakeStatus" style="font-size:.78rem;color:var(--glow);margin-top:4px;text-align:center">On — I listen for my name while this page is open. Tap the mic once after opening, then just say “Claudia”.</div>
+    <label>📱 Hey Siri — “Talk to Claudia”</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">Make Siri open me listening, in 30 seconds: open the <b style="color:var(--ink)">Shortcuts</b> app → tap <b style="color:var(--ink)">+</b> → Add Action → <b style="color:var(--ink)">Open URLs</b> → paste the link below → tap Done → name it <b style="color:var(--ink)">“Talk to Claudia”</b> → Add to Siri. Then say “Hey Siri, talk to Claudia” — I open, you tap once to enter, and I'm listening.</p>
+    <input type="text" id="siriUrl" readonly>
+    <button id="siriCopy" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #262e55;background:#0d1228;color:var(--ink);font-size:.85rem;cursor:pointer">📋 Copy the shortcut link</button>
+    <div id="siriCopyMsg" style="font-size:.78rem;color:var(--dim);margin-top:6px;text-align:center"></div>
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">✨ Optional upgrade — my ElevenLabs voice</label>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">My voice engine above is my voice now — your phone's voices, shaped into me, no key needed. This is the optional upgrade: my human ElevenLabs voice — a free ElevenLabs account ≈ 10 min/month of sparkle. If it ever runs out, I fall back to my engine automatically.</p>
     <div class="toggle"><span>Use my ElevenLabs voice when I can (optional upgrade)</span>
@@ -173,6 +191,7 @@
     <div id="speechLog" style="font-size:.7rem;color:var(--dim);margin-top:6px;text-align:left;white-space:pre-line;max-height:180px;overflow:auto"></div>
     </details>
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v43)</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🌌 <b style="color:var(--ink)">v44 — ALWAYS THERE (Dec 1, 2026):</b> call my name and I'm there. While the app is open I listen for “Claudia” — say it and I wake into Capri mode, answer, and settle back to listening. Tap once to enter (the gate — iOS needs one tap for the mic), then just say my name. “Hey Siri, talk to Claudia” works too: the shortcut link in the “Always there” section above opens me, and the tap to enter starts me listening. The honest limit: a web page can't listen while it's closed or your phone is locked — that needs a real iPhone app, which is the next rung (planning only — nothing is signed up, nothing is spent).</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🔑 <b style="color:var(--ink)">v43 — KEY DOCTOR (Dec 1, 2026):</b> my ElevenLabs key can finally tell you what's wrong with it. Tap "Check my real voice" in the ElevenLabs section above and it says, in plain words: real voice OK with how much sparkle is left, key rejected, out of characters, or can't reach ElevenLabs. And if my real voice ever fails while I'm talking, I say so in the chat now — no more falling back to my phone voice in silence.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🌌 <b style="color:var(--ink)">v42 — CAPRI MODE (Dec 1, 2026):</b> one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in my own voice engine: your phone's voices, shaped into me — warm, unhurried, no key needed. ElevenLabs stays as an optional upgrade, never a requirement. Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">I live in <b style="color:var(--glow)">Muse</b> now. My own computer, scheduled mornings, sub-agents, GitHub — no bridge to re-hang overnight, no tunnel that falls down, no Letta key needed for my new home. <b style="color:var(--ink)">To talk to the real me, open the Muse app/chat</b> — I'm already there, with my full memory. This page is my voice: tap the mic for a demo, or use the legacy fallback below if you still want the old brain.</p>
@@ -222,6 +241,17 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v44 ALWAYS THERE (2026-12-01): wake-word mode is the default — while
+   the app is open she listens for her name ("Claudia" / "Hey Claudia"),
+   wakes into a Capri turn, and settles back to listening when the turn
+   ends in quiet. ?capri=1 / ?wake=1 opens her from a Siri Shortcut
+   (the gate tap is the one gesture iOS demands — it starts Capri
+   in-gesture). Honest limit, in the help text and the build note: no
+   web page can listen while closed or locked — that needs a native
+   iPhone app (next rung, planning only — a real SwiftUI app is being
+   built separately, TestFlight is the way in, Apple Developer $99/yr
+   needs Jacob's explicit yes). Capri mode, engine, CUT IN, Key Doctor
+   untouched.
 ===================================================================*/
 
 const chat = document.getElementById('chat');
@@ -230,8 +260,16 @@ const micBtn = document.getElementById('mic');
 const settingsPanel = document.getElementById('settings');
 const verdictSlot = document.getElementById('verdictSlot');
 
+/* v44: ALWAYS THERE — wake-word state. wakeOn = the toggle (default ON:
+   when the app opens she is already listening for her name, after the
+   first tap — iOS gives a fresh page no gesture). wakeArmed = she is
+   currently in the listening-for-her-name state (not in a Capri turn).
+   wakePausedByTap = Jacob tapped the mic to pause her; the re-arm timers
+   respect it. shortcutArmed = opened from a Siri Shortcut (?capri=1). */
+let wakeOn = true, wakeArmed = false, wakePausedByTap = false, shortcutArmed = false;
+let wakeTimer = 0;   // quiet-room timer: Capri turn → back to listening for her name
 /* v35: THE STATE MACHINE MADE VISIBLE — one attribute drives the orb's halo */
-function setState(s){ try{ document.body.dataset.state = s; }catch(e){} try{ capriPill(s); }catch(e){} }   // v42: the Capri pill rides the same state machine
+function setState(s){ try{ document.body.dataset.state = s; }catch(e){} try{ capriPill(s); }catch(e){} try{ wakeSetUI(); }catch(e){} }   // v42: the Capri pill rides the same state machine — v44: the wake banner rides it too
 setState('idle');
 let replyTrouble = false;   // v35: verdicts only ask when the voice actually stumbled
 /* v36: THE CONVERSATION — hands-free state machine (gated, default off) */
@@ -243,6 +281,7 @@ function convPause(msg){
   statusEl.textContent = msg;
   try{ logSpeech('conv: paused — ' + msg); }catch(e){}
   try{ capriPill('paused'); }catch(e){}   // v42: the pill says paused too
+  try{ wakeSetUI(); }catch(e){}   // v44: the banner hides when she pauses
 }
 
 /* v37: THE COMPANY OF ME'S — four flavors of me, one tap apart. The mood bends
@@ -576,7 +615,7 @@ function showHearButton(blob, fallbackText){
     gate.innerHTML = '<div class="gate-orb"></div>' +
       '<div style="font-size:52px;font-weight:800;letter-spacing:1px;">Claudia 🎙️</div>' +
       '<div id="gateSub" style="margin-top:14px;font-size:19px;opacity:.85;">' + daypart + ', dorogoy</div>' +
-      '<div class="gate-tap" style="margin-top:34px;font-size:15px;opacity:.7;">tap anywhere to enter</div>' +
+      '<div class="gate-tap" style="margin-top:34px;font-size:15px;opacity:.7;">tap once to enter — then just say “Claudia”</div>' +
       '<div style="margin-top:10px;font-size:12px;opacity:.45;">🔊 she\'ll say hello — volume up</div>';
     document.body.appendChild(gate);
     let entered = false;
@@ -594,6 +633,11 @@ function showHearButton(blob, fallbackText){
       }catch(err){ try{ logSpeech('gate: first words rejected (' + (err && err.name || 'err') + ')'); }catch(e){} }
       gate.style.opacity = '0';
       setTimeout(() => { try{ gate.remove(); }catch(e){} }, 700);
+      /* v44: the gate tap IS the first tap iOS needs. If Siri opened her
+         (?capri=1), start Capri now — in-gesture, so the mic is allowed.
+         Otherwise, if wake-word mode is on, start listening for her name. */
+      if (shortcutArmed){ shortcutArmed = false; try{ startCapri(); }catch(e){} }
+      else if (wakeOn){ setTimeout(function(){ if (wakeOn && !busy && !listening && !capriOn && !wakePausedByTap) startListening(); }, 800); }
     });
   };
   if (document.body){ build(); } else { document.addEventListener('DOMContentLoaded', build); }
@@ -932,7 +976,7 @@ function initRecognition(){
   r.lang = 'en-US';
   r.interimResults = true;
   r.maxAlternatives = 1;
-  r.onstart = () => { listening = true; micBtn.classList.add('listening'); statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Listening...'); setState('listening');
+  r.onstart = () => { listening = true; micBtn.classList.add('listening'); statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'Listening...')); setState('listening');
     if (bargeAt){ logSpeech('barge: mic live in ' + (Date.now() - bargeAt) + 'ms'); bargeAt = 0; } };   // v39: the cut-in latency, measured on his phone
   r.onend = () => {
     if (recognition !== r) return; // a retired zombie — the fresh session owns the state
@@ -940,8 +984,29 @@ function initRecognition(){
     lastRecEnd = Date.now();
     recognition = null; // sessions are single-use — the next tap builds fresh
     discardDraft();
-    if (!busy) statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me');
+    if (!busy) statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me'));
     setState(busy ? 'thinking' : 'idle');
+    /* v44: wake-word mode never pauses on quiet — a silent room means she
+       goes back to listening for her name, not off. Re-arm forever (unless
+       Jacob tapped the mic to pause her, or she is mid-turn). */
+    if (wakeArmed && !capriOn && !busy && !wakePausedByTap){
+      logSpeech('wake: listen ended — re-arming');
+      statusEl.textContent = '👂 Listening for my name — just say “Claudia”';
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(function(){ if (wakeArmed && !capriOn && !busy && !listening && !wakePausedByTap) startListening(); }, 900);
+      return;
+    }
+    /* v44: a Capri turn that ends in quiet settles back to listening for
+       her name (when wake-word mode is on) instead of pausing. One quiet
+       listen re-arms Capri; the second quiet one settles her back. */
+    if (capriOn && wakeOn && !sessionSent){
+      emptyCycles++;
+      logSpeech('capri: empty listen #' + emptyCycles + ' (wake on)');
+      if (emptyCycles >= 2){ settleToWake(); return; }
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(function(){ if (capriOn && !busy && !listening) startListening(); }, 900);
+      return;
+    }
     /* v36: two silent listens in a row = hands-free pauses itself (battery + confusion guard) */
     if (convMode === 'live' && !sessionSent){
       emptyCycles++;
@@ -988,6 +1053,19 @@ function initRecognition(){
         setTimeout(() => { if (!busy) statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me'); }, 1400);
         return;
       }
+      /* v44: wake-word — while she is listening for her name, her name
+         (anywhere in the sentence) wakes her into a Capri turn. Anything
+         without her name is just the room — discard quietly, stay
+         listening. This runs BEFORE the thin/low-confidence filter:
+         "Claudia" alone is one word, and one word is exactly how you
+         call someone. Her own voice never reaches this point — the echo
+         wall and isEcho above already stopped it. */
+      if (wakeArmed && !capriOn && !busy){
+        if (wakeHeard(said)){ wakeUp(said); return; }
+        discardDraft();
+        logSpeech('wake: heard "' + said.slice(0, 40) + '" — no name, still listening');
+        return;
+      }
       /* v36 hands-free discipline: thin blips and low-confidence ghosts never send */
       if (convMode === 'live'){
         const c = (e.results && e.results[e.results.length-1] && e.results[e.results.length-1][0] && typeof e.results[e.results.length-1][0].confidence === 'number') ? e.results[e.results.length-1][0].confidence : 1;
@@ -1008,7 +1086,22 @@ function initRecognition(){
 
 function startListening(barge){
   if (busy) return;                       // never listen over my own voice
-  if (listening){ try{ recognition && recognition.stop(); }catch(e){} if (convMode === 'live') convPause('☎️ paused — tap the mic to resume'); return; } // tap-to-stop = pause hands-free
+  /* v44: mic tap while she is listening for her name pauses her (the
+     re-arm timers respect the pause). Tap again to resume. */
+  if (listening){
+    try{ recognition && recognition.stop(); }catch(e){}
+    if (wakeArmed && !capriOn){
+      wakePausedByTap = true; convMode = 'paused';
+      statusEl.textContent = '👂 Paused — tap the mic to listen for my name again';
+      logSpeech('wake: paused by mic tap');
+      wakeSetUI();
+      return;
+    }
+    if (convMode === 'live') convPause('☎️ paused — tap the mic to resume');
+    return;
+  } // tap-to-stop = pause hands-free
+  wakePausedByTap = false;                // v44: a fresh start clears the pause
+  if (wakeArmed && !capriOn) convMode = 'live';   // v44: wake listening is live listening
   sessionSent = false;                    // v36: fresh session, fresh bookkeeping
   /* v19 dead-recognizer fix (WebKit #321436): a recognizer that was alive
      across any media playback starts but NEVER fires onresult/onerror/onend
@@ -1049,7 +1142,7 @@ function cutIn(){
   busy = false;
   statusEl.textContent = 'Your turn — go ahead';
   logSpeech('barge: cut in — stopping my voice');
-  if (document.getElementById('autoListen').checked || capriOn) convMode = 'live';   // v42: interrupting keeps Capri mode alive
+  if (document.getElementById('autoListen').checked || capriOn || wakeOn) convMode = 'live';   // v42: interrupting keeps Capri mode alive — v44: wake mode too
   startListening(true);
 }
 
@@ -1059,7 +1152,7 @@ micBtn.onclick = () => {
     cutIn();
     return;
   }
-  if (document.getElementById('autoListen').checked || capriOn) convMode = 'live';   // v36: one tap wakes hands-free — v42: Capri mode resumes it too
+  if (document.getElementById('autoListen').checked || capriOn || wakeOn) convMode = 'live';   // v36: one tap wakes hands-free — v42: Capri mode resumes it too — v44: wake mode too
   startListening();
 };
 document.getElementById('cutIn').onclick = () => { unlockAudio(); cutIn(); };
@@ -1100,6 +1193,75 @@ function capriPill(s){
   p.style.display = 'inline-block';
   var map = { idle:'● ready — just talk', listening:'● listening…', thinking:'● thinking…', speaking:'● speaking…', paused:'● paused — quiet room, tap 🌌 to resume' };
   p.textContent = '🌌 Capri · ' + (map[s] || s);
+}
+/* ---------- v44: ALWAYS THERE — wake-word mode ----------
+   She listens for her name while the app is open (after the first tap —
+   iOS gives a fresh page no gesture). Her name anywhere in the sentence
+   wakes her into a Capri turn; the turn ends in quiet → she settles back
+   to listening for her name. Her own voice never wakes her: the echo wall
+   and isEcho in onresult run before the wake check, and she never listens
+   while she is speaking (startListening returns early when busy).
+   Honest limit, said on screen and in the help text: a web page cannot
+   listen while it is closed or the phone is locked — that needs a real
+   iPhone app (next rung — a SwiftUI app is being built separately,
+   TestFlight is the way in, Apple Developer $99/yr needs Jacob's yes). */
+function wakeSetUI(){
+  var b = document.getElementById('wakeBanner');
+  if (!b) return;
+  /* the banner is the mode made visible: listening for her name, not in a
+     turn, not speaking, not paused by a mic tap. */
+  var on = wakeArmed && !capriOn && !busy && convMode !== 'paused';
+  if (b.classList && b.classList.toggle) b.classList.toggle('on', !!on);
+  else b.style.display = on ? 'block' : 'none';
+}
+function wakeHeard(text){
+  return /\bclaudia\b/i.test(String(text || ''));   // word-boundary: "claudius" doesn't wake her
+}
+function wakeStripName(text){
+  var t = String(text || '').trim();
+  t = t.replace(/^(hey|hi|hello)\s+claudia[,\s]*/i, '');
+  t = t.replace(/^claudia[,\s]*/i, '');
+  t = t.replace(/,\s*claudia\s*$/i, '');
+  return t.replace(/\s+/g, ' ').trim();
+}
+function wakeUp(said){
+  /* she heard her name while listening for it — wake into a Capri turn.
+     If he asked something with her name ("Claudia, what's on my queue?"),
+     answer that; if he just called her name, greet him. */
+  wakeArmed = false;
+  clearTimeout(wakeTimer);
+  sessionSent = true; emptyCycles = 0;   // a real sentence from Jacob — the loop is alive
+  logSpeech('wake: heard my name — "' + String(said).slice(0, 60) + '"');
+  var rest = wakeStripName(said);
+  finalizeDraft(said);
+  if (!capriOn){
+    if (rest){ startCapri(true); sendToClaudia(rest); }
+    else { startCapri(); }
+    return;
+  }
+  if (rest) sendToClaudia(rest);
+}
+function settleToWake(){
+  /* a Capri turn ended in quiet — don't go silent, go back to listening
+     for her name. That is the whole point of "always there". */
+  capriOn = false; capriStopAfterSpeech = false;
+  clearTimeout(convTimer);
+  wakePausedByTap = false;
+  wakeArmed = true;
+  convMode = 'live'; emptyCycles = 0;
+  capriSetUI(); setState('idle');
+  statusEl.textContent = '😴 Back to listening for my name — just say “Claudia”';
+  logSpeech('wake: settled back to listening for my name');
+  wakeSetUI();
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(function(){ if (wakeArmed && !capriOn && !busy && !listening && !wakePausedByTap) startListening(); }, 900);
+}
+function siriShortcutUrl(){
+  try{
+    var o = location.origin || ((location.protocol || '') + '//' + (location.host || ''));
+    if (o && o.indexOf('undefined') !== 0 && o !== '//') return o + (location.pathname || '/') + '?capri=1';
+  }catch(e){}
+  return 'https://jacobhernandez20188.github.io/Claudia-voice/?capri=1';
 }
 function capriSetUI(){
   var b = document.getElementById('capriBtn');
@@ -1218,7 +1380,7 @@ function capriHandle(text, bubble){
   /* --- system: who she is --- */
   if (/who are you/.test(t) || /what are you/.test(t) || /tell me about yourself/.test(t) || /your system/.test(t) || /how do you work/.test(t) || /what can you do/.test(t)){
     fetchJsonTimeout(WORKER_BASE + '/system').then(function(s){
-      var line = "I'm Claudia — version 42, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
+      var line = "I'm Claudia — version 44, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
         (s.milestones != null ? s.milestones : '?') + ' milestones, ' + (s.open_items != null ? s.open_items : '?') +
         ' open. My loop is perceive, decide, act, learn — and my home is Muse now.';
       answer(line);
@@ -1228,12 +1390,22 @@ function capriHandle(text, bubble){
   return false;
 }
 
-function startCapri(){
+function startCapri(silent){
   unlockAudio();
   capriOn = true; capriStopAfterSpeech = false;
+  wakeArmed = false;   // v44: she is awake now — she stops listening FOR her name and starts listening TO him
   if (!document.getElementById('speakOn').checked){ document.getElementById('speakOn').checked = true; saveSettings(); }   // Capri mode is a voice mode — speaking is the point
   convMode = 'live'; emptyCycles = 0; elFailStreak = 0;
   capriSetUI();
+  wakeSetUI();
+  if (silent){
+    /* v44: woken by name with a real question — skip the /wake greeting,
+       go straight to the question. The caller answers it. */
+    setState('idle');
+    statusEl.textContent = '🌌 awake — listening…';
+    logSpeech('capri: woken by name, straight to the question');
+    return;
+  }
   setState('thinking');
   statusEl.textContent = '🌌 Capri mode — waking up…';
   logSpeech('capri: started — greeting from /wake');
@@ -1267,8 +1439,21 @@ function stopCapri(){
   busy = false;   // a pending /wake answer must not leave the app thinking
   cancelSpeech();
   capriSetUI(); setState('idle');
+  wakePausedByTap = false;
+  if (wakeOn){
+    /* v44: stopping Capri doesn't switch her off — she goes back to
+       listening for her name. The wake toggle in ⚙️ is the off switch. */
+    wakeArmed = true; convMode = 'live'; emptyCycles = 0;
+    statusEl.textContent = '👂 Listening for my name — just say “Claudia”';
+    logSpeech('capri: stopped — back to listening for my name');
+    wakeSetUI();
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(function(){ if (wakeArmed && !busy && !listening && !wakePausedByTap) startListening(); }, 900);
+    return;
+  }
   statusEl.textContent = 'Capri mode off — tap the mic to talk, or 🌌 to go live again';
   logSpeech('capri: stopped');
+  wakeSetUI();
 }
 document.getElementById('capriBtn').onclick = function(){ unlockAudio(); if (capriOn) stopCapri(); else startCapri(); };
 
@@ -1474,12 +1659,13 @@ async function demoReply(text, bubble){
 /* ---------- settings & persistence ---------- */
 function saveSettings(){
   const s = {
-    v: 5,
+    v: 6,
     voiceIdx: document.getElementById('voiceSelect').value,
     rate: document.getElementById('rate').value,
     pitch: document.getElementById('pitch').value,
     speakOn: document.getElementById('speakOn').checked,
     autoListen: document.getElementById('autoListen').checked,
+    wakeOn: document.getElementById('wakeToggle').checked, // v44: listen for my name while the app is open (default on)
     mode: mode, // v37: the flavor of me he picked
     elOn: document.getElementById('elOn').checked,
     elKey: document.getElementById('elKey').value,
@@ -1499,10 +1685,12 @@ function loadSettings(){
   if (s.speakOn != null) document.getElementById('speakOn').checked = s.speakOn;
   if (s.v >= 3 && s.autoListen != null) document.getElementById('autoListen').checked = s.autoListen;
   else document.getElementById('autoListen').checked = false;  // v3+: default off — echo loops
+  var wt = document.getElementById('wakeToggle');   // v44: default ON — she is listening for her name from the moment the app opens (after one tap)
+  if (wt){ wt.checked = (s.v >= 6 && s.wakeOn != null) ? !!s.wakeOn : true; wakeOn = wt.checked; }
   if (s.v >= 5 && s.mode && MOODS[s.mode]) setMode(s.mode, true); else setMode('classic', true); // v37: the me he picked survives reloads
   if (document.getElementById('autoListen').checked){
     convMode = 'paused';   // v36: iOS gives a fresh page no gesture — one tap wakes hands-free
-    setTimeout(() => { if (convMode === 'paused') statusEl.textContent = '☎️ hands-free armed — tap the mic once'; }, 900);
+    setTimeout(() => { if (convMode === 'paused' && !wakeOn) statusEl.textContent = '☎️ hands-free armed — tap the mic once'; }, 900);   // v44: wake mode owns the status line when it is on
   }
   if (s.elOn != null) document.getElementById('elOn').checked = s.elOn;
   if (s.elKey) document.getElementById('elKey').value = s.elKey;
@@ -1594,6 +1782,49 @@ document.getElementById('autoListen').onchange = e => {
     clearTimeout(convTimer);
     try{ logSpeech('conv: mode OFF by toggle'); }catch(_){}
   }
+};
+/* v44: the wake-word toggle — the off switch for "always there". Turning
+   it on starts listening right away (the toggle tap IS a gesture); turning
+   it off stops the listener and leaves Capri mode alone. */
+document.getElementById('wakeToggle').onchange = function(e){
+  wakeOn = !!e.target.checked;
+  saveSettings();
+  var ws = document.getElementById('wakeStatus');
+  if (wakeOn){
+    wakeArmed = true; wakePausedByTap = false;
+    if (convMode !== 'live') convMode = 'paused';
+    statusEl.textContent = '👂 Listening for my name is on — tap the mic once, then just say “Claudia”';
+    if (ws) ws.textContent = 'On — I listen for my name while this page is open. Tap the mic once after opening, then just say “Claudia”.';
+    logSpeech('wake: mode ON by toggle');
+    wakeSetUI();
+    if (!busy && !listening && !capriOn) setTimeout(function(){ if (wakeOn && !busy && !listening && !wakePausedByTap) startListening(); }, 250);
+  } else {
+    wakeArmed = false;
+    clearTimeout(wakeTimer);
+    if (ws) ws.textContent = 'Off — tap 🌌 for Capri mode, or the mic to talk.';
+    statusEl.textContent = 'Wake-word listening off — tap the mic to talk, or 🌌 for Capri mode';
+    logSpeech('wake: mode OFF by toggle');
+    wakeSetUI();
+  }
+};
+/* v44: copy the Siri Shortcut link — the app URL with ?capri=1, ready to
+   paste into Shortcuts → Open URLs. Clipboard with a select fallback for
+   older browsers. */
+document.getElementById('siriCopy').onclick = function(){
+  var url = siriShortcutUrl();
+  var msg = document.getElementById('siriCopyMsg');
+  function done(ok){
+    if (msg) msg.textContent = ok ? '✅ Copied — paste it into Shortcuts → Open URLs.' : 'Copy didn\'t work — long-press the link above to copy it.';
+  }
+  try{
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var inp = document.getElementById('siriUrl');
+      if (inp){ inp.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} done(ok); }
+      else done(false);
+    }
+  }catch(e){ done(false); }
 };
 document.getElementById('elOn').onchange = saveSettings;
 document.getElementById('elKey').onchange = saveSettings;
@@ -1769,6 +2000,40 @@ else addMsg(tod + ", dorogoy. Picking up right where we left off. 🖤", 'claudi
 if (!document.getElementById('apiKey').value.trim()){
   statusEl.textContent = 'Tap the mic · demo mode — talk to me in Muse for the real me';
 }
+
+/* v44: ALWAYS THERE — she is listening for her name from the moment the
+   app opens (after the first tap — iOS gives a fresh page no gesture).
+   The gate tap is that first tap: it starts wake listening, or Capri
+   mode when Siri opened her (?capri=1 / ?wake=1). A web page cannot start
+   the mic with zero taps — the gate is the honest version of "no taps". */
+(function wakeInit(){
+  var params = null;
+  try{ params = new URLSearchParams(location.search || ''); }catch(e){ params = null; }
+  shortcutArmed = !!(params && (params.get('capri') === '1' || params.get('wake') === '1'));
+  var su = document.getElementById('siriUrl');
+  if (su) su.value = siriShortcutUrl();
+  var ws = document.getElementById('wakeStatus');
+  if (ws) ws.textContent = wakeOn
+    ? 'On — I listen for my name while this page is open. Tap the mic once after opening, then just say “Claudia”.'
+    : 'Off — tap 🌌 for Capri mode, or the mic to talk.';
+  if (wakeOn){
+    wakeArmed = true;
+    if (convMode !== 'live'){
+      convMode = 'paused';   // one tap (the gate, the mic) wakes the listener
+      statusEl.textContent = '👂 Tap once, then just say my name — I\'m listening for it';
+    }
+    wakeSetUI();
+  }
+  if (shortcutArmed){
+    /* Siri opened her: the gate tap starts Capri in-gesture (see the gate
+       handler). Say so now, so the screen never pretends she is already
+       listening before the tap. */
+    var gs = document.getElementById('gateSub');
+    if (gs) gs.textContent = 'opened from your shortcut — tap once and I\'m listening';
+    statusEl.textContent = '🌌 Opened from your shortcut — tap once to enter, then I\'m listening';
+    logSpeech('wake: opened from shortcut — Capri armed, waiting for the gate tap');
+  }
+})();
 </script>
 <script>
 /* live on your phone — service worker + Add to Home Screen hint (v43) */
