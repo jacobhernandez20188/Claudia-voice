@@ -104,6 +104,7 @@
 <header>
   <h1>Claudia 🎙️<span class="badge">v40 · 🛡️ the guardian</span></h1>
 </header>
+<div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
 
 <div id="chat"></div>
@@ -1395,6 +1396,20 @@ else addMsg(tod + ", dorogoy. Picking up right where we left off. 🖤", 'claudi
 if (!document.getElementById('apiKey').value.trim()){
   statusEl.textContent = 'Tap the mic · demo mode — talk to me in Muse for the real me';
 }
+</script>
+<script>
+/* live on your phone — service worker + Add to Home Screen hint (v41) */
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+(function(){
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIOS && !standalone) {
+    try { if (localStorage.getItem('claudia_install_dismissed')) return; } catch(e){}
+    var h = document.getElementById('installHint'); if (h) h.style.display = 'block';
+    var d = document.getElementById('installDismiss');
+    if (d) d.addEventListener('click', function(){ h.style.display = 'none'; try { localStorage.setItem('claudia_install_dismissed', '1'); } catch(e){} });
+  }
+})();
 </script>
 </body>
 </html>
