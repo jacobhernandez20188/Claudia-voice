@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-01T22:34:57.188086Z",
+  "updated_utc": "2026-12-01T22:35:20.498977Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 15,
+    "beats": 16,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v2 beat 15 \u2014 all up"
+      "last_action": "Heartbeat v2 beat 16 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
