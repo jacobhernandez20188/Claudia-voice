@@ -9,6 +9,9 @@
 <meta property="og:title" content="Reaction Time Test — How Fast Are You?">
 <meta property="og:description" content="Tap the instant it turns green. Think you're fast? Prove it.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://jacobhernandez20188.github.io/Claudia-voice/reaction-time/">
+<meta property="og:image" content="https://jacobhernandez20188.github.io/Claudia-voice/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -46,6 +49,9 @@
   .histvals{ display:flex; gap:6px; justify-content:center; margin-top:4px; }
   .histvals span{ flex:1; max-width:44px; font-size:.68rem; opacity:.7; font-variant-numeric:tabular-nums; text-align:center; }
   .trend{ margin-top:6px; font-size:.82rem; opacity:.78; }
+  /* CAPRI build 3 (local, unpushed): challenge banner — shows when a friend
+     shared a score with you (?score=). Lower is faster here. */
+  .challenge{ margin-top:10px; padding:10px 16px; border-radius:999px; background:linear-gradient(135deg,rgba(124,108,245,.35),rgba(61,220,151,.18)); border:1px solid #3a4380; font-size:.95rem; font-weight:700; }
   #share {
     margin-top:14px; padding:14px 28px; font-size:1.05rem; font-weight:700; color:#0b0e1a;
     background:#f3f5ff; border:none; border-radius:999px; cursor:pointer;
@@ -86,7 +92,41 @@
   var state = 'idle', timer = null, readyAt = 0, last = 0;
   var best = parseInt(localStorage.getItem('rt_best') || '0', 10) || null;
   var hist = [];
-  try { hist = JSON.parse(localStorage.getItem('rt_hist') || '[]'); } catch(e){ hist = []; }
+  /* BLACKWALL OP 3 Finding 3: Aim Trainer's finite-number filter — a
+     hand-crafted rt_hist value renders into innerHTML below, so only
+     finite numbers survive the load. Corrupt / non-array / non-number
+     stored values degrade to an empty history, never a crash. */
+  try {
+    var raw = JSON.parse(localStorage.getItem('rt_hist') || '[]');
+    if (Array.isArray(raw)) hist = raw.filter(function(v){ return typeof v === 'number' && isFinite(v); }).slice(0, 5);
+  } catch(e){ hist = []; }
+
+  /* CAPRI build 3: challenge links (?score=243&game=reaction-time).
+     Lower is faster here. Bad / out-of-range / wrong-game params are ignored,
+     never crash, never show. */
+  var challenge = null;
+  (function(){
+    try{
+      var p = new URLSearchParams(location.search);
+      var g = p.get('game');
+      if (g && g !== 'reaction-time') return;
+      var s = parseInt(p.get('score') || '', 10);
+      if (isFinite(s) && s >= 50 && s <= 5000) challenge = s;
+    }catch(e){ challenge = null; }
+  })();
+  function challengeUrl(score){
+    try{
+      var u = new URL(location.href);
+      u.search = '';
+      u.searchParams.set('score', String(score));
+      u.searchParams.set('game', 'reaction-time');
+      return u.toString();
+    }catch(e){ return location.href; }
+  }
+  function challengeHtml(){
+    if (!challenge) return '';
+    return '<div class="challenge">\u26a1 Your friend scored ' + challenge + ' ms \u2014 beat it!</div>';
+  }
 
   function rank(ms){
     if (ms < 180) return '⚡ INHUMAN';
@@ -133,7 +173,7 @@
   function render(){
     if (state === 'idle') {
       content.innerHTML = '<h1 class="big">⚡ Reaction Time Test</h1>' +
-        '<p class="sub">Tap anywhere to start</p>' + statsHtml();
+        '<p class="sub">Tap anywhere to start</p>' + challengeHtml() + statsHtml();
     } else if (state === 'waiting') {
       content.innerHTML = '<p class="big">Wait for green…</p>';
     } else if (state === 'ready') {
@@ -142,7 +182,9 @@
       content.innerHTML = '<p class="big">Too soon! 😅</p><p class="sub">Tap to try again</p>';
     } else if (state === 'result') {
       content.innerHTML = '<div class="ms">'+last+'<small> ms</small></div>' +
-        '<p class="big">'+rank(last)+'</p>' + statsHtml() +
+        '<p class="big">'+rank(last)+'</p>' +
+        (challenge && last < challenge ? '<p class="sub" style="color:#3ddc97;font-weight:700">\u1f3c6 You beat your friend\u2019s ' + challenge + ' ms!</p>' : '') +
+        statsHtml() +
         '<button id="share" type="button">Challenge a friend 🚀</button>' +
         '<p class="sub" style="margin-top:10px">Tap anywhere to go again</p>';
       document.getElementById('share').addEventListener('pointerdown', function(e){ e.stopPropagation(); });
@@ -160,7 +202,7 @@
     setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
   }
   function shareScore(){
-    var url = location.href;
+    var url = challengeUrl(last);
     var text = '⚡ My reaction time: ' + last + ' ms (' + rank(last).replace(/^[^ ]+ /,'') + '). Think you\u2019re faster?';
     if (navigator.share) {
       navigator.share({ title:'Reaction Time Test', text:text, url:url }).catch(function(){});

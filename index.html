@@ -485,12 +485,18 @@ function humanChunk(sentence){
 }
 const speechQueue = [];
 let speaking = false;
-function enqueueSpeech(text, warm){
+function enqueueSpeech(text, warm, deviceOnly){
   if (!document.getElementById('speakOn').checked) return;
   const t = text.trim().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();   // no "black heart" spoken aloud
   if (!t) return;
   noteSpoken(t);
-  if (elevenOn()){
+  if (deviceOnly){
+    /* BLACKWALL OP 3 Finding 2: diary-recall lines carry his own words —
+       they go through the device engine ONLY, never ElevenLabs, so his
+       quoted words never POST to api.elevenlabs.io. */
+    const chunker = warm ? humanChunk : engineChunk;
+    t.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunker(s)); });
+  } else if (elevenOn()){
     speechQueue.push({ text: t, el: true });   // optional upgrade: one neural fetch per line
   } else {
     /* the engine: sentence by sentence, each shaped — warm when she is
@@ -1453,14 +1459,14 @@ function briefGreeting(askFirst, wakeData){
   var head;
   if (last){ head = opening + ' Welcome back — you were gone ' + briefGap(Date.now() - last) + '.'; }
   else { head = briefDaypart() + ', Jacob. ' + opening; }
-  if (!askFirst) return { text: head, asked: false };
+  if (!askFirst) return { text: head, asked: false, diary: false };
   var recall = diaryRecall();
   if (recall){
     var line = diaryRecallLine(recall);
-    if (/\?$/.test(line)) return { text: head + ' ' + line, asked: true };
-    return { text: head + ' ' + line + ' How are you feeling today, dorogoy?', asked: true };
+    if (/\?$/.test(line)) return { text: head + ' ' + line, asked: true, diary: true };
+    return { text: head + ' ' + line + ' How are you feeling today, dorogoy?', asked: true, diary: true };
   }
-  return { text: head + ' How are you feeling today, dorogoy?', asked: true };
+  return { text: head + ' How are you feeling today, dorogoy?', asked: true, diary: false };
 }
 /* ---------- the briefing: assembled live, never invented ---------- */
 function briefFetchAll(){
@@ -1595,7 +1601,7 @@ async function speakBriefing(opts){
       } catch (e) { wake = null; }
       var greeting = briefGreeting(opts.askFirst, wake);
       addMsg(greeting.text, 'claudia');
-      enqueueSpeech(greeting.text, true);   // warm — she is greeting him, not answering
+      enqueueSpeech(greeting.text, true, greeting.diary);   // warm — she is greeting him, not answering; diary: true forces the device engine (OP 3 Finding 2)
       if (greeting.asked){
         welcomePhase = 'asked';
         clearTimeout(welcomeTimer);

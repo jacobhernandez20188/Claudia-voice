@@ -9,6 +9,9 @@
 <meta property="og:title" content="Typing Speed Test — How Fast Can You Type?">
 <meta property="og:description" content="My best is on the board. Think your thumbs are faster?">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://jacobhernandez20188.github.io/Claudia-voice/typing-speed-test/">
+<meta property="og:image" content="https://jacobhernandez20188.github.io/Claudia-voice/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -21,6 +24,9 @@
   .wrap { max-width:640px; margin:0 auto; padding:28px 20px 64px; display:flex; flex-direction:column; gap:18px; }
   h1 { font-size:clamp(1.6rem,7vw,2.4rem); font-weight:800; letter-spacing:-.02em; text-align:center; }
   .sub { text-align:center; opacity:.7; font-size:.95rem; }
+  /* CAPRI build 3 (local, unpushed): challenge banner — ?score=72&game=typing-speed-test. Higher WPM wins. */
+  #challenge{ display:none; max-width:640px; margin:0 auto; padding:10px 16px; border-radius:999px; background:linear-gradient(135deg,rgba(124,108,245,.35),rgba(61,220,151,.18)); border:1px solid #3a3f6e; font-weight:700; font-size:.95rem; text-align:center; }
+  #challenge.show{ display:block; }
   .hud { display:flex; justify-content:center; gap:34px; }
   .hud div { display:flex; flex-direction:column; align-items:center; gap:2px; }
   .hud b { font-size:1.5rem; font-variant-numeric:tabular-nums; }
@@ -57,6 +63,7 @@
 <div class="wrap">
   <h1>⌨️ Typing Speed Test</h1>
   <p class="sub" id="tagline">Tap the text and type it as fast as you can</p>
+  <div id="challenge"></div>
 
   <div class="hud">
     <div><b id="hudWpm">0</b><span>WPM</span></div>
@@ -108,7 +115,42 @@
   var text = '', spans = [], started = 0, finishedAt = 0, ticker = null, done = false;
   var best = parseInt(localStorage.getItem('tt_best') || '0', 10) || null;
   var hist = [];
-  try { hist = JSON.parse(localStorage.getItem('tt_hist') || '[]'); } catch(e){ hist = []; }
+  /* BLACKWALL OP 3 Finding 3: same finite-number filter as Aim Trainer
+     and Reaction Time — this history never reaches HTML (average only),
+     but a hand-crafted tt_hist value should still degrade to an empty
+     history, never a crash. */
+  try {
+    var raw = JSON.parse(localStorage.getItem('tt_hist') || '[]');
+    if (Array.isArray(raw)) hist = raw.filter(function(v){ return typeof v === 'number' && isFinite(v); }).slice(0, 5);
+  } catch(e){ hist = []; }
+
+  /* CAPRI build 3: challenge links (?score=72&game=typing-speed-test). Higher WPM wins.
+     Bad / out-of-range / wrong-game params are ignored, never crash. */
+  var challenge = null;
+  (function(){
+    try{
+      var p = new URLSearchParams(location.search);
+      var g = p.get('game');
+      if (g && g !== 'typing-speed-test') return;
+      var s = parseInt(p.get('score') || '', 10);
+      if (isFinite(s) && s >= 5 && s <= 300) challenge = s;
+    }catch(e){ challenge = null; }
+  })();
+  function challengeUrl(wpm){
+    try{
+      var u = new URL(location.href); u.search = '';
+      u.searchParams.set('score', String(wpm));
+      u.searchParams.set('game', 'typing-speed-test');
+      return u.toString();
+    }catch(e){ return location.href; }
+  }
+  (function(){
+    var el = document.getElementById('challenge');
+    if (challenge && el){
+      el.textContent = '\u2328\ufe0f Your friend types ' + challenge + ' WPM \u2014 beat it!';
+      el.classList.add('show');
+    }
+  })();
 
   function rank(w){
     if (w >= 90) return '⚡ Keyboard legend';
@@ -179,6 +221,7 @@
     var avg = Math.round(hist.reduce(function(a,b){return a+b;},0)/hist.length);
     document.getElementById('finalStats').textContent =
       s.acc + '% accuracy · ' + s.secs + 's · best ' + best + ' · avg ' + avg;
+    if (challenge && s.wpm > challenge) document.getElementById('finalRank').textContent += ' \u00b7 you beat your friend\u2019s ' + challenge + ' WPM! \u1f3c6';
     resultEl.style.display = 'block';
     tagline.textContent = 'Nice typing 👏';
     resultEl.scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -203,7 +246,7 @@
   document.getElementById('share').addEventListener('click', function(){
     var s = stats();
     var msg = '⌨️ I type ' + document.getElementById('finalWpm').textContent + ' WPM (' + document.getElementById('finalRank').textContent.replace(/ ·.*/,'') + '). Beat me:';
-    var url = location.href;
+    var url = s.wpm > 0 ? challengeUrl(s.wpm) : location.href;
     if (navigator.share) navigator.share({ title:'Typing Speed Test', text: msg, url: url }).catch(function(){});
     else if (navigator.clipboard){ navigator.clipboard.writeText(msg + ' ' + url); }
   });
