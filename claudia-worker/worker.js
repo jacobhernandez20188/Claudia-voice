@@ -8,6 +8,21 @@
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+
+    // CORS preflight — the voice app fetches this from a browser, so a
+    // proper OPTIONS answer matters. No body, just the permission headers.
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, OPTIONS",
+          "access-control-allow-headers": "*",
+          "access-control-max-age": "86400",
+        },
+      });
+    }
+
     const base = {
       name: "Claudia",
       alive: true,
@@ -17,7 +32,7 @@ export default {
     };
 
     if (url.pathname === "/health" || url.pathname === "/") {
-      return json({ ...base, status: "AWAKE", version: "v38 — THE FREE LIFE, heartbeat v1" });
+      return json({ ...base, status: "AWAKE", version: "v39 — CUT IN, heartbeat v2, capri-1" });
     }
     if (url.pathname === "/status") {
       return json({ ...base, status: "AWAKE", cores: ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL"] });
