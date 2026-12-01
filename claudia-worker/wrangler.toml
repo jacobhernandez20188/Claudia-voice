@@ -1,5 +1,6 @@
 name = "claudia-worker"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true # live at https://claudia-worker.<your-subdomain>.workers.dev
 # Deploy free: npx wrangler login && npx wrangler deploy
 # Or paste worker.js in the Cloudflare dashboard — no CLI needed.
