@@ -73,15 +73,38 @@ FILES = [
 ]
 
 # Patterns that should NEVER appear in public files (BLACKWALL check, light version)
+# OP 2 (Dec 1 2026) hardened this list — v2 missed several shapes:
+#  - sk_... keys (ElevenLabs keys are sk_, not sk-; v2 only matched sk-)
+#  - GitHub tokens (ghp_/gho_/github_pat_), AWS keys, private-key blocks,
+#    password/token assignments, Slack tokens, Google API keys, JWTs.
+#  These are DETECTION patterns only — a hit means "investigate", not
+#  "this is definitely a live secret" (e.g. the settings placeholder
+#  "sk-..." is too short to match). No pattern may ever match the public
+#  identifiers that legitimately live in this repo: the Letta agent ID
+#  (agent-uuid, a public routing ID, not a credential) and the ElevenLabs
+#  voice ID 8URfLME4Az1l9U8zvdR6 (a public voice selector, not a key).
 SECRET_PATTERNS = [
     r"sk-[A-Za-z0-9]{10,}",
+    r"sk_[A-Za-z0-9]{10,}",
+    r"ghp_[A-Za-z0-9]{20,}",
+    r"gho_[A-Za-z0-9]{20,}",
+    r"github_pat_[A-Za-z0-9_]{20,}",
+    r"AKIA[0-9A-Z]{16}",
+    r"-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----",
+    r"AIza[0-9A-Za-z_-]{35}",
+    r"xox[baprs]-[A-Za-z0-9-]{10,}",
+    r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
     r"elevenlabs.*[A-Za-z0-9]{20,}",
     r"api[_-]?key\s*[:=]\s*['\"][A-Za-z0-9\-_]{16,}['\"]",
+    r"(password|passwd)\s*[:=]\s*['\"][^'\"]{4,}['\"]",
+    r"(access[_-]?token|auth[_-]?token|client[_-]?secret)\s*[:=]\s*['\"][A-Za-z0-9\-_]{16,}['\"]",
 ]
 
 # Extensions the secret scan covers. v2 adds .yml/.yaml/.toml — v1 left
-# the workflow file itself unscanned.
-SCAN_EXTS = (".html", ".js", ".json", ".txt", ".xml", ".md", ".yml", ".yaml", ".toml")
+# the workflow file itself unscanned. OP 2 adds .py — the scanner itself
+# (heartbeat.py) was unscanned, which is exactly the file that must never
+# gain a credential.
+SCAN_EXTS = (".html", ".js", ".json", ".txt", ".xml", ".md", ".yml", ".yaml", ".toml", ".py")
 
 ET = ZoneInfo("America/New_York")
 MORNING_HOUR_ET = 6  # first run at/after 6 AM ET writes the morning report
