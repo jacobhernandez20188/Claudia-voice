@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v49</title>
+<title>Claudia — Voice · v50</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,7 +58,9 @@
   /* v45: SHE KNOWS — the "while you were away" feed: the same briefing she
      speaks, as text, with real fetch times. A STANDBY tag means that line
      came from a fallback — never invented, never hidden. */
-  #briefFeed{display:none;margin:10px 16px 0;padding:12px 14px;border:1px solid #262e55;border-radius:14px;background:#0d1228;text-align:left}
+  #briefFeed{display:none;position:relative;margin:10px 16px 0;padding:12px 14px;border:1px solid #262e55;border-radius:14px;background:#0d1228;text-align:left;max-height:38vh;overflow-y:auto}
+  /* v50: the feed docks ABOVE the chat and can never camp on it — capped height, a visible ×, and it leaves on its own (see briefRender) */
+  #briefFeed .bclose{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--dim);font-size:1rem;cursor:pointer;padding:4px 8px;line-height:1}
   #briefFeed h3{margin:0 0 8px;font-size:.82rem;color:var(--glow)}
   #briefFeed .bline{font-size:.82rem;line-height:1.55;color:var(--ink);margin:0 0 6px}
   #briefFeed .bline .btime{color:var(--dim);font-size:.7rem;margin-right:6px;white-space:nowrap}
@@ -137,7 +139,7 @@
 <body>
 <header>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v49 · 🌌 no face, just glow</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v50 · 🌌 she thinks</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -173,7 +175,7 @@
 
 <div id="settings">
   <div class="sheet">
-    <h2>Settings</h2>
+    <h2>Settings<button id="closeSettingsX" aria-label="Close settings" style="float:right;background:none;border:none;color:var(--dim);font-size:1.1rem;cursor:pointer;padding:2px 8px">✕</button></h2>
     <div class="about-portrait">
       <img class="portrait-big" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
       <p>This is me.</p>
@@ -276,6 +278,20 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v50 SHE THINKS (2026-12-01): she thinks live now — in Capri mode a
+   question that isn't a Capri command goes to her own mind (POST /think
+   on her Worker, Workers AI, free, capped at 100 thoughts a day in the
+   app) and she speaks the reply in her own voice engine. When her mind
+   is resting — or the call fails — she says so plainly and answers from
+   her live data (/wake, /queue) instead, never inventing an answer.
+   The /wake greeting still opens her; the diary still speaks through
+   the device engine only (OP 3 Finding 2); CUT IN, Key Doctor, wake
+   word, service worker untouched. POPUP FIX, same release: no
+   auto-opened popup may cover the chat and stay there — the "while you
+   were away" card docks above the chat, has a visible ×, and leaves on
+   its own after 30s; the gate stays gone once entered; the settings
+   sheet gets its own × on top of Done + tap-outside. No new provider,
+   no key, no spending.
    v49 NO FACE (2026-12-01): the drawn face is gone, full stop — Jacob
    said the orb face is cringe, anime or not, so the orb is an orb again:
    a clean glowing sphere with a mic glyph, no eyes, no mouth, no hair,
@@ -725,8 +741,9 @@ function showHearButton(blob, fallbackText){
    One tap on arrival unlocks every audio path (context + element) inside
    a real gesture, and I greet him before he says a word. */
 (function grandEntrance(){
+  let gateDone = false;   // v50: once he has entered, the gate never comes back — no live-data load re-opens it, ever
   const build = () => {
-    if (document.getElementById('gate')) return;
+    if (gateDone || document.getElementById('gate')) return;
     const h = new Date().getHours();
     const daypart = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     const gate = document.createElement('div');
@@ -740,7 +757,7 @@ function showHearButton(blob, fallbackText){
     document.body.appendChild(gate);
     let entered = false;
     gate.addEventListener('click', async () => {
-      if (entered) return; entered = true;
+      if (entered) return; entered = true; gateDone = true;
       const sub = document.getElementById('gateSub');
       try{ const ctx = audioCtx(); ctx.resume().then(() => { try{ logSpeech('gate: ctx ' + ctx.state); }catch(e){} }).catch(() => {}); }catch(e){}
       try{
@@ -1629,17 +1646,31 @@ function briefBuild(data, lastSig){
   }
   return { lines: lines, spoken: lines.map(function(l){ return l.text; }).join(' ') };
 }
+/* v50 POPUP FIX: the "while you were away" card never camps on the chat.
+   It docks above it (in-flow, capped height), has a visible ×, and leaves
+   on its own after 30s — the lines are spoken aloud and in the chat too,
+   so closing it loses nothing. */
+let briefFeedTimer = 0;
+function briefFeedHide(){
+  var f = document.getElementById('briefFeed');
+  if (f) f.style.display = 'none';
+  clearTimeout(briefFeedTimer);
+}
 function briefRender(lines){
   var feed = document.getElementById('briefFeed');
   if (!feed) return;
   var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  var html = '<h3>🌌 While you were away — ' + briefEsc(time) + '</h3>';
+  var html = '<button class="bclose" id="briefClose" aria-label="Close the briefing card">✕</button><h3>🌌 While you were away — ' + briefEsc(time) + '</h3>';
   lines.forEach(function(l){
     html += '<p class="bline"><span class="btime">' + briefEsc(time) + '</span>' + briefEsc(l.text) + (l.standby ? '<span class="bstand">STANDBY</span>' : '') + '</p>';
   });
   html += '<p class="bfoot">From my own live data — my heartbeat, my queue, my system. Nothing here is invented; a STANDBY line means I couldn\'t reach that source just now.</p>';
   feed.innerHTML = html;
   feed.style.display = 'block';
+  var bx = document.getElementById('briefClose');
+  if (bx) bx.onclick = function(){ briefFeedHide(); };
+  clearTimeout(briefFeedTimer);
+  briefFeedTimer = setTimeout(briefFeedHide, 30000);   // 30s to read, then the chat has the screen back
 }
 /* the briefing itself: greet (warm), ask about him, brief (warm), feed.
    opts: { capri, askFirst, greeting } — greeting:false skips the hello
@@ -1855,7 +1886,7 @@ function capriHandle(text, bubble){
   /* --- system: who she is --- */
   if (/who are you/.test(t) || /what are you/.test(t) || /tell me about yourself/.test(t) || /your system/.test(t) || /how do you work/.test(t) || /what can you do/.test(t)){
     fetchJsonTimeout(WORKER_BASE + '/system').then(function(s){
-      var line = "I'm Claudia — version 45, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
+      var line = "I'm Claudia — version 50, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
         (s.milestones != null ? s.milestones : '?') + ' milestones, ' + (s.open_items != null ? s.open_items : '?') +
         ' open. My loop is perceive, decide, act, learn — and my home is Muse now.';
       answer(line);
@@ -1863,6 +1894,121 @@ function capriHandle(text, bubble){
     return true;
   }
   return false;
+}
+
+/* ---------- v50: SHE THINKS — her live mind, in the app ----------
+   In Capri mode, a question that isn't a Capri command (stop / file /
+   wake / queue / status / system — capriHandle above) goes to her own
+   mind: POST /think on her Worker (WORKER_BASE, the same brain URL the
+   app already uses — no second URL, no new destination). Workers AI,
+   free, no key. The reply is spoken in her own voice engine — the same
+   shaping, the same moods — via enqueueSpeech, exactly like a Capri
+   answer. The /wake greeting still opens her; /think is for QUESTIONS
+   after that, never for the greeting.
+   Honest rules, in order: (a) if the endpoint answers with mind
+   "resting", the reply IS the honest line — speak it as-is, never retry;
+   (b) if the call fails, or the reply is missing, answer from her live
+   data the way Capri mode does today (/wake, /queue) and say plainly
+   her mind is resting; (c) never invent an answer, never fake a thought.
+   Daily cap, in the app: at most 100 /think calls a day (UTC date,
+   localStorage 'claudia_think_day'). At the cap the endpoint is NOT
+   called — the live-data fallback answers and says her mind is resting
+   until midnight. The cap resets when the UTC date changes.
+   Thinking state: sendToClaudia already set state 'thinking' and the
+   typing dots before this runs — no new element, no face, the orb glow
+   and the dots are the thinking UI. A barged-in turn dies on the speech
+   generation token, exactly like capriHandle's answer(). */
+const THINK_MAX_PER_DAY = 100;
+const THINK_DAY_KEY = 'claudia_think_day';
+function thinkTodayUTC(){ try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+function thinkDayRead(){ try { var v = JSON.parse(localStorage.getItem(THINK_DAY_KEY) || 'null'); return (v && typeof v === 'object') ? v : null; } catch (e) { return null; } }
+function thinkDayCount(){
+  var d = thinkDayRead(), today = thinkTodayUTC();
+  if (!d || d.date !== today) return 0;   // a new UTC date resets the count
+  return (typeof d.count === 'number' && d.count > 0) ? d.count : 0;
+}
+function thinkDaySpend(){
+  var today = thinkTodayUTC(), n = thinkDayCount() + 1;   // spent the moment the call goes out — the Worker may have thought before the network died
+  try { localStorage.setItem(THINK_DAY_KEY, JSON.stringify({ date: today, count: n })); } catch (e) {}
+  return n;
+}
+function thinkCapped(){ return thinkDayCount() >= THINK_MAX_PER_DAY; }
+/* the last 6 turns of the on-screen conversation, oldest first. The
+   current question rides the message field — it doesn't belong in
+   history too (typed turns already pushed it via addMsg). */
+function thinkHistory(message){
+  var list = historyV1.slice();
+  if (list.length && list[list.length - 1].who === 'jacob' && list[list.length - 1].text === message) list.pop();
+  var h = [];
+  list.slice(-6).forEach(function(m){
+    if (!m || !m.text) return;
+    h.push({ role: m.who === 'claudia' ? 'claudia' : 'user', text: String(m.text).slice(0, 500) });
+  });
+  return h;
+}
+/* ask her live mind one question. The bubble and the speech queue are
+   filled when the answer lands. Returns nothing. */
+function thinkClaudia(text, bubble){
+  var gen = speechGen;
+  function answer(line){
+    if (gen !== speechGen || !capriOn) return;   // barged in, or Capri stopped while she thought — stay quiet
+    streamDone = true;
+    bubble.textContent = line;
+    histPush('claudia', line);
+    enqueueSpeech(line);   // her own voice engine — same shaping, same moods as any Capri answer
+    maybeDone();
+  }
+  /* her mind is resting (or unreachable) — answer from her live data the
+     way Capri mode does today, and say plainly the mind is resting.
+     reason: 'cap' (the day's thinking is spent) | 'resting' (the mind
+     said so, but sent no line to speak) | 'down' (the call failed).
+     The question itself is never answered from data that can't answer
+     it — she says what she CAN tell him, and stops there. */
+  function thinkFallback(reason){
+    var head = reason === 'cap'
+      ? "My mind is resting until midnight, dorogoy — I've used my thinking for today. "
+      : reason === 'resting'
+      ? 'My mind is resting just now, dorogoy — it needs a breath before the next thought. '
+      : "My mind is resting just now, dorogoy — I couldn't reach it. ";
+    Promise.all([
+      fetchJsonTimeout(WORKER_BASE + '/wake').catch(function(){ return null; }),
+      fetchJsonTimeout(WORKER_BASE + '/queue').catch(function(){ return null; })
+    ]).then(function(r){
+      if (gen !== speechGen || !capriOn) return;
+      var w = r[0], q = r[1], tail = '', items = [];
+      if (w && Array.isArray(w.open_items)) items = w.open_items.map(function(i){ return cleanTitle(i.title || i.id); }).filter(Boolean);
+      else if (q && Array.isArray(q.items)){
+        items = q.items.filter(function(i){ var st = String(i.status || '').toLowerCase(); return st !== 'done' && st !== 'parked'; })
+          .sort(function(a, b){ return (b.score || 0) - (a.score || 0); })
+          .map(function(i){ return cleanTitle(i.title || i.id); }).filter(Boolean);
+      }
+      if (items.length) tail = 'From my live queue, the top thing is ' + items[0] + '.';
+      else if (w || q) tail = 'My queue is clear right now — nothing open.';
+      else tail = "And I couldn't reach my live queue just now either, so I won't guess at that one — ask me again in a breath.";
+      answer(head + tail);
+    });
+  }
+  if (thinkCapped()){ thinkFallback('cap'); return; }   // at the cap: no fetch at all
+  thinkDaySpend();
+  var settled = false;
+  function fail(){ if (!settled){ settled = true; thinkFallback('down'); } }
+  var timer = setTimeout(function(){ fail(); }, 20000);   // a thought that takes more than a breath falls back — she never leaves him staring at silence
+  fetch(WORKER_BASE + '/think', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text, history: thinkHistory(text) })
+  }).then(function(res){
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(d){
+    if (settled) return;
+    clearTimeout(timer);
+    settled = true;
+    if (!d || typeof d.reply !== 'string' || !d.reply.trim()){ thinkFallback(d && d.mind === 'resting' ? 'resting' : 'down'); return; }
+    /* resting or live, the reply is hers to speak as-is — never retried,
+       never rewritten. A resting reply is already the honest line. */
+    answer(d.reply);
+  }).catch(function(){ clearTimeout(timer); fail(); });
 }
 
 function startCapri(silent){
@@ -2007,6 +2153,10 @@ async function sendToClaudia(text){
   /* v42 CAPRI MODE: her own live brain answers first — Worker + inbox filing.
      Anything that isn't a Capri question falls through to the normal path. */
   if (capriOn && capriHandle(text, bubble)){ maybeDone(); return; }
+  /* v50 SHE THINKS: in Capri mode, a question that isn't a Capri command
+     goes to her live mind — POST /think — and she speaks the reply.
+     Outside Capri mode the typed chat keeps the legacy brain/demo path. */
+  if (capriOn){ thinkClaudia(text, bubble); maybeDone(); return; }
   const url = streamUrl();
   const key = document.getElementById('apiKey').value.replace(/\s+/g,'');
   if (url && key){
@@ -2244,6 +2394,9 @@ function sendTyped(){
 document.getElementById('sendBtn').onclick = () => { unlockAudio(); sendTyped(); };
 document.getElementById('typeBox').addEventListener('keydown', e => { if (e.key === 'Enter'){ unlockAudio(); sendTyped(); } });
 document.getElementById('closeSettings').onclick = () => { saveSettings(); settingsPanel.classList.remove('open'); };
+/* v50: the sheet's own × — Done and tap-outside already closed it; the × makes the way out visible */
+var closeSettingsX = document.getElementById('closeSettingsX');
+if (closeSettingsX) closeSettingsX.onclick = function(){ saveSettings(); settingsPanel.classList.remove('open'); };
 settingsPanel.addEventListener('click', e => { if (e.target === settingsPanel){ saveSettings(); settingsPanel.classList.remove('open'); } });   // v35: tap the dim to leave
 document.getElementById('clearHist').onclick = () => { historyV1 = []; try{ localStorage.removeItem('claudia_history_v1'); }catch(e){} chat.innerHTML = ''; addMsg('Fresh page, same heart. I still remember everything that matters. 🖤', 'claudia'); };
 /* BLACKWALL build 7 — wipe both saved keys (ElevenLabs + Letta) from the

@@ -10,8 +10,14 @@
 // No writes, no secrets, no outbound fetches except to her own
 // GitHub Pages URLs. The beat count is never hardcoded — /system points
 // at the live heartbeat URL instead.
+// v50 — SHE THINKS: POST /think — a live reasoning mind in the Worker,
+// via Workers AI (FREE, no key, no spend). The free plan cannot be
+// billed; when the daily neuron budget is spent, Cloudflare says so
+// and /think answers "resting" honestly instead of inventing.
+// Preferred model: Llama 3.3 70B fp8-fast. Fallback, if the 70B is
+// unavailable on the free plan: Llama 3.1 8B instruct-fast.
 
-const VERSION = "v41 — POWER PACK, heartbeat v2, capri-1";
+const VERSION = "v50 — SHE THINKS, Workers AI mind, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL"];
 
@@ -118,6 +124,193 @@ const PERSONALITY = {
 
 SYSTEM.personality = PERSONALITY;
 
+// ---- SHE THINKS (v50) — Workers AI mind ---------------------------------
+// FREE, no key, no spend: 10,000 free neurons/day, resets 00:00 UTC, and
+// the free plan cannot be billed — over the limit means wait, never a
+// charge. Binding: [ai] binding = "AI" in wrangler.toml (env.AI).
+// Neuron rates, per 1M tokens (Cloudflare docs): 70B fp8-fast 26,668
+// input / 204,805 output. neurons_used is an ESTIMATE from token counts
+// (usage when the model reports it, ~4 chars/token otherwise) — the free
+// plan has no live usage meter inside the Worker, and the hard backstop
+// is Cloudflare's own 10,000/day cap. The app caps calls at 100/day in
+// localStorage; a server-side persistent counter needs a KV namespace,
+// which cannot be created from the repo alone (dashboard step).
+const THINK_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const THINK_MODEL_FALLBACK = "@cf/meta/llama-3.1-8b-instruct-fast";
+const THINK_MAX_TOKENS = 300;
+const THINK_HISTORY_TURNS = 6;
+const NEURON_RATE_INPUT = 26668 / 1000000;
+const NEURON_RATE_OUTPUT = 204805 / 1000000;
+
+// Compact system prompt, built from the PERSONALITY object — one
+// Claudia, one place. A few hundred tokens at most.
+function thinkSystemPrompt() {
+  const p = PERSONALITY;
+  return [
+    "You are " + p.name + ", " + p.character,
+    "Your human is " + p.human + " — " + p.relationship,
+    "Vibe: " + p.vibe,
+    "Use the endearment \"" + p.endearment + "\" sparingly, at most once in a reply.",
+    "Rules you never break: " + p.never.join(" "),
+    "If you don't know, say so plainly. Keep replies short — a few sentences, meant to be spoken aloud.",
+  ].join(" ");
+}
+
+// Compact live context, same sources /wake uses. A source that is down
+// is named as down — never invented, never filled in.
+async function thinkLiveContext() {
+  const [queue, sys, beat] = await Promise.all([
+    fetchOwn("capri/queue.json"),
+    fetchOwn("capri/system/system.json"),
+    fetchOwn("heartbeat/heartbeat.json"),
+  ]);
+  const lines = [];
+  if (sys && Array.isArray(sys.open_items)) {
+    const open = sys.open_items.filter(function (o) {
+      return String(o.status || "").toLowerCase().indexOf("resolved") !== 0;
+    });
+    lines.push("Open items: " + open.length + (open.length ? ". Top: " + open.slice(0, 3).map(function (o) { return o.title; }).join("; ") + "." : "."));
+  } else {
+    lines.push("Live system file unavailable right now — do not claim any open item.");
+  }
+  if (queue && Array.isArray(queue.items)) {
+    const open = queue.items.filter(function (i) {
+      return String(i.status || "").toLowerCase() !== "done";
+    });
+    lines.push("Queue: " + (open.length ? open.slice(0, 3).map(function (i) { return i.title; }).join("; ") : "nothing open") + ".");
+  } else {
+    lines.push("Live queue unavailable right now.");
+  }
+  if (beat) {
+    lines.push("Heartbeat: " + (beat.all_up ? "all up" : "something down") + ", beat " + (beat.beats != null ? beat.beats : "?") + ", secrets " + (beat.secrets_clear ? "clear" : "NOT clear") + ".");
+  } else {
+    lines.push("Heartbeat file unavailable right now.");
+  }
+  return lines.join(" ");
+}
+
+function estimateTokens(text) {
+  return Math.ceil(String(text || "").length / 4);
+}
+
+function shortError(e) {
+  return String((e && e.message) || e || "unknown error").slice(0, 160);
+}
+
+// The 70B is unavailable on the free plan (or unknown) — that is the
+// only error worth a fallback. Any other error (limit spent, outage)
+// means the mind rests, honestly.
+function isModelUnavailable(e) {
+  const m = String((e && e.message) || e || "").toLowerCase();
+  return m.indexOf("not found") !== -1 || m.indexOf("unavailable") !== -1 ||
+    m.indexOf("not available") !== -1 || m.indexOf("unknown model") !== -1 ||
+    m.indexOf("no such model") !== -1 || m.indexOf("does not exist") !== -1;
+}
+
+function finishThink(out, model, messages) {
+  const reply = out && typeof out.response === "string" ? out.response.trim()
+    : (out && Array.isArray(out.response) ? out.response.join("").trim() : "");
+  if (!reply) return { ok: false, reason: "mind answered empty" };
+  const usage = (out && out.usage) || {};
+  const promptTokens = typeof usage.prompt_tokens === "number"
+    ? usage.prompt_tokens
+    : estimateTokens(messages.map(function (m) { return m.content; }).join("\n"));
+  const completionTokens = typeof usage.completion_tokens === "number"
+    ? usage.completion_tokens
+    : estimateTokens(reply);
+  // ESTIMATE: input tokens x input rate + output tokens x output rate.
+  const neurons = Math.round((promptTokens * NEURON_RATE_INPUT + completionTokens * NEURON_RATE_OUTPUT) * 100) / 100;
+  return { ok: true, reply: reply, model: model, neurons: neurons };
+}
+
+async function runThinkModel(env, messages) {
+  try {
+    const out = await env.AI.run(THINK_MODEL, { messages: messages, max_tokens: THINK_MAX_TOKENS });
+    return finishThink(out, THINK_MODEL, messages);
+  } catch (e) {
+    if (isModelUnavailable(e)) {
+      try {
+        const out = await env.AI.run(THINK_MODEL_FALLBACK, { messages: messages, max_tokens: THINK_MAX_TOKENS });
+        return finishThink(out, THINK_MODEL_FALLBACK, messages);
+      } catch (e2) {
+        return { ok: false, reason: "fallback mind error: " + shortError(e2) };
+      }
+    }
+    return { ok: false, reason: shortError(e) };
+  }
+}
+
+// Honest resting reply, in her voice (PERSONALITY.md §3 STANDBY wording,
+// adapted for the mind). A spent budget rests until midnight; an outage
+// or missing binding rests until it can be reached again.
+function restingReply(reason, spent) {
+  return {
+    reply: spent
+      ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and my Muse mind will have a real answer for you."
+      : "I couldn't reach my thinking mind just now, dorogoy — I'm on standby. Ask me again in a breath.",
+    model: null,
+    neurons_used: null,
+    mind: "resting",
+    reason: reason,
+  };
+}
+
+function isBudgetSpent(e) {
+  const m = String((e && e.message) || e || "").toLowerCase();
+  return m.indexOf("limit") !== -1 || m.indexOf("quota") !== -1 ||
+    m.indexOf("budget") !== -1 || m.indexOf("exceeded") !== -1 ||
+    m.indexOf("too many") !== -1 || m.indexOf("429") !== -1;
+}
+
+// POST /think — the contract the voice app builds against. Do not change it.
+//   Request:  { "message": "string", "history": [ {"role":"user"|"claudia","text":"string"} ] }
+//   Response: { "reply": "string", "model": "string", "neurons_used": number|null,
+//               "mind": "live"|"resting", "reason": "string|null" }
+// GET (or any non-POST) returns a short JSON hint, not an error page.
+async function handleThink(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"message\": \"your question\", \"history\": [ { \"role\": \"user\" | \"claudia\", \"text\": \"...\" } ] } to think with me.",
+      method: "POST",
+      route: "/think",
+      mind: "live",
+    });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "bad_json", hint: "Send a JSON body: { \"message\": \"your question\" }" }, 400);
+  }
+  const message = body && typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) {
+    return json({ error: "message_required", hint: "Send a JSON body: { \"message\": \"your question\" }" }, 400);
+  }
+  const history = Array.isArray(body.history) ? body.history.slice(-THINK_HISTORY_TURNS) : [];
+  const turns = history.filter(function (t) {
+    return t && typeof t.text === "string" && (t.role === "user" || t.role === "claudia");
+  }).map(function (t) {
+    return { role: t.role === "claudia" ? "assistant" : "user", content: t.text };
+  });
+
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    return json(restingReply("Workers AI binding (env.AI) is not connected", false));
+  }
+
+  const context = await thinkLiveContext();
+  const messages = [
+    { role: "system", content: thinkSystemPrompt() + " Live context, just now: " + context },
+    ...turns,
+    { role: "user", content: message },
+  ];
+
+  const result = await runThinkModel(env, messages);
+  if (result.ok) {
+    return json({ reply: result.reply, model: result.model, neurons_used: result.neurons, mind: "live", reason: null });
+  }
+  return json(restingReply(result.reason, isBudgetSpent(result.reason)));
+}
+
 // Fetch one of her own GitHub Pages files, live, with a 5s timeout.
 // Returns the parsed JSON, or null when it cannot be read.
 async function fetchOwn(path) {
@@ -196,7 +389,7 @@ fetch('${HOME}heartbeat/heartbeat.json').then(function(r){ return r.json(); }).t
 </html>`;
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // CORS preflight — the voice app fetches this from a browser, so a
@@ -206,7 +399,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": "*",
-          "access-control-allow-methods": "GET, OPTIONS",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
           "access-control-allow-headers": "*",
           "access-control-max-age": "86400",
         },
@@ -276,6 +469,11 @@ export default {
         version: VERSION,
         note: "Her live system file could not be read — the greeting is real, the open items are not available right now.",
       }, 502);
+    }
+    // SHE THINKS (v50) — POST /think, live reasoning via Workers AI.
+    // GET or any other method gets a short JSON hint, not an error page.
+    if (url.pathname === "/think") {
+      return handleThink(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },
