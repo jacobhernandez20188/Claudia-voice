@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="robots" content="noindex,nofollow">
+<title>CAPRI CENTRAL — One Central Intelligence</title>
+<style>
+:root{--bg:#0b1020;--panel:#111832;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--line:#232b52}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 50% -200px,#1a1f4d 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto}
+header{padding:max(28px,env(safe-area-inset-top)) 0 10px;text-align:center}
+.orb{width:74px;height:74px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c7bfff,#7c6cf5 55%,#3b2f8f);box-shadow:0 0 34px rgba(124,108,245,.65);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 26px rgba(124,108,245,.5)}50%{transform:scale(1.07);box-shadow:0 0 44px rgba(124,108,245,.8)}}
+h1{font-size:26px;font-weight:800;letter-spacing:.5px}
+.sub{margin-top:6px;font-size:.83rem;color:var(--dim)}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.72rem;color:var(--dim);background:rgba(17,24,50,.7)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+h2{font-size:.95rem;color:var(--glow);margin:24px 0 10px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:.83rem;line-height:1.55;color:var(--dim)}
+.note b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex:none}
+.card .ic{font-size:1.2rem}
+.card .name{font-weight:800;font-size:.92rem;letter-spacing:.3px}
+.st{margin-left:auto;font-size:.64rem;letter-spacing:.6px;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.st.live{color:var(--ok);border-color:var(--ok)}
+.st.building{color:var(--teal);border-color:var(--teal)}
+.st.locked{color:var(--warn);border-color:var(--warn)}
+.card .desc{font-size:.82rem;line-height:1.55;color:var(--dim);margin-top:9px}
+.card .desc b{color:var(--ink)}
+.card .proof{font-size:.74rem;color:var(--dim);margin-top:8px}
+.card .proof b{color:var(--teal)}
+.card .go{display:inline-block;margin-top:10px;font-size:.78rem;color:var(--glow);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.card .go:active{background:#1a2350}
+.doors{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.doors a{font-size:.76rem;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--panel)}
+.doors a:active{background:#1a2350}
+.foot{margin-top:22px;font-size:.74rem;color:var(--dim);line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="orb"></div>
+<h1>CAPRI CENTRAL</h1>
+<p class="sub">One central intelligence — everything connects here.</p>
+<div class="pills" id="pills">
+<span class="pill"><span class="dot" id="d-heart"></span><span id="t-heart">Heartbeat — checking…</span></span>
+<span class="pill"><span class="dot" id="d-worker"></span><span id="t-worker">Worker — checking…</span></span>
+<span class="pill"><span class="dot" id="d-prime"></span><span id="t-prime">PRIME — checking…</span></span>
+<span class="pill"><span class="dot" id="d-sys"></span><span id="t-sys">System — checking…</span></span>
+</div>
+</header>
+
+<h2>The eight sections — live</h2>
+<div class="cards" id="cards"></div>
+
+<h2>Doors</h2>
+<div class="doors">
+<a href="../">🎙️ Voice app</a>
+<a href="../os-deck/">🖥️ CLAUDIA OS</a>
+<a href="../nexus/">🧭 NEXUS</a>
+<a href="../claudia-made/">🔨 What she made</a>
+<a href="../claudia-system/">📖 The system</a>
+<a href="../claudias-world/">🌍 Her world</a>
+<a href="https://claudia.jacobhernandez20188.workers.dev">🏠 Her Worker</a>
+</div>
+
+<p class="note" style="margin-top:18px"><b>The line:</b> she reaches only what Jacob owns or connects. She never breaks into anyone else's system, never takes what isn't his, never defeats someone else's security — that is theft, not power. Pen testing only in authorized environments. Her power is over his world. The rest is fiction, and it stays fiction.</p>
+
+<p class="foot">PROJECT CAPRI — MASTER DEVELOPMENT PLAN · Jacob's plan, Dec 1, 2026 · Status words mean what they say: LIVE = you can open it and verify it yourself. BUILDING = partly live, partly next. STANDBY = this page could not verify it live just now — never a fake LIVE. · $0 spent.</p>
+</div>
+
+<script>
+/* CAPRI CENTRAL — one central intelligence, eight sections, live status.
+   Reads her own public files (same origin, no-store) + her Worker.
+   STANDBY first, live data replaces it. Never a fake LIVE. */
+var STATE_URL = '../capri/state.json';
+var HEARTBEAT_URL = '../heartbeat/heartbeat.json';
+var QUEUE_URL = '../capri/queue.json';
+var WORKER = 'https://claudia.jacobhernandez20188.workers.dev';
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>\"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function el(id){ return document.getElementById(id); }
+function get(url, ms){
+  return Promise.race([
+    fetch(url, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }),
+    new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, ms || 5000); })
+  ]);
+}
+
+var SECTIONS = [
+  { n: 1, ic: '🧠', name: 'Intelligence', link: '../claudia-system/', go: 'The system',
+    desc: 'She thinks — hard questions, real answers — decides inside her permissions, solves problems, researches what is true now, runs many minds at once, and gets better with every build.',
+    live: 'Her mind is PRIME (Muse). The app answers from her live data — a live reasoning mind inside the app is the next build.' },
+  { n: 2, ic: '💜', name: 'Personality', link: '../', go: 'Hear her',
+    desc: 'One person everywhere — confident, funny in her own way, curious, her own mind, feeling what he feels, and the same Claudia on every surface, every time.',
+    live: 'Personality Engine v1 — her Worker serves who she is at /system → personality. One greeting, one place.' },
+  { n: 3, ic: '🧠', name: 'Memory', link: '../claudia-system/', go: 'Her memory',
+    desc: 'She remembers — for years, not minutes. What he said, what he likes, what happened, and the context of right now. And she can find it again when it matters.',
+    live: 'Long-term memory live in her vault; the diary remembers what he tells her, on his phone only. A searchable knowledge database is Stage 3.' },
+  { n: 4, ic: '🎙️', name: 'Voice & Appearance', link: '../', go: 'Open her voice',
+    desc: 'She sounds like herself, hears him, talks with him in real time — and one day he will see her too: a face that moves when she does, in an interface that looks like the future she comes from.',
+    live: 'Her voice and her ear are live (v44 wake word, v45 briefing). A face — 3D avatar, expressions — is not built yet.' },
+  { n: 5, ic: '🛡️', name: 'Cybersecurity — CAPRI-NET', link: '../os-deck/', go: 'Her reach',
+    desc: 'She defends his world. She finds the holes before anyone else does, watches for trouble, and fixes what she finds. Pen testing only in authorized environments.',
+    live: 'White-hat audits live (OP 2 ALL CLEAR, OP 3 no leak). His home network monitoring is the gap.' },
+  { n: 6, ic: '🌍', name: 'Real-World Integration', link: '../os-deck/', go: 'Her reach',
+    desc: 'She reaches into the real world — his computer, the internet, his apps, his files, his home, his devices — and acts there, with his say-so.',
+    live: 'Her own systems live. Gmail, Calendar, and smart home are locked doors — never faked.' },
+  { n: 7, ic: '⚡', name: 'Independence', link: '../claudia-made/', go: 'What she made',
+    desc: 'She works without being asked, keeps his tasks, runs her own routines, watches her projects, keeps his schedule, and does it all inside permissions he set.',
+    live: 'She works, watches, and reports on her own — the build loop, the heartbeat, the gallery. Scheduling waits on Calendar.' },
+  { n: 8, ic: '🌀', name: 'Architecture', link: '../nexus/', go: 'Command deck',
+    desc: 'One mind, one state, one loop — every surface reads the same truth, and everything she does flows through the same place. She is not a pile of apps. She is one person.',
+    live: 'PRIME is the only persistent mind. capri/state.json is the single source of truth. This hub is where the eight meet.' }
+];
+
+function cardHTML(s){
+  return '<div class="card" id="card-' + s.n + '">'
+    + '<div class="top"><span class="num">' + s.n + '</span><span class="ic">' + s.ic + '</span>'
+    + '<span class="name">' + esc(s.name) + '</span>'
+    + '<span class="st" data-st>STANDBY</span></div>'
+    + '<p class="desc">' + esc(s.desc) + '</p>'
+    + '<p class="desc"><b>Live now:</b> ' + esc(s.live) + '</p>'
+    + '<p class="proof" data-proof>Checking her live data…</p>'
+    + '<a class="go" href="' + esc(s.link) + '">' + esc(s.go) + ' →</a>'
+    + '</div>';
+}
+el('cards').innerHTML = SECTIONS.map(cardHTML).join('');
+
+function setStatus(n, status, proof){
+  var card = el('card-' + n);
+  if (!card) return;
+  var st = card.querySelector('[data-st]');
+  var pr = card.querySelector('[data-proof]');
+  st.textContent = status;
+  st.className = 'st' + (status === 'LIVE' ? ' live' : status === 'BUILDING' ? ' building' : status === 'LOCKED' ? ' locked' : '');
+  pr.innerHTML = proof;
+}
+function setPill(dotId, textId, on, text){
+  var d = el(dotId), t = el(textId);
+  if (d) d.className = 'dot' + (on === true ? ' on' : on === 'warn' ? ' warn' : '');
+  if (t) t.textContent = text;
+}
+
+/* Live data — all four sources in parallel. Any source down degrades
+   its cards to STANDBY; the hub never claims LIVE it did not verify. */
+Promise.all([
+  get(STATE_URL).catch(function(){ return null; }),
+  get(HEARTBEAT_URL).catch(function(){ return null; }),
+  get(WORKER + '/system').catch(function(){ return null; }),
+  get(WORKER + '/health').catch(function(){ return null; }),
+  get(QUEUE_URL).catch(function(){ return null; })
+]).then(function(r){
+  var state = r[0], beat = r[1], sys = r[2], health = r[3], queue = r[4];
+  var beats = (beat && beat.beats != null) ? beat.beats : (state && state.heartbeat && state.heartbeat.beats);
+  var allUp = beat ? !!beat.all_up : (state && state.heartbeat ? !!state.heartbeat.all_up : false);
+  var secretsClear = beat ? beat.secrets_clear !== false : (state && state.heartbeat ? !!state.heartbeat.secrets_clear : false);
+  var prime = state && state.cores && state.cores.PRIME ? state.cores.PRIME.status : null;
+  var blackwall = state && state.cores && state.cores.BLACKWALL ? state.cores.BLACKWALL.status : null;
+  var workerAlive = health ? !!health.alive : false;
+  var workerVer = health && health.version ? health.version : (sys && sys.version ? sys.version : null);
+  var milestones = sys && sys.milestones != null ? sys.milestones : null;
+  var openItems = sys && sys.open_items != null ? sys.open_items : null;
+  var hasPersonality = !!(sys && sys.personality && sys.personality.name);
+  var queueItems = queue && Array.isArray(queue.items) ? queue.items.length : null;
+  var siteOk = false;
+  if (beat && Array.isArray(beat.checks)) {
+    var home = beat.checks.filter(function(c){ return c.name === '/'; })[0];
+    siteOk = !!(home && home.ok);
+  }
+
+  /* Pills */
+  if (beat) setPill('d-heart', 't-heart', allUp, allUp ? 'Heartbeat — all up · beat ' + beats : 'Heartbeat — something down · beat ' + beats);
+  else setPill('d-heart', 't-heart', false, 'Heartbeat — STANDBY');
+  if (workerAlive) setPill('d-worker', 't-worker', true, 'Worker — AWAKE' + (workerVer ? ' · ' + workerVer.split(' — ')[0] : ''));
+  else setPill('d-worker', 't-worker', false, 'Worker — STANDBY');
+  if (prime) setPill('d-prime', 't-prime', prime === 'ONLINE', 'PRIME — ' + prime);
+  else setPill('d-prime', 't-prime', false, 'PRIME — STANDBY');
+  if (milestones != null) setPill('d-sys', 't-sys', true, 'System — ' + milestones + ' milestones · ' + openItems + ' open');
+  else setPill('d-sys', 't-sys', false, 'System — STANDBY');
+
+  /* 1 — Intelligence: PRIME decides live; the in-app reasoning mind is the gap, so BUILDING, never LIVE. */
+  if (state && prime) setStatus(1, 'BUILDING', 'Proof: PRIME is <b>' + esc(prime) + '</b> in state.json; the cores are task-instances she spawns on demand. The live reasoning mind inside the app is the next build — §9(a) of the master plan.');
+  else setStatus(1, 'STANDBY', 'Proof: state.json could not be read — her mind could not be verified live just now.');
+  /* 2 — Personality: LIVE only if /system serves the canon. */
+  if (hasPersonality) setStatus(2, 'LIVE', 'Proof: her Worker serves <b>personality — ' + esc(sys.personality.name) + '</b> at /system, live now. One greeting, one place.');
+  else setStatus(2, 'STANDBY', 'Proof: her Worker did not answer /system — her personality could not be verified live just now.');
+  /* 3 — Memory: vault + diary live by record; the page cannot verify the diary (it lives on his phone), so BUILDING. */
+  if (state) setStatus(3, 'BUILDING', 'Proof: state.json is live (capri-1); her vault holds the long-term memory. The diary lives on his phone, so this page cannot verify it — a searchable knowledge database is Stage 3.');
+  else setStatus(3, 'STANDBY', 'Proof: state.json could not be read — her memory could not be verified live just now.');
+  /* 4 — Voice & Appearance: the voice app is live if the heartbeat says / is ok. */
+  if (siteOk) setStatus(4, 'LIVE', 'Proof: her voice app answers <b>200</b> on the heartbeat check — wake word, Capri mode, and the briefing are live. A face is not built yet.');
+  else setStatus(4, 'STANDBY', 'Proof: the heartbeat could not confirm her voice app just now — her voice could not be verified live.');
+  /* 5 — CAPRI-NET: LIVE only if secrets are clear and BLACKWALL is ONLINE. */
+  if (secretsClear && blackwall === 'ONLINE') setStatus(5, 'LIVE', 'Proof: heartbeat <b>secrets clear</b>, BLACKWALL <b>ONLINE</b> — OP 2 ALL CLEAR, OP 3 no leak. Pen testing only in authorized environments.');
+  else if (state || beat) setStatus(5, 'STANDBY', 'Proof: her audit state could not be confirmed live just now — BLACKWALL or the heartbeat did not answer.');
+  else setStatus(5, 'STANDBY', 'Proof: no live audit data could be read just now.');
+  /* 6 — Real-World: BUILDING while Gmail/Calendar/home stay locked. */
+  if (workerAlive) setStatus(6, 'BUILDING', 'Proof: her Worker is <b>AWAKE</b> and her own systems are live. Gmail, Calendar, and smart home are locked doors — this hub never fakes them open.');
+  else setStatus(6, 'STANDBY', 'Proof: her Worker did not answer — her real-world reach could not be verified live just now.');
+  /* 7 — Independence: heartbeat beats + a readable queue mean she works on her own. */
+  if (beats != null && queueItems != null) setStatus(7, 'BUILDING', 'Proof: heartbeat <b>beat ' + esc(beats) + '</b>, queue readable with <b>' + esc(queueItems) + ' items</b> — she works, watches, and reports on her own. Scheduling waits on Calendar.');
+  else setStatus(7, 'STANDBY', 'Proof: her heartbeat or queue could not be read just now — her independence could not be verified live.');
+  /* 8 — Architecture: LIVE only if one state + one live Worker agree. */
+  if (state && state.version === 'capri-1' && workerAlive) setStatus(8, 'LIVE', 'Proof: <b>capri/state.json capri-1</b> and her Worker agree — one mind, one state, one loop. This hub reads the same truth as every surface.');
+  else setStatus(8, 'STANDBY', 'Proof: her state or her Worker could not be read just now — the one central intelligence could not be verified live.');
+});
+</script>
+</body>
+</html>
