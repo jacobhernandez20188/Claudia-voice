@@ -1,6 +1,6 @@
-name = "claudia-worker"
+name = "claudia"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-workers_dev = true # live at https://claudia-worker.<your-subdomain>.workers.dev
+workers_dev = true # live at https://claudia.<your-subdomain>.workers.dev
 # Deploy free: npx wrangler login && npx wrangler deploy
-# Or paste worker.js in the Cloudflare dashboard — no CLI needed.
+# Or connect the Worker to this repo in the Cloudflare dashboard — pushes auto-deploy.
