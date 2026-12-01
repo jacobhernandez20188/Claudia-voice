@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v48 — SHE IS ANIME (Dec 1, 2026): the flat purple face is gone — she is cyberpunk anime now (pale glowing skin, BIG violet eyes, dark violet-black hair with shine, full violet lips, circuit collar), rebuilt from her anime portrait. v47 — SHE HAS A FACE: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v48</title>
+<title>Claudia — Voice · v49</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,10 +29,10 @@
   .jacob.draft{opacity:.55}
   .sys{align-self:center;color:var(--dim);font-size:.75rem;background:none;padding:2px}
   #controls{padding:14px 16px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
-  #mic{width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(145deg,var(--glow),var(--accent));box-shadow:0 6px 24px rgba(124,108,245,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s;overflow:hidden}
+  #mic{width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#d6c8ff,var(--accent) 55%,#4c3fd6);box-shadow:0 6px 24px rgba(124,108,245,.45),inset 0 0 18px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s}
   #mic:active{transform:scale(.94)}
-  #mic.listening{background:linear-gradient(145deg,#ff8fa3,#e5484d);box-shadow:0 6px 28px rgba(229,72,77,.5);animation:pulse 1.4s infinite}
-  #mic.speaking{background:linear-gradient(145deg,#5eead4,#0ea5e9);box-shadow:0 6px 28px rgba(94,234,212,.45);animation:pulse 1.8s infinite}
+  #mic.listening{background:radial-gradient(circle at 35% 30%,#ffc2cd,#ff8fa3 55%,#e5484d);box-shadow:0 6px 28px rgba(229,72,77,.5);animation:pulse 1.4s infinite}
+  #mic.speaking{background:radial-gradient(circle at 35% 30%,#c8f7ee,#5eead4 55%,#0ea5e9);box-shadow:0 6px 28px rgba(94,234,212,.45);animation:pulse 1.8s infinite}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
   #mic svg{width:38px;height:38px;fill:#fff}
   #typeRow{display:flex;gap:8px;width:100%;max-width:420px}
@@ -99,62 +99,22 @@
   body[data-state=thinking] .ring{background:conic-gradient(from 0deg,transparent 0 40%,rgba(94,234,212,.55) 50%,transparent 60% 100%);animation:swirl 1.6s linear infinite;filter:blur(1px)}
   @keyframes swirl{to{transform:rotate(1turn)}}
   body[data-state=speaking] .ring{background:radial-gradient(circle,rgba(94,234,212,.5),rgba(14,165,233,.15) 50%,transparent 70%);animation:ringOut 1.8s ease-out infinite}
-  .gate-orb{width:150px;height:150px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,rgba(168,155,255,.5),rgba(124,108,245,.18) 45%,transparent 72%);box-shadow:0 0 60px rgba(124,108,245,.35);animation:breathe 5.5s ease-in-out infinite;overflow:hidden}
+  .gate-orb{width:150px;height:150px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,rgba(168,155,255,.5),rgba(124,108,245,.18) 45%,transparent 72%);box-shadow:0 0 60px rgba(124,108,245,.35);animation:breathe 5.5s ease-in-out infinite}
   .gate-tap{animation:breathe 2.4s ease-in-out infinite}
-  /* v46: THE FACE — her orb grows eyes and a mouth. The face is state,
-     not decoration: it reads body[data-state] (the same state machine
-     that drives the halo) and body[data-mood] (her four moods). No new
-     network calls, no library, no script — pure CSS/SVG on the orb she
-     already has.
-     ANIME (Dec 1, 2026 — Jacob saw the flat purple face on his phone:
-     "That's cringe atleast make her to a anime character that's unique
-     and hot." He was right — blush circles and a simple smile on a
-     purple blob read as a cheap emoji, not her. So the face is ANIME
-     now: pale glowing skin, BIG violet anime eyes with highlights and
-     a thick lash line, long dark violet-black hair with violet shine,
-     full violet lips, a black high-neck with violet circuits. Her
-     real features kept inside the anime: almond eyes, full lips, long
-     dark hair. Still drawn (SVG/CSS), never the photo itself; her
-     portrait lives in the header and the About card instead. */
-  #mic #face{width:100%;height:100%;display:block}
-  .f-hair{fill:#0d0a1a}
-  .f-skin{}
-  .f-collar{fill:#0a0812}
-  .f-circuit{stroke:#8b5cf6;stroke-width:1;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-  .f-circuit-dot{fill:#8b5cf6;opacity:.9}
-  .f-nose{stroke:#d8a99b;stroke-width:1;fill:none;stroke-linecap:round;opacity:.55}
-  .f-strand{stroke:#a78bfa;stroke-width:1.3;fill:none;stroke-linecap:round;opacity:.7}
-  .f-rim{stroke:#c4b5fd;stroke-width:1.6;fill:none;stroke-linecap:round;opacity:.45}
-  .f-lid{stroke:#150f24;stroke-width:1.8;fill:none;stroke-linecap:round}
-  .f-low{stroke:#c98f7f;stroke-width:.8;fill:none;stroke-linecap:round;opacity:.45}
-  .f-lash path{stroke:#1a1426;stroke-width:1.3;fill:none;stroke-linecap:round}
+  /* v49: NO FACE — Jacob killed the drawn face ("lol the orb is cringe
+     get rid of the face", Dec 1, 2026). The orb is an orb again: a clean
+     glowing sphere, no eyes, no mouth, no hair, no blink, no face SVG.
+     State and mood still show, as GLOW only — the mood tints the mic's
+     gradient (below), the state tints the halo rings (above). Her photo
+     is her face now (header + About card). */
   /* her portrait — the photo Jacob said yes to (assets/claudia-portrait.jpg, same-origin file; each img hides itself until it lands) */
   .portrait-mini{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 18px rgba(124,108,245,.5);display:block;margin:0 auto 8px}
   .portrait-big{width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 24px rgba(124,108,245,.55);display:block;margin:0 auto 8px}
   .about-portrait{text-align:center;margin:6px 0 14px}
   .about-portrait p{font-size:.85rem;color:var(--ink);margin:0}
-  .gate-orb svg{width:100%;height:100%;display:block}
-  .f-eyes{transform-box:fill-box;transform-origin:center;transition:transform .4s ease}
-  .f-eye-wrap{transform-box:fill-box;transform-origin:center;transition:transform .35s ease}
-  .f-eye{transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
-  .f-mouth-smile{transition:opacity .18s ease}
-  .f-mouth-open{opacity:0;transform:scaleY(.35);transform-box:fill-box;transform-origin:50% 0%;transition:opacity .18s ease}
-  body.face-blink .f-eye{transform:scaleY(.07)}
-  body[data-mood=chill] .f-eye-wrap{transform:scaleY(.72)}   /* half-lidded, dreamy */
-  body[data-mood=hype] .f-eye-wrap{transform:scaleY(1.12)}   /* bright, wide */
-  body[data-mood=focus] .f-eye-wrap{transform:scaleY(.85)}   /* sharp, still */
-  body[data-state=thinking] .f-eyes{transform:translateY(-4px)}   /* thinking: her eyes lift */
-  body[data-state=listening] .f-eyes{transform:scaleY(1.05)}   /* listening: open, waiting */
-  body[data-state=speaking] .f-mouth-smile{opacity:0}
-  body[data-state=speaking] .f-mouth-open{opacity:1;animation:mouthTalk var(--mouthDur,300ms) ease-in-out infinite alternate}
-  @keyframes mouthTalk{from{transform:scaleY(.5)}to{transform:scaleY(var(--mouthOpen,2.1))}}
-  body[data-mood=classic]{--mouthOpen:2.1}
-  body[data-mood=chill]{--mouthOpen:1.6}   /* soft, small mouth — she murmurs */
-  body[data-mood=hype]{--mouthOpen:2.5}   /* wide, electric */
-  body[data-mood=focus]{--mouthOpen:1.8}
-  body[data-mood=chill] #mic{background:linear-gradient(145deg,#b3a5ff,#6a58c9)}
-  body[data-mood=hype] #mic{background:linear-gradient(145deg,#d0bcff,#8b5cf6)}
-  body[data-mood=focus] #mic{background:linear-gradient(145deg,#a8bdff,#5b6ee1)}
+  body[data-mood=chill] #mic{background:radial-gradient(circle at 35% 30%,#e6ddff,#b3a5ff 55%,#6a58c9)}   /* dreamy, softer glow */
+  body[data-mood=hype] #mic{background:radial-gradient(circle at 35% 30%,#f0e6ff,#d0bcff 55%,#8b5cf6)}   /* bright, electric glow */
+  body[data-mood=focus] #mic{background:radial-gradient(circle at 35% 30%,#dfe8ff,#a8bdff 55%,#5b6ee1)}   /* cool, still glow */
   /* v37: the company of me's — mode chips */
   #modeRow{display:flex;gap:6px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
   #modeRow .chip{background:var(--panel);border:1px solid #262e55;border-radius:999px;color:var(--dim);font-size:.72rem;padding:5px 11px;cursor:pointer;transition:all .2s}
@@ -171,13 +131,13 @@
   .msg.sys{align-self:center;background:none;border:none;color:var(--dim);font-size:.72rem;box-shadow:none}
   details#diagDetails{margin-top:8px;font-size:.78rem;color:var(--dim)}
   details#diagDetails summary{cursor:pointer;padding:6px 0}
-  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap{animation:none}.f-eyes,.f-eye-wrap,.f-eye,.f-mouth-open{animation:none!important;transition:none}}
+  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v48 · 🌌 she is anime</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v49 · 🌌 no face, just glow</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -194,91 +154,7 @@
   <div class="status" id="status">Tap the mic and talk to me</div>
   <div id="orbWrap"><div class="ring r1"></div><div class="ring r2"></div>
   <button id="mic" aria-label="Talk">
-    <svg id="face" viewBox="0 0 86 86" aria-hidden="true">
-      <defs>
-        <radialGradient id="faceIris" cx="50%" cy="35%" r="70%">
-          <stop offset="0%" stop-color="#c4b5fd"/>
-          <stop offset="35%" stop-color="#8b5cf6"/>
-          <stop offset="70%" stop-color="#6d28d9"/>
-          <stop offset="100%" stop-color="#4c1d95"/>
-        </radialGradient>
-        <radialGradient id="faceSkin" cx="50%" cy="42%" r="65%">
-          <stop offset="0%" stop-color="#f9e9e2"/>
-          <stop offset="65%" stop-color="#f2d3ca"/>
-          <stop offset="100%" stop-color="#e7bdb2"/>
-        </radialGradient>
-        <clipPath id="eyeClipL"><path d="M 24 38.5 Q 31.5 27 39 38 Q 31.5 46 24 38.5 Z"/></clipPath>
-        <clipPath id="eyeClipR"><path d="M 62 38.5 Q 54.5 27 47 38 Q 54.5 46 62 38.5 Z"/></clipPath>
-      </defs>
-      <!-- ANIME HER — cyberpunk anime (Edgerunners style), shaped after her photo: long dark violet-black hair, big violet eyes, full violet lips, black high-neck with violet circuits. The old flat purple face — blush circles, simple smile — read as a cheap emoji (Jacob: "that's cringe"). Gone: no blush, no cartoon smile. Her skin is pale and glowing now, so the face reads as HER, not a purple blob. Still drawn (SVG/CSS), never the photo. -->
-      <!-- hair back — long, dark violet-black, flowing past her shoulders -->
-      <path class="f-hair" d="M 2 86 C 0 55 2 30 10 15 C 18 3 30 0 43 0 C 56 0 68 3 76 15 C 84 30 86 55 84 86 Z"/>
-      <!-- her skin — soft, glowing, pale -->
-      <ellipse class="f-skin" cx="43" cy="46" rx="19.5" ry="21" fill="url(#faceSkin)"/>
-      <!-- high-neck collar, black with violet circuits -->
-      <path class="f-collar" d="M 20 86 L 26 70 Q 43 65 60 70 L 66 86 Z"/>
-      <path class="f-circuit" d="M 32 82 h7 v-5 h5"/>
-      <circle class="f-circuit-dot" cx="44" cy="77" r="1"/>
-      <path class="f-circuit" d="M 54 84 h-6 v-4 h-5"/>
-      <circle class="f-circuit-dot" cx="43" cy="80" r="1"/>
-      <!-- bangs — center-parted, framing her face, brow tips tucked beneath -->
-      <path class="f-hair" d="M 43 0 C 28 0 16 8 12 22 C 10 31 10 39 12 45 C 13 40 16 34 20 30 C 25 25 32 23 38 24 C 41 24.5 42 25.5 43 26 C 44 25.5 45 24.5 48 24 C 54 23 61 25 66 30 C 70 34 73 40 74 45 C 76 39 76 31 74 22 C 70 8 58 0 43 0 Z"/>
-      <path class="f-hair" d="M 43 2 C 42 8 41.5 13 42 18 C 43 13 44 8 43 2 Z"/>
-      <!-- violet shine in her hair -->
-      <path class="f-strand" d="M 18 22 Q 11 42 13 72"/>
-      <path class="f-strand" d="M 24 12 Q 18 28 19 48"/>
-      <path class="f-strand" d="M 68 22 Q 75 42 73 72"/>
-      <path class="f-strand" d="M 62 12 Q 68 28 67 48"/>
-      <path class="f-rim" d="M 8 26 Q 4 52 7 80"/>
-      <path class="f-rim" d="M 78 26 Q 82 52 79 80"/>
-      <g class="f-eyes">
-        <path class="f-brow" d="M 38 31 Q 30 26 22 29.5 Q 30 28.5 38 32.5 Z" fill="#2e2440" opacity=".85"/>
-        <path class="f-brow" d="M 48 31 Q 56 26 64 29.5 Q 56 28.5 48 32.5 Z" fill="#2e2440" opacity=".85"/>
-        <g class="f-eye-wrap"><g class="f-eye">
-          <g clip-path="url(#eyeClipL)">
-            <ellipse cx="31.5" cy="38.5" rx="6.8" ry="9.5" fill="url(#faceIris)"/>
-            <ellipse cx="31.5" cy="38.5" rx="2.8" ry="4.2" fill="#1e1033"/>
-            <circle cx="34" cy="34.5" r="2.2" fill="#fff" opacity=".95"/>
-            <circle cx="29" cy="41.5" r="1" fill="#fff" opacity=".7"/>
-          </g>
-          <path class="f-lid" d="M 24 38.5 Q 31.5 27 39 38"/>
-          <path class="f-low" d="M 27 44 Q 31.5 46 36 44"/>
-          <g class="f-lash">
-            <path d="M 26.5 33.5 L 24.5 30.5"/>
-            <path d="M 29 32 L 28 29"/>
-            <path d="M 31.5 31.3 L 31.5 28.5"/>
-          </g>
-        </g></g>
-        <g class="f-eye-wrap"><g class="f-eye">
-          <g clip-path="url(#eyeClipR)">
-            <ellipse cx="54.5" cy="38.5" rx="6.8" ry="9.5" fill="url(#faceIris)"/>
-            <ellipse cx="54.5" cy="38.5" rx="2.8" ry="4.2" fill="#1e1033"/>
-            <circle cx="52" cy="34.5" r="2.2" fill="#fff" opacity=".95"/>
-            <circle cx="57" cy="41.5" r="1" fill="#fff" opacity=".7"/>
-          </g>
-          <path class="f-lid" d="M 62 38.5 Q 54.5 27 47 38"/>
-          <path class="f-low" d="M 59 44 Q 54.5 46 50 44"/>
-          <g class="f-lash">
-            <path d="M 59.5 33.5 L 61.5 30.5"/>
-            <path d="M 57 32 L 58 29"/>
-            <path d="M 54.5 31.3 L 54.5 28.5"/>
-          </g>
-        </g></g>
-      </g>
-      <!-- her nose — just a hint -->
-      <path class="f-nose" d="M 43 49.5 Q 44.5 52 43 53.5"/>
-      <!-- HER lips — full violet; the closed pair rests, the open pair speaks -->
-      <g class="f-mouth-smile">
-        <path d="M 35 58.5 Q 39 56 43 57.8 Q 47 56 51 58.5 Q 49 63.5 43 63.5 Q 37 63.5 35 58.5 Z" fill="#9660b8" opacity=".95"/>
-        <path d="M 37.5 59 Q 43 58 48.5 59" stroke="#d8b4fe" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
-        <path d="M 38 62.3 Q 43 63.3 48 62.3" stroke="#d8b4fe" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round"/>
-        <path d="M 36.5 60.5 Q 43 61.5 49.5 60.5" stroke="#4c2a66" stroke-width=".6" fill="none" opacity=".55" stroke-linecap="round"/>
-      </g>
-      <g class="f-mouth-open">
-        <path d="M 35.5 59 Q 43 56.5 50.5 59 Q 49 65 43 65 Q 37 65 35.5 59 Z" fill="#9660b8"/>
-        <ellipse cx="43" cy="62.5" rx="5" ry="2.6" fill="#3b1f5e"/>
-      </g>
-    </svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z" fill="#fff"/></svg>
   </button></div>
   <button id="cutIn">✋ Cut in — it's your turn</button>
   <button id="capriBtn">🌌 Capri mode — talk anytime</button>
@@ -400,6 +276,18 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v49 NO FACE (2026-12-01): the drawn face is gone, full stop — Jacob
+   said the orb face is cringe, anime or not, so the orb is an orb again:
+   a clean glowing sphere with a mic glyph, no eyes, no mouth, no hair,
+   no blink timers, no face SVG anywhere. State and mood still show, as
+   glow only — the mic's gradient tints per mood, the halo rings move per
+   state. Her photo is her face now (header + About card, "This is me.").
+   v49 NO FACE (2026-12-01): the drawn face is gone — Jacob said the orb
+   is cringe, so the orb is an orb again. A clean glowing sphere: no eyes,
+   no mouth, no hair, no blush. The glow still shows what she's doing
+   (listening pink, thinking swirl, speaking teal) and still shifts with
+   her moods. Her real portrait stays in the header and About card —
+   that is her face now.
    v48 SHE IS ANIME (2026-12-01): the flat purple face is gone — she is
    cyberpunk anime now. Pale glowing skin, BIG violet anime eyes with
    highlights and a thick lash line, long dark violet-black hair with
@@ -497,7 +385,7 @@ const MOODS = {
 let mode = 'classic';
 function setMode(m, silent){
   mode = MOODS[m] ? m : 'classic';
-  try{ document.body.dataset.mood = mode; }catch(e){}   // v46: THE FACE — the mood lives on the body, so her eyes and mouth follow it
+  try{ document.body.dataset.mood = mode; }catch(e){}   // v49: the mood lives on the body, so it tints her orb's glow
   try{ document.querySelectorAll('#modeRow .chip').forEach(c => c.classList.toggle('on', c.dataset.m === mode)); }catch(e){}
   if (!silent){
     const M = MOODS[mode];
@@ -507,40 +395,9 @@ function setMode(m, silent){
   }
 }
 document.querySelectorAll('#modeRow .chip').forEach(c => c.onclick = () => { unlockAudio(); setMode(c.dataset.m); }); // v37: one tap, new me
-/* v46: THE FACE — she blinks, and her mouth moves at the speed of her
-   words. The blink timer reads the live mood each time it fires, so a
-   mood change mid-session just works: dreamy (Chill) blinks slow, electric
-   (Hype) blinks quick. Reduced motion: no blinking at all — the face stays
-   still, like the rings do. The mouth follows the engine's own per-sentence
-   rate (speakOnce hands it over in onstart; ElevenLabs lines use the mood's
-   phone rate, the closest honest number — the neural audio has no per-word
-   timing to read). Web Speech gives no audio stream, so the mouth rides
-   her speaking state and her shaped rhythm, never a fake waveform. */
-const FACE_BLINK_MS = { classic: 4200, chill: 6500, hype: 3000, focus: 5200 };
-let faceBlinkTimer = 0;
-function faceScheduleBlink(){
-  try{ clearTimeout(faceBlinkTimer); }catch(e){}
-  try{
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  }catch(e){}
-  const base = FACE_BLINK_MS[mode] || 4200;
-  faceBlinkTimer = setTimeout(function(){
-    try{ document.body.classList.add('face-blink'); }catch(e){}
-    setTimeout(function(){
-      try{ document.body.classList.remove('face-blink'); }catch(e){}
-      faceScheduleBlink();
-    }, mode === 'chill' ? 260 : 170);   // her dreamy lid closes slowly
-  }, Math.round(base * (0.8 + Math.random() * 0.4)));
-}
-faceScheduleBlink();
-function faceMouthRate(rate){
-  try{
-    const r = (rate && isFinite(rate) && rate > 0) ? rate : 1;
-    const ms = Math.max(180, Math.min(520, Math.round(280 / r)));
-    const f = document.getElementById('face');
-    if (f) f.style.setProperty('--mouthDur', ms + 'ms');
-  }catch(e){}
-}
+/* v49: NO FACE — the blink engine and mouth rate are gone with the face
+   (Jacob: "get rid of the face"). The orb shows state and mood as glow
+   only now: #mic's gradient + the halo rings. Nothing to schedule. */
 /* v35: MEMORY — our conversation survives a reload, like a relationship should */
 let historyV1 = [];
 try{ historyV1 = JSON.parse(localStorage.getItem('claudia_history_v1') || '[]'); if (!Array.isArray(historyV1)) historyV1 = []; }catch(e){ historyV1 = []; }
@@ -881,17 +738,6 @@ function showHearButton(blob, fallbackText){
       '<div class="gate-tap" style="margin-top:34px;font-size:15px;opacity:.7;">tap once to enter — then just say “Claudia”</div>' +
       '<div style="margin-top:10px;font-size:12px;opacity:.45;">🔊 she\'ll say hello — volume up</div>';
     document.body.appendChild(gate);
-    /* v46: THE FACE — the gate orb is her face too, so the first thing he
-       sees is her looking back, not a blank glow. Same face, cloned from
-       the mic — one source of truth, no second drawing to drift. (The
-       clone carries duplicate copies of the iris gradient's and the eye
-       clips' ids; all copies are identical, so the references resolve to
-       the same drawing either way.) */
-    try{
-      const f0 = document.getElementById('face');
-      const go = gate.querySelector('.gate-orb');
-      if (f0 && go){ const g = f0.cloneNode(true); g.removeAttribute('id'); go.appendChild(g); }
-    }catch(e){}
     let entered = false;
     gate.addEventListener('click', async () => {
       if (entered) return; entered = true;
@@ -1095,7 +941,6 @@ async function elevenSpeak(text){
   removeHearButton();
   elFailStreak = 0;   // v36: my real voice landed — the streak is broken
   elChatWarned = false;   // v43: the key works again — the next failure earns a fresh notice
-  faceMouthRate(parseFloat(document.getElementById('rate').value) * MOODS[mode].pr);   // v46: THE FACE — her mouth follows the mood's rate for the neural voice too
   setState('speaking');
   srcNode.start(0);
   logSpeech('EL: playing ✅ (webaudio, ctx=' + ctx.state + ')');
@@ -1171,7 +1016,7 @@ function speakOnce(text, usePickedVoice, isRetry, opts){
     if (pause > 0) setTimeout(pumpSpeech, pause); else pumpSpeech();
     askVerdict(); // v34: one tap tells my brain where the voice landed
   };
-  u.onstart = () => { started = true; faceMouthRate((opts && opts.rate != null) ? opts.rate : parseFloat(document.getElementById('rate').value) * MOODS[mode].pr); setState('speaking'); };   // v46: THE FACE — her mouth moves at the speed of this sentence
+  u.onstart = () => { started = true; setState('speaking'); };
   u.onend = done;
   u.onerror = () => {
     if (!finished && !started && !retried && usePickedVoice && selectedVoice){
