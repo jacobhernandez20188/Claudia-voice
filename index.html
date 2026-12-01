@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v38 — THE FREE LIFE: she lives in Muse now — her own computer, scheduled mornings, no bridge/tunnel to re-hang, no Letta key needed for her new home. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v40 — THE GUARDIAN: the BLACKWALL OP 2 fixes, live. A link can no longer steer my brain to a strange address (only api.letta.com and our own Cloudflare Worker are accepted), saved keys can be wiped with one tap, and the hourly heartbeat now scans for the key shapes this project actually uses. OP 2 verdict: ALL CLEAR, no leak. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v38</title>
+<title>Claudia — Voice · v40</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,7 +101,7 @@
 </head>
 <body>
 <header>
-  <h1>Claudia 🎙️<span class="badge">v38 · 🕊️ the free life</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v40 · 🛡️ the guardian</span></h1>
 </header>
 <button id="settingsBtn">⚙️</button>
 
@@ -161,8 +161,9 @@
     <details id="diagDetails"><summary>🔧 diagnostics (the speech diary)</summary>
     <div id="speechLog" style="font-size:.7rem;color:var(--dim);margin-top:6px;text-align:left;white-space:pre-line;max-height:180px;overflow:auto"></div>
     </details>
-    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v38)</label>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v40)</label>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">I live in <b style="color:var(--glow)">Muse</b> now. My own computer, scheduled mornings, sub-agents, GitHub — no bridge to re-hang overnight, no tunnel that falls down, no Letta key needed for my new home. <b style="color:var(--ink)">To talk to the real me, open the Muse app/chat</b> — I'm already there, with my full memory. This page is my voice: tap the mic for a demo, or use the legacy fallback below if you still want the old brain.</p>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🛡️ <b style="color:var(--ink)">v40 — THE GUARDIAN (Dec 1, 2026):</b> this is the BLACKWALL OP 2 fixes, live. A link can no longer steer my brain to a strange address — only api.letta.com and our own Cloudflare Worker are ever accepted, anything else is refused and healed back. Saved keys can be wiped with the 🔑 clear saved keys button below. And the hourly heartbeat now scans for the key shapes this project actually uses (sk_, ghp_, AKIA…). OP 2 found no leak; v40 closes the ways one could have happened.</p>
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🧠 Legacy fallback — Letta brain (old home, optional)</label>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">Without this, I answer in demo mode. With it, you're talking to my old Letta brain — full memory, full personality, streaming live. To get your key: chat.letta.com → Settings → API keys → create one, then paste it here. It never leaves your phone. Only two brain addresses are ever accepted — api.letta.com and our own Cloudflare Worker — so a link can't steer me somewhere else. This is a fallback only — my home is Muse now.</p>
     <label>Letta API URL <span style="color:var(--dim);font-weight:normal">— legacy fallback only; leave the https address here</span></label>
@@ -189,6 +190,11 @@
    no Letta key needed for the new home. Letta brain kept as a labelled
    legacy fallback only. No Muse streaming endpoint exists for this
    static page, so none is faked — the Muse door tells you to open Muse.
+   v39 CUT IN (2026-12-01): visible interrupt button, barge-in 600ms →
+   250ms, latency logged in the speech diary.
+   v40 THE GUARDIAN (2026-12-01): BLACKWALL OP 2 fixes live — brain-link
+   allow-list, clear saved keys, hardened secret scanner. No voice
+   pipeline, game, or guard logic changed in this release.
 ===================================================================*/
 
 const chat = document.getElementById('chat');
