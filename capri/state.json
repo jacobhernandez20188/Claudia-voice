@@ -55,12 +55,14 @@
     "gap": "see architecture \u00a76"
   },
   "worker": {
-    "url": "https://claudia-worker.jacobhernandez20188.workers.dev",
+    "url": "https://claudia.jacobhernandez20188.workers.dev",
     "status": "LIVE",
-    "deployed_utc": "2026-12-01T20:20:06Z",
-    "version": "23747c98",
+    "name": "claudia",
+    "version": "54995e6d",
+    "deployed_utc": "2026-12-01T20:38:06Z",
     "account": "jacobhernandez20188@gmail.com",
-    "note": "Exact repo file (134 lines, 7 cores) redeployed 3:20 PM EST. Repo = live."
+    "previous_url": "https://claudia-worker.jacobhernandez20188.workers.dev",
+    "previous_status": "LIVE (old name, kept until references move)"
   },
   "system": {
     "version": 1,
