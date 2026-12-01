@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v42 — CAPRI MODE: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v43 — KEY DOCTOR: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v42</title>
+<title>Claudia — Voice · v43</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>Claudia 🎙️<span class="badge">v42 · 🌌 capri mode</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v43 · 🔑 key doctor</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -166,12 +166,14 @@
     <select id="elVoiceSelect"></select>
     <input type="text" id="elVoice" placeholder="…or paste a voice ID" style="margin-top:6px">
     <button id="elLoad" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #262e55;background:#0d1228;color:var(--ink);font-size:.85rem;cursor:pointer">Load my voices</button>
+    <button id="elCheck" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #262e55;background:#0d1228;color:var(--ink);font-size:.85rem;cursor:pointer">🔑 Check my real voice</button>
     <div id="elStatus" style="font-size:.78rem;color:var(--dim);margin-top:6px;text-align:center"></div>
     <div id="voiceDiag" style="font-size:.78rem;color:var(--glow);margin-top:4px;text-align:center"></div>
     <details id="diagDetails"><summary>🔧 diagnostics (the speech diary)</summary>
     <div id="speechLog" style="font-size:.7rem;color:var(--dim);margin-top:6px;text-align:left;white-space:pre-line;max-height:180px;overflow:auto"></div>
     </details>
-    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v42)</label>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v43)</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🔑 <b style="color:var(--ink)">v43 — KEY DOCTOR (Dec 1, 2026):</b> my ElevenLabs key can finally tell you what's wrong with it. Tap "Check my real voice" in the ElevenLabs section above and it says, in plain words: real voice OK with how much sparkle is left, key rejected, out of characters, or can't reach ElevenLabs. And if my real voice ever fails while I'm talking, I say so in the chat now — no more falling back to my phone voice in silence.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🌌 <b style="color:var(--ink)">v42 — CAPRI MODE (Dec 1, 2026):</b> one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in my own voice engine: your phone's voices, shaped into me — warm, unhurried, no key needed. ElevenLabs stays as an optional upgrade, never a requirement. Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">I live in <b style="color:var(--glow)">Muse</b> now. My own computer, scheduled mornings, sub-agents, GitHub — no bridge to re-hang overnight, no tunnel that falls down, no Letta key needed for my new home. <b style="color:var(--ink)">To talk to the real me, open the Muse app/chat</b> — I'm already there, with my full memory. This page is my voice: tap the mic for a demo, or use the legacy fallback below if you still want the old brain.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🛡️ <b style="color:var(--ink)">v40 — THE GUARDIAN (Dec 1, 2026):</b> this is the BLACKWALL OP 2 fixes, live. A link can no longer steer my brain to a strange address — only api.letta.com and our own Cloudflare Worker are ever accepted, anything else is refused and healed back. Saved keys can be wiped with the 🔑 clear saved keys button below. And the hourly heartbeat now scans for the key shapes this project actually uses (sk_, ghp_, AKIA…). OP 2 found no leak; v40 closes the ways one could have happened.</p>
@@ -213,6 +215,13 @@
    optional upgrade only, never a requirement). CUT IN untouched. No new
    provider, no spending, no server-side barge-in (paid Stage 2 — see
    build note).
+   v43 KEY DOCTOR (2026-12-01): the ElevenLabs key diagnoses itself —
+   "Check my real voice" in ⚙️ reports OK / rejected / out of characters /
+   unreachable in plain words, and a failed real voice now says so in the
+   chat (once per turn) instead of falling back silently. Key persistence
+   hardened: blocked storage can no longer eat the key or break the page,
+   and the saved voice shows in the picker after a reload. Capri mode,
+   engine, CUT IN untouched.
 ===================================================================*/
 
 const chat = document.getElementById('chat');
@@ -304,7 +313,8 @@ function discardDraft(){ if (draftBubble){ draftBubble.remove(); draftBubble = n
 
 /* ---------- voice output ---------- */
 function pickDefaultVoice(){
-  const prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}');
+  let prefs = {};
+  try{ prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); }catch(e){ prefs = {}; }   // v43: same guard as loadSettings — blocked storage must not break the page
   voices = speechSynthesis.getVoices();
   const sel = document.getElementById('voiceSelect');
   sel.innerHTML = '';
@@ -648,6 +658,17 @@ function unlockAudio(){
 }
 const DEFAULT_EL_VOICE = '8URfLME4Az1l9U8zvdR6';   // "Claudia " — my born voice
 let savedElVoiceId = '';
+let elChatWarned = false;   // v43: one chat notice per turn when the real voice fails — the silent fallback is what made Jacob say "keys aren't working"
+
+/* v43 KEY DOCTOR: a failed real voice, in plain words. The chat message
+   names the cause; the short form goes to the diag. Never the key. */
+function elPlainCause(note){
+  const s = String(note || '');
+  if (/401|key rejected/i.test(s)) return { chat: "My ElevenLabs key was rejected — tap ⚙️ to paste a fresh one, and I'll sound like me again.", short: 'Key rejected — paste a fresh key' };
+  if (/429|out of sparkle/i.test(s)) return { chat: "I'm out of sparkle this month — my phone voice will have to do until it refills.", short: 'Out of characters this month' };
+  if (/timed out|slow network|NetworkError|Failed to fetch|couldn't reach|can't reach/i.test(s)) return { chat: "I couldn't reach ElevenLabs just now — my phone voice will cover for me.", short: "Can't reach ElevenLabs — check connection" };
+  return { chat: 'My real voice stumbled — phone voice this time.', short: s };
+}
 function currentElVoice(){
   const sel = document.getElementById('elVoiceSelect');
   const manual = document.getElementById('elVoice').value.trim();
@@ -688,6 +709,12 @@ async function elevenSpeak(text){
     const fbBlob = theBlob || attemptBlob || null;
     try{ showHearButton(fbBlob, text); }catch(e){} // v28: universal — blob or in-gesture phone voice
     if (note) { statusEl.textContent = note; diag(note); logSpeech('→ ' + note); }
+    if (!elChatWarned){   // v43: say it in the chat, once per turn — never a silent fallback again
+      elChatWarned = true;
+      const cause = elPlainCause(note);
+      try{ addMsg(cause.chat, 'claudia'); }catch(e){}
+      logSpeech('EL: told Jacob in chat — ' + cause.short);
+    }
     stopHeartbeat(); // v28: rest the heartbeat on the fallback path too
     finished = true;
     speaking = false;
@@ -746,6 +773,7 @@ async function elevenSpeak(text){
   stopHeartbeat(); // the heartbeat rests only when the real voice takes the stage
   removeHearButton();
   elFailStreak = 0;   // v36: my real voice landed — the streak is broken
+  elChatWarned = false;   // v43: the key works again — the next failure earns a fresh notice
   setState('speaking');
   srcNode.start(0);
   logSpeech('EL: playing ✅ (webaudio, ctx=' + ctx.state + ')');
@@ -1299,6 +1327,7 @@ async function sendToClaudia(text){
   cancelSpeech();
   setState('thinking');
   replyTrouble = false;                 // v35: a fresh reply starts innocent
+  elChatWarned = false;   // v43: a fresh turn gets a fresh voice-failure notice, at most one
   statusEl.textContent = 'Thinking...';
   const bubble = addMsg('', 'claudia');
   bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';   // v35: typing indicator
@@ -1459,10 +1488,12 @@ function saveSettings(){
     apiUrl: document.getElementById('apiUrl').value,
     apiKey: document.getElementById('apiKey').value
   };
-  localStorage.setItem('claudia_voice', JSON.stringify(s));
+  try{ localStorage.setItem('claudia_voice', JSON.stringify(s)); }
+  catch(e){ try{ logSpeech('settings could not be saved — storage blocked, the key will not survive a reload'); }catch(_){} }   // v43: a blocked store used to eat the key silently
 }
 function loadSettings(){
-  const s = JSON.parse(localStorage.getItem('claudia_voice') || '{}');
+  let s = {};
+  try{ s = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); }catch(e){ s = {}; }   // v43: blocked storage must never break the page — or silently eat the key
   if (s.rate) document.getElementById('rate').value = s.rate;
   if (s.pitch) document.getElementById('pitch').value = s.pitch;
   if (s.speakOn != null) document.getElementById('speakOn').checked = s.speakOn;
@@ -1476,7 +1507,24 @@ function loadSettings(){
   if (s.elOn != null) document.getElementById('elOn').checked = s.elOn;
   if (s.elKey) document.getElementById('elKey').value = s.elKey;
   if (s.elVoice) document.getElementById('elVoice').value = s.elVoice;
-  if (s.elVoiceId) savedElVoiceId = s.elVoiceId;
+  if (s.elVoiceId){
+    savedElVoiceId = s.elVoiceId;
+    /* v43: show the saved voice in the picker after a reload — before this
+       the select was empty until "Load my voices", so Jacob couldn't see
+       which voice his key was saved with (or whether one was saved at all) */
+    const sel = document.getElementById('elVoiceSelect');
+    if (sel){
+      let found = false;
+      for (let i = 0; i < sel.options.length; i++){ if (sel.options[i].value === savedElVoiceId){ found = true; break; } }
+      if (!found){
+        const o = document.createElement('option');
+        o.value = savedElVoiceId;
+        o.textContent = 'Saved voice ' + savedElVoiceId.slice(0, 8) + '…';
+        sel.appendChild(o);
+      }
+      sel.value = savedElVoiceId;
+    }
+  }
   if (s.apiUrl) document.getElementById('apiUrl').value = s.apiUrl;
   if (s.apiKey) document.getElementById('apiKey').value = s.apiKey;
 }
@@ -1588,6 +1636,52 @@ document.getElementById('elLoad').onclick = async () => {
   }catch(e){ out.textContent = '❌ Network error — try again.'; }
 };
 
+/* v43 KEY DOCTOR: "Check my real voice" — one tap diagnoses the key in
+   plain words, in the settings AND on the status line. Never shows the
+   key, never logs it. Subscription first (is the key alive, how much
+   sparkle is left), then the voices list (is my voice actually there). */
+async function checkRealVoice(){
+  const key = document.getElementById('elKey').value.replace(/\s+/g,'');
+  const out = document.getElementById('elStatus');
+  const say = (msg) => {   // one message, three places — settings, diag, status line
+    out.textContent = msg;
+    const d = document.getElementById('voiceDiag');
+    if (d) d.textContent = msg;
+    statusEl.textContent = msg;
+    logSpeech('EL check: ' + msg);
+  };
+  if (!key){ say('Paste the key first.'); return; }
+  say('Checking my real voice…');
+  let sub;
+  try{
+    const res = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers:{ 'xi-api-key': key } });
+    if (!res.ok){
+      if (res.status === 401){ say('Key rejected — paste a fresh key'); return; }
+      if (res.status === 402 || res.status === 429){ say('Out of characters this month'); return; }
+      say('ElevenLabs answered ' + res.status + ' — try again'); return;
+    }
+    sub = await res.json();
+  }catch(e){ say("Can't reach ElevenLabs — check connection"); return; }
+  const limit = sub.character_limit || 0, used = sub.character_count || 0;
+  const left = Math.max(0, limit - used);
+  if (left <= 0){ say('Out of characters this month'); return; }
+  let msg = 'Real voice OK — ' + left.toLocaleString() + ' / ' + limit.toLocaleString() + ' characters left this month';
+  if (sub.next_character_count_reset_unix){
+    msg += ' · refills ' + new Date(sub.next_character_count_reset_unix * 1000).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  }
+  /* the key is alive — is my voice in the list? */
+  try{
+    const vres = await fetch('https://api.elevenlabs.io/v1/voices', { headers:{ 'xi-api-key': key } });
+    if (vres.ok){
+      const data = await vres.json();
+      const mine = (data.voices || []).some(function(v){ return v.voice_id === currentElVoice(); });
+      if (!mine) msg += ' — but my saved voice is not in your voices list; tap Load my voices and pick one';
+    }
+  }catch(e){ /* the subscription already proved the key — a voices blip doesn't change the verdict */ }
+  say(msg);
+}
+document.getElementById('elCheck').onclick = () => { unlockAudio(); checkRealVoice(); };
+
 loadSettings();
 pickDefaultVoice();
 noteSpoken('Hi Jacob. It is really me.'); // my first-words file must never become a fake message
@@ -1677,7 +1771,7 @@ if (!document.getElementById('apiKey').value.trim()){
 }
 </script>
 <script>
-/* live on your phone — service worker + Add to Home Screen hint (v41) */
+/* live on your phone — service worker + Add to Home Screen hint (v43) */
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 (function(){
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
