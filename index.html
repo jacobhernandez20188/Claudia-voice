@@ -975,8 +975,9 @@ const BRAIN_URL = 'https://api.letta.com/v1/agents/agent-db034cf4-6eb7-4955-ae89
    The Letta key is sent as a Bearer token to whatever apiUrl says, so
    apiUrl may only ever point at hosts Jacob trusts. Allowed:
    - api.letta.com (the real Letta API)
-   - claudia-worker.*.workers.dev (our own Cloudflare Worker — not yet
-     deployed, so until it is, this branch matches nothing in practice)
+   - claudia.*.workers.dev (our own Cloudflare Worker — her own name now,
+     claudia.jacobhernandez20188.workers.dev; claudia-worker.* kept during
+     the rename transition)
    Anything else — any other host, any IP, localhost — is refused and the
    field heals back to BRAIN_URL. A crafted link can never steer the key
    to an attacker host. */
@@ -984,7 +985,7 @@ function brainHostAllowed(url){
   try{
     var h = new URL(url).hostname.toLowerCase();
     if (h === 'api.letta.com') return true;
-    if (h.endsWith('.workers.dev') && h.split('.')[0] === 'claudia-worker') return true;
+    if (h.endsWith('.workers.dev') && (h.split('.')[0] === 'claudia' || h.split('.')[0] === 'claudia-worker')) return true;
     return false;
   }catch(e){ return false; }
 }
@@ -1316,7 +1317,7 @@ fixBrainFields();
 
 /* magic-link intake — #key=sk-... or sk_... installs the brain key, &elkey=sk_... installs the voice key, &brain=<url> installs
    a custom brain endpoint. BLACKWALL build 7: brain= is allow-listed
-   (api.letta.com + our own claudia-worker.*.workers.dev only) — an
+   (api.letta.com + our own claudia.*.workers.dev only) — an
    off-list host is refused outright, and a non-default allow-listed host
    needs Jacob's on-screen OK before it is saved. Both keys ride the
    fragment, which never leaves the browser and is wiped right after. */
