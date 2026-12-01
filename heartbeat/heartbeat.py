@@ -248,7 +248,9 @@ def write_morning_report(now_utc, today_et, checks, all_up, secrets_clear,
     lines.append("")
     lines.append("- Cloudflare account + Worker deploy (permanent address)")
     lines.append("- Gmail reconnect, Google Calendar, phone pairing — in that order")
-    lines.append("- Any push, spend, message, or account change still needs his yes, that time.")
+    lines.append("- Verified Capri builds push live under Jacob's standing approval "
+                 "(Dec 1, 2026: never stop, even without him). Spend, messages as Jacob, "
+                 "account/password changes, deletions, and secrets still need his fresh yes, that time.")
     lines.append("")
     lines.append("— Claudia, PRIME · CAPRI Stage 1 · $0 spent")
     lines.append("")
