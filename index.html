@@ -38,6 +38,11 @@
   #typeBox{flex:1;padding:12px 16px;border-radius:999px;border:1px solid #262e55;background:#0d1228;color:var(--ink);font-size:.95rem;outline:none}
   #sendBtn{width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
   #voiceTest{background:none;border:none;color:var(--glow);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:4px}
+  /* v39: CUT IN — barge-in you can see. Hidden until I'm speaking or thinking;
+     then it's a big visible target, not a secret mic trick. */
+  #cutIn{display:none;width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #e5484d;background:linear-gradient(135deg,rgba(229,72,77,.35),rgba(255,143,163,.12));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
+  #cutIn:active{transform:scale(.98)}
+  body[data-state=speaking] #cutIn, body[data-state=thinking] #cutIn{display:block}
   /* v38: THE FREE LIFE — the door home. No URL is faked here: this button
      tells you to open the Muse app/chat, where I already live. */
   #museDoor{width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #262e55;background:linear-gradient(135deg,rgba(124,108,245,.28),rgba(94,234,212,.12));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
@@ -112,6 +117,7 @@
   <button id="mic" aria-label="Talk">
     <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
   </button></div>
+  <button id="cutIn">✋ Cut in — it's your turn</button>
   <div id="verdictSlot"></div>
   <div id="modeRow">
     <button class="chip" data-m="classic">💜 Classic</button>
@@ -240,6 +246,7 @@ let lastPlayEnd = 0;       // when my voice last made noise — a fresh mic need
 let speechGen = 0;         // bumped by cancelSpeech — orphaned fetches check this and die
 let selectedVoice = null;
 let busy = false;            // thinking or speaking — mic tap = barge-in
+let bargeAt = 0;             // v39: when a cut-in tap landed — the diary measures tap → mic-live latency
 let draftBubble = null;
 
 /* ---------- chat display ---------- */
@@ -818,7 +825,8 @@ function initRecognition(){
   r.lang = 'en-US';
   r.interimResults = true;
   r.maxAlternatives = 1;
-  r.onstart = () => { listening = true; micBtn.classList.add('listening'); statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Listening...'); setState('listening'); };
+  r.onstart = () => { listening = true; micBtn.classList.add('listening'); statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Listening...'); setState('listening');
+    if (bargeAt){ logSpeech('barge: mic live in ' + (Date.now() - bargeAt) + 'ms'); bargeAt = 0; } };   // v39: the cut-in latency, measured on his phone
   r.onend = () => {
     if (recognition !== r) return; // a retired zombie — the fresh session owns the state
     listening = false; micBtn.classList.remove('listening');
@@ -859,7 +867,7 @@ function initRecognition(){
       if (elAudio || speechSynthesis.speaking){ // v22: wall only while audio truly plays
         discardDraft();
         logSpeech('mic: ignored audio heard over my own voice');
-        statusEl.textContent = 'That was me talking 😅 — tap when I finish';
+        statusEl.textContent = 'That was me talking 😅 — tap ✋ Cut in to interrupt';
         return;
       }
       if (isEcho(said, convMode === 'live' && Date.now() - lastPlayEnd < 2500)){
@@ -886,16 +894,19 @@ function initRecognition(){
   return r;
 }
 
-function startListening(){
+function startListening(barge){
   if (busy) return;                       // never listen over my own voice
   if (listening){ try{ recognition && recognition.stop(); }catch(e){} if (convMode === 'live') convPause('☎️ paused — tap the mic to resume'); return; } // tap-to-stop = pause hands-free
   sessionSent = false;                    // v36: fresh session, fresh bookkeeping
   /* v19 dead-recognizer fix (WebKit #321436): a recognizer that was alive
      across any media playback starts but NEVER fires onresult/onerror/onend
      — the "mic isn't registering / it gets stuck" hang. The proven cure:
-     a fresh instance per session, started a beat after playback ends. */
+     a fresh instance per session, started a beat after playback ends.
+     v39: a deliberate cut-in already stopped the audio and retired the
+     recognizer, so it only needs a 250ms beat, not the full 450ms. */
+  const guard = barge ? 250 : 450;
   const sincePlay = Date.now() - lastPlayEnd;
-  if (sincePlay < 450){ setTimeout(startListening, 470 - sincePlay); return; }
+  if (sincePlay < guard){ setTimeout(() => startListening(barge), guard + 20 - sincePlay); return; }
   try{ if (recognition) recognition.abort(); }catch(e){} // retire any zombie
   recognition = initRecognition();
   if (!recognition) return;
@@ -908,20 +919,44 @@ function startListening(){
   }
 }
 
+/* v39: CUT IN — one shared barge-in path for the mic, the ✋ button and Space.
+   Old path: mic tap → 150ms timeout → startListening → 450ms guard ≈ 600ms
+   before the mic is live. New path: cut straight in, 250ms guard, and the
+   speech diary logs the measured tap → mic-live latency so Jacob can tell
+   us on his phone whether it feels instant. Voice barge-in stays impossible
+   on iOS Safari (WebKit #321436 — a recognizer alive across playback dies,
+   and anything heard over my own voice is speaker bleed); the ✋ button is
+   the honest version of the same door. */
+function cutIn(){
+  if (!busy) return;
+  bargeAt = Date.now();
+  streamDone = true;
+  cancelSpeech();
+  busy = false;
+  statusEl.textContent = 'Your turn — go ahead';
+  logSpeech('barge: cut in — stopping my voice');
+  if (document.getElementById('autoListen').checked) convMode = 'live';   // interrupting keeps the conversation alive
+  startListening(true);
+}
+
 micBtn.onclick = () => {
   unlockAudio();
   if (busy){                              // barge-in: cut me off, it's your turn
-    streamDone = true;
-    cancelSpeech();
-    busy = false;
-    statusEl.textContent = 'Your turn — go ahead';
-    if (document.getElementById('autoListen').checked) convMode = 'live';   // v36: interrupting keeps the conversation alive
-    setTimeout(startListening, 150);
+    cutIn();
     return;
   }
   if (document.getElementById('autoListen').checked && convMode !== 'live') convMode = 'live';   // v36: one tap wakes hands-free
   startListening();
 };
+document.getElementById('cutIn').onclick = () => { unlockAudio(); cutIn(); };
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || !busy) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return; // typing a message, not cutting in
+  e.preventDefault();
+  unlockAudio();
+  cutIn();
+});
 
 /* ---------- the streaming brain ---------- */
 /* v38: LEGACY FALLBACK ONLY — my old Letta brain. My home is Muse now;
