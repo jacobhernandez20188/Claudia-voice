@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-01T22:25:00.380521Z",
+  "updated_utc": "2026-12-01T22:34:57.188086Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 14,
-    "secrets_clear": false
+    "beats": 15,
+    "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v2 beat 14 \u2014 all up"
+      "last_action": "Heartbeat v2 beat 15 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -34,7 +34,7 @@
     },
     "BLACKWALL": {
       "status": "ONLINE",
-      "last_action": "secret audit \u2014 SECRETS FOUND \u2014 incident filed"
+      "last_action": "secret audit \u2014 ALL CLEAR"
     }
   },
   "queue": [
