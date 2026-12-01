@@ -11,6 +11,15 @@ a tunnel, or Muse open.
    file is present, checks no secrets leaked, and writes
    `heartbeat/heartbeat.json`. That file is public proof she's alive.
 
+   **v2 (CAPRI Stage 1, Dec 1 2026):** the checks are content checks, not
+   just HTTP 200 — each page must contain its marker, response time is
+   recorded, one retry on failure, and the secret scan covers `.yml` files
+   too. The run also scores the build queue (`../capri/queue.json`),
+   writes the single source of truth (`../capri/state.json`), files
+   incidents to `../capri/inbox.json` when something is down or a secret
+   leaked (it files, it never fixes by itself), and writes the morning
+   dispatch (`morning-report.md`) on the first run after 6 AM ET.
+
 2. **Cloudflare Worker is her permanent address**
    `../claudia-worker/worker.js` — deploy it free on Cloudflare and she
    has an address that never falls down, never expires, never needs
@@ -22,9 +31,11 @@ a tunnel, or Muse open.
 
 **What she does while you're asleep:**
 - Wakes every hour, checks herself, logs it
-- Rotates one improvement idea per hour — always a next thing to build
-- If something breaks, the heartbeat file says so, and the next build
-  (in Muse, or by Jacob) can fix it from that log
+- Scores the build queue and picks the next thing to build — game work is
+  parked (Dec 1, 2026: Jacob said no more games); the focus is CAPRI
+- If something breaks, she files an incident in `capri/inbox.json` and the
+  heartbeat file says so — the fix goes through PRIME + Jacob, never silently
+- On the first run after 6 AM ET she writes the morning dispatch
 
 **What she does NOT do on her own (yet):**
 - Push code without Jacob saying so
