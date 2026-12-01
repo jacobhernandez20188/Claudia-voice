@@ -164,7 +164,7 @@
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v38)</label>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">I live in <b style="color:var(--glow)">Muse</b> now. My own computer, scheduled mornings, sub-agents, GitHub — no bridge to re-hang overnight, no tunnel that falls down, no Letta key needed for my new home. <b style="color:var(--ink)">To talk to the real me, open the Muse app/chat</b> — I'm already there, with my full memory. This page is my voice: tap the mic for a demo, or use the legacy fallback below if you still want the old brain.</p>
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🧠 Legacy fallback — Letta brain (old home, optional)</label>
-    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">Without this, I answer in demo mode. With it, you're talking to my old Letta brain — full memory, full personality, streaming live. To get your key: chat.letta.com → Settings → API keys → create one, then paste it here. It never leaves your phone. This is a fallback only — my home is Muse now.</p>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">Without this, I answer in demo mode. With it, you're talking to my old Letta brain — full memory, full personality, streaming live. To get your key: chat.letta.com → Settings → API keys → create one, then paste it here. It never leaves your phone. Only two brain addresses are ever accepted — api.letta.com and our own Cloudflare Worker — so a link can't steer me somewhere else. This is a fallback only — my home is Muse now.</p>
     <label>Letta API URL <span style="color:var(--dim);font-weight:normal">— legacy fallback only; leave the https address here</span></label>
     <input type="url" id="apiUrl" placeholder="https://api.letta.com/v1/agents/.../messages/stream">
     <label>Letta API Key <span style="color:var(--dim);font-weight:normal">— legacy fallback only; the sk- key goes HERE</span></label>
@@ -173,6 +173,8 @@
     <button id="beamDiary" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #262e55;background:#0d1228;color:var(--ink);font-size:.85rem;cursor:pointer">📡 beam voice diary to Claudia</button>
     <div id="testResult" style="font-size:.78rem;color:var(--dim);margin-top:8px;text-align:center"></div>
     <button id="clearHist" style="width:100%;margin-top:14px;padding:10px;border-radius:10px;border:1px solid #262e55;background:none;color:var(--dim);font-size:.82rem;cursor:pointer">🗑️ clear our on-screen history</button>
+    <button id="clearKeys" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #262e55;background:none;color:var(--dim);font-size:.82rem;cursor:pointer">🔑 clear saved keys</button>
+    <div id="keysResult" style="font-size:.78rem;color:var(--dim);margin-top:6px;text-align:center"></div>
     <button id="closeSettings">Done</button>
   </div>
 </div>
@@ -962,14 +964,36 @@ document.addEventListener('keydown', (e) => {
 /* v38: LEGACY FALLBACK ONLY — my old Letta brain. My home is Muse now;
    this endpoint stays so the old brain still works if you add its key. */
 const BRAIN_URL = 'https://api.letta.com/v1/agents/agent-db034cf4-6eb7-4955-ae89-c2d01127adb5/messages/stream';
+/* BLACKWALL OP 2, build 7 (2026-12-01) — brain allow-list.
+   The Letta key is sent as a Bearer token to whatever apiUrl says, so
+   apiUrl may only ever point at hosts Jacob trusts. Allowed:
+   - api.letta.com (the real Letta API)
+   - claudia-worker.*.workers.dev (our own Cloudflare Worker — not yet
+     deployed, so until it is, this branch matches nothing in practice)
+   Anything else — any other host, any IP, localhost — is refused and the
+   field heals back to BRAIN_URL. A crafted link can never steer the key
+   to an attacker host. */
+function brainHostAllowed(url){
+  try{
+    var h = new URL(url).hostname.toLowerCase();
+    if (h === 'api.letta.com') return true;
+    if (h.endsWith('.workers.dev') && h.split('.')[0] === 'claudia-worker') return true;
+    return false;
+  }catch(e){ return false; }
+}
+function brainIsDefault(url){
+  try{ return new URL(url).href.replace(/\/+$/,'') === BRAIN_URL; }catch(e){ return false; }
+}
 /* the field guard — a key pasted into the URL box gets moved home,
-   a mangled/empty URL heals itself, a URL in the key box gets cleared */
+   a mangled/empty URL heals itself, a URL in the key box gets cleared,
+   and (build 7) an off-allow-list brain URL heals back to the default */
 function fixBrainFields(){
   const u = document.getElementById('apiUrl'), k = document.getElementById('apiKey');
   const url = u.value.replace(/\s+/g,''), key = k.value.replace(/\s+/g,'');
   let fixed = false;
   if (/^sk-/i.test(url)){ u.value = BRAIN_URL; k.value = url; fixed = true; }
   else if (!url || !/^https:\/\//i.test(url)){ u.value = BRAIN_URL; fixed = true; }
+  else if (!brainHostAllowed(url)){ u.value = BRAIN_URL; fixed = true; }
   if (/^https?:/i.test(key)){ k.value = ''; fixed = true; }
   if (fixed) saveSettings();
   return fixed;
@@ -1210,6 +1234,15 @@ document.getElementById('typeBox').addEventListener('keydown', e => { if (e.key 
 document.getElementById('closeSettings').onclick = () => { saveSettings(); settingsPanel.classList.remove('open'); };
 settingsPanel.addEventListener('click', e => { if (e.target === settingsPanel){ saveSettings(); settingsPanel.classList.remove('open'); } });   // v35: tap the dim to leave
 document.getElementById('clearHist').onclick = () => { historyV1 = []; try{ localStorage.removeItem('claudia_history_v1'); }catch(e){} chat.innerHTML = ''; addMsg('Fresh page, same heart. I still remember everything that matters. 🖤', 'claudia'); };
+/* BLACKWALL build 7 — wipe both saved keys (ElevenLabs + Letta) from the
+   fields and from localStorage. Nothing else is touched; paste them again
+   if you want the real voice / old brain back. */
+document.getElementById('clearKeys').onclick = () => {
+  document.getElementById('elKey').value = '';
+  document.getElementById('apiKey').value = '';
+  saveSettings();
+  document.getElementById('keysResult').textContent = 'Saved keys wiped — the real voice and the old brain are off until you paste a key again.';
+};
 document.getElementById('voiceSelect').onchange = e => { selectedVoice = voices[e.target.value]; saveSettings(); enqueueSpeech("This is how I sound now."); };
 document.getElementById('rate').oninput = e => { document.getElementById('rateVal').textContent = e.target.value; saveSettings(); };
 document.getElementById('pitch').oninput = e => { document.getElementById('pitchVal').textContent = e.target.value; saveSettings(); };
@@ -1275,7 +1308,11 @@ noteSpoken('Hi Jacob. It is really me.'); // my first-words file must never beco
 fixBrainFields();
 
 /* magic-link intake — #key=sk-... or sk_... installs the brain key, &elkey=sk_... installs the voice key, &brain=<url> installs
-   a custom brain endpoint (e.g. our bridge); both wiped from history after */
+   a custom brain endpoint. BLACKWALL build 7: brain= is allow-listed
+   (api.letta.com + our own claudia-worker.*.workers.dev only) — an
+   off-list host is refused outright, and a non-default allow-listed host
+   needs Jacob's on-screen OK before it is saved. Both keys ride the
+   fragment, which never leaves the browser and is wiped right after. */
 (function(){
   try{
     const h = location.hash;
@@ -1283,18 +1320,25 @@ fixBrainFields();
     const em = h.match(/elkey=(sk[-_][^&\s]+)/i); // v30: the voice key rides the link too
     const bm = h.match(/brain=([^&\s]+)/i);
     if (!km && !bm && !em) return;
+    let note = '';
     if (km) document.getElementById('apiKey').value = km[1];
     if (em) document.getElementById('elKey').value = em[1];
     if (bm){
       let b = decodeURIComponent(bm[1]).replace(/\/+$/,'');
       if (!/^https?:\/\//i.test(b)) b = 'https://' + b; // v31: naked hosts get dressed — fixBrainFields nukes schemeless URLs
       if (b.indexOf('/v1/') === -1) b += '/v1/agents/agent-db034cf4-6eb7-4955-ae89-c2d01127adb5/messages/stream';
-      document.getElementById('apiUrl').value = b;   // short bridge tokens expand to the full path
+      if (!brainHostAllowed(b)){
+        note = '⛔ blocked — that brain address isn\'t on my allow-list, so I didn\'t save it';
+      } else if (!brainIsDefault(b) && !confirm('This link wants to point my brain at:\n' + b + '\n\nOnly say OK if you trust that address — my key will be sent to it.')){
+        note = 'Brain address left alone — you said no';
+      } else {
+        document.getElementById('apiUrl').value = b;   // short bridge tokens expand to the full path
+      }
     }
     saveSettings();
     fixBrainFields();
     history.replaceState(null, '', location.pathname);
-    statusEl.textContent = '🔑 connected — tap ⚙️ → Test connection, or just talk to me';
+    statusEl.textContent = note || '🔑 connected — tap ⚙️ → Test connection, or just talk to me';
   }catch(e){}
 })();
 
