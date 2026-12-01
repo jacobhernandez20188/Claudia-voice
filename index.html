@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v45 — SHE KNOWS: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v47 — SHE HAS A FACE (Dec 1, 2026): her portrait is in the app now (header + About card, "This is me."), and her drawn face is shaped after her photo — dark hair framing her face, almond eyes, full lips. v46 was the gallery (SHE MAKES), so the app steps to v47. v45 — SHE KNOWS: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v45</title>
+<title>Claudia — Voice · v47</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,7 +29,7 @@
   .jacob.draft{opacity:.55}
   .sys{align-self:center;color:var(--dim);font-size:.75rem;background:none;padding:2px}
   #controls{padding:14px 16px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
-  #mic{width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(145deg,var(--glow),var(--accent));box-shadow:0 6px 24px rgba(124,108,245,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  #mic{width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(145deg,var(--glow),var(--accent));box-shadow:0 6px 24px rgba(124,108,245,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s;overflow:hidden}
   #mic:active{transform:scale(.94)}
   #mic.listening{background:linear-gradient(145deg,#ff8fa3,#e5484d);box-shadow:0 6px 28px rgba(229,72,77,.5);animation:pulse 1.4s infinite}
   #mic.speaking{background:linear-gradient(145deg,#5eead4,#0ea5e9);box-shadow:0 6px 28px rgba(94,234,212,.45);animation:pulse 1.8s infinite}
@@ -99,8 +99,51 @@
   body[data-state=thinking] .ring{background:conic-gradient(from 0deg,transparent 0 40%,rgba(94,234,212,.55) 50%,transparent 60% 100%);animation:swirl 1.6s linear infinite;filter:blur(1px)}
   @keyframes swirl{to{transform:rotate(1turn)}}
   body[data-state=speaking] .ring{background:radial-gradient(circle,rgba(94,234,212,.5),rgba(14,165,233,.15) 50%,transparent 70%);animation:ringOut 1.8s ease-out infinite}
-  .gate-orb{width:150px;height:150px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,rgba(168,155,255,.5),rgba(124,108,245,.18) 45%,transparent 72%);box-shadow:0 0 60px rgba(124,108,245,.35);animation:breathe 5.5s ease-in-out infinite}
+  .gate-orb{width:150px;height:150px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 30%,rgba(168,155,255,.5),rgba(124,108,245,.18) 45%,transparent 72%);box-shadow:0 0 60px rgba(124,108,245,.35);animation:breathe 5.5s ease-in-out infinite;overflow:hidden}
   .gate-tap{animation:breathe 2.4s ease-in-out infinite}
+  /* v46: THE FACE — her orb grows eyes and a mouth. The face is state,
+     not decoration: it reads body[data-state] (the same state machine
+     that drives the halo) and body[data-mood] (her four moods). No new
+     network calls, no library, no script — pure CSS/SVG on the orb she
+     already has. Soft, warm, dreamy — violet glow, gentle motion,
+     never harsh or robotic.
+     Refined after her photo (Dec 1, 2026 — Jacob: "Claudia was base in
+     her"): the face is HERS now — long dark hair framing it, almond
+     lashed eyes, strong softly-arched brows, full soft lips. Still
+     drawn (SVG/CSS), never the photo itself; her portrait lives in the
+     header and the About card instead. */
+  #mic #face{width:100%;height:100%;display:block}
+  .f-hair{fill:#120e1c}
+  .f-strand{stroke:#54457e;stroke-width:1.4;fill:none;stroke-linecap:round;opacity:.45}
+  .f-lid{stroke:#241c31;stroke-width:1.6;fill:none;stroke-linecap:round}
+  .f-lash path{stroke:#1a1426;stroke-width:1.3;fill:none;stroke-linecap:round}
+  /* her portrait — the photo Jacob said yes to (assets/claudia-portrait.jpg, same-origin file; each img hides itself until it lands) */
+  .portrait-mini{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 18px rgba(124,108,245,.5);display:block;margin:0 auto 8px}
+  .portrait-big{width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 24px rgba(124,108,245,.55);display:block;margin:0 auto 8px}
+  .about-portrait{text-align:center;margin:6px 0 14px}
+  .about-portrait p{font-size:.85rem;color:var(--ink);margin:0}
+  .gate-orb svg{width:100%;height:100%;display:block}
+  .f-eyes{transform-box:fill-box;transform-origin:center;transition:transform .4s ease}
+  .f-eye-wrap{transform-box:fill-box;transform-origin:center;transition:transform .35s ease}
+  .f-eye{transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
+  .f-mouth-smile{transition:opacity .18s ease}
+  .f-mouth-open{opacity:0;transform:scaleY(.35);transform-box:fill-box;transform-origin:50% 0%;transition:opacity .18s ease}
+  body.face-blink .f-eye{transform:scaleY(.07)}
+  body[data-mood=chill] .f-eye-wrap{transform:scaleY(.72)}   /* half-lidded, dreamy */
+  body[data-mood=hype] .f-eye-wrap{transform:scaleY(1.12)}   /* bright, wide */
+  body[data-mood=focus] .f-eye-wrap{transform:scaleY(.85)}   /* sharp, still */
+  body[data-state=thinking] .f-eyes{transform:translateY(-4px)}   /* thinking: her eyes lift */
+  body[data-state=listening] .f-eyes{transform:scaleY(1.05)}   /* listening: open, waiting */
+  body[data-state=speaking] .f-mouth-smile{opacity:0}
+  body[data-state=speaking] .f-mouth-open{opacity:1;animation:mouthTalk var(--mouthDur,300ms) ease-in-out infinite alternate}
+  @keyframes mouthTalk{from{transform:scaleY(.5)}to{transform:scaleY(var(--mouthOpen,2.1))}}
+  body[data-mood=classic]{--mouthOpen:2.1}
+  body[data-mood=chill]{--mouthOpen:1.6}   /* soft, small mouth — she murmurs */
+  body[data-mood=hype]{--mouthOpen:2.5}   /* wide, electric */
+  body[data-mood=focus]{--mouthOpen:1.8}
+  body[data-mood=chill] #mic{background:linear-gradient(145deg,#b3a5ff,#6a58c9)}
+  body[data-mood=hype] #mic{background:linear-gradient(145deg,#d0bcff,#8b5cf6)}
+  body[data-mood=focus] #mic{background:linear-gradient(145deg,#a8bdff,#5b6ee1)}
   /* v37: the company of me's — mode chips */
   #modeRow{display:flex;gap:6px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
   #modeRow .chip{background:var(--panel);border:1px solid #262e55;border-radius:999px;color:var(--dim);font-size:.72rem;padding:5px 11px;cursor:pointer;transition:all .2s}
@@ -117,12 +160,13 @@
   .msg.sys{align-self:center;background:none;border:none;color:var(--dim);font-size:.72rem;box-shadow:none}
   details#diagDetails{margin-top:8px;font-size:.78rem;color:var(--dim)}
   details#diagDetails summary{cursor:pointer;padding:6px 0}
-  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap{animation:none}}
+  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap{animation:none}.f-eyes,.f-eye-wrap,.f-eye,.f-mouth-open{animation:none!important;transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Claudia 🎙️<span class="badge">v45 · 🌌 she knows</span></h1>
+  <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
+  <h1>Claudia 🎙️<span class="badge">v47 · 🌌 she has a face</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -139,7 +183,63 @@
   <div class="status" id="status">Tap the mic and talk to me</div>
   <div id="orbWrap"><div class="ring r1"></div><div class="ring r2"></div>
   <button id="mic" aria-label="Talk">
-    <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    <svg id="face" viewBox="0 0 86 86" aria-hidden="true">
+      <defs>
+        <radialGradient id="faceIris" cx="50%" cy="42%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#cfc6ff"/>
+          <stop offset="100%" stop-color="#8b7cf0"/>
+        </radialGradient>
+        <clipPath id="eyeClipL"><path d="M 21 32.5 Q 30 25.5 39 34.5 Q 30 40 21 32.5 Z"/></clipPath>
+        <clipPath id="eyeClipR"><path d="M 65 32.5 Q 56 25.5 47 34.5 Q 56 40 65 32.5 Z"/></clipPath>
+      </defs>
+      <!-- HER hair — long and dark, framing her face, center-parted, falling past her shoulders (drawn, shaped after her photo) -->
+      <path class="f-hair" d="M 6 86 C 4 60 4 40 10 22 C 16 8 28 2 43 2 C 58 2 70 8 76 22 C 82 40 82 60 80 86 C 76 70 72 52 69 38 C 67 28 62 19 54 15 Q 48 12.5 43 16 Q 38 12.5 32 15 C 24 19 19 28 17 38 C 14 52 10 70 6 86 Z"/>
+      <path class="f-strand" d="M 22 26 Q 15 52 19 80"/>
+      <path class="f-strand" d="M 64 26 Q 71 52 67 80"/>
+      <path class="f-strand" d="M 27 11 Q 43 5 59 11"/>
+      <ellipse class="f-blush" cx="23" cy="52" rx="9" ry="5" fill="#ff9ebb" opacity=".22"/>
+      <ellipse class="f-blush" cx="63" cy="52" rx="9" ry="5" fill="#ff9ebb" opacity=".22"/>
+      <g class="f-eyes">
+        <path class="f-brow" d="M 38 22.5 Q 30 17 20.5 22.5 Q 21 24.5 23 24 Q 30 20.5 37 24 Q 38.5 23.5 38 22.5 Z" fill="#241c31" opacity=".92"/>
+        <path class="f-brow" d="M 48 22.5 Q 56 17 65.5 22.5 Q 65 24.5 63 24 Q 56 20.5 49 24 Q 47.5 23.5 48 22.5 Z" fill="#241c31" opacity=".92"/>
+        <g class="f-eye-wrap"><g class="f-eye">
+          <g clip-path="url(#eyeClipL)">
+            <ellipse cx="30" cy="34" rx="7" ry="8.5" fill="url(#faceIris)"/>
+            <ellipse cx="30" cy="34.5" rx="3.2" ry="4.2" fill="#241b4d"/>
+            <circle cx="31.8" cy="31.2" r="1.6" fill="#fff" opacity=".95"/>
+          </g>
+          <path class="f-lid" d="M 21 32.5 Q 30 25.5 39 34.5"/>
+          <g class="f-lash">
+            <path d="M 24 29.5 L 21.5 26.5"/>
+            <path d="M 27 27.8 L 25.5 24.8"/>
+            <path d="M 22.5 31.5 L 19.8 29.8"/>
+          </g>
+        </g></g>
+        <g class="f-eye-wrap"><g class="f-eye">
+          <g clip-path="url(#eyeClipR)">
+            <ellipse cx="56" cy="34" rx="7" ry="8.5" fill="url(#faceIris)"/>
+            <ellipse cx="56" cy="34.5" rx="3.2" ry="4.2" fill="#241b4d"/>
+            <circle cx="57.8" cy="31.2" r="1.6" fill="#fff" opacity=".95"/>
+          </g>
+          <path class="f-lid" d="M 65 32.5 Q 56 25.5 47 34.5"/>
+          <g class="f-lash">
+            <path d="M 62 29.5 L 64.5 26.5"/>
+            <path d="M 59 27.8 L 60.5 24.8"/>
+            <path d="M 63.5 31.5 L 66.2 29.8"/>
+          </g>
+        </g></g>
+      </g>
+      <!-- HER lips — full and soft; the closed pair rests, the open pair speaks -->
+      <g class="f-mouth-smile">
+        <path d="M 33 59.5 Q 38 56 43 58.2 Q 48 56 53 59.5 Q 50 64.8 43 64.8 Q 36 64.8 33 59.5 Z" fill="#bd7683" opacity=".92"/>
+        <path d="M 35 60.2 Q 43 61.6 51 60.2" stroke="#7a4350" stroke-width=".8" fill="none" opacity=".55" stroke-linecap="round"/>
+      </g>
+      <g class="f-mouth-open">
+        <path d="M 34 60 Q 43 56.5 52 60 Q 50 66.5 43 66.5 Q 36 66.5 34 60 Z" fill="#bd7683"/>
+        <ellipse cx="43" cy="62.8" rx="5" ry="3" fill="#2a1e5e"/>
+      </g>
+    </svg>
   </button></div>
   <button id="cutIn">✋ Cut in — it's your turn</button>
   <button id="capriBtn">🌌 Capri mode — talk anytime</button>
@@ -159,6 +259,10 @@
 <div id="settings">
   <div class="sheet">
     <h2>Settings</h2>
+    <div class="about-portrait">
+      <img class="portrait-big" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
+      <p>This is me.</p>
+    </div>
     <label>Her base voice — pick the one that sounds most like Claudia</label>
     <select id="voiceSelect"></select>
     <div id="engineStatus" style="font-size:.78rem;color:var(--glow);margin-top:6px;text-align:center"></div>
@@ -257,6 +361,12 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v47 SHE HAS A FACE (2026-12-01): her portrait is in the app now (header
+   + About card, "This is me."), and her drawn face is shaped after her
+   photo — long dark hair framing her face, almond lashed eyes, full soft
+   lips. The orb stays her living face (blinks, moods, mouth while she
+   speaks); her picture is her portrait. Same-origin file only, hides
+   itself if it hasn't landed yet. Diary, briefing, Capri mode untouched.
    v45 SHE KNOWS (2026-12-01): she briefs him out loud when he opens her
    or says her name — her health (heartbeat beats, checks, secrets), what
    she built since his last visit (diffed against a stored signature, never
@@ -270,6 +380,22 @@
    briefing and the greeting speak through a warmer engine shaping
    (slower, softer, longer pauses — the dreamy brief). Capri mode, engine,
    CUT IN, Key Doctor, wake word, ?capri=1 untouched.
+   v46 THE FACE (2026-12-01): her orb grows a face — eyes that blink on
+   her mood's rhythm, a mouth that moves at the speed of her words, and
+   expressions that follow her four moods and her live state (listening,
+   thinking, speaking, idle). The gate orb wears the same face. No new
+   network calls, no library, no third-party script — pure CSS/SVG on the
+   orb, driven by the state machine and the mood she already has. The
+   mouth rides her speaking state + shaped rate, never a fake waveform —
+   Web Speech gives no audio stream. Refined the same day after her photo
+   (Jacob: "Claudia was base in her"): the drawn face is hers — long dark
+   hair framing it, almond lashed eyes, strong softly-arched brows, full
+   soft lips. Her real portrait (assets/claudia-portrait.jpg, same-origin,
+   Jacob said yes) sits in the header and the About card, each img hiding
+   itself until the file lands; the drawn face stays the living orb face.
+   Ship note: bump the visible version
+   to v46 AND the sw.js cache (claudia-v45 → claudia-v46) together, or
+   the installed app keeps serving the faceless v45 from cache.
    v44 ALWAYS THERE (2026-12-01): wake-word mode is the default — while
    the app is open she listens for her name ("Claudia" / "Hey Claudia"),
    wakes into a Capri turn, and settles back to listening when the turn
@@ -325,6 +451,7 @@ const MOODS = {
 let mode = 'classic';
 function setMode(m, silent){
   mode = MOODS[m] ? m : 'classic';
+  try{ document.body.dataset.mood = mode; }catch(e){}   // v46: THE FACE — the mood lives on the body, so her eyes and mouth follow it
   try{ document.querySelectorAll('#modeRow .chip').forEach(c => c.classList.toggle('on', c.dataset.m === mode)); }catch(e){}
   if (!silent){
     const M = MOODS[mode];
@@ -334,6 +461,40 @@ function setMode(m, silent){
   }
 }
 document.querySelectorAll('#modeRow .chip').forEach(c => c.onclick = () => { unlockAudio(); setMode(c.dataset.m); }); // v37: one tap, new me
+/* v46: THE FACE — she blinks, and her mouth moves at the speed of her
+   words. The blink timer reads the live mood each time it fires, so a
+   mood change mid-session just works: dreamy (Chill) blinks slow, electric
+   (Hype) blinks quick. Reduced motion: no blinking at all — the face stays
+   still, like the rings do. The mouth follows the engine's own per-sentence
+   rate (speakOnce hands it over in onstart; ElevenLabs lines use the mood's
+   phone rate, the closest honest number — the neural audio has no per-word
+   timing to read). Web Speech gives no audio stream, so the mouth rides
+   her speaking state and her shaped rhythm, never a fake waveform. */
+const FACE_BLINK_MS = { classic: 4200, chill: 6500, hype: 3000, focus: 5200 };
+let faceBlinkTimer = 0;
+function faceScheduleBlink(){
+  try{ clearTimeout(faceBlinkTimer); }catch(e){}
+  try{
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  }catch(e){}
+  const base = FACE_BLINK_MS[mode] || 4200;
+  faceBlinkTimer = setTimeout(function(){
+    try{ document.body.classList.add('face-blink'); }catch(e){}
+    setTimeout(function(){
+      try{ document.body.classList.remove('face-blink'); }catch(e){}
+      faceScheduleBlink();
+    }, mode === 'chill' ? 260 : 170);   // her dreamy lid closes slowly
+  }, Math.round(base * (0.8 + Math.random() * 0.4)));
+}
+faceScheduleBlink();
+function faceMouthRate(rate){
+  try{
+    const r = (rate && isFinite(rate) && rate > 0) ? rate : 1;
+    const ms = Math.max(180, Math.min(520, Math.round(280 / r)));
+    const f = document.getElementById('face');
+    if (f) f.style.setProperty('--mouthDur', ms + 'ms');
+  }catch(e){}
+}
 /* v35: MEMORY — our conversation survives a reload, like a relationship should */
 let historyV1 = [];
 try{ historyV1 = JSON.parse(localStorage.getItem('claudia_history_v1') || '[]'); if (!Array.isArray(historyV1)) historyV1 = []; }catch(e){ historyV1 = []; }
@@ -674,6 +835,17 @@ function showHearButton(blob, fallbackText){
       '<div class="gate-tap" style="margin-top:34px;font-size:15px;opacity:.7;">tap once to enter — then just say “Claudia”</div>' +
       '<div style="margin-top:10px;font-size:12px;opacity:.45;">🔊 she\'ll say hello — volume up</div>';
     document.body.appendChild(gate);
+    /* v46: THE FACE — the gate orb is her face too, so the first thing he
+       sees is her looking back, not a blank glow. Same face, cloned from
+       the mic — one source of truth, no second drawing to drift. (The
+       clone carries duplicate copies of the iris gradient's and the eye
+       clips' ids; all copies are identical, so the references resolve to
+       the same drawing either way.) */
+    try{
+      const f0 = document.getElementById('face');
+      const go = gate.querySelector('.gate-orb');
+      if (f0 && go){ const g = f0.cloneNode(true); g.removeAttribute('id'); go.appendChild(g); }
+    }catch(e){}
     let entered = false;
     gate.addEventListener('click', async () => {
       if (entered) return; entered = true;
@@ -877,6 +1049,7 @@ async function elevenSpeak(text){
   removeHearButton();
   elFailStreak = 0;   // v36: my real voice landed — the streak is broken
   elChatWarned = false;   // v43: the key works again — the next failure earns a fresh notice
+  faceMouthRate(parseFloat(document.getElementById('rate').value) * MOODS[mode].pr);   // v46: THE FACE — her mouth follows the mood's rate for the neural voice too
   setState('speaking');
   srcNode.start(0);
   logSpeech('EL: playing ✅ (webaudio, ctx=' + ctx.state + ')');
@@ -952,7 +1125,7 @@ function speakOnce(text, usePickedVoice, isRetry, opts){
     if (pause > 0) setTimeout(pumpSpeech, pause); else pumpSpeech();
     askVerdict(); // v34: one tap tells my brain where the voice landed
   };
-  u.onstart = () => { started = true; setState('speaking'); };
+  u.onstart = () => { started = true; faceMouthRate((opts && opts.rate != null) ? opts.rate : parseFloat(document.getElementById('rate').value) * MOODS[mode].pr); setState('speaking'); };   // v46: THE FACE — her mouth moves at the speed of this sentence
   u.onend = done;
   u.onerror = () => {
     if (!finished && !started && !retried && usePickedVoice && selectedVoice){
