@@ -1,6 +1,6 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-01T18:36:40.385307Z",
+  "updated_utc": "2026-12-01T18:58:56.952682Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
@@ -10,7 +10,7 @@
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v2 beat 4 \u2014 all up"
+      "last_action": "Heartbeat v2 beat 5 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -43,7 +43,7 @@
       "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
       "score": 75,
       "status": "next",
-      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch. Next rungs: OS deck rebuild, Cloudflare Worker deploy, Gmail/Calendar/phone connections (needs Jacob)."
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him."
     }
   ],
   "dabble": {
@@ -53,5 +53,12 @@
   "voice": {
     "muse_has_elevenlabs_voice": false,
     "gap": "see architecture \u00a76"
+  },
+  "worker": {
+    "url": "https://claudia-worker.jacobhernandez20188.workers.dev",
+    "status": "LIVE",
+    "deployed_utc": "2026-12-01T19:07:06Z",
+    "version": "83bbf3cd",
+    "account": "jacobhernandez20188@gmail.com"
   }
 }
