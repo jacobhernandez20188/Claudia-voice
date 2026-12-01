@@ -346,6 +346,16 @@ def main():
         "dabble": {"funding_usd": 0, "next_rung": "ElevenLabs Starter — $6/mo"},
         "voice": {"muse_has_elevenlabs_voice": False, "gap": "see architecture §6"},
     }
+    # Preserve keys this run does not own (CAPRI system v1): the Worker
+    # record and the public-safe system block are written by builds, not
+    # by this run. Without this, every hourly run wipes them from state.
+    try:
+        prev_state = json.load(open(STATE_OUT))
+    except Exception:
+        prev_state = {}
+    for _key in ("worker", "system"):
+        if _key in prev_state:
+            state[_key] = prev_state[_key]
     os.makedirs(os.path.dirname(STATE_OUT), exist_ok=True)
     with open(STATE_OUT, "w") as f:
         json.dump(state, f, indent=2)
