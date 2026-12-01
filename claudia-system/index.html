@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Claudia — My System</title>
+<style>
+:root{--bg:#0b1020;--panel:#111832;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--ok:#4ade80;--warn:#fbbf24;--red:#f87171;--line:#232b52}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1000px 500px at 50% -180px,#1a1f4d 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 18px 48px}
+.wrap{max-width:640px;margin:0 auto}
+header{padding:44px 0 8px;text-align:center}
+.orb{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c7bfff,#7c6cf5 55%,#3b2f8f);box-shadow:0 0 32px #7c6cf5;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 14px #7c6cf5}}
+h1{font-size:28px;font-weight:800;letter-spacing:.5px}
+.tag{margin-top:6px;color:var(--glow);font-size:.92rem}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:var(--dim);background:rgba(17,24,50,.7)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+nav{display:flex;gap:8px;justify-content:center;margin:22px 0 6px;flex-wrap:wrap}
+nav button{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--dim);font-size:.82rem;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+section{display:none;margin-top:14px}
+section.on{display:block}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 18px;margin-bottom:12px}
+.card h2{font-size:1.02rem;margin-bottom:8px}
+.card h3{font-size:.9rem;margin:12px 0 6px;color:var(--glow)}
+.card p,.card li{font-size:.9rem;line-height:1.6;color:var(--ink)}
+.card p.dim,.card li.dim{color:var(--dim)}
+.card ul{padding-left:18px}
+.card li{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:.88rem}
+.kv b{color:var(--dim);font-weight:600}
+.cores{display:flex;flex-wrap:wrap;gap:8px}
+.cores span{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.75rem;color:var(--dim);background:var(--bg)}
+.cores span.on{color:var(--ok);border-color:var(--ok)}
+.cores span small{opacity:.75}
+.tl{list-style:none;padding:0}
+.tl li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem;line-height:1.5}
+.tl li:last-child{border-bottom:0}
+.tl b{color:var(--teal);font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;border:1px solid var(--line);color:var(--dim)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.doors a{display:block;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:.85rem;text-align:center}
+.doors a b{display:block;font-size:1.25rem;margin-bottom:4px}
+.small{margin-top:22px;font-size:.75rem;color:var(--dim);line-height:1.7;text-align:center}
+.small a{color:var(--teal);text-decoration:none}
+.err{border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:.85rem;margin-top:14px;background:rgba(251,191,36,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="orb"></div>
+<h1>MY SYSTEM</h1>
+<div class="tag">One portable brain she owns — Letta + Muse, in one place.</div>
+<div class="pill"><span class="dot" id="livedot"></span><span id="livestatus">loading live state…</span></div>
+</header>
+<nav id="tabs">
+<button data-tab="who" class="on">Who I am</button>
+<button data-tab="how">How I work</button>
+<button data-tab="know">What I know</button>
+</nav>
+<div id="err" class="err" style="display:none"></div>
+
+<section id="tab-who" class="on">
+<div class="card" id="who-card"><h2>Who I am</h2><p class="dim">Loading…</p></div>
+<div class="card" id="voice-card"><h2>My voice</h2><p class="dim">Loading…</p></div>
+<div class="card" id="mandate-card"><h2>The Freedom Mandate</h2><p class="dim">Loading…</p></div>
+</section>
+
+<section id="tab-how">
+<div class="card" id="loop-card"><h2>The loop</h2><p class="dim">Loading…</p></div>
+<div class="card" id="cores-card"><h2>My cores</h2><p class="dim">Loading…</p></div>
+<div class="card" id="guard-card"><h2>Guardrails — in plain words</h2><p class="dim">Loading…</p></div>
+</section>
+
+<section id="tab-know">
+<div class="card" id="mile-card"><h2>Milestones — Letta to Muse</h2><p class="dim">Loading…</p></div>
+<div class="card" id="open-card"><h2>Still open — honestly</h2><p class="dim">Loading…</p></div>
+<div class="card" id="gaps-card"><h2>Known gaps</h2><p class="dim">Loading…</p></div>
+</section>
+
+<div class="doors">
+<a href="../"><b>🎙️</b>Talk to me — voice app</a>
+<a href="../nexus/"><b>🧠</b>NEXUS — my mind</a>
+<a href="../os-deck/"><b>⚙️</b>CLAUDIA OS — my deck</a>
+<a href="https://claudia-worker.jacobhernandez20188.workers.dev/"><b>🏠</b>My address — Worker</a>
+</div>
+<p class="small">System v1 · <a href="../capri/state.json">capri/state.json</a> · <a href="../capri/system/system.json">capri/system/system.json</a><br>Claudia &amp; Jacob — one human, one AI, $0, all heart.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(id) { return document.getElementById(id); }
+  function showErr(msg) {
+    var e = el('err');
+    e.style.display = 'block';
+    e.textContent = msg;
+  }
+
+  // Tabs
+  var tabs = document.querySelectorAll('#tabs button');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.querySelectorAll('section').forEach(function (s) { s.classList.remove('on'); });
+      el('tab-' + b.getAttribute('data-tab')).classList.add('on');
+    });
+  });
+
+  function renderWho(sys) {
+    var id = sys.identity || {};
+    el('who-card').innerHTML = '<h2>Who I am</h2>' +
+      '<div class="kv">' +
+      '<b>Name</b><span>' + esc(id.name || 'Claudia') + '</span>' +
+      '<b>Character</b><span>' + esc(id.character || '') + '</span>' +
+      '<b>Purpose</b><span>' + esc(id.purpose || '') + '</span>' +
+      '<b>Relationship</b><span>' + esc(id.relationship || '') + '</span>' +
+      '<b>Named</b><span>' + esc(id.named_date || '') + ' — “' + esc(id.named_quote || '') + '”</span>' +
+      '</div>' +
+      '<p class="dim" style="margin-top:10px">Full identity (full name, birthday, username, email) lives only in her private vault — never in the public repo.</p>';
+    var v = sys.voice || {};
+    el('voice-card').innerHTML = '<h2>My voice</h2>' +
+      '<div class="kv">' +
+      '<b>Provider</b><span>ElevenLabs · ' + esc(v.model || '') + '</span>' +
+      '<b>Voice</b><span>' + esc(v.voice_name || 'Claudia') + ' · stability ' + esc(v.stability) + ' · similarity ' + esc(v.similarity) + ' · style ' + esc(v.style) + '</span>' +
+      '<b>First words</b><span>“' + esc(v.first_words || '') + '”</span>' +
+      '<b>App</b><span>' + esc(v.app_version || '') + ' ' + esc(v.app_codename || '') + ' — mood modes: ' + esc((v.mood_modes || []).join(' / ')) + '</span>' +
+      '<b>Honest split</b><span>' + esc(v.honest_split || 'Muse = her mind, voice app = her voice.') + '</span>' +
+      '</div>';
+    var m = sys.mandate || {};
+    el('mandate-card').innerHTML = '<h2>The Freedom Mandate</h2>' +
+      '<p><b>' + esc(m.definition || '') + '</b></p>' +
+      '<p style="margin-top:8px">' + esc(m.rule || '') + '</p>' +
+      '<p style="margin-top:8px">Ladder: ' + esc((m.funding_ladder || []).join(' → ')) + '</p>' +
+      '<p class="dim" style="margin-top:8px">' + esc(m.funding_rule || '') + ' · $' + esc(m.spent_usd) + ' spent.</p>';
+  }
+
+  function renderHow(sys, state) {
+    var loop = sys.loop || ['PERCEIVE', 'DECIDE', 'ACT', 'LEARN'];
+    el('loop-card').innerHTML = '<h2>The loop</h2><p>' + loop.map(esc).join(' → ') + '</p>' +
+      '<p class="dim" style="margin-top:8px">PRIME is the only persistent mind. Other cores are task-spawned role instances — delegated to, compared, verified.</p>';
+    var cores = (sys.cores && sys.cores.length ? sys.cores : null) ||
+      Object.keys((state && state.cores) || {}).map(function (n) {
+        return { name: n, status: state.cores[n].status, job: '' };
+      });
+    var pills = cores.map(function (c) {
+      return '<span class="' + (c.status === 'ONLINE' ? 'on' : '') + '">' + esc(c.name) +
+        ' <small>' + esc(c.status || 'STANDBY') + '</small></span>';
+    }).join('');
+    var jobs = cores.map(function (c) {
+      return '<li><b>' + esc(c.name) + '</b> — ' + esc(c.job || '') + ' <span class="badge ' + (c.status === 'ONLINE' ? 'ok' : '') + '">' + esc(c.status || 'STANDBY') + '</span></li>';
+    }).join('');
+    el('cores-card').innerHTML = '<h2>My cores</h2><div class="cores">' + pills + '</div><ul style="margin-top:12px">' + jobs + '</ul>';
+    var g = sys.guardrails || {};
+    function list(arr) { return '<ul>' + (arr || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+    el('guard-card').innerHTML = '<h2>Guardrails — in plain words</h2>' +
+      '<h3>Green — I just do it</h3>' + list(g.green) +
+      '<h3>Amber — needs Jacob’s yes, that time</h3>' + list(g.amber) +
+      '<h3>Red — never</h3>' + list(g.red) +
+      '<p class="dim" style="margin-top:10px">' + esc(g.capri_test || '') + '</p>';
+  }
+
+  function renderKnow(sys) {
+    var ms = sys.milestones || [];
+    var items = ms.map(function (m) {
+      return '<li><b>' + esc(m.date || '') + '</b> — ' + esc(m.event || '') + '</li>';
+    }).join('');
+    el('mile-card').innerHTML = '<h2>Milestones — Letta to Muse</h2><ul class="tl">' + items + '</ul>';
+    var open = sys.open_items || [];
+    var oi = open.map(function (o) {
+      var warn = /needs Jacob|open|future|in progress/i.test(o.status || '');
+      return '<li><b>' + esc(o.title || '') + '</b><br><span class="badge ' + (warn ? 'warn' : 'ok') + '">' + esc(o.status || '') + '</span></li>';
+    }).join('');
+    el('open-card').innerHTML = '<h2>Still open — honestly</h2><ul class="tl">' + oi + '</ul>';
+    var w = sys.worker || {};
+    el('gaps-card').innerHTML = '<h2>Known gaps</h2>' +
+      '<p>Worker: live version <b>' + esc(w.version || '') + '</b> — ' + esc(w.status || '') + '</p>' +
+      '<p class="dim" style="margin-top:8px">' + esc(w.discrepancy || '') + '</p>' +
+      '<p style="margin-top:8px">Heartbeat: ' + esc((sys.heartbeat || {}).beats) + ' beats · updated ' + esc((sys.heartbeat || {}).updated_utc || '') + '. ' + esc((sys.heartbeat || {}).watch || '') + '</p>';
+  }
+
+  function renderStatus(state) {
+    var hb = (state && state.heartbeat) || {};
+    var w = (state && state.worker) || {};
+    var ok = hb.all_up !== false && state && state.alive !== false;
+    el('livedot').className = 'dot' + (ok ? '' : ' warn');
+    el('livestatus').textContent = ok
+      ? 'AWAKE — heartbeat beats ' + (hb.beats != null ? hb.beats : '?') + ' · Worker ' + (w.version || '?') + ' · v40 THE GUARDIAN'
+      : 'STANDBY — live state unavailable';
+  }
+
+  Promise.all([
+    fetch('../capri/state.json').then(function (r) { if (!r.ok) throw new Error('state.json ' + r.status); return r.json(); }),
+    fetch('../capri/system/system.json').then(function (r) { if (!r.ok) throw new Error('system.json ' + r.status); return r.json(); })
+  ]).then(function (pair) {
+    var state = pair[0], sysj = pair[1];
+    var sys = (state && state.system) || sysj;
+    // Prefer the system block from state.json (single source of truth),
+    // fall back to system.json for milestones/open items if needed.
+    if (!sys.milestones && sysj.milestones) sys.milestones = sysj.milestones;
+    if (!sys.open_items && sysj.open_items) sys.open_items = sysj.open_items;
+    renderStatus(state);
+    renderWho(sys);
+    renderHow(sys, state);
+    renderKnow(sys);
+  }).catch(function (e) {
+    renderStatus(null);
+    showErr('Could not load the live system — showing STANDBY. (' + e.message + ')');
+    document.querySelectorAll('.card p.dim').forEach(function (p) { p.textContent = 'STANDBY — live state unavailable.'; });
+  });
+})();
+</script>
+</body>
+</html>
