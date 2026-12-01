@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v2 \u2014 24/7",
-  "updated_utc": "2026-12-01T20:19:52.299421Z",
+  "updated_utc": "2026-12-01T20:20:01.241441Z",
   "alive": true,
   "all_up": true,
   "checks": [
@@ -20,7 +20,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 53,
+      "response_ms": 58,
       "retries": 0
     },
     {
@@ -29,7 +29,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 71,
+      "response_ms": 42,
       "retries": 0
     },
     {
@@ -38,7 +38,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 56,
+      "response_ms": 38,
       "retries": 0
     },
     {
@@ -47,7 +47,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 62,
+      "response_ms": 52,
       "retries": 0
     },
     {
@@ -56,7 +56,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 64,
+      "response_ms": 46,
       "retries": 0
     },
     {
@@ -65,7 +65,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 55,
+      "response_ms": 40,
       "retries": 0
     }
   ],
@@ -132,7 +132,7 @@
     "capri/system/SYSTEM.md"
   ],
   "secrets_clear": false,
-  "beats": 5,
+  "beats": 6,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -144,9 +144,7 @@
     }
   ],
   "queue_error": null,
-  "incidents": [
-    "secret: capri/system/SYSTEM.md"
-  ],
+  "incidents": [],
   "morning_report": null,
   "morning_report_date": "2026-12-01",
   "home": "https://jacobhernandez20188.github.io/Claudia-voice/",
