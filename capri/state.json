@@ -1,11 +1,11 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-01T18:58:56.952682Z",
+  "updated_utc": "2026-12-01T20:19:52.299421Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 4,
-    "secrets_clear": true
+    "beats": 5,
+    "secrets_clear": false
   },
   "cores": {
     "PRIME": {
@@ -34,7 +34,7 @@
     },
     "BLACKWALL": {
       "status": "ONLINE",
-      "last_action": "secret audit \u2014 ALL CLEAR"
+      "last_action": "secret audit \u2014 SECRETS FOUND \u2014 incident filed"
     }
   },
   "queue": [
@@ -53,12 +53,5 @@
   "voice": {
     "muse_has_elevenlabs_voice": false,
     "gap": "see architecture \u00a76"
-  },
-  "worker": {
-    "url": "https://claudia-worker.jacobhernandez20188.workers.dev",
-    "status": "LIVE",
-    "deployed_utc": "2026-12-01T19:07:06Z",
-    "version": "83bbf3cd",
-    "account": "jacobhernandez20188@gmail.com"
   }
 }
