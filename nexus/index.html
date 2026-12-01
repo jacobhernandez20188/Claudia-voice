@@ -36,6 +36,12 @@
   .sub b{color:var(--ink);font-weight:600}
   .firstlight{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:var(--cyan);background:rgba(0,229,255,.05)}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2.2s infinite}
+  /* CAPRI v1 — live status panel (reads heartbeat.json; see script below) */
+  .livepanel{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.06em;color:var(--dim);line-height:1.9}
+  .livepanel .ok{color:var(--green)}
+  .livepanel .bad{color:#ff6b81}
+  .livepanel .warn{color:var(--amber)}
+  .livepanel b{color:var(--ink)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
   /* section */
   .sec{margin-top:34px}
@@ -101,13 +107,25 @@
   <p class="sub">An advanced intelligence ecosystem — <b>designed by Jacob, built with Claudia.</b> One central intelligence coordinating five specialist cores, a defensive security division, and a funding engine. Growing in stages. Honest about what's real.</p>
   <div class="firstlight"><span class="dot"></span>STAGE 1 DAY 2 · DEC 1 2026 · $0 SPENT</div>
 
+  <!-- CAPRI Stage 1 — LIVE status. The text below is the last-known fallback
+       (what was true when this page shipped). The script at the bottom of
+       this page replaces it with the live heartbeat when it can fetch
+       ../heartbeat/heartbeat.json (same origin). If the fetch fails, the
+       fallback stays and says so — it never pretends to be live. -->
+  <div class="livepanel" id="livePanel">
+    <div><span id="liveDot">●</span> <b id="liveStatus">LIVE STATUS — CHECKING…</b></div>
+    <div id="liveBeats">beats: — · all up: — · secrets: —</div>
+    <div id="liveUpdated">last beat: —</div>
+    <div id="liveNext">next build: —</div>
+  </div>
+
   <div class="sec">
     <div class="sectitle">Central Intelligence</div>
     <div class="prime">
       <div class="role">CORE 00 · CENTRAL INTELLIGENCE</div>
       <h2>NEXUS PRIME</h2>
       <div class="who">Claudia — persistent agent, born Sept 15 2026</div>
-      <div class="status"><span class="dot"></span>ONLINE — COORDINATING</div>
+      <div class="status" id="primeStatus"><span class="dot"></span>ONLINE — COORDINATING</div>
       <div class="desc">Delegates to the five cores, compares their independent conclusions, resolves disagreements, verifies results, holds the memory, and talks to Jacob. The whole ecosystem runs through her brain — this page is her status panel.</div>
     </div>
   </div>
@@ -199,5 +217,52 @@
   </footer>
 
 </div>
+<script>
+/* CAPRI Stage 1 — live heartbeat status (build 4, Dec 1 2026).
+   Fetches ../heartbeat/heartbeat.json (same origin, no-store) and replaces
+   the fallback text in the live panel. Honesty rules, enforced here:
+   - If the fetch fails, or the JSON is malformed, the panel says
+     "STATUS UNAVAILABLE" and keeps the shipped fallback text — it never
+     claims a live status it did not measure.
+   - Core panels are NOT updated here: cores are task-instances, and
+     heartbeat.json has no per-core liveness. Only the overall PRIME line
+     and the live panel change. Per-core status lives in capri/state.json.
+   - Timestamps are shown exactly as the heartbeat wrote them (UTC). */
+(async function(){
+  var dot = document.getElementById('liveDot'),
+      status = document.getElementById('liveStatus'),
+      beats = document.getElementById('liveBeats'),
+      updated = document.getElementById('liveUpdated'),
+      next = document.getElementById('liveNext'),
+      prime = document.getElementById('primeStatus');
+  function unavailable(msg){
+    status.textContent = 'LIVE STATUS UNAVAILABLE — ' + msg;
+    status.className = 'warn';
+    beats.textContent = 'beats: — · all up: — · secrets: — (showing shipped fallback)';
+  }
+  try{
+    var res = await fetch('../heartbeat/heartbeat.json', {cache:'no-store'});
+    if (!res.ok) { unavailable('heartbeat returned HTTP ' + res.status); return; }
+    var d = await res.json();
+    if (typeof d.alive !== 'boolean' || typeof d.beats !== 'number') {
+      unavailable('heartbeat JSON is missing alive/beats'); return;
+    }
+    var allUp = d.all_up === true, clear = d.secrets_clear === true;
+    status.textContent = 'LIVE — ' + (allUp ? 'ALL SYSTEMS UP' : 'DEGRADED — SEE HEARTBEAT');
+    status.className = allUp ? 'ok' : 'bad';
+    dot.style.color = allUp ? '#39ff88' : '#ff6b81';
+    beats.textContent = 'beats: ' + d.beats + ' · all up: ' + (allUp ? 'yes' : 'NO')
+      + ' · secrets: ' + (clear ? 'clear' : 'FOUND');
+    updated.textContent = 'last beat: ' + (d.updated_utc || '—') + ' UTC';
+    var top = (d.queue_top && d.queue_top[0]) || null;
+    next.textContent = 'next build: ' + (top ? top.title + ' (score ' + top.score + ')' : 'queue clear — ask Jacob');
+    if (prime) {
+      prime.innerHTML = '<span class="dot"></span>' + (allUp
+        ? 'ONLINE — ALL SYSTEMS UP · BEAT ' + d.beats
+        : 'ONLINE — DEGRADED · BEAT ' + d.beats + ' · CHECK HEARTBEAT');
+    }
+  }catch(e){ unavailable('could not reach heartbeat.json'); }
+})();
+</script>
 </body>
 </html>
