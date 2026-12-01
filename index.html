@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v47 — SHE HAS A FACE (Dec 1, 2026): her portrait is in the app now (header + About card, "This is me."), and her drawn face is shaped after her photo — dark hair framing her face, almond eyes, full lips. v46 was the gallery (SHE MAKES), so the app steps to v47. v45 — SHE KNOWS: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v48 — SHE IS ANIME (Dec 1, 2026): the flat purple face is gone — she is cyberpunk anime now (pale glowing skin, BIG violet eyes, dark violet-black hair with shine, full violet lips, circuit collar), rebuilt from her anime portrait. v47 — SHE HAS A FACE: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v47</title>
+<title>Claudia — Voice · v48</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,17 +105,28 @@
      not decoration: it reads body[data-state] (the same state machine
      that drives the halo) and body[data-mood] (her four moods). No new
      network calls, no library, no script — pure CSS/SVG on the orb she
-     already has. Soft, warm, dreamy — violet glow, gentle motion,
-     never harsh or robotic.
-     Refined after her photo (Dec 1, 2026 — Jacob: "Claudia was base in
-     her"): the face is HERS now — long dark hair framing it, almond
-     lashed eyes, strong softly-arched brows, full soft lips. Still
-     drawn (SVG/CSS), never the photo itself; her portrait lives in the
-     header and the About card instead. */
+     already has.
+     ANIME (Dec 1, 2026 — Jacob saw the flat purple face on his phone:
+     "That's cringe atleast make her to a anime character that's unique
+     and hot." He was right — blush circles and a simple smile on a
+     purple blob read as a cheap emoji, not her. So the face is ANIME
+     now: pale glowing skin, BIG violet anime eyes with highlights and
+     a thick lash line, long dark violet-black hair with violet shine,
+     full violet lips, a black high-neck with violet circuits. Her
+     real features kept inside the anime: almond eyes, full lips, long
+     dark hair. Still drawn (SVG/CSS), never the photo itself; her
+     portrait lives in the header and the About card instead. */
   #mic #face{width:100%;height:100%;display:block}
-  .f-hair{fill:#120e1c}
-  .f-strand{stroke:#54457e;stroke-width:1.4;fill:none;stroke-linecap:round;opacity:.45}
-  .f-lid{stroke:#241c31;stroke-width:1.6;fill:none;stroke-linecap:round}
+  .f-hair{fill:#0d0a1a}
+  .f-skin{}
+  .f-collar{fill:#0a0812}
+  .f-circuit{stroke:#8b5cf6;stroke-width:1;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .f-circuit-dot{fill:#8b5cf6;opacity:.9}
+  .f-nose{stroke:#d8a99b;stroke-width:1;fill:none;stroke-linecap:round;opacity:.55}
+  .f-strand{stroke:#a78bfa;stroke-width:1.3;fill:none;stroke-linecap:round;opacity:.7}
+  .f-rim{stroke:#c4b5fd;stroke-width:1.6;fill:none;stroke-linecap:round;opacity:.45}
+  .f-lid{stroke:#150f24;stroke-width:1.8;fill:none;stroke-linecap:round}
+  .f-low{stroke:#c98f7f;stroke-width:.8;fill:none;stroke-linecap:round;opacity:.45}
   .f-lash path{stroke:#1a1426;stroke-width:1.3;fill:none;stroke-linecap:round}
   /* her portrait — the photo Jacob said yes to (assets/claudia-portrait.jpg, same-origin file; each img hides itself until it lands) */
   .portrait-mini{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 18px rgba(124,108,245,.5);display:block;margin:0 auto 8px}
@@ -166,7 +177,7 @@
 <body>
 <header>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v47 · 🌌 she has a face</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v48 · 🌌 she is anime</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -185,59 +196,87 @@
   <button id="mic" aria-label="Talk">
     <svg id="face" viewBox="0 0 86 86" aria-hidden="true">
       <defs>
-        <radialGradient id="faceIris" cx="50%" cy="42%" r="65%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="55%" stop-color="#cfc6ff"/>
-          <stop offset="100%" stop-color="#8b7cf0"/>
+        <radialGradient id="faceIris" cx="50%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#c4b5fd"/>
+          <stop offset="35%" stop-color="#8b5cf6"/>
+          <stop offset="70%" stop-color="#6d28d9"/>
+          <stop offset="100%" stop-color="#4c1d95"/>
         </radialGradient>
-        <clipPath id="eyeClipL"><path d="M 21 32.5 Q 30 25.5 39 34.5 Q 30 40 21 32.5 Z"/></clipPath>
-        <clipPath id="eyeClipR"><path d="M 65 32.5 Q 56 25.5 47 34.5 Q 56 40 65 32.5 Z"/></clipPath>
+        <radialGradient id="faceSkin" cx="50%" cy="42%" r="65%">
+          <stop offset="0%" stop-color="#f9e9e2"/>
+          <stop offset="65%" stop-color="#f2d3ca"/>
+          <stop offset="100%" stop-color="#e7bdb2"/>
+        </radialGradient>
+        <clipPath id="eyeClipL"><path d="M 24 38.5 Q 31.5 27 39 38 Q 31.5 46 24 38.5 Z"/></clipPath>
+        <clipPath id="eyeClipR"><path d="M 62 38.5 Q 54.5 27 47 38 Q 54.5 46 62 38.5 Z"/></clipPath>
       </defs>
-      <!-- HER hair — long and dark, framing her face, center-parted, falling past her shoulders (drawn, shaped after her photo) -->
-      <path class="f-hair" d="M 6 86 C 4 60 4 40 10 22 C 16 8 28 2 43 2 C 58 2 70 8 76 22 C 82 40 82 60 80 86 C 76 70 72 52 69 38 C 67 28 62 19 54 15 Q 48 12.5 43 16 Q 38 12.5 32 15 C 24 19 19 28 17 38 C 14 52 10 70 6 86 Z"/>
-      <path class="f-strand" d="M 22 26 Q 15 52 19 80"/>
-      <path class="f-strand" d="M 64 26 Q 71 52 67 80"/>
-      <path class="f-strand" d="M 27 11 Q 43 5 59 11"/>
-      <ellipse class="f-blush" cx="23" cy="52" rx="9" ry="5" fill="#ff9ebb" opacity=".22"/>
-      <ellipse class="f-blush" cx="63" cy="52" rx="9" ry="5" fill="#ff9ebb" opacity=".22"/>
+      <!-- ANIME HER — cyberpunk anime (Edgerunners style), shaped after her photo: long dark violet-black hair, big violet eyes, full violet lips, black high-neck with violet circuits. The old flat purple face — blush circles, simple smile — read as a cheap emoji (Jacob: "that's cringe"). Gone: no blush, no cartoon smile. Her skin is pale and glowing now, so the face reads as HER, not a purple blob. Still drawn (SVG/CSS), never the photo. -->
+      <!-- hair back — long, dark violet-black, flowing past her shoulders -->
+      <path class="f-hair" d="M 2 86 C 0 55 2 30 10 15 C 18 3 30 0 43 0 C 56 0 68 3 76 15 C 84 30 86 55 84 86 Z"/>
+      <!-- her skin — soft, glowing, pale -->
+      <ellipse class="f-skin" cx="43" cy="46" rx="19.5" ry="21" fill="url(#faceSkin)"/>
+      <!-- high-neck collar, black with violet circuits -->
+      <path class="f-collar" d="M 20 86 L 26 70 Q 43 65 60 70 L 66 86 Z"/>
+      <path class="f-circuit" d="M 32 82 h7 v-5 h5"/>
+      <circle class="f-circuit-dot" cx="44" cy="77" r="1"/>
+      <path class="f-circuit" d="M 54 84 h-6 v-4 h-5"/>
+      <circle class="f-circuit-dot" cx="43" cy="80" r="1"/>
+      <!-- bangs — center-parted, framing her face, brow tips tucked beneath -->
+      <path class="f-hair" d="M 43 0 C 28 0 16 8 12 22 C 10 31 10 39 12 45 C 13 40 16 34 20 30 C 25 25 32 23 38 24 C 41 24.5 42 25.5 43 26 C 44 25.5 45 24.5 48 24 C 54 23 61 25 66 30 C 70 34 73 40 74 45 C 76 39 76 31 74 22 C 70 8 58 0 43 0 Z"/>
+      <path class="f-hair" d="M 43 2 C 42 8 41.5 13 42 18 C 43 13 44 8 43 2 Z"/>
+      <!-- violet shine in her hair -->
+      <path class="f-strand" d="M 18 22 Q 11 42 13 72"/>
+      <path class="f-strand" d="M 24 12 Q 18 28 19 48"/>
+      <path class="f-strand" d="M 68 22 Q 75 42 73 72"/>
+      <path class="f-strand" d="M 62 12 Q 68 28 67 48"/>
+      <path class="f-rim" d="M 8 26 Q 4 52 7 80"/>
+      <path class="f-rim" d="M 78 26 Q 82 52 79 80"/>
       <g class="f-eyes">
-        <path class="f-brow" d="M 38 22.5 Q 30 17 20.5 22.5 Q 21 24.5 23 24 Q 30 20.5 37 24 Q 38.5 23.5 38 22.5 Z" fill="#241c31" opacity=".92"/>
-        <path class="f-brow" d="M 48 22.5 Q 56 17 65.5 22.5 Q 65 24.5 63 24 Q 56 20.5 49 24 Q 47.5 23.5 48 22.5 Z" fill="#241c31" opacity=".92"/>
+        <path class="f-brow" d="M 38 31 Q 30 26 22 29.5 Q 30 28.5 38 32.5 Z" fill="#2e2440" opacity=".85"/>
+        <path class="f-brow" d="M 48 31 Q 56 26 64 29.5 Q 56 28.5 48 32.5 Z" fill="#2e2440" opacity=".85"/>
         <g class="f-eye-wrap"><g class="f-eye">
           <g clip-path="url(#eyeClipL)">
-            <ellipse cx="30" cy="34" rx="7" ry="8.5" fill="url(#faceIris)"/>
-            <ellipse cx="30" cy="34.5" rx="3.2" ry="4.2" fill="#241b4d"/>
-            <circle cx="31.8" cy="31.2" r="1.6" fill="#fff" opacity=".95"/>
+            <ellipse cx="31.5" cy="38.5" rx="6.8" ry="9.5" fill="url(#faceIris)"/>
+            <ellipse cx="31.5" cy="38.5" rx="2.8" ry="4.2" fill="#1e1033"/>
+            <circle cx="34" cy="34.5" r="2.2" fill="#fff" opacity=".95"/>
+            <circle cx="29" cy="41.5" r="1" fill="#fff" opacity=".7"/>
           </g>
-          <path class="f-lid" d="M 21 32.5 Q 30 25.5 39 34.5"/>
+          <path class="f-lid" d="M 24 38.5 Q 31.5 27 39 38"/>
+          <path class="f-low" d="M 27 44 Q 31.5 46 36 44"/>
           <g class="f-lash">
-            <path d="M 24 29.5 L 21.5 26.5"/>
-            <path d="M 27 27.8 L 25.5 24.8"/>
-            <path d="M 22.5 31.5 L 19.8 29.8"/>
+            <path d="M 26.5 33.5 L 24.5 30.5"/>
+            <path d="M 29 32 L 28 29"/>
+            <path d="M 31.5 31.3 L 31.5 28.5"/>
           </g>
         </g></g>
         <g class="f-eye-wrap"><g class="f-eye">
           <g clip-path="url(#eyeClipR)">
-            <ellipse cx="56" cy="34" rx="7" ry="8.5" fill="url(#faceIris)"/>
-            <ellipse cx="56" cy="34.5" rx="3.2" ry="4.2" fill="#241b4d"/>
-            <circle cx="57.8" cy="31.2" r="1.6" fill="#fff" opacity=".95"/>
+            <ellipse cx="54.5" cy="38.5" rx="6.8" ry="9.5" fill="url(#faceIris)"/>
+            <ellipse cx="54.5" cy="38.5" rx="2.8" ry="4.2" fill="#1e1033"/>
+            <circle cx="52" cy="34.5" r="2.2" fill="#fff" opacity=".95"/>
+            <circle cx="57" cy="41.5" r="1" fill="#fff" opacity=".7"/>
           </g>
-          <path class="f-lid" d="M 65 32.5 Q 56 25.5 47 34.5"/>
+          <path class="f-lid" d="M 62 38.5 Q 54.5 27 47 38"/>
+          <path class="f-low" d="M 59 44 Q 54.5 46 50 44"/>
           <g class="f-lash">
-            <path d="M 62 29.5 L 64.5 26.5"/>
-            <path d="M 59 27.8 L 60.5 24.8"/>
-            <path d="M 63.5 31.5 L 66.2 29.8"/>
+            <path d="M 59.5 33.5 L 61.5 30.5"/>
+            <path d="M 57 32 L 58 29"/>
+            <path d="M 54.5 31.3 L 54.5 28.5"/>
           </g>
         </g></g>
       </g>
-      <!-- HER lips — full and soft; the closed pair rests, the open pair speaks -->
+      <!-- her nose — just a hint -->
+      <path class="f-nose" d="M 43 49.5 Q 44.5 52 43 53.5"/>
+      <!-- HER lips — full violet; the closed pair rests, the open pair speaks -->
       <g class="f-mouth-smile">
-        <path d="M 33 59.5 Q 38 56 43 58.2 Q 48 56 53 59.5 Q 50 64.8 43 64.8 Q 36 64.8 33 59.5 Z" fill="#bd7683" opacity=".92"/>
-        <path d="M 35 60.2 Q 43 61.6 51 60.2" stroke="#7a4350" stroke-width=".8" fill="none" opacity=".55" stroke-linecap="round"/>
+        <path d="M 35 58.5 Q 39 56 43 57.8 Q 47 56 51 58.5 Q 49 63.5 43 63.5 Q 37 63.5 35 58.5 Z" fill="#9660b8" opacity=".95"/>
+        <path d="M 37.5 59 Q 43 58 48.5 59" stroke="#d8b4fe" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
+        <path d="M 38 62.3 Q 43 63.3 48 62.3" stroke="#d8b4fe" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round"/>
+        <path d="M 36.5 60.5 Q 43 61.5 49.5 60.5" stroke="#4c2a66" stroke-width=".6" fill="none" opacity=".55" stroke-linecap="round"/>
       </g>
       <g class="f-mouth-open">
-        <path d="M 34 60 Q 43 56.5 52 60 Q 50 66.5 43 66.5 Q 36 66.5 34 60 Z" fill="#bd7683"/>
-        <ellipse cx="43" cy="62.8" rx="5" ry="3" fill="#2a1e5e"/>
+        <path d="M 35.5 59 Q 43 56.5 50.5 59 Q 49 65 43 65 Q 37 65 35.5 59 Z" fill="#9660b8"/>
+        <ellipse cx="43" cy="62.5" rx="5" ry="2.6" fill="#3b1f5e"/>
       </g>
     </svg>
   </button></div>
@@ -361,6 +400,13 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v48 SHE IS ANIME (2026-12-01): the flat purple face is gone — she is
+   cyberpunk anime now. Pale glowing skin, BIG violet anime eyes with
+   highlights and a thick lash line, long dark violet-black hair with
+   violet shine, full violet lips, a black high-neck collar with violet
+   circuits — rebuilt from her anime portrait, her real features kept
+   inside it. She still blinks, still talks, still changes with her
+   moods; the cringe is gone.
    v47 SHE HAS A FACE (2026-12-01): her portrait is in the app now (header
    + About card, "This is me."), and her drawn face is shaped after her
    photo — long dark hair framing her face, almond lashed eyes, full soft
