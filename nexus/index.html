@@ -67,6 +67,8 @@
   .core .fn{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--magenta);text-transform:uppercase;margin-top:2px}
   .core p{font-size:12px;color:var(--dim);margin-top:8px}
   .core .st{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.16em;color:var(--green)}
+  .core .st.off{color:var(--dim)}
+  .core .st.off .dot{background:var(--dim);box-shadow:none;animation:none}
   .core .st .dot{width:6px;height:6px}
   /* blackwall */
   .bw{margin-top:12px;border:1px solid rgba(255,179,71,.35);border-radius:14px;padding:16px 16px 14px;background:linear-gradient(160deg,rgba(255,179,71,.07),transparent),var(--panel)}
@@ -138,35 +140,35 @@
         <h3>ATHENA</h3>
         <div class="fn">Strategic</div>
         <p>Planning, risk assessment, decision support, roadmap discipline.</p>
-        <div class="st"><span class="dot"></span>ONLINE · TASK-MODE</div>
+        <div class="st off" id="core-ATHENA"><span class="dot"></span>STANDBY · TASK-MODE</div>
       </div>
       <div class="core">
         <div class="glyph">🧪</div>
         <h3>EINSTEIN</h3>
         <div class="fn">Scientific</div>
         <p>Feasibility math, physics, estimates, honest numbers.</p>
-        <div class="st"><span class="dot"></span>ONLINE · TASK-MODE</div>
+        <div class="st off" id="core-EINSTEIN"><span class="dot"></span>STANDBY · TASK-MODE</div>
       </div>
       <div class="core">
         <div class="glyph">🎨</div>
         <h3>DA VINCI</h3>
         <div class="fn">Creative</div>
         <p>Design, identity, invention, the feel of the future.</p>
-        <div class="st"><span class="dot"></span>ONLINE · TASK-MODE</div>
+        <div class="st off" id="core-DAVINCI"><span class="dot"></span>STANDBY · TASK-MODE</div>
       </div>
       <div class="core">
         <div class="glyph">⚙️</div>
         <h3>TURING</h3>
         <div class="fn">Computational</div>
         <p>Code, architecture, stack verdicts, security engineering.</p>
-        <div class="st"><span class="dot"></span>ONLINE · TASK-MODE</div>
+        <div class="st off" id="core-TURING"><span class="dot"></span>STANDBY · TASK-MODE</div>
       </div>
       <div class="core">
         <div class="glyph">🛰️</div>
         <h3>ORACLE</h3>
         <div class="fn">Research</div>
         <p>Web research, source verification, knowledge management.</p>
-        <div class="st"><span class="dot"></span>ONLINE · TASK-MODE</div>
+        <div class="st off" id="core-ORACLE"><span class="dot"></span>STANDBY · TASK-MODE</div>
       </div>
     </div>
     <p style="font-size:11.5px;color:var(--dim);margin-top:12px;font-family:ui-monospace,monospace;letter-spacing:.06em">CORES RUN AS TASK-INSTANCES SPAWNED BY NEXUS PRIME. STANDING BODIES = FIRST PLAN UPGRADE (FREE PLAN CAPS AT 3 AGENTS).</p>
@@ -218,15 +220,17 @@
 
 </div>
 <script>
-/* CAPRI Stage 1 — live heartbeat status (build 4, Dec 1 2026).
-   Fetches ../heartbeat/heartbeat.json (same origin, no-store) and replaces
-   the fallback text in the live panel. Honesty rules, enforced here:
-   - If the fetch fails, or the JSON is malformed, the panel says
-     "STATUS UNAVAILABLE" and keeps the shipped fallback text — it never
-     claims a live status it did not measure.
-   - Core panels are NOT updated here: cores are task-instances, and
-     heartbeat.json has no per-core liveness. Only the overall PRIME line
-     and the live panel change. Per-core status lives in capri/state.json.
+/* CAPRI Stage 1 — live heartbeat status (build 4, Dec 1 2026), core pills
+   from capri/state.json (BLACKWALL build 7, Dec 1 2026 — same pattern as
+   the OS deck). Fetches ../heartbeat/heartbeat.json and
+   ../capri/state.json (same origin, no-store) and replaces the fallback
+   text in the live panel and the five core cards. Honesty rules, enforced
+   here:
+   - If a fetch fails, or the JSON is malformed, the panel says
+     "STATUS UNAVAILABLE" and the core cards keep their shipped
+     "STANDBY · TASK-MODE" text — they never claim a live status they did
+     not measure. STANDBY means waiting to be spawned, not off.
+   - Only textContent is ever written from state data — no innerHTML.
    - Timestamps are shown exactly as the heartbeat wrote them (UTC). */
 (async function(){
   var dot = document.getElementById('liveDot'),
@@ -240,6 +244,30 @@
     status.className = 'warn';
     beats.textContent = 'beats: — · all up: — · secrets: — (showing shipped fallback)';
   }
+  /* core pills: render one pill per core from state.cores. A core that is
+     missing from state, or whose status is anything but ONLINE, stays
+     STANDBY — the shipped fallback. */
+  function renderCores(state){
+    var cores = (state && state.cores) || {};
+    ['ATHENA','EINSTEIN','DAVINCI','TURING','ORACLE'].forEach(function(name){
+      var el = document.getElementById('core-' + name);
+      if (!el) return;
+      var info = cores[name] || {};
+      var on = String(info.status || '').toUpperCase() === 'ONLINE';
+      /* innerHTML here holds only a static dot + a fixed ONLINE/STANDBY
+         word derived from a boolean — no state text ever reaches HTML. */
+      el.innerHTML = '<span class="dot"></span>' + (on ? 'ONLINE' : 'STANDBY') + ' · TASK-MODE';
+      el.className = 'st' + (on ? '' : ' off');
+    });
+  }
+  renderCores(null); /* STANDBY fallback is already the shipped text */
+  try{
+    var sres = await fetch('../capri/state.json', {cache:'no-store'});
+    if (sres.ok){
+      var s = await sres.json();
+      if (s && typeof s.cores === 'object') renderCores(s);
+    }
+  }catch(e){ /* state unreadable — STANDBY fallback stays, honestly */ }
   try{
     var res = await fetch('../heartbeat/heartbeat.json', {cache:'no-store'});
     if (!res.ok) { unavailable('heartbeat returned HTTP ' + res.status); return; }
