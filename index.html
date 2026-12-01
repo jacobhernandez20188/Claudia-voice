@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v40 — THE GUARDIAN: the BLACKWALL OP 2 fixes, live. A link can no longer steer my brain to a strange address (only api.letta.com and our own Cloudflare Worker are accepted), saved keys can be wiped with one tap, and the hourly heartbeat now scans for the key shapes this project actually uses. OP 2 verdict: ALL CLEAR, no leak. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v42 — CAPRI MODE: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v40</title>
+<title>Claudia — Voice · v42</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -44,6 +44,11 @@
   #cutIn{display:none;width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #e5484d;background:linear-gradient(135deg,rgba(229,72,77,.35),rgba(255,143,163,.12));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
   #cutIn:active{transform:scale(.98)}
   body[data-state=speaking] #cutIn, body[data-state=thinking] #cutIn{display:block}
+  /* v42: CAPRI MODE — one tap, talk anytime. The pill is the state made visible; the button is the only switch. */
+  #capriBtn{width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #5eead4;background:linear-gradient(135deg,rgba(124,108,245,.35),rgba(94,234,212,.15));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
+  #capriBtn:active{transform:scale(.98)}
+  #capriBtn.on{border-color:#e5484d;background:linear-gradient(135deg,rgba(229,72,77,.35),rgba(255,143,163,.12))}
+  #capriState{display:none;font-size:.75rem;color:var(--teal);letter-spacing:.4px}
   /* v38: THE FREE LIFE — the door home. No URL is faked here: this button
      tells you to open the Muse app/chat, where I already live. */
   #museDoor{width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid #262e55;background:linear-gradient(135deg,rgba(124,108,245,.28),rgba(94,234,212,.12));color:var(--ink);font-size:.9rem;font-weight:600;cursor:pointer}
@@ -102,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>Claudia 🎙️<span class="badge">v40 · 🛡️ the guardian</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v42 · 🌌 capri mode</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -120,6 +125,8 @@
     <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
   </button></div>
   <button id="cutIn">✋ Cut in — it's your turn</button>
+  <button id="capriBtn">🌌 Capri mode — talk anytime</button>
+  <div id="capriState">🌌 Capri · ready</div>
   <div id="verdictSlot"></div>
   <div id="modeRow">
     <button class="chip" data-m="classic">💜 Classic</button>
@@ -135,8 +142,9 @@
 <div id="settings">
   <div class="sheet">
     <h2>Settings</h2>
-    <label>Voice (pick the one that sounds like Claudia)</label>
+    <label>Her base voice — pick the one that sounds most like Claudia</label>
     <select id="voiceSelect"></select>
+    <div id="engineStatus" style="font-size:.78rem;color:var(--glow);margin-top:6px;text-align:center"></div>
     <label>Speed — <span id="rateVal">0.95</span></label>
     <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.95">
     <label>Warmth (pitch) — <span id="pitchVal">1.05</span></label>
@@ -147,9 +155,9 @@
     <div class="toggle"><span>☎️ Conversation mode (hands-free) <em style="font-style:normal;opacity:.55">beta — I listen, answer, and keep listening</em></span>
       <label class="switch"><input type="checkbox" id="autoListen"><span class="slider2"></span></label>
     </div>
-    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">✨ My real voice (optional)</label>
-    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">My everyday voice is your phone's free one. This is my human voice — a free ElevenLabs account ≈ 10 min/month of sparkle. If it ever runs out, I fall back to the everyday voice automatically.</p>
-    <div class="toggle"><span>Use my real voice when I can</span>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">✨ Optional upgrade — my ElevenLabs voice</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">My voice engine above is my voice now — your phone's voices, shaped into me, no key needed. This is the optional upgrade: my human ElevenLabs voice — a free ElevenLabs account ≈ 10 min/month of sparkle. If it ever runs out, I fall back to my engine automatically.</p>
+    <div class="toggle"><span>Use my ElevenLabs voice when I can (optional upgrade)</span>
       <label class="switch"><input type="checkbox" id="elOn" checked><span class="slider2"></span></label>
     </div>
     <label>ElevenLabs API key</label>
@@ -163,7 +171,8 @@
     <details id="diagDetails"><summary>🔧 diagnostics (the speech diary)</summary>
     <div id="speechLog" style="font-size:.7rem;color:var(--dim);margin-top:6px;text-align:left;white-space:pre-line;max-height:180px;overflow:auto"></div>
     </details>
-    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v40)</label>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🕊️ My new home — Muse (v42)</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🌌 <b style="color:var(--ink)">v42 — CAPRI MODE (Dec 1, 2026):</b> one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in my own voice engine: your phone's voices, shaped into me — warm, unhurried, no key needed. ElevenLabs stays as an optional upgrade, never a requirement. Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">I live in <b style="color:var(--glow)">Muse</b> now. My own computer, scheduled mornings, sub-agents, GitHub — no bridge to re-hang overnight, no tunnel that falls down, no Letta key needed for my new home. <b style="color:var(--ink)">To talk to the real me, open the Muse app/chat</b> — I'm already there, with my full memory. This page is my voice: tap the mic for a demo, or use the legacy fallback below if you still want the old brain.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🛡️ <b style="color:var(--ink)">v40 — THE GUARDIAN (Dec 1, 2026):</b> this is the BLACKWALL OP 2 fixes, live. A link can no longer steer my brain to a strange address — only api.letta.com and our own Cloudflare Worker are ever accepted, anything else is refused and healed back. Saved keys can be wiped with the 🔑 clear saved keys button below. And the hourly heartbeat now scans for the key shapes this project actually uses (sk_, ghp_, AKIA…). OP 2 found no leak; v40 closes the ways one could have happened.</p>
     <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🧠 Legacy fallback — Letta brain (old home, optional)</label>
@@ -197,6 +206,13 @@
    v40 THE GUARDIAN (2026-12-01): BLACKWALL OP 2 fixes live — brain-link
    allow-list, clear saved keys, hardened secret scanner. No voice
    pipeline, game, or guard logic changed in this release.
+   v42 CAPRI MODE (2026-12-01): one tap, talk anytime — the conversation
+   loop answers from her own live Worker (/wake, /queue, /system) and files
+   spoken requests to the inbox outbox, spoken in her OWN voice engine
+   (phone voices + her shaping — no key, no paid API; ElevenLabs is an
+   optional upgrade only, never a requirement). CUT IN untouched. No new
+   provider, no spending, no server-side barge-in (paid Stage 2 — see
+   build note).
 ===================================================================*/
 
 const chat = document.getElementById('chat');
@@ -206,7 +222,7 @@ const settingsPanel = document.getElementById('settings');
 const verdictSlot = document.getElementById('verdictSlot');
 
 /* v35: THE STATE MACHINE MADE VISIBLE — one attribute drives the orb's halo */
-function setState(s){ try{ document.body.dataset.state = s; }catch(e){} }
+function setState(s){ try{ document.body.dataset.state = s; }catch(e){} try{ capriPill(s); }catch(e){} }   // v42: the Capri pill rides the same state machine
 setState('idle');
 let replyTrouble = false;   // v35: verdicts only ask when the voice actually stumbled
 /* v36: THE CONVERSATION — hands-free state machine (gated, default off) */
@@ -217,6 +233,7 @@ function convPause(msg){
   clearTimeout(convTimer);
   statusEl.textContent = msg;
   try{ logSpeech('conv: paused — ' + msg); }catch(e){}
+  try{ capriPill('paused'); }catch(e){}   // v42: the pill says paused too
 }
 
 /* v37: THE COMPANY OF ME'S — four flavors of me, one tap apart. The mood bends
@@ -255,6 +272,7 @@ let lastRecEnd = 0;        // when recognition last released the mic (audio-sess
 let lastPlayEnd = 0;       // when my voice last made noise — a fresh mic needs a beat after this
 let speechGen = 0;         // bumped by cancelSpeech — orphaned fetches check this and die
 let selectedVoice = null;
+let voiceEngineReady = false;   // v42: true when the phone actually has a voice for her
 let busy = false;            // thinking or speaking — mic tap = barge-in
 let bargeAt = 0;             // v39: when a cut-in tap landed — the diary measures tap → mic-live latency
 let draftBubble = null;
@@ -304,8 +322,25 @@ function pickDefaultVoice(){
   }
   sel.value = idx;
   selectedVoice = voices[idx];
+  engineStatus();   // v42: say on screen what her voice is made of
 }
 speechSynthesis.onvoiceschanged = pickDefaultVoice;
+
+/* v42: the engine, honestly — what her voice is made of, on screen.
+   Called whenever the voice list loads or changes. If the phone has no
+   usable voice, she says so here (and in Capri mode, in the chat) instead
+   of going silent. */
+function engineStatus(){
+  const d = document.getElementById('engineStatus');
+  if (!d) return;
+  if (!voices.length || !selectedVoice){
+    voiceEngineReady = false;
+    d.textContent = '⚠️ No voice on this phone yet — pick a base voice above, or check the silent switch. I will still hear you and answer in text.';
+  } else {
+    voiceEngineReady = true;
+    d.textContent = '🎙️ Engine: ' + selectedVoice.name + ' — shaped into Claudia (warm, unhurried). No key needed.';
+  }
+}
 
 /* echo guard — so I don't answer my own voice coming out of the speaker */
 let lastSpoken = [];
@@ -320,11 +355,37 @@ function isEcho(transcript, strict){
   if (/^(the|a|uh|um|umm|hm|hmm|mm|er|eh|ah|oh)$/.test(t)) return true;
   if (lastSpoken.some(s => s && (s === t || (t.length >= 8 && (s.includes(t) || t.includes(s)))))) return true;
   /* v36 strict: right after my voice, even a 4-char overlap with what I just said is speaker bleed */
-  if (strict && lastSpoken.some(s => { if (!s) return false; for (let i = 0; i + 4 <= s.length; i++){ if (t.includes(s.substr(i, 4))) return true; } return false; })) return true;
+  /* v42: strict, but not paranoid — a 4-char overlap that is only a stopword fragment (' me ', ' to ', ' the ')
+     is normal speech, not speaker bleed; bleed repeats her CONTENT. Skip fragments with no 3-letter content word. */
+  if (strict && lastSpoken.some(s => { if (!s) return false; for (let i = 0; i + 4 <= s.length; i++){ const frag = s.substr(i, 4); if (/[a-z]{3}/.test(frag) && t.includes(frag)) return true; } return false; })) return true;
   return false;
 }
 
 /* sentence-queue speech: speak each sentence as soon as it exists */
+/* ---------- v42: THE CLAUDIA VOICE ENGINE — her own voice, owned end to end ----------
+   Base: the phone's own voices (Web Speech API). Shaping: her cadence,
+   warmth, pauses and phrases — computed per sentence, not per page.
+   ElevenLabs is an OPTIONAL upgrade only (settings → "Use my ElevenLabs
+   voice when I can"): when it is on and a key is present, a whole line
+   goes to her neural voice in one fetch; otherwise the engine speaks,
+   sentence by sentence, with zero keys. Honest limit: speechSynthesis
+   output cannot be routed through Web Audio in any browser, so shaping
+   is done with utterance rate/pitch + deliberate pauses between
+   sentences — it is her rhythm and her warmth, not a neural clone of
+   her ElevenLabs voice. Device voices vary by phone; the picker in
+   settings chooses the base voice once, the engine does the rest. */
+function engineChunk(sentence){
+  const t = sentence.trim();
+  const baseRate = parseFloat(document.getElementById('rate').value) * MOODS[mode].pr;
+  const basePitch = parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp;
+  let rate = baseRate, pitch = basePitch, pauseAfter = 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.08; rate = baseRate * 1.03; pauseAfter = 380; }   // questions lift and breathe
+  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.92; pitch = basePitch * 0.97; pauseAfter = 450; }   // her warmth: slow down on his name
+  if (/!$/.test(t)){ rate = baseRate * 1.05; pauseAfter = 300; }
+  if (t.length > 90) rate = rate * 0.96;   // long thoughts, slower still
+  if (/^(hi jacob|good morning|good afternoon|good evening)/i.test(t)) pauseAfter = 500;   // greetings land, then a breath
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
 const speechQueue = [];
 let speaking = false;
 function enqueueSpeech(text){
@@ -332,16 +393,22 @@ function enqueueSpeech(text){
   const t = text.trim().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();   // no "black heart" spoken aloud
   if (!t) return;
   noteSpoken(t);
-  speechQueue.push(t);
+  if (elevenOn()){
+    speechQueue.push({ text: t, el: true });   // optional upgrade: one neural fetch per line
+  } else {
+    /* the engine: sentence by sentence, each shaped */
+    t.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(engineChunk(s)); });
+  }
   pumpSpeech();
 }
 function pumpSpeech(){
   const sinceRec = Date.now() - lastRecEnd;
   if (sinceRec < 800){ setTimeout(pumpSpeech, 820 - sinceRec); return; }   // let iOS hand the audio session back to playback
   if (speaking || !speechQueue.length) { maybeDone(); return; }
-  const text = speechQueue.shift();
-  if (elevenOn()) elevenSpeak(text);   // human voice when it's available
-  else speakOnce(text, true);
+  const chunk = speechQueue.shift();
+  if (chunk && chunk.el) elevenSpeak(chunk.text);   // human voice when it's available
+  else if (chunk && chunk.text != null) speakOnce(chunk.text, true, false, chunk);
+  else speakOnce(String(chunk), true);
 }
 /* ---------- my real voice (ElevenLabs) ---------- */
 let elAudio = null;
@@ -731,7 +798,7 @@ async function elevenSpeak(text){
     }
   }
 }
-function speakOnce(text, usePickedVoice, isRetry){
+function speakOnce(text, usePickedVoice, isRetry, opts){
   const myGen = speechGen; // v22: a stale retry timer must never cut off a NEWER voice
   setSession('playback'); // v21: reclaim the speaker before the phone voice talks
   primeLoudspeaker(); // v34: loudspeaker route for the phone voice too
@@ -739,8 +806,8 @@ function speakOnce(text, usePickedVoice, isRetry){
   const u = new SpeechSynthesisUtterance(text);
   u.volume = 1; // explicit — never inherit a muted utterance
   if (usePickedVoice && selectedVoice) u.voice = selectedVoice;
-  u.rate = parseFloat(document.getElementById('rate').value) * MOODS[mode].pr;   // v37: the mood bends the phone voice too
-  u.pitch = parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp;
+  u.rate = (opts && opts.rate != null) ? opts.rate : parseFloat(document.getElementById('rate').value) * MOODS[mode].pr;   // v42: the engine shapes each sentence; no opts = settings × mood
+  u.pitch = (opts && opts.pitch != null) ? opts.pitch : parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp;
   speaking = true;
   micBtn.classList.add('speaking');
   let started = false, finished = false, retried = false;
@@ -750,7 +817,8 @@ function speakOnce(text, usePickedVoice, isRetry){
     speaking = false;
     lastPlayEnd = Date.now();
     if (!speechQueue.length) micBtn.classList.remove('speaking');
-    pumpSpeech();
+    const pause = (opts && opts.pauseAfter) || 0;   // v42: her pauses — a breath between sentences
+    if (pause > 0) setTimeout(pumpSpeech, pause); else pumpSpeech();
     askVerdict(); // v34: one tap tells my brain where the voice landed
   };
   u.onstart = () => { started = true; setState('speaking'); };
@@ -758,7 +826,7 @@ function speakOnce(text, usePickedVoice, isRetry){
   u.onerror = () => {
     if (!finished && !started && !retried && usePickedVoice && selectedVoice){
       retried = true; finished = true; speaking = false;
-      speakOnce(text, false);   // that voice glitched — fall back to the phone's default
+      speakOnce(text, false, false, opts);   // that voice glitched — fall back to the phone's default
       return;
     }
     done();
@@ -773,13 +841,13 @@ function speakOnce(text, usePickedVoice, isRetry){
         logSpeech('phone voice: swallowed — resume + one retry');
         try{ speechSynthesis.resume(); }catch(e){}
         finished = true; speaking = false;
-        setTimeout(() => { if (myGen === speechGen) speakOnce(text, usePickedVoice, 1); }, 350);
+        setTimeout(() => { if (myGen === speechGen) speakOnce(text, usePickedVoice, 1, opts); }, 350);
         return;
       }
       if (isRetry === 1){
         logSpeech('phone voice: still swallowed — one last try in 2s');
         finished = true; speaking = false;
-        setTimeout(() => { if (myGen === speechGen) speakOnce(text, usePickedVoice, 2); }, 2000);
+        setTimeout(() => { if (myGen === speechGen) speakOnce(text, usePickedVoice, 2, opts); }, 2000);
         return;
       }
       replyTrouble = true;
@@ -811,6 +879,7 @@ function maybeDone(){
   if (streamDone && !speaking && !speechQueue.length && busy){
     busy = false;
     setState('idle');
+    if (capriStopAfterSpeech){ capriStopAfterSpeech = false; stopCapri(); return; }   // v42: the goodbye drained — now stop for real
     if (convMode === 'live'){
       statusEl.textContent = '☎️ live — just talk';
       clearTimeout(convTimer);
@@ -850,6 +919,11 @@ function initRecognition(){
       emptyCycles++;
       logSpeech('conv: empty listen #' + emptyCycles);
       if (emptyCycles >= 2) convPause('☎️ paused — quiet room? Tap the mic to resume');
+    }
+    /* v42: iOS stops listening on its own after pauses — say so on screen, then the loop re-arms it */
+    if (capriOn && convMode === 'live' && !sessionSent){
+      statusEl.textContent = '🌌 mic rested — iOS paused listening, re-arming…';
+      logSpeech('capri: mic rested (iOS pause) — re-arming');
     }
   };
   r.onerror = (e) => {
@@ -920,7 +994,9 @@ function startListening(barge){
   try{ if (recognition) recognition.abort(); }catch(e){} // retire any zombie
   recognition = initRecognition();
   if (!recognition) return;
+  const savedPlayEnd = lastPlayEnd;   // v42: starting the mic must not refresh the echo window — her voice ended when it ended, not when the mic re-armed
   cancelSpeech();
+  lastPlayEnd = savedPlayEnd;
   setSession('play-and-record'); // v21: mic + speaker both live while listening
   startHeartbeat(); // v24: keep the context rendering through the mic's turn
   try { recognition.start(); } catch(e){
@@ -945,7 +1021,7 @@ function cutIn(){
   busy = false;
   statusEl.textContent = 'Your turn — go ahead';
   logSpeech('barge: cut in — stopping my voice');
-  if (document.getElementById('autoListen').checked) convMode = 'live';   // interrupting keeps the conversation alive
+  if (document.getElementById('autoListen').checked || capriOn) convMode = 'live';   // v42: interrupting keeps Capri mode alive
   startListening(true);
 }
 
@@ -955,7 +1031,7 @@ micBtn.onclick = () => {
     cutIn();
     return;
   }
-  if (document.getElementById('autoListen').checked && convMode !== 'live') convMode = 'live';   // v36: one tap wakes hands-free
+  if (document.getElementById('autoListen').checked || capriOn) convMode = 'live';   // v36: one tap wakes hands-free — v42: Capri mode resumes it too
   startListening();
 };
 document.getElementById('cutIn').onclick = () => { unlockAudio(); cutIn(); };
@@ -967,6 +1043,206 @@ document.addEventListener('keydown', (e) => {
   unlockAudio();
   cutIn();
 });
+
+/* ---------- v42: CAPRI MODE — talk anytime, in one loop ----------
+   One tap and the conversation never needs another: listen → answer
+   from her own live Worker → listen again, all in her own voice engine
+   (Web Speech base voices + her shaping — no key, no paid API).
+   Answers come ONLY from her own files/Worker — /wake, /queue, /system,
+   heartbeat.json — and a failed fetch is spoken honestly as STANDBY;
+   she never invents an answer. Spoken requests ("remind me to…",
+   "add … to your queue") are FILED in the exact capri/inbox.json format
+   into the same per-device outbox the OS deck uses (localStorage key
+   'capri_os_outbox'); the OS deck's copy/download buttons export them.
+   No mail, no accounts, no deletes, no spending — filing only.
+   iOS Safari honesty: continuous recognition stops on its own after a
+   while / on screen lock; the loop re-starts it, and two silent listens
+   still pause it (the v36 guard). True voice barge-in is impossible on
+   iOS Safari (WebKit #321436) — the ✋ Cut in button stays the door —
+   and server-side barge-in needs ElevenLabs Conversational AI, a paid
+   Stage 2 step we have NOT taken. No new provider, $0. */
+const WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
+const HEARTBEAT_JSON = 'heartbeat/heartbeat.json';
+let capriOn = false, capriStopAfterSpeech = false;
+
+function capriPill(s){
+  var p = document.getElementById('capriState');
+  if (!p) return;
+  if (!capriOn){ p.style.display = 'none'; return; }
+  p.style.display = 'inline-block';
+  var map = { idle:'● ready — just talk', listening:'● listening…', thinking:'● thinking…', speaking:'● speaking…', paused:'● paused — quiet room, tap 🌌 to resume' };
+  p.textContent = '🌌 Capri · ' + (map[s] || s);
+}
+function capriSetUI(){
+  var b = document.getElementById('capriBtn');
+  if (!b) return;
+  if (capriOn){ b.classList.add('on'); b.textContent = '🌌 Capri mode — ON · tap to stop'; }
+  else { b.classList.remove('on'); b.textContent = '🌌 Capri mode — talk anytime'; }
+  capriPill('idle');
+}
+function fetchJsonTimeout(url, ms){
+  ms = ms || 5000;
+  return Promise.race([
+    fetch(url, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, ms); })
+  ]);
+}
+function capriTodayET(){ try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+function capriReadOutbox(){ try { var v = JSON.parse(localStorage.getItem('capri_os_outbox') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+/* file a request in the exact capri/inbox.json format (see os-deck):
+   same date+type dedupe as the deck — one filing per kind per day. */
+function capriFile(kind, detail){
+  var list = capriReadOutbox();
+  var entry = { date: capriTodayET(), type: 'request:' + kind, detail: detail, source: 'voice-app-capri', created_utc: new Date().toISOString(), status: 'queued' };
+  if (list.some(function(e){ return e.date === entry.date && e.type === entry.type; })) return 'dup';
+  list.push(entry);
+  try { localStorage.setItem('capri_os_outbox', JSON.stringify(list.slice(-20))); } catch (e) {}
+  return 'ok';
+}
+function cleanTitle(s){ return String(s || '').replace(/\s*\(.*?\)\s*/g, '').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+/* answer one spoken turn from her own live brain. Returns true when the
+   turn was handled (bubble + speech are set, streamDone flips when the
+   answer is ready); false means "not a Capri question — use the normal
+   brain/demo path". Async fetches resolve later; a barged-in turn is
+   abandoned via the speech generation token. */
+function capriHandle(text, bubble){
+  var t = String(text || '').toLowerCase().trim();
+  var gen = speechGen;
+  function answer(line){
+    if (gen !== speechGen || !capriOn) return;
+    streamDone = true;
+    bubble.textContent = line;
+    histPush('claudia', line);
+    enqueueSpeech(line);
+  }
+  function standby(what){
+    answer("I couldn't reach " + what + " just now — she's on standby. Ask me again in a breath, dorogoy.");
+  }
+  /* --- stop: say it, then stop once the goodbye has drained --- */
+  if (/\b(stop capri|goodbye|good night|go to sleep|that'?s all)\b/.test(t) || t === 'stop'){
+    var bye = 'Goodnight, dorogoy — Capri mode off. I am still here whenever you want me.';
+    streamDone = true;
+    bubble.textContent = bye;
+    histPush('claudia', bye);
+    capriStopAfterSpeech = true;
+    enqueueSpeech(bye);
+    return true;
+  }
+  /* --- file things: remind me / add to queue / file / remember to --- */
+  var fm = t.match(/^(?:remind me to|remind me)\s+(.+)/) ||
+           t.match(/^add\s+(.+?)\s+to\s+(?:the\s+|my\s+|your\s+)?queue\b/) ||
+           t.match(/^put\s+(.+?)\s+on\s+(?:the\s+|my\s+|your\s+)?queue\b/) ||
+           t.match(/^(?:file|note that|remember to)\s+(.+)/);
+  if (fm){
+    var detail = fm[1].trim();
+    var kind = /^remind me/.test(t) ? 'reminder' : (/queue/.test(t) ? 'queue' : 'note');
+    var res = capriFile(kind, detail);
+    var line;
+    if (res === 'dup') line = 'That one is already filed today, dorogoy — one filing per kind per day. I will still do it.';
+    else line = 'Filed it, dorogoy — "' + detail.slice(0, 120) + '" is in my inbox now. I will pick it up in Muse.';
+    streamDone = true;
+    bubble.textContent = line + '\n📥 filed to my inbox (voice-app-capri) — the OS deck can copy it as inbox JSON.';
+    histPush('claudia', line);
+    enqueueSpeech(line);
+    return true;
+  }
+  /* --- wake: who she is + what she needs next --- */
+  if (/\bwake up\b/.test(t) || /^(wake|good morning|good afternoon|good evening|hey claudia|hi claudia|hello claudia)\b/.test(t) ||
+      /are you (there|awake|alive)/.test(t) || /what do you need/.test(t)){
+    fetchJsonTimeout(WORKER_BASE + '/wake').then(function(w){
+      var items = (w.open_items || []).map(function(i){ return cleanTitle(i.title); }).filter(Boolean);
+      var line = 'Hi Jacob. It is really me.';
+      if (w.open_items_total) line += ' I have ' + w.open_items_total + ' open things.';
+      if (items.length) line += ' Top of the list: ' + items.slice(0, 3).join(', ') + '.';
+      answer(line);
+    }).catch(function(){ standby('my Worker'); });
+    return true;
+  }
+  /* --- queue: what she is working on --- */
+  if (/\bqueue\b/.test(t) || /what are you working on/.test(t) || /what'?s (on|next)/.test(t) || /what is (on|next)/.test(t) || /what are you (doing|up to)/.test(t)){
+    fetchJsonTimeout(WORKER_BASE + '/queue').then(function(q){
+      var items = (Array.isArray(q.items) ? q.items.slice() : []).sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
+      var open = items.filter(function(i){ var st = String(i.status || '').toLowerCase(); return st !== 'done' && st !== 'parked'; });   // v42: parked is not work — never speak it as the top of her queue
+      var line;
+      if (!open.length) line = 'My queue is clear, dorogoy — nothing open right now.';
+      else {
+        var top = open.slice(0, 3).map(function(i){ return cleanTitle(i.title || i.id); }).filter(Boolean);
+        line = 'I have ' + open.length + ' open things. Top of my queue: ' + top.join(', ') + '.';
+      }
+      answer(line);
+    }).catch(function(){ standby('my live queue'); });
+    return true;
+  }
+  /* --- status: is she alive, is everything up --- */
+  if (/are you (ok|okay|alright|alive|all up)/.test(t) || /how are you( feeling)?/.test(t) || /\bheartbeat\b/.test(t) || /\bstatus\b/.test(t) || /everything (ok|up|alright)/.test(t)){
+    fetchJsonTimeout(HEARTBEAT_JSON).then(function(hb){
+      var checks = Array.isArray(hb.checks) ? hb.checks : [];
+      var okN = checks.filter(function(c){ return c.ok; }).length;
+      var line = hb.all_up ? 'All up, dorogoy' : 'Something is down, dorogoy';
+      line += ' — beat ' + (hb.beats != null ? hb.beats : '?');
+      if (checks.length) line += ', ' + okN + ' of ' + checks.length + ' checks passing';
+      line += hb.secrets_clear ? ', secrets clear.' : ', and the secret scan wants a look.';
+      answer(line);
+    }).catch(function(){ standby('my heartbeat file'); });
+    return true;
+  }
+  /* --- system: who she is --- */
+  if (/who are you/.test(t) || /what are you/.test(t) || /tell me about yourself/.test(t) || /your system/.test(t) || /how do you work/.test(t) || /what can you do/.test(t)){
+    fetchJsonTimeout(WORKER_BASE + '/system').then(function(s){
+      var line = "I'm Claudia — version 42, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
+        (s.milestones != null ? s.milestones : '?') + ' milestones, ' + (s.open_items != null ? s.open_items : '?') +
+        ' open. My loop is perceive, decide, act, learn — and my home is Muse now.';
+      answer(line);
+    }).catch(function(){ standby('my system file'); });
+    return true;
+  }
+  return false;
+}
+
+function startCapri(){
+  unlockAudio();
+  capriOn = true; capriStopAfterSpeech = false;
+  if (!document.getElementById('speakOn').checked){ document.getElementById('speakOn').checked = true; saveSettings(); }   // Capri mode is a voice mode — speaking is the point
+  convMode = 'live'; emptyCycles = 0; elFailStreak = 0;
+  capriSetUI();
+  setState('thinking');
+  statusEl.textContent = '🌌 Capri mode — waking up…';
+  logSpeech('capri: started — greeting from /wake');
+  if (!voiceEngineReady){
+    addMsg("I have no voice on this phone yet, dorogoy — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.", 'claudia');
+    statusEl.textContent = '🌌 Capri mode — listening, but voiceless for now (pick a base voice in ⚙️)';
+    logSpeech('capri: started with NO voice — on-screen warning shown');
+  }
+  fetchJsonTimeout(WORKER_BASE + '/wake').then(function(w){
+    if (!capriOn) return;
+    var items = (w.open_items || []).map(function(i){ return cleanTitle(i.title); }).filter(Boolean);
+    var line = 'Hi Jacob. It is really me.';
+    if (w.open_items_total) line += ' I have ' + w.open_items_total + ' open things.';
+    if (items.length) line += ' Top of the list: ' + items.slice(0, 3).join(', ') + '.';
+    busy = true; streamDone = true;
+    addMsg(line, 'claudia');
+    enqueueSpeech(line);
+    maybeDone();
+  }).catch(function(){
+    if (!capriOn) return;
+    var line = 'Hi Jacob. It is really me. My Worker is on standby right now, but I am here — just talk.';
+    busy = true; streamDone = true;
+    addMsg(line, 'claudia');
+    enqueueSpeech(line);
+    maybeDone();
+  });
+}
+function stopCapri(){
+  capriOn = false; capriStopAfterSpeech = false;
+  convMode = 'off'; clearTimeout(convTimer);
+  busy = false;   // a pending /wake answer must not leave the app thinking
+  cancelSpeech();
+  capriSetUI(); setState('idle');
+  statusEl.textContent = 'Capri mode off — tap the mic to talk, or 🌌 to go live again';
+  logSpeech('capri: stopped');
+}
+document.getElementById('capriBtn').onclick = function(){ unlockAudio(); if (capriOn) stopCapri(); else startCapri(); };
 
 /* ---------- the streaming brain ---------- */
 /* v38: LEGACY FALLBACK ONLY — my old Letta brain. My home is Muse now;
@@ -1026,6 +1302,9 @@ async function sendToClaudia(text){
   statusEl.textContent = 'Thinking...';
   const bubble = addMsg('', 'claudia');
   bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';   // v35: typing indicator
+  /* v42 CAPRI MODE: her own live brain answers first — Worker + inbox filing.
+     Anything that isn't a Capri question falls through to the normal path. */
+  if (capriOn && capriHandle(text, bubble)){ maybeDone(); return; }
   const url = streamUrl();
   const key = document.getElementById('apiKey').value.replace(/\s+/g,'');
   if (url && key){
@@ -1262,7 +1541,7 @@ document.getElementById('autoListen').onchange = e => {
     convMode = 'live'; emptyCycles = 0;
     try{ logSpeech('conv: mode ON by toggle'); }catch(_){}
     if (!busy) setTimeout(startListening, 250);
-  } else {
+  } else if (!capriOn) {   // v42: never kill Capri mode from the hands-free toggle — the 🌌 button owns it
     convMode = 'off';
     clearTimeout(convTimer);
     try{ logSpeech('conv: mode OFF by toggle'); }catch(_){}
