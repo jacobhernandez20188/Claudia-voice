@@ -1,0 +1,5 @@
+# BLACKWALL OP 2 (build 7, Dec 1 2026) — never commit compiled caches or local secrets
+__pycache__/
+*.pyc
+.env
+.env.*
