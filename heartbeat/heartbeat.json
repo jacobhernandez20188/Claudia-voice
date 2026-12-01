@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
-  "version": "v1 \u2014 24/7",
-  "updated_utc": "2026-12-01T18:15:26.510181Z",
+  "version": "v2 \u2014 24/7",
+  "updated_utc": "2026-12-01T18:38:23.482340Z",
   "alive": true,
   "all_up": true,
   "checks": [
@@ -9,43 +9,64 @@
       "name": "/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 100,
+      "retries": 0
     },
     {
       "name": "/claudias-world/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/claudias-world/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 56,
+      "retries": 0
     },
     {
       "name": "/nexus/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/nexus/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 59,
+      "retries": 0
     },
     {
       "name": "/reaction-time/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/reaction-time/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 46,
+      "retries": 0
     },
     {
       "name": "/typing-speed-test/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/typing-speed-test/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 58,
+      "retries": 0
     },
     {
       "name": "/aim-trainer/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/aim-trainer/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 59,
+      "retries": 0
     },
     {
       "name": "/memory-sequence/",
       "url": "https://jacobhernandez20188.github.io/Claudia-voice/memory-sequence/",
       "status": 200,
-      "ok": true
+      "ok": true,
+      "content_ok": true,
+      "response_ms": 53,
+      "retries": 0
     }
   ],
   "files_ok": true,
@@ -97,12 +118,33 @@
     {
       "path": "memory-sequence/index.html",
       "ok": true
+    },
+    {
+      "path": "capri/queue.json",
+      "ok": true
+    },
+    {
+      "path": "capri/state.json",
+      "ok": true
     }
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 3,
-  "idea_of_the_hour": "Improve Aim Trainer: add levels that get faster.",
+  "beats": 4,
+  "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+  "queue_top": [
+    {
+      "id": "capri-control",
+      "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+      "score": 75,
+      "status": "next",
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch. Next rungs: OS deck rebuild, Cloudflare Worker deploy, Gmail/Calendar/phone connections (needs Jacob)."
+    }
+  ],
+  "queue_error": null,
+  "incidents": [],
+  "morning_report": "/home/runner/work/Claudia-voice/Claudia-voice/heartbeat/morning-report.md",
+  "morning_report_date": "2026-12-01",
   "home": "https://jacobhernandez20188.github.io/Claudia-voice/",
   "note": "I live here now \u2014 GitHub Actions is my heartbeat, Cloudflare is my address, GitHub Pages is my home. No tunnel, no 9am ping, no phone needed to stay alive."
 }
