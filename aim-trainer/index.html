@@ -9,18 +9,31 @@
 <meta property="og:description" content="Tap 30 targets as fast as you can. Free aim trainer — how quick are your reflexes, really?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jacobhernandez20188.github.io/Claudia-voice/aim-trainer/">
-<meta property="og:image" content="https://jacobhernandez20188.github.io/Claudia-voice/icon-192.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://jacobhernandez20188.github.io/Claudia-voice/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{ --bg:#0b0e1a; --card:#131830; --ink:#e8ecff; --dim:#8b93b8; --acc1:#7c6cff; --acc2:#b48cff; }
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body{ background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px 16px 40px; }
   h1{ font-size:1.6rem; font-weight:800; margin:8px 0 2px; }
   .sub{ color:var(--dim); font-size:.9rem; margin-bottom:14px; text-align:center; }
-  .stats{ display:flex; gap:12px; margin-bottom:16px; }
+  .stats{ display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; justify-content:center; }
   .stat{ background:var(--card); border:1px solid #232a4d; border-radius:14px; padding:10px 18px; text-align:center; min-width:96px; }
   .stat .num{ font-size:1.35rem; font-weight:800; background:linear-gradient(135deg,var(--acc1),var(--acc2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
   .stat .lbl{ font-size:.7rem; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; margin-top:2px; }
+  /* CAPRI build 3 (local, unpushed): challenge banner — ?score=18.4&game=aim-trainer. Lower is faster. */
+  #challenge{ display:none; max-width:520px; width:100%; margin:0 0 14px; padding:10px 16px; border-radius:999px; background:linear-gradient(135deg,rgba(124,108,255,.35),rgba(180,140,255,.18)); border:1px solid #2c3560; font-weight:700; font-size:.92rem; text-align:center; }
+  #challenge.show{ display:block; }
+  /* CAPRI build 2 (local, unpushed): level-up toast — brief, centred, never blocks a tap. */
+  #lvlUp{ position:absolute; left:50%; top:18px; transform:translateX(-50%); background:linear-gradient(135deg,var(--acc1),var(--acc2)); color:#fff; font-weight:800; font-size:.95rem; padding:9px 18px; border-radius:999px; box-shadow:0 0 22px rgba(124,108,255,.55); pointer-events:none; white-space:nowrap; z-index:5; }
+  /* CAPRI build 2 (local, unpushed): last-5 history panel — same card style as the stats. */
+  #histWrap{ width:100%; max-width:520px; margin-top:16px; background:var(--card); border:1px solid #232a4d; border-radius:14px; padding:12px 16px; }
+  #histWrap .hist-title{ font-size:.8rem; font-weight:700; color:var(--ink); margin-bottom:8px; }
+  #histWrap .hist-title span{ color:var(--dim); font-weight:400; }
+  #histList{ display:flex; gap:8px; flex-wrap:wrap; }
+  #histList .hist-item{ background:#0b0e1a; border:1px solid #232a4d; border-radius:999px; padding:6px 12px; font-size:.85rem; font-weight:700; }
+  #histList .hist-item.best{ border-color:var(--acc1); color:var(--acc2); }
+  #histList .hist-empty{ color:var(--dim); font-size:.85rem; }
   #arena{ position:relative; width:100%; max-width:520px; height:56vh; min-height:340px; background:var(--card); border:1px solid #232a4d; border-radius:20px; overflow:hidden; touch-action:manipulation; user-select:none; }
   #arena.start{ display:flex; align-items:center; justify-content:center; cursor:pointer; }
   #arena.start .go{ font-size:1.25rem; font-weight:700; text-align:center; line-height:1.7; padding:20px; }
@@ -40,13 +53,16 @@
 <body>
   <h1>🎯 Aim Trainer</h1>
   <p class="sub">Tap the orb 30 times. It moves. The clock doesn't care.</p>
+  <div id="challenge"></div>
   <div class="stats">
     <div class="stat"><div class="num" id="sTime">—</div><div class="lbl">time</div></div>
     <div class="stat"><div class="num" id="sHits">0 / 30</div><div class="lbl">targets</div></div>
     <div class="stat"><div class="num" id="sBest">—</div><div class="lbl">best</div></div>
+    <div class="stat"><div class="num" id="sLevel">1</div><div class="lbl">level</div></div>
   </div>
   <div id="arena" class="start">
-    <div class="go" id="goMsg">Tap to start<small>30 targets, one clock, zero mercy</small></div>
+    <div class="go" id="goMsg">Tap to start<small>30 targets · 3 levels — targets shrink every 10 hits</small></div>
+    <div id="lvlUp" hidden></div>
     <div id="target" hidden></div>
     <div id="done">
       <div class="big" id="dTime">0.0s</div>
@@ -57,6 +73,10 @@
       </div>
     </div>
   </div>
+  <div id="histWrap">
+    <div class="hist-title">Last 5 runs <span id="histAvg"></span></div>
+    <div id="histList"></div>
+  </div>
   <p class="credit">🎯 <b>Dabble</b> — games, tools &amp; other good ideas · built with 🖤 by Jacob &amp; Claudia<br>
   more: <a href="../reaction-time/">Reaction Time</a> · <a href="../typing-speed-test/">Typing Speed</a> · <a href="../memory-sequence/">Memory Sequence</a></p>
 <script>
@@ -64,15 +84,96 @@
   const arena = document.getElementById('arena'), t = document.getElementById('target'),
         done = document.getElementById('done'), goMsg = document.getElementById('goMsg'),
         sTime = document.getElementById('sTime'), sHits = document.getElementById('sHits'), sBest = document.getElementById('sBest'),
+        sLevel = document.getElementById('sLevel'), lvlUp = document.getElementById('lvlUp'),
+        histList = document.getElementById('histList'), histAvg = document.getElementById('histAvg'),
         dTime = document.getElementById('dTime'), dVerdict = document.getElementById('dVerdict');
-  const TOTAL = 30, KEY = 'dabble_aim_best';
-  let hits = 0, startT = 0, playing = false;
+  const TOTAL = 30, KEY = 'dabble_aim_best', HIST_KEY = 'dabble_aim_hist';
+  const LEVELS = 3, HITS_PER_LEVEL = 10;
+  let hits = 0, startT = 0, playing = false, lvlUpTimer = 0;
   const best = parseFloat(localStorage.getItem(KEY) || 'NaN');
   if (!isNaN(best)) sBest.textContent = best.toFixed(1) + 's';
 
+  /* CAPRI build 2: last-5 history. New key only — 'dabble_aim_best' is untouched
+     except by the pre-existing best logic. Corrupt / non-array / non-number
+     stored values degrade to an empty history, never a crash. */
+  function loadHist(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(v => typeof v === 'number' && isFinite(v)).slice(0, 5);
+    }catch(e){ return []; }
+  }
+  let hist = loadHist();
+  function saveHist(){
+    try{ localStorage.setItem(HIST_KEY, JSON.stringify(hist)); }catch(e){}
+  }
+  function renderHist(){
+    const bestHist = hist.length ? Math.min.apply(null, hist) : NaN;
+    histAvg.textContent = hist.length
+      ? '· avg ' + (hist.reduce((a, b) => a + b, 0) / hist.length).toFixed(1) + 's'
+      : '';
+    if (!hist.length){
+      histList.innerHTML = '<span class="hist-empty">No runs yet — play your first game.</span>';
+      return;
+    }
+    histList.innerHTML = hist.map((secs, i) =>
+      '<span class="hist-item' + (secs === bestHist ? ' best' : '') + '">' +
+      (i + 1) + '. ' + secs.toFixed(1) + 's' + (secs === bestHist ? ' ★' : '') + '</span>'
+    ).join('');
+  }
+  renderHist();
+  renderLevel(); // derive the shown level from state on load, not from hardcoded HTML
+
+  /* CAPRI build 3: challenge links (?score=18.4&game=aim-trainer). Lower is faster.
+     Bad / out-of-range / wrong-game params are ignored, never crash. */
+  var challenge = null;
+  (function(){
+    try{
+      var p = new URLSearchParams(location.search);
+      var g = p.get('game');
+      if (g && g !== 'aim-trainer') return;
+      var s = parseFloat(p.get('score') || '');
+      if (isFinite(s) && s > 0 && s <= 600) challenge = s;
+    }catch(e){ challenge = null; }
+  })();
+  function challengeUrl(secs){
+    try{
+      var u = new URL(location.href); u.search = '';
+      u.searchParams.set('score', secs.toFixed(1));
+      u.searchParams.set('game', 'aim-trainer');
+      return u.toString();
+    }catch(e){ return location.href; }
+  }
+  (function(){
+    var el = document.getElementById('challenge');
+    if (challenge && el){
+      el.textContent = '\u1f3af Your friend cleared 30 targets in ' + challenge.toFixed(1) + 's \u2014 beat it!';
+      el.classList.add('show');
+    }
+  })();
+
+  /* CAPRI build 2: levels 1–3. Hits 0–9 = level 1, 10–19 = level 2, 20–29 = level 3.
+     Level is derived from hits every time, never stored separately, so it can
+     never drift out of sync with the game. */
+  function levelFor(h){ return Math.min(LEVELS, Math.floor(h / HITS_PER_LEVEL) + 1); }
+  function sizeFor(level, width){
+    // Level 1 keeps the original size; each level shrinks the target.
+    // Minimums keep the target tappable on a phone even at level 3.
+    if (level >= 3) return Math.max(28, Math.min(46, width * 0.085));
+    if (level === 2) return Math.max(36, Math.min(58, width * 0.11));
+    return Math.max(44, Math.min(72, width * 0.14));
+  }
+  function renderLevel(){ sLevel.textContent = String(levelFor(hits)); }
+  function showLvlUp(level){
+    lvlUp.textContent = 'Level ' + level + ' — targets get smaller';
+    lvlUp.hidden = false;
+    clearTimeout(lvlUpTimer);
+    lvlUpTimer = setTimeout(() => { lvlUp.hidden = true; }, 1200);
+  }
+
   function place(){
     const r = arena.getBoundingClientRect();
-    const size = Math.max(44, Math.min(72, r.width * 0.14));
+    const size = sizeFor(levelFor(hits), r.width);
     const pad = 8;
     const x = pad + Math.random() * (r.width - size - pad * 2);
     const y = pad + Math.random() * (r.height - size - pad * 2);
@@ -83,7 +184,9 @@
     hits = 0; playing = true;
     arena.classList.remove('start'); goMsg.style.display = 'none';
     done.style.display = 'none'; t.hidden = false;
+    lvlUp.hidden = true; clearTimeout(lvlUpTimer);
     sHits.textContent = '0 / ' + TOTAL; sTime.textContent = '0.0s';
+    renderLevel();
     startT = performance.now(); place();
   }
   arena.addEventListener('click', () => { if (!playing && done.style.display !== 'flex') begin(); });
@@ -91,17 +194,25 @@
   t.addEventListener('pointerdown', e => {
     if (!playing) return;
     e.stopPropagation(); e.preventDefault();
+    const prevLevel = levelFor(hits);
     hits++; sHits.textContent = hits + ' / ' + TOTAL;
+    const newLevel = levelFor(hits);
+    renderLevel();
+    if (newLevel > prevLevel && hits < TOTAL) showLvlUp(newLevel);
     if (hits >= TOTAL){ finish(); } else { place(); }
   });
   function finish(){
     playing = false; t.hidden = true;
     const secs = (performance.now() - startT) / 1000;
     sTime.textContent = secs.toFixed(1) + 's'; dTime.textContent = secs.toFixed(1) + 's';
+    /* CAPRI build 2: record this run in the last-5 history (newest first),
+       then re-render. Best-time key handling below is unchanged. */
+    hist.unshift(secs); hist = hist.slice(0, 5); saveHist(); renderHist();
     const prev = parseFloat(localStorage.getItem(KEY) || 'NaN');
     let verdict;
     if (isNaN(prev) || secs < prev){ localStorage.setItem(KEY, String(secs)); sBest.textContent = secs.toFixed(1) + 's'; verdict = '🏆 new best!'; }
     else verdict = 'best: ' + prev.toFixed(1) + 's';
+    if (challenge && secs < challenge) verdict += ' \u00b7 you beat your friend\u2019s ' + challenge.toFixed(1) + 's! \u1f3c6';
     if (secs < 15) verdict += ' · absolutely cracked ⚡';
     else if (secs < 25) verdict += ' · quick hands 🔥';
     else if (secs < 40) verdict += ' · solid 🎯';
@@ -111,10 +222,12 @@
   }
   document.getElementById('share').addEventListener('click', async e => {
     e.stopPropagation();
-    const txt = 'I cleared 30 targets in ' + dTime.textContent + ' on the Dabble Aim Trainer — beat that: ' + location.href;
+    const secs = parseFloat(dTime.textContent) || 0;
+    const url = secs > 0 ? challengeUrl(secs) : location.href;
+    const msg = 'I cleared 30 targets in ' + dTime.textContent + ' on the Dabble Aim Trainer \u2014 beat that!';
     try{
-      if (navigator.share){ await navigator.share({ text: txt }); }
-      else { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied!'; setTimeout(()=> e.target.textContent='Challenge a friend', 1600); }
+      if (navigator.share){ await navigator.share({ title:'Aim Trainer', text: msg, url: url }); }
+      else { await navigator.clipboard.writeText(msg + ' ' + url); e.target.textContent = 'Copied!'; setTimeout(()=> e.target.textContent='Challenge a friend', 1600); }
     }catch(err){}
   });
 })();
