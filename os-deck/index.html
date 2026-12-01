@@ -51,6 +51,13 @@ input::placeholder{color:var(--dim)}
 .qitem .qa{display:flex;gap:8px;margin-top:10px}
 .qitem button,.qactions button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:.75rem;cursor:pointer}
 .qitem button:active,.qactions button:active{background:#1a2350}
+.qrow{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:none}
+.qrow .qt{font-weight:700;font-size:.83rem}
+.qrow .qs{margin-left:auto;font-size:.66rem;letter-spacing:.6px;text-transform:uppercase;color:var(--teal);white-space:nowrap}
+.qrow .qs.done{color:var(--ok)}
+.qrow .qs.parked{color:var(--dim)}
+.qrow .qn{font-size:.75rem;color:var(--dim);margin-top:3px;line-height:1.45}
 .qactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .doors{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
 .doors a{display:block;text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:.78rem}
@@ -74,6 +81,12 @@ footer b{color:var(--glow)}
   <h2>🧠 Her cores — live</h2>
   <div class="cores" id="coresGrid"></div>
   <p class="note" style="margin-top:10px" id="stateNote">Reading <b>capri/state.json</b>… PRIME is the only persistent mind; the other cores are task-instances, spawned on demand — STANDBY means waiting, not off.</p>
+
+  <h2>📋 Her queue — live</h2>
+  <div class="note" id="queuePanel">Reading <b>capri/queue.json</b>…</div>
+
+  <h2>💓 Heartbeat — live</h2>
+  <div class="note" id="beatPanel">Reading <b>heartbeat/heartbeat.json</b>…</div>
 
   <h2>⚡ Quick commands</h2>
   <div class="cmds">
@@ -185,6 +198,55 @@ function loadState(){
        Never invent a status, never crash. */
     el('stateNote').innerHTML = '<b>capri/state.json</b> could not be read — showing STANDBY for every core. The deck still files requests; PRIME still answers in Muse.';
   });
+}
+
+/* ---------- live panels: her queue + her heartbeat (POWER PACK) ----------
+   Both read her own public files, same origin, no-store. A failed fetch
+   shows an honest unavailable note — never invented numbers, never a crash. */
+var QUEUE_URL = '../capri/queue.json';
+var HEARTBEAT_URL = '../heartbeat/heartbeat.json';
+function renderQueuePanel(data){
+  var box = el('queuePanel');
+  var items = (data && Array.isArray(data.items)) ? data.items.slice() : [];
+  if (!items.length){
+    box.innerHTML = 'The live queue could not be read — no items to show. The deck still files requests below.';
+    return;
+  }
+  items.sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
+  var html = '';
+  items.forEach(function(it){
+    var st = String(it.status || '').toLowerCase();
+    var cls = st === 'done' ? ' done' : (st === 'parked' ? ' parked' : '');
+    var note = String(it.note || '');
+    if (note.length > 140) note = note.slice(0, 140) + '…';
+    html += '<div class="qrow"><div style="flex:1;min-width:0"><div class="qt">' + esc(it.title || it.id || 'untitled') + '</div>' +
+      (note ? '<div class="qn">' + esc(note) + '</div>' : '') + '</div>' +
+      '<span class="qs' + cls + '">' + esc(it.status || '') + ' · ' + (it.score || 0) + '</span></div>';
+  });
+  box.innerHTML = html;
+}
+function renderBeatPanel(data){
+  var box = el('beatPanel');
+  if (!data){
+    box.innerHTML = '<b>heartbeat/heartbeat.json</b> could not be read — the pills above still show the beat count from state.json.';
+    return;
+  }
+  var checks = Array.isArray(data.checks) ? data.checks : [];
+  var ok = checks.filter(function(c){ return c.ok; }).length;
+  box.innerHTML = (data.all_up ? '✅ <b>all up</b>' : '⚠️ <b>something down</b>') +
+    ' · beat <b>' + esc(data.beats) + '</b> · updated ' + esc(data.updated_utc || 'unknown') +
+    '<br>checks ' + ok + '/' + checks.length + ' passing · secrets ' + (data.secrets_clear ? 'clear' : 'CHECK') +
+    (data.queue_top ? '<br>top of queue: ' + esc(data.queue_top) : '');
+}
+function loadLivePanels(){
+  fetch(QUEUE_URL, { cache: 'no-store' }).then(function(res){
+    if (!res.ok) throw new Error('queue ' + res.status);
+    return res.json();
+  }).then(renderQueuePanel).catch(function(){ renderQueuePanel(null); });
+  fetch(HEARTBEAT_URL, { cache: 'no-store' }).then(function(res){
+    if (!res.ok) throw new Error('beat ' + res.status);
+    return res.json();
+  }).then(renderBeatPanel).catch(function(){ renderBeatPanel(null); });
 }
 
 /* ---------- request queue: filed, not executed ---------- */
@@ -314,6 +376,7 @@ el('clearBtn').onclick = function(){
 };
 
 loadState();
+loadLivePanels();
 renderQueue();
 </script>
 </body>
