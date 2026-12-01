@@ -36,6 +36,16 @@
   .stats div { display:flex; flex-direction:column; gap:2px; }
   .stats b { font-size:1.35rem; font-variant-numeric:tabular-nums; }
   .stats span { font-size:.8rem; opacity:.6; text-transform:uppercase; letter-spacing:.08em; }
+  /* CAPRI build 1 (local, unpushed): history graph — the last 5 runs as bars.
+     Faster = taller. Pure CSS, no library, reads the rt_hist already saved. */
+  .hist{ margin-top:14px; max-width:320px; }
+  .hist .lbl{ font-size:.72rem; opacity:.6; text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+  .histbars{ display:flex; align-items:flex-end; gap:6px; height:64px; justify-content:center; }
+  .hbar{ flex:1; max-width:44px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,#7c6cf5,#3ddc97); min-height:6px; }
+  .hbar.bestbar{ background:linear-gradient(180deg,#f3f5ff,#7c6cf5); }
+  .histvals{ display:flex; gap:6px; justify-content:center; margin-top:4px; }
+  .histvals span{ flex:1; max-width:44px; font-size:.68rem; opacity:.7; font-variant-numeric:tabular-nums; text-align:center; }
+  .trend{ margin-top:6px; font-size:.82rem; opacity:.78; }
   #share {
     margin-top:14px; padding:14px 28px; font-size:1.05rem; font-weight:700; color:#0b0e1a;
     background:#f3f5ff; border:none; border-radius:999px; cursor:pointer;
@@ -96,7 +106,29 @@
     return '<div class="stats">' +
       (best ? '<div><b>'+best+' ms</b><span>Best</span></div>' : '') +
       (a ? '<div><b>'+a+' ms</b><span>Avg</span></div>' : '') +
-      '</div>';
+      '</div>' + historyHtml();
+  }
+  /* CAPRI build 1: last 5 runs as bars. Faster = taller.
+     Scale: 500 ms (slow) = short bar, 100 ms (elite) = full height.
+     Trend compares the newest run with the oldest in the window. */
+  function historyHtml(){
+    if (hist.length < 2) return '';
+    var bars = '', vals = '';
+    for (var i = 0; i < hist.length; i++) {
+      var ms = hist[i];
+      var h = Math.max(8, Math.min(100, Math.round((500 - ms) / 400 * 100)));
+      var cls = (ms === best) ? 'hbar bestbar' : 'hbar';
+      bars += '<div class="'+cls+'" style="height:'+h+'%"></div>';
+      vals += '<span>'+ms+'</span>';
+    }
+    var trend = '';
+    var first = hist[0], newest = hist[hist.length - 1];
+    if (newest < first) trend = '↗ Getting faster — ' + (first - newest) + ' ms quicker than your first run here';
+    else if (newest > first) trend = '↘ ' + (newest - first) + ' ms slower than your first run here — warm up and go again';
+    else trend = '→ Steady — same speed as your first run here';
+    return '<div class="hist"><div class="lbl">Last '+hist.length+' runs · lower is faster</div>' +
+      '<div class="histbars">'+bars+'</div><div class="histvals">'+vals+'</div>' +
+      '<div class="trend">'+trend+'</div></div>';
   }
   function render(){
     if (state === 'idle') {
