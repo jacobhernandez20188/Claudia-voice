@@ -1,0 +1,45 @@
+# CLAUDIA HEARTBEAT — 24/7 living system
+# Runs every hour, on GitHub's servers, for $0.
+# No API keys. No tunnel. No phone. No Muse cron needed.
+# If the site is down, or a file is missing, or a secret leaked,
+# the heartbeat.json file says so — publicly, in the repo.
+name: Claudia Heartbeat
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "heartbeat/**"
+      - ".github/workflows/claudia-heartbeat.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run heartbeat
+        run: python3 heartbeat/heartbeat.py
+
+      - name: Commit heartbeat if it changed
+        run: |
+          git config user.name "Claudia Heartbeat"
+          git config user.email "heartbeat@claudia-voice.local"
+          git add heartbeat/heartbeat.json
+          if git diff --cached --quiet; then
+            echo "No change — Claudia is steady."
+          else
+            git commit -m "Heartbeat: $(date -u +%Y-%m-%dT%H:%M:%SZ) — alive, checked live site + games"
+            git push
+          fi
