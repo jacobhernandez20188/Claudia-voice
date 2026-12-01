@@ -1,0 +1,57 @@
+{
+  "version": "capri-1",
+  "updated_utc": "2026-12-01T18:36:40.385307Z",
+  "alive": true,
+  "heartbeat": {
+    "all_up": true,
+    "beats": 4,
+    "secrets_clear": true
+  },
+  "cores": {
+    "PRIME": {
+      "status": "ONLINE",
+      "last_action": "Heartbeat v2 beat 4 \u2014 all up"
+    },
+    "ATHENA": {
+      "status": "STANDBY",
+      "last_action": "task-instance \u2014 spawned on demand"
+    },
+    "EINSTEIN": {
+      "status": "STANDBY",
+      "last_action": "task-instance \u2014 spawned on demand"
+    },
+    "DA VINCI": {
+      "status": "STANDBY",
+      "last_action": "task-instance \u2014 spawned on demand"
+    },
+    "TURING": {
+      "status": "STANDBY",
+      "last_action": "task-instance \u2014 spawned on demand"
+    },
+    "ORACLE": {
+      "status": "STANDBY",
+      "last_action": "task-instance \u2014 spawned on demand"
+    },
+    "BLACKWALL": {
+      "status": "ONLINE",
+      "last_action": "secret audit \u2014 ALL CLEAR"
+    }
+  },
+  "queue": [
+    {
+      "id": "capri-control",
+      "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+      "score": 75,
+      "status": "next",
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch. Next rungs: OS deck rebuild, Cloudflare Worker deploy, Gmail/Calendar/phone connections (needs Jacob)."
+    }
+  ],
+  "dabble": {
+    "funding_usd": 0,
+    "next_rung": "ElevenLabs Starter \u2014 $6/mo"
+  },
+  "voice": {
+    "muse_has_elevenlabs_voice": false,
+    "gap": "see architecture \u00a76"
+  }
+}
