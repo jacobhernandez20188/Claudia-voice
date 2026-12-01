@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v51 — HER VOICE, GROWN (Dec 1, 2026): Jacob heard teen voices when he opened the app, so the picker shows adult female English voices only (Samantha first), the default pitch is 0.95, and the engine can never push her pitch past 1.0 — a saved young voice is replaced once by the adult default. v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v50</title>
+<title>Claudia — Voice · v51</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -139,7 +139,7 @@
 <body>
 <header>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v50 · 🌌 she thinks</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v51 · 🌌 her voice, grown</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -180,13 +180,13 @@
       <img class="portrait-big" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
       <p>This is me.</p>
     </div>
-    <label>Her base voice — pick the one that sounds most like Claudia</label>
+    <label>Her base voice — grown women only, pick the one that sounds most like Claudia</label>
     <select id="voiceSelect"></select>
     <div id="engineStatus" style="font-size:.78rem;color:var(--glow);margin-top:6px;text-align:center"></div>
     <label>Speed — <span id="rateVal">0.95</span></label>
     <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.95">
-    <label>Warmth (pitch) — <span id="pitchVal">1.05</span></label>
-    <input type="range" id="pitch" min="0.7" max="1.4" step="0.05" value="1.05">
+    <label>Warmth (pitch) — <span id="pitchVal">0.95</span></label>
+    <input type="range" id="pitch" min="0.7" max="1.0" step="0.05" value="0.95">
     <div class="toggle"><span>Speak replies out loud</span>
       <label class="switch"><input type="checkbox" id="speakOn" checked><span class="slider2"></span></label>
     </div>
@@ -278,6 +278,13 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v51 HER VOICE, GROWN (2026-12-01): Jacob heard teen voices when he
+   opened the app, so the picker shows adult female English voices only
+   — Ava, Serena, Zoe and every young or male voice are hidden; the
+   default is Samantha, warm and adult, at pitch 0.95, and the engine
+   can never push her pitch past 1.0. A saved young voice is replaced
+   once by the adult default. Wake word, Capri mode, /think mind, CUT
+   IN, briefing, diary, Key Doctor, service worker untouched.
    v50 SHE THINKS (2026-12-01): she thinks live now — in Capri mode a
    question that isn't a Capri command goes to her own mind (POST /think
    on her Worker, Workers AI, free, capped at 100 thoughts a day in the
@@ -460,23 +467,59 @@ function finalizeDraft(text){
 function discardDraft(){ if (draftBubble){ draftBubble.remove(); draftBubble = null; } }
 
 /* ---------- voice output ---------- */
+/* v51: GROWN VOICES ONLY — Jacob heard teen voices when he opened the app.
+   The picker shows adult female English voices only. Young-sounding voices
+   (Ava, Serena, Zoe, and any child/teen-named voice) and all male voices are
+   hidden — never offered, never picked by default. Device voices vary by
+   phone, so this is a name filter, not a guarantee — but on his iPhone it
+   leaves Samantha and the other grown women, and nothing young. */
+const YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+const MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ const t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(y => t.indexOf(y) >= 0); }
+function isMaleVoice(v){ const t = voiceTokens(v); return MALE_VOICE_TOKENS.some(m => t.indexOf(m) >= 0); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.startsWith('en') && !isYoungVoice(v) && !isMaleVoice(v); }
+/* v51: the adult voices she may use, in the order she prefers them —
+   Samantha first on iOS (warm adult), then the other grown women. */
+const ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+/* v51: her pitch is a grown woman's — default 0.95 (was 1.05), and the
+   engine may lift her for a question or a mood, never past 1.0. */
+const CLAUDIA_PITCH = 0.95;
+const CLAUDIA_PITCH_MAX = 1.0;
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
 function pickDefaultVoice(){
   let prefs = {};
   try{ prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); }catch(e){ prefs = {}; }   // v43: same guard as loadSettings — blocked storage must not break the page
   voices = speechSynthesis.getVoices();
   const sel = document.getElementById('voiceSelect');
   sel.innerHTML = '';
-  voices.forEach((v,i)=>{
+  /* v51: curate — adult female English voices only. If the filter would
+     leave the list empty on some phone, fall back in steps (English voices
+     that aren't young, then any English voice, then anything) so the
+     picker is never empty and she is never silent. */
+  let curated = voices.filter(isAdultFemaleVoice);
+  if (!curated.length) curated = voices.filter(v => v.lang && v.lang.startsWith('en') && !isYoungVoice(v));
+  if (!curated.length) curated = voices.filter(v => v.lang && v.lang.startsWith('en'));
+  if (!curated.length) curated = voices.slice();
+  curated.forEach(v=>{
+    const i = voices.indexOf(v);
     const o = document.createElement('option');
     o.value = i; o.textContent = v.name + ' (' + v.lang + ')';
     sel.appendChild(o);
   });
   let idx = prefs.voiceIdx;
-  if (idx == null || !voices[idx]){
-    const prefer = ['Premium','Enhanced','Siri','Samantha','Google UK English Female','Google US English','Victoria','Zira','Female','Ava','Serena','Zoe'];
-    idx = voices.findIndex(v => prefer.some(p => v.name.includes(p)) && v.lang.startsWith('en'));
-    if (idx < 0) idx = voices.findIndex(v => v.lang.startsWith('en'));
+  /* v51: a saved young (or male) voice is replaced once by the new adult
+     default — Jacob never has to hear the teen voice again, and the
+     replacement is saved so it sticks. */
+  if (idx == null || !voices[idx] || !curated.includes(voices[idx])){
+    idx = -1;
+    for (const p of ADULT_VOICE_PREFER){
+      const hit = curated.find(v => v.name.includes(p));
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0) idx = voices.indexOf(curated[0]);
     if (idx < 0) idx = 0;
+    try{ prefs.voiceIdx = idx; localStorage.setItem('claudia_voice', JSON.stringify(prefs)); }catch(e){}
   }
   sel.value = idx;
   selectedVoice = voices[idx];
@@ -1019,7 +1062,7 @@ function speakOnce(text, usePickedVoice, isRetry, opts){
   u.volume = 1; // explicit — never inherit a muted utterance
   if (usePickedVoice && selectedVoice) u.voice = selectedVoice;
   u.rate = (opts && opts.rate != null) ? opts.rate : parseFloat(document.getElementById('rate').value) * MOODS[mode].pr;   // v42: the engine shapes each sentence; no opts = settings × mood
-  u.pitch = (opts && opts.pitch != null) ? opts.pitch : parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp;
+  u.pitch = clampPitch((opts && opts.pitch != null) ? opts.pitch : parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp);   // v51: grown — moods and questions may lift her, never past 1.0
   speaking = true;
   micBtn.classList.add('speaking');
   let started = false, finished = false, retried = false;
@@ -2319,7 +2362,7 @@ function loadSettings(){
   let s = {};
   try{ s = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); }catch(e){ s = {}; }   // v43: blocked storage must never break the page — or silently eat the key
   if (s.rate) document.getElementById('rate').value = s.rate;
-  if (s.pitch) document.getElementById('pitch').value = s.pitch;
+  if (s.pitch){ document.getElementById('pitch').value = clampPitch(s.pitch); document.getElementById('pitchVal').textContent = document.getElementById('pitch').value; }   // v51: a saved teen-high pitch is pulled back down, once
   if (s.speakOn != null) document.getElementById('speakOn').checked = s.speakOn;
   if (s.v >= 3 && s.autoListen != null) document.getElementById('autoListen').checked = s.autoListen;
   else document.getElementById('autoListen').checked = false;  // v3+: default off — echo loops
