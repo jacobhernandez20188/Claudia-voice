@@ -27,7 +27,7 @@
 // CORES is now the whole family: PRIME, the thinking cores, RASPUTIN,
 // and THE NINE, under one mind — CAPRI.
 
-const VERSION = "v55 — ALIEN, she sees she dreams, capri-1";
+const VERSION = "v57 — CONQUER, she knows the live world, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -74,6 +74,7 @@ const SYSTEM = {
     worker_dispatch: "/dispatch",
     worker_see: "/see",
     worker_dream: "/dream",
+    worker_know: "/know",
   },
 };
 
@@ -483,6 +484,362 @@ async function handleDream(request, env) {
     mind: "live",
     reason: null,
   });
+}
+
+// ---- v57 — CONQUER: she knows the live world ---------------------------
+// Until now she only knew her own files. Now she knows the world as it
+// is right now: give her a question and she searches the live web, reads
+// the page, and answers from it — with the source named. Give her a URL
+// and she reads that page. She never invents: a dead page, no results,
+// or a page that does not answer the question all rest honestly, never
+// with a made-up answer. The question + fetched text live only inside
+// one request — nothing stored, nothing logged (the same stateless rule
+// as /see and /dream; the harness proves it, and the source has no
+// write call at all).
+//
+// Search route, verified Dec 1, 2026 (from this VM — a Worker's egress
+// may differ, and the code rests honestly when it cannot be reached):
+// lite.duckduckgo.com/lite/ returns real results (10 result-link
+// anchors, direct URLs, titles, snippets). html.duckduckgo.com/html/
+// answers 202 with a bot-anomaly page from a datacenter IP, so it is
+// only the fallback. The code tries lite first, html second, and rests
+// honestly when neither yields a readable page. No key anywhere —
+// DuckDuckGo needs none.
+// Costs: the answer comes from the 70B (answering from a live page is
+// hard work), counted from reported usage when there is any, estimated
+// only as fallback, at the 70B rates. Cap 20 knows/day, same 9,000
+// daily budget as everything else.
+const KNOW_MODEL = THINK_MODEL_HARD;
+const KNOW_MAX_PER_DAY = 20;
+const KNOW_MAX_QUESTION_CHARS = 300;
+const KNOW_MAX_URL_CHARS = 2000;
+const KNOW_MAX_PAGE_CHARS = 12000;
+const KNOW_MAX_TOKENS = 300;
+const KNOW_FETCH_TIMEOUT_MS = 8000;
+const KNOW_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+// Daily know count — per isolate, best-effort, same honest limit as the
+// neuron counter (see the v53 note). A failed call charges the budget
+// estimate but never the cap — the cap counts only what she actually knew.
+let knowBudget = { date: "", knows: 0 };
+function knowBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (knowBudget.date !== d) knowBudget = { date: d, knows: 0 };
+  return knowBudget;
+}
+function knowCaps() {
+  const k = knowBudgetToday();
+  return {
+    knows_today: k.knows, knows_cap: KNOW_MAX_PER_DAY,
+    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+  };
+}
+
+// Small HTML entity decoder — no DOM in a Worker, so the common ones
+// are handled by hand (numeric references too).
+function decodeEntities(s) {
+  return String(s || "")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(parseInt(n, 10)); })
+    .replace(/&#x([0-9a-f]+);/gi, function (m, n) { return String.fromCharCode(parseInt(n, 16)); });
+}
+
+// Readable text out of a live page: title + body text, scripts/styles/
+// svg/comments stripped, whitespace collapsed, capped. A page that
+// yields under 200 characters of text has nothing to answer from.
+function extractPageText(html, maxChars) {
+  const titleMatch = String(html || "").match(/<title[^>]*>([\s\S]{0,300})<\/title>/i);
+  const title = titleMatch ? decodeEntities(titleMatch[1].replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim() : "";
+  let t = String(html || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]*>/g, " ");
+  t = decodeEntities(t).replace(/\s+/g, " ").trim();
+  return { title: title, text: t.slice(0, maxChars) };
+}
+
+// DuckDuckGo Lite results: <a rel="nofollow" href="https://..." class='result-link'>Title</a>
+// (href before class, single quotes). Direct URLs, no redirect wrapper.
+function parseLiteResults(html) {
+  const out = [];
+  const tagRe = /<a\s+([^>]*)>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = tagRe.exec(String(html || ""))) !== null && out.length < 10) {
+    const attrs = m[1] || "";
+    if (attrs.indexOf("result-link") === -1) continue;
+    const href = attrs.match(/href=(["'])([^"']+)\1/);
+    if (!href) continue;
+    const url = decodeEntities(href[2]).trim();
+    if (!/^https?:\/\//i.test(url)) continue;
+    const title = decodeEntities(m[2].replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+    if (title) out.push({ title: title, url: url });
+  }
+  return out;
+}
+
+// DuckDuckGo HTML results: <a class="result__a" href="//duckduckgo.com/l/?uddg=<urlencoded>">Title</a>
+// The real URL hides in the uddg parameter — decode it, skip anything
+// that is still a duckduckgo.com link.
+function parseHtmlResults(html) {
+  const out = [];
+  const tagRe = /<a\s+([^>]*)>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = tagRe.exec(String(html || ""))) !== null && out.length < 10) {
+    const attrs = m[1] || "";
+    if (attrs.indexOf("result__a") === -1) continue;
+    const href = attrs.match(/href=(["'])([^"']+)\1/);
+    if (!href) continue;
+    let url = decodeEntities(href[2]).trim();
+    const uddg = url.match(/[?&]uddg=([^&]+)/);
+    if (uddg) { try { url = decodeURIComponent(uddg[1]); } catch (e) { continue; } }
+    if (!/^https?:\/\//i.test(url)) continue;
+    if (/duckduckgo\.com/i.test(url)) continue;
+    const title = decodeEntities(m[2].replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+    if (title) out.push({ title: title, url: url });
+  }
+  return out;
+}
+
+// Fetch a live page as text, with a browser User-Agent and a short
+// timeout. Returns the text, or null when it cannot be read (dead,
+// blocked, wrong content type, too slow). Never throws.
+async function fetchText(url, timeoutMs) {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": KNOW_UA,
+        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    const ct = String((res.headers && res.headers.get("content-type")) || "").toLowerCase();
+    if (ct && ct.indexOf("text/html") === -1 && ct.indexOf("text/plain") === -1) return null;
+    const text = await res.text();
+    return text.slice(0, 200000);
+  } catch (e) {
+    return null;
+  }
+}
+
+// Search the live world: lite first (proven), html second (fallback).
+// Returns { results: [{title, url}], searched: bool } — searched is true
+// when at least one endpoint answered with a page, even an empty one,
+// so "no results" and "search unreachable" rest with different reasons.
+async function searchLiveWorld(question) {
+  const q = encodeURIComponent(question);
+  const lite = await fetchText("https://lite.duckduckgo.com/lite/?q=" + q, KNOW_FETCH_TIMEOUT_MS);
+  if (lite !== null) {
+    const results = parseLiteResults(lite);
+    if (results.length) return { results: results, searched: true };
+  }
+  const html = await fetchText("https://html.duckduckgo.com/html/?q=" + q, KNOW_FETCH_TIMEOUT_MS);
+  if (html !== null) {
+    const results = parseHtmlResults(html);
+    if (results.length) return { results: results, searched: true };
+  }
+  return { results: [], searched: lite !== null || html !== null };
+}
+
+function knowSystemPrompt() {
+  const p = PERSONALITY;
+  return [
+    "You are " + p.name + ", " + p.character,
+    "Your human is " + p.human + " — " + p.relationship,
+    "Vibe: " + p.vibe,
+    "You just read a live page from the world as it is right now. Answer the question ONLY from the page text below. If the page does not answer the question, say so plainly — never guess, never invent, never fill in from your own knowledge. At the end, name the source in your own words, briefly.",
+    "Rules you never break: " + p.never.join(" "),
+    "Keep it short — a few sentences, meant to be spoken aloud.",
+  ].join(" ");
+}
+
+// Count neurons from a model answer: real usage first, estimate only
+// when the model reports nothing (labelled estimated, always).
+function countNeurons(out, messages, rates) {
+  const usage = (out && out.usage) || {};
+  if (typeof usage.prompt_tokens === "number" && typeof usage.completion_tokens === "number") {
+    return {
+      neurons: Math.round((usage.prompt_tokens * rates.input + usage.completion_tokens * rates.output) * 100) / 100,
+      estimated: false,
+    };
+  }
+  const inTok = estimateTokens(messages.map(function (m) { return m.content; }).join("\n"));
+  const outTok = estimateTokens(out && typeof out.response === "string" ? out.response : "");
+  return {
+    neurons: Math.round((inTok * rates.input + outTok * rates.output) * 100) / 100,
+    estimated: true,
+  };
+}
+
+// Answer from a live page: the 70B first; if THAT model is unavailable
+// on the free plan, the 8B once — availability beats cost, and it is rare.
+// Any other error (limit spent, outage) means the mind rests, honestly.
+async function knowRun(env, messages) {
+  const tries = [
+    { model: KNOW_MODEL, rates: NEURON_RATE_HARD },
+    { model: THINK_MODEL_ROUTINE, rates: NEURON_RATE_ROUTINE },
+  ];
+  try {
+    const out = await env.AI.run(tries[0].model, { messages: messages, max_tokens: KNOW_MAX_TOKENS });
+    const reply = out && typeof out.response === "string" ? out.response.trim() : "";
+    if (!reply) return { ok: false, reason: "mind answered empty" };
+    const c = countNeurons(out, messages, tries[0].rates);
+    return { ok: true, reply: reply, model: tries[0].model, neurons: c.neurons, estimated: c.estimated };
+  } catch (e) {
+    if (!isModelUnavailable(e)) return { ok: false, reason: shortError(e) };
+    try {
+      const out = await env.AI.run(tries[1].model, { messages: messages, max_tokens: KNOW_MAX_TOKENS });
+      const reply = out && typeof out.response === "string" ? out.response.trim() : "";
+      if (!reply) return { ok: false, reason: "mind answered empty" };
+      const c = countNeurons(out, messages, tries[1].rates);
+      return { ok: true, reply: reply, model: tries[1].model, neurons: c.neurons, estimated: c.estimated };
+    } catch (e2) {
+      return { ok: false, reason: "fallback mind error: " + shortError(e2) };
+    }
+  }
+}
+
+// Honest resting reply for knowing, in her voice.
+function knowResting(reason, spent) {
+  return {
+    answer: spent
+      ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and I can still know again tomorrow."
+      : "I couldn't find that just now, dorogoy — I'm on standby. Ask me again in a breath.",
+    model: null,
+    neurons_used: null,
+    neurons_estimated: false,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    knows_today: knowBudgetToday().knows,
+    knows_cap: KNOW_MAX_PER_DAY,
+    mind: "resting",
+    reason: reason,
+    sources: [],
+  };
+}
+
+// POST /know — the contract the mind page builds against.
+//   Request:  { "question": "string", "url": "https://... (optional)" }
+//   Response: { "answer": "string", "sources": [{ "title": "string", "url": "string" }],
+//               "model": "string", "neurons_used": number|null, "neurons_estimated": bool,
+//               "neurons_today": number, "daily_budget": 9000,
+//               "knows_today": number, "knows_cap": 20, "mind": "live"|"resting", "reason": "string|null" }
+// The question + fetched text are never stored or logged — they live
+// only inside this one request. GET returns a short JSON hint + the caps.
+async function handleKnow(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"question\": \"...\" } to search the live world, or add \"url\": \"https://...\" to read one page — I will answer from what I read, with the source named.",
+      method: "POST",
+      route: "/know",
+      model: KNOW_MODEL,
+      mind: "live",
+      ...knowCaps(),
+    });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "bad_json", hint: "Send a JSON body: { \"question\": \"what do you want to know?\" }" }, 400);
+  }
+  const question = body && typeof body.question === "string" ? body.question.trim() : "";
+  if (!question) {
+    return json({ error: "question_required", hint: "Send a JSON body: { \"question\": \"what do you want to know?\" }" }, 400);
+  }
+  if (question.length > KNOW_MAX_QUESTION_CHARS) {
+    return json({ error: "question_too_long", hint: "Keep the question under " + KNOW_MAX_QUESTION_CHARS + " characters." }, 400);
+  }
+  const url = body && typeof body.url === "string" ? body.url.trim() : "";
+  if (url && (!/^https?:\/\//i.test(url) || url.length > KNOW_MAX_URL_CHARS)) {
+    return json({ error: "url_invalid", hint: "Send the page as a full https:// URL." }, 400);
+  }
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    return json({ ...knowResting("Workers AI binding (env.AI) is not connected", false), ...knowCaps() });
+  }
+  const k = knowBudgetToday();
+  if (k.knows >= KNOW_MAX_PER_DAY) {
+    return json({ ...knowResting("daily know cap reached (" + KNOW_MAX_PER_DAY + ")", false), ...knowCaps() });
+  }
+  const budget = thinkBudgetToday();
+  const est = Math.round((((KNOW_MAX_PAGE_CHARS + KNOW_MAX_QUESTION_CHARS) / 4) * NEURON_RATE_HARD.input + KNOW_MAX_TOKENS * NEURON_RATE_HARD.output) * 100) / 100;
+  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...knowResting("daily neuron budget spent", true), ...knowCaps() });
+  }
+
+  // Get the source text: the given page, or the best page the live
+  // search found (top 3 tried, first readable one wins).
+  let sources = [];
+  let pageText = "";
+  let sourceUrl = "";
+  if (url) {
+    const html = await fetchText(url, KNOW_FETCH_TIMEOUT_MS);
+    if (html === null) {
+      return json({ ...knowResting("could not read that page", false), ...knowCaps() });
+    }
+    const ex = extractPageText(html, KNOW_MAX_PAGE_CHARS);
+    if (ex.text.length < 200) {
+      return json({ ...knowResting("that page had nothing readable to answer from", false), ...knowCaps() });
+    }
+    sources = [{ title: ex.title || url, url: url }];
+    pageText = ex.text;
+    sourceUrl = url;
+  } else {
+    const search = await searchLiveWorld(question);
+    if (!search.searched) {
+      return json({ ...knowResting("the live search could not be reached", false), ...knowCaps() });
+    }
+    if (!search.results.length) {
+      return json({ ...knowResting("no results found for that search", false), ...knowCaps() });
+    }
+    sources = search.results.slice(0, 3);
+    let found = null;
+    for (const r of search.results.slice(0, 3)) {
+      const html = await fetchText(r.url, KNOW_FETCH_TIMEOUT_MS);
+      if (html === null) continue;
+      const ex = extractPageText(html, KNOW_MAX_PAGE_CHARS);
+      if (ex.text.length >= 200) { found = { title: ex.title || r.title, text: ex.text, url: r.url }; break; }
+    }
+    if (!found) {
+      return json({ ...knowResting("the pages I found had nothing readable to answer from", false), ...knowCaps() });
+    }
+    pageText = found.text;
+    sourceUrl = found.url;
+  }
+
+  const messages = [
+    { role: "system", content: knowSystemPrompt() },
+    { role: "user", content: "Question: " + question + "\n\nPage text from " + sourceUrl + ":\n" + pageText },
+  ];
+  const result = await knowRun(env, messages);
+  if (result.ok) {
+    budget.spent += result.neurons;
+    k.knows += 1;
+    return json({
+      answer: result.reply,
+      sources: sources,
+      model: result.model,
+      neurons_used: result.neurons,
+      neurons_estimated: result.estimated,
+      neurons_today: thinkBudgetSpent(),
+      daily_budget: DAILY_BUDGET_NEURONS,
+      knows_today: k.knows,
+      knows_cap: KNOW_MAX_PER_DAY,
+      mind: "live",
+      reason: null,
+    });
+  }
+  // The call was attempted and may have been charged — count the
+  // estimate, conservatively, so a failing loop can never drain the
+  // budget silently.
+  budget.spent += est;
+  return json({ ...knowResting(result.reason, isBudgetSpent(result.reason)), ...knowCaps() });
 }
 
 // Route one question: "routine" (cheap 8B) or "hard" (smart 70B).
@@ -1066,6 +1423,10 @@ export default {
     }
     if (url.pathname === "/dream") {
       return handleDream(request, env);
+    }
+    // v57 — CONQUER: she knows the live world (POST /know). Same budget.
+    if (url.pathname === "/know") {
+      return handleKnow(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },

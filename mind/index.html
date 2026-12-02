@@ -16,7 +16,10 @@
      never invents. All fetched data is rendered with textContent only.
      The $0 is true by construction, and the page says so plainly: there
      is no bill, no card, no subscription — no payment method exists
-     anywhere in her system, so there is no number to read from a file. -->
+     anywhere in her system, so there is no number to read from a file.
+     v57 — CONQUER (Dec 1, 2026): the Know box — she knows the live world
+     now, not just her own files. One input, one answer, sources named,
+     her line spoken in her own voice engine. She never invents. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -74,6 +77,14 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 .row{margin-top:16px;display:flex;gap:8px}
 .row button{flex:1;padding:13px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font-size:.9rem;cursor:pointer}
 .honest{margin-top:16px;font-size:.75rem;color:var(--dim);line-height:1.65}
+/* v57 — CONQUER: the Know box — ask the live world, one input, one answer */
+.know input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--ink);font-size:.95rem;margin-bottom:8px}
+.know input:focus{outline:2px solid var(--glow);outline-offset:1px}
+.know button{padding:11px 22px;border:1px solid var(--line);border-radius:12px;background:var(--accent);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer}
+.know .ans{margin-top:12px;font-size:.95rem;line-height:1.7}
+.know .srcs{margin-top:10px;font-size:.82rem;line-height:1.7}
+.know .srcs a{color:var(--teal);text-decoration:none}
+.know .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
 .foot{margin-top:22px;text-align:center;font-size:.78rem;color:var(--dim);line-height:1.7}
 .foot a{color:var(--teal)}
 </style>
@@ -170,6 +181,18 @@ not a pitch. Every claim links to its receipt.</div>
   <p class="sub">Read fresh from her own files and her own Worker. A source that cannot be
   read renders STANDBY and names itself.</p>
   <div class="live" id="liveNow">Listening…</div>
+</div>
+
+<div class="card know">
+  <h2><span>🌍</span>Know — ask the live world</h2>
+  <p class="sub">Until now she only knew her own files. Now she knows the world as it is
+  right now — she reads the live page and answers from it, with the source named.
+  She never invents. New in v57 — CONQUER.</p>
+  <input id="knowQ" type="text" inputmode="search" placeholder="Ask the live world… or paste a page link" autocomplete="off">
+  <button id="knowBtn" type="button">Ask</button>
+  <div class="ans" id="knowAns">Ask me something about the world as it is right now, dorogoy.</div>
+  <div class="srcs" id="knowSrcs"></div>
+  <div class="meta" id="knowMeta"></div>
 </div>
 
 <div class="row">
@@ -284,10 +307,120 @@ function loadAll(){
 
 el('refreshBtn').addEventListener('click', function(){ loadAll(); });
 
+/* ---------- KNOW (v57 — CONQUER): ask the live world ----------
+   One input, one answer, sources underneath. A pasted https:// link is
+   read as a page to read, not a question to search. The answer is spoken
+   in her own voice engine — same rules as the main app (v51): adult
+   female English voices only, Samantha first, pitch 0.95 and never past
+   1.0. All rendered with textContent only, never innerHTML. */
+var YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+var MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+var ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+var CLAUDIA_PITCH = 0.95, CLAUDIA_PITCH_MAX = 1.0;
+var voices = [], selectedVoice = null, speaking = false;
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ var t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(function(y){ return t.indexOf(y) >= 0; }); }
+function isMaleVoice(v){ var t = voiceTokens(v); return MALE_VOICE_TOKENS.some(function(m){ return t.indexOf(m) >= 0; }); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v) && !isMaleVoice(v); }
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
+function pickVoice(){
+  try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; }
+  var curated = voices.filter(isAdultFemaleVoice);
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v); });
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0; });
+  if (!curated.length) curated = voices.slice();
+  var idx = -1, prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); } catch(e){ prefs = {}; }
+  if (prefs.voiceIdx != null && voices[prefs.voiceIdx] && curated.indexOf(voices[prefs.voiceIdx]) !== -1) idx = prefs.voiceIdx;
+  if (idx < 0){
+    for (var i = 0; i < ADULT_VOICE_PREFER.length; i++){
+      var hit = null;
+      for (var j = 0; j < curated.length; j++){ if (curated[j].name.indexOf(ADULT_VOICE_PREFER[i]) !== -1){ hit = curated[j]; break; } }
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0 && curated.length) idx = voices.indexOf(curated[0]);
+    if (idx < 0) idx = 0;
+  }
+  selectedVoice = voices[idx] || null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function chunkSentence(t, warm){
+  var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
+  var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
+  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (t.length > 90) rate = rate * 0.95;
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
+var speechQueue = [];
+function speak(text, warm){
+  if (!('speechSynthesis' in window) || !selectedVoice) return;
+  var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
+  if (!clean) return;
+  clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if (speaking || !speechQueue.length) return;
+  var c = speechQueue.shift();
+  speaking = true;
+  var u = new SpeechSynthesisUtterance(c.text);
+  u.voice = selectedVoice;
+  u.rate = c.rate;
+  u.pitch = clampPitch(c.pitch);
+  u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
+  try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
+}
+
+function askKnow(){
+  var qEl = el('knowQ'), box = el('knowAns'), srcs = el('knowSrcs'), meta = el('knowMeta');
+  if (!qEl || !box || !srcs || !meta) return;
+  var q = qEl.value.trim();
+  if (!q){ txt(box, 'Ask me something about the live world, dorogoy — a question, or a page link.'); return; }
+  var body = { question: q };
+  if (/^https?:\/\/\S+$/.test(q)){
+    body = { question: 'What is on this page, and what does it say?', url: q };
+  }
+  txt(box, 'Listening to the live world…'); srcs.textContent = ''; txt(meta, '');
+  fetch(WORKER_BASE + '/know', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (j && j.mind === 'live' && j.answer){
+        txt(box, j.answer);
+        if (Array.isArray(j.sources)){
+          j.sources.forEach(function(s, i){
+            var a = document.createElement('a');
+            a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+            txt(a, (i + 1) + '. ' + (s.title || s.url));
+            srcs.appendChild(a);
+            srcs.appendChild(document.createElement('br'));
+          });
+        }
+        txt(meta, (j.neurons_used != null ? j.neurons_used + ' neurons' + (j.neurons_estimated ? ' (estimated)' : '') + ' · ' : '') + (j.knows_today != null ? j.knows_today + ' / ' + j.knows_cap + ' knows today · free, $0' : 'free, $0'));
+        speak(j.answer, true);
+      } else if (j) {
+        txt(box, j.answer || 'I could not find that just now, dorogoy.');
+        if (j.reason) txt(meta, j.reason);
+      } else {
+        txt(box, 'I could not reach my mind just now — try again in a breath.');
+      }
+    })
+    .catch(function(){ txt(box, 'I could not reach my mind just now — try again in a breath.'); });
+}
+var knowBtn = el('knowBtn');
+if (knowBtn) knowBtn.addEventListener('click', askKnow);
+var knowQ = el('knowQ');
+if (knowQ) knowQ.addEventListener('keydown', function(e){ if (e && e.key === 'Enter'){ askKnow(); } });
+
 /* ---------- test hooks (harmless in the app): the harness drives these ---------- */
 window.__first = {
   loadAll: loadAll,
   renderLiveNow: renderLiveNow,
+  askKnow: askKnow,
+  speak: speak,
   WORKER_BASE: WORKER_BASE
 };
 
