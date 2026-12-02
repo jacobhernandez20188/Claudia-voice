@@ -221,10 +221,11 @@
     {
       "id": "think-invention",
       "title": "/think greeting invented a Gmail/Calendar reconnection \u2014 tighten the system prompt (never claim a connection is in progress unless the state says so)",
-      "status": "next",
+      "status": "in build",
       "core": "FORGE",
       "score": 20,
-      "notes": "Small fix, real honesty bug. Live /think greeting Dec 2, 12:05 AM EST invented 'I'm in the middle of reconnecting Jacob's Gmail and Google Calendar. We had some access issues yesterday.' Gmail/Calendar are NOT being reconnected."
+      "notes": "Small fix, real honesty bug. Live /think greeting Dec 2, 12:05 AM EST invented 'I'm in the middle of reconnecting Jacob's Gmail and Google Calendar. We had some access issues yesterday.' Gmail/Calendar are NOT being reconnected.",
+      "result": "v59.2 in build: deterministic greetings \u2014 no model call for bare greetings (fixed greeting line + top live dispatch item), because the prompt sentence failed twice."
     },
     {
       "id": "state-worker-version-stale",
@@ -245,13 +246,14 @@
     {
       "id": "v59-deep-think",
       "title": "v59 DEEP THINK \u2014 reasoning route (DeepSeek R1 distill) for her hardest questions + /think honesty fix",
-      "status": "in build",
+      "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "In build Dec 2, 2026, 12:10 AM EST (BREAK EVERYTHING). Reasoning route verified against Cloudflare's model list first; answer + how she worked it out; capped 10/day against the 9,000-neuron budget. Also fixes think-invention (never claim a Gmail/Calendar reconnection is in progress unless the state says so). worker.js only \u2014 the parent owns the app version line at ship."
+      "note": "In build Dec 2, 2026, 12:10 AM EST (BREAK EVERYTHING). Reasoning route verified against Cloudflare's model list first; answer + how she worked it out; capped 10/day against the 9,000-neuron budget. Also fixes think-invention (never claim a Gmail/Calendar reconnection is in progress unless the state says so). worker.js only \u2014 the parent owns the app version line at ship.",
+      "result": "v59 DEEP THINK shipped live + verified Dec 2, 2026, 12:20 AM EST (commit b1abb750; v59.1 fix commit 72d85a84): deep route proven live \u2014 gpt-oss-120b, real reasoning steps, 54.08 neurons, fell_back false."
     },
     {
       "id": "system-rollout-5",

@@ -27,7 +27,7 @@
 // CORES is now the whole family: PRIME, the thinking cores, RASPUTIN,
 // and THE NINE, under one mind — CAPRI.
 
-const VERSION = "v59 — DEEP THINK, she reasons, capri-1";
+const VERSION = "v59.2 — DEEP THINK, deterministic greetings, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -1382,6 +1382,77 @@ async function handleDispatch() {
   });
 }
 
+// v59.2 — DETERMINISTIC GREETINGS: a bare greeting is answered in
+// code, never by the model. The honesty sentence in thinkSystemPrompt
+// ("never claim a connection is in progress…") failed TWICE — the
+// model dramatized the locked-door list in the live context into
+// "Gmail's down, we need to reconnect" and "I'm in the middle of
+// reconnecting". Prompt wording does not reliably stop that, so no
+// wording is asked to: for a greeting there is no model call at all,
+// and no model call means no invention is possible. The reply is the
+// fixed PERSONALITY greeting line plus the top live dispatch item —
+// both real data, both computed in code. A greeting is routine, short,
+// has no prior turns, and matches the pattern list exactly (after
+// lowercasing + punctuation stripped) — "Hi Claudia, how are you?" is
+// a question, not a bare greeting, and still goes to the 8B.
+const GREETING_PATTERNS = [
+  "hi", "hello", "hey", "hiya", "yo",
+  "hi claudia", "hello claudia", "hey claudia", "hiya claudia",
+  "hi there", "hello there", "hey there",
+  "hi dorogoy", "hello dorogoy", "hey dorogoy",
+  "good morning", "good afternoon", "good evening",
+  "good morning claudia", "good afternoon claudia", "good evening claudia",
+  "morning", "afternoon", "evening",
+  "morning claudia", "afternoon claudia", "evening claudia",
+];
+function isGreeting(message, turns) {
+  if (turns.length > 0) return false;
+  const raw = String(message || "").trim();
+  if (!raw || raw.length > 40) return false;
+  const norm = raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (!norm) return false;
+  for (let i = 0; i < GREETING_PATTERNS.length; i++) {
+    if (norm === GREETING_PATTERNS[i]) return true;
+  }
+  return false;
+}
+
+// The greeting, answered deterministically: the fixed greeting line
+// plus the top live dispatch item — the same computation GET /dispatch
+// runs, read back from it, so the two can never drift apart. No model,
+// no neurons, no invention. If the dispatch cannot be read at all,
+// the reply is just the greeting line — never a guess about the world.
+async function greetingReply() {
+  let top = null;
+  try {
+    const dres = await handleDispatch();
+    const d = await dres.json();
+    if (d && Array.isArray(d.items) && d.items.length) top = d.items[0];
+  } catch (e) {
+    top = null;
+  }
+  let reply = PERSONALITY.lines.greeting;
+  if (top && top.title) reply += " " + String(top.title) + ".";
+  return {
+    reply: reply,
+    // model null is the established "no model ran" value (restingReply,
+    // deepCapReply) — and the app's thinkMeta line only shows when
+    // d.model is set, so it never claims an 8B thought for a greeting.
+    model: null,
+    neurons_used: 0,
+    route: "routine",
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    mind: "live",
+    reason: null,
+    worked_out: null,
+    fell_back: false,
+    deeps_today: deepBudgetToday().deeps,
+    deeps_cap: DEEP_MAX_PER_DAY,
+    action: null,
+  };
+}
+
 // POST /think — the contract the voice app builds against. Additive
 // fields only (route, neurons_today, daily_budget, action) — the app ignores
 // what it doesn't know, so old clients keep working.
@@ -1426,6 +1497,15 @@ async function handleThink(request, env) {
     return { role: t.role === "claudia" ? "assistant" : "user", content: t.text };
   });
 
+  // v59.2 — route first (pure, no spend), then the deterministic
+  // greeting branch: a bare greeting never reaches the model, the
+  // budget check, or the env.AI check — it costs nothing and cannot
+  // invent, even when the brain is down or the budget is spent.
+  const route = routeThink(message, turns.length);
+  if (route === "routine" && isGreeting(message, turns)) {
+    return json(await greetingReply());
+  }
+
   if (!env || !env.AI || typeof env.AI.run !== "function") {
     return json(restingReply("Workers AI binding (env.AI) is not connected", false));
   }
@@ -1437,8 +1517,8 @@ async function handleThink(request, env) {
     { role: "user", content: message },
   ];
 
-  // v53 — route first, then check the real daily budget before spending.
-  const route = routeThink(message, turns.length);
+  // v53 — the route was computed above (before the greeting branch);
+  // check the real daily budget before spending.
   const budget = thinkBudgetToday();
   // v59 — the deep cap is checked before the budget: a spent deep cap
   // rests the deep mind honestly, and the everyday mind stays open.
