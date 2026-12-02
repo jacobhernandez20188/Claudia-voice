@@ -452,7 +452,7 @@
    "ease": 3,
    "revenue": 5,
    "score": 20,
-   "note": "FIRED Dec 2, 2026, 2:10 AM EST: both test stores verified, Run 1 ordered (OSMOLES commands). Read-only against his own stores only."
+   "note": "Run 1 FIRED DRY Dec 2, 2026, 2:52 AM EST (28 live read-only calls, no deviation, no lead, no finding; schemas saved). Webhook DONE. Next: Runs 2–5 + Run 6 NOVA, customer tokens, read_themes, staff-matrix UI run."
   },
   {
    "id": "bounty-op4-phase2-prep",
@@ -563,6 +563,50 @@
    "revenue": 0,
    "score": 10,
    "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) — the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation."
+  },
+  {
+   "id": "bounty-customer-tokens",
+   "title": "Mint customer A/B access tokens via Storefront customerCreate (password) on his own test stores, file into config.json only",
+   "status": "next",
+   "core": "FORGE",
+   "value": 6,
+   "ease": 4,
+   "revenue": 0,
+   "score": 24,
+   "note": "Run 1 gap: CustomerSelf skipped — admin-created customers have no password. Storefront customerCreate is a write on his own test store (authorized scope)."
+  },
+  {
+   "id": "bounty-graphql-fragment-fix",
+   "title": "Fix shipped .graphql files to send only each query fragment closure (Shopify rejects unused fragments) before Run 2",
+   "status": "next",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 5,
+   "revenue": 0,
+   "score": 25,
+   "note": "Run 1 tooling note: the runner already does this; the shipped files do not. Live calls go through curl (urllib failed 11/28 via egress proxy)."
+  },
+  {
+   "id": "bounty-read-themes-scope",
+   "title": "Widen the custom app with read_themes scope (browser) so Run 1 Step 4 Liquid enumeration can fire",
+   "status": "next",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 4,
+   "revenue": 0,
+   "score": 20,
+   "note": "Step 4 blocked 403 read_themes. Parent decision: widening the app scopes is authorized hunt scope (his own store, his own app)."
+  },
+  {
+   "id": "bounty-staff-matrix-ui",
+   "title": "Staff-matrix UI run: staff roles tested via admin UI — needs a real email Jacob controls to accept the Pending invitations",
+   "status": "next",
+   "core": "OSMOLES",
+   "value": 6,
+   "ease": 2,
+   "revenue": 0,
+   "score": 12,
+   "note": "Run 1 correction: staff-role API testing is a dead end by design. The Pending invites go to a non-real mailbox. Ask Jacob for a real email when this run is due — do not nag now."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
