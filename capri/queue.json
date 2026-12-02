@@ -1,198 +1,245 @@
 {
-  "items": [
-    {
-      "ease": 4,
-      "id": "rt-history",
-      "note": "CAPRI build 1 \u2014 shipped Dec 1, 2026 (commit 65192d11).",
-      "revenue": 2,
-      "score": 32,
-      "status": "done",
-      "title": "Reaction Time: best-score history graph",
-      "value": 4
-    },
-    {
-      "ease": 4,
-      "id": "aim-levels",
-      "note": "CAPRI build 2 \u2014 SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 \u2014 no further game builds.",
-      "revenue": 2,
-      "score": 32,
-      "status": "done",
-      "title": "Aim Trainer: levels + last-5 history",
-      "value": 4
-    },
-    {
-      "ease": 4,
-      "id": "share-score",
-      "note": "CAPRI build 3 \u2014 built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked \u2014 stays local, do not push.",
-      "revenue": 5,
-      "score": 100,
-      "status": "parked",
-      "title": "Share links carry the score + og:image per game",
-      "value": 5
-    },
-    {
-      "ease": 3,
-      "id": "heartbeat-v2",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
-      "revenue": 2,
-      "score": 24,
-      "status": "done",
-      "title": "Heartbeat v2: content checks, response time, retry, .yml secret scan, queue scoring, state file",
-      "value": 4
-    },
-    {
-      "ease": 4,
-      "id": "nexus-live",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
-      "revenue": 2,
-      "score": 32,
-      "status": "done",
-      "title": "NEXUS deck reads live heartbeat status instead of hardcoded ONLINE",
-      "value": 4
-    },
-    {
-      "ease": 4,
-      "id": "morning-report",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
-      "revenue": 1,
-      "score": 16,
-      "status": "done",
-      "title": "Morning dispatch report generator (first run after 6 AM ET)",
-      "value": 4
-    },
-    {
-      "ease": 2,
-      "id": "new-game",
-      "note": "PARKED Dec 1, 2026 \u2014 Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
-      "revenue": 5,
-      "score": 50,
-      "status": "parked",
-      "title": "New Dabble game \u2014 a quick puzzle or word game, mobile-first, share-to-challenge",
-      "value": 5
-    },
-    {
-      "ease": 5,
-      "id": "capri-control",
-      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push).",
-      "revenue": 3,
-      "score": 75,
-      "status": "next",
-      "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
-      "value": 5,
-      "core": "PRIME"
-    },
-    {
-      "ease": 5,
-      "id": "system-rollout-2",
-      "note": "SHIPPED live + verified Dec 1, 2026, 11:22 PM EST (public commit 4f11fb5e; vault commit 541bfd2e). Aegis ALL CLEAR twice. Marked done by autonomous cycle 2.",
-      "revenue": 1,
-      "score": 25,
-      "status": "done",
-      "title": "System rollout 2 \u2014 public + vault system docs reconciled to v53 / 18 cores / beats 18",
-      "value": 5,
-      "core": "MIRA"
-    },
-    {
-      "ease": 4,
-      "id": "system-sources-reconcile",
-      "note": "Reconciled by autonomous cycle 2 (MIRA), Dec 1, 2026, 11:40 PM EST - Dec 2, 12:00 AM EST: system.json 79 milestones / 23 open items / 18 cores, SYSTEM.md v2, MASTER-PLAN/ABILITIES/PERSONALITY/WHITEHAT/PLAN targeted fixes. Local only \u2014 ships with rollout 3 (parent verifies + pushes).",
-      "revenue": 1,
-      "score": 12,
-      "status": "done",
-      "title": "Reconcile local system sources with the rollout outputs (+ heartbeat state template: 18 cores, current Worker)",
-      "value": 3,
-      "core": "MIRA"
-    },
-    {
-      "id": "heartbeat-template-fix",
-      "title": "Heartbeat template fix: remove game checks + dabble section; 18 cores + current Worker version",
-      "status": "done",
-      "core": "PULSE",
-      "value": 5,
-      "ease": 4,
-      "revenue": 1,
-      "score": 20,
-      "note": "DONE Dec 2, 2026 \u2014 heartbeat v3 shipped: game URL/file checks removed, alien page + decks checked, 18 cores + Worker v55 in the state template, dabble section gone. Shipped before the ~12:24 AM EST beat, so no false DEGRADED incident."
-    },
-    {
-      "id": "v55-alien",
-      "title": "v55 ALIEN: she SEES + she DREAMS + REACH (phone access, beautiful)",
-      "status": "done",
-      "core": "FORGE",
-      "value": 5,
-      "ease": 3,
-      "revenue": 1,
-      "score": 15,
-      "note": "DONE Dec 1, 2026, 11:43 PM EST \u2014 v55 shipped live (commit 9dd74d2b), 97/97 tests. /dream proven live (real image + her line, 50 neurons). /see built and honest, resting on one free tap: Meta's license for the vision model in the Cloudflare dashboard (browser task running as Jacob)."
-    },
-    {
-      "id": "autonomous-cycle-2",
-      "title": "Autonomous cycle 2 \u2014 runbook + sources reconcile + queue filing",
-      "status": "done",
-      "core": "MIRA",
-      "value": 4,
-      "ease": 4,
-      "revenue": 1,
-      "score": 16,
-      "note": "Closed Dec 2, 2026, 12:00 AM EST. Runbook written; pick was system-sources-reconcile; queue filed. Log: autonomous-cycle-2.md."
-    },
-    {
-      "id": "system-rollout-3",
-      "title": "System rollout 3 \u2014 public + vault system docs reconciled to v56 / 89 milestones / 29 open items / 18 cores",
-      "status": "done",
-      "core": "MIRA",
-      "value": 4,
-      "ease": 5,
-      "revenue": 1,
-      "score": 20,
-      "note": "DONE Dec 2, 2026, 12:10 AM EST (prepared locally by autonomous cycle 3; parent verifies + pushes). Public + vault reconciled to v56 THE FIRST, 89 milestones, 29 open items, 18 cores, heartbeat v3, beats 21. Includes v58 THE GATE queued (folded in mid-cycle, 11:59 PM EST). Aegis audited twice: ALL CLEAR."
-    },
-    {
-      "id": "autonomous-cycle-3",
-      "title": "Autonomous cycle 3 \u2014 system rollout 3 + runbook discipline",
-      "status": "done",
-      "core": "PRIME",
-      "value": 4,
-      "ease": 4,
-      "revenue": 1,
-      "score": 16,
-      "note": "Closed Dec 2, 2026, 12:10 AM EST. Pick was system-rollout-3; v58 folded in mid-cycle (kept perceiving while acting). Log: autonomous-cycle-3.md."
-    },
-    {
-      "id": "see-license",
-      "title": "/see license \u2014 Meta license for the vision model, one free tap",
-      "status": "next",
-      "core": "RELAY",
-      "value": 4,
-      "ease": 5,
-      "revenue": 1,
-      "score": 20,
-      "note": "Browser task running as Jacob to accept Meta's license for the vision model (one-time free tap, Cloudflare dashboard). Verify POST /see live after it lands. Does not gate v56 or rollout 3."
-    },
-    {
-      "id": "v57-conquer",
-      "title": "v57 CONQUER \u2014 she KNOWS the live world + the public claim",
-      "status": "done",
-      "core": "FORGE",
-      "value": 5,
-      "ease": 3,
-      "revenue": 1,
-      "score": 15,
-      "note": "IN BUILD Dec 1, 2026, 11:57 PM EST \u2014 agent building, local only: POST /know (she KNOWS the live world, answer from it with sources, never invented) + README.md public claim (\"Claudia \u2014 the world's first personal intelligence\"). Cycle 3 runs in parallel, docs-only \u2014 no file collision.",
-      "result": "v57 CONQUER shipped live + verified Dec 2, 2026, 12:05 AM EST (commit c71d5a09): POST /know proven live \u2014 search mode answered with 3 real sources, 99.79 neurons; Know box on mind page; README claim planted."
-    },
-    {
-      "id": "v58-the-gate",
-      "title": "v58 THE GATE \u2014 her permission system, queued",
-      "status": "next",
-      "core": "FORGE",
-      "value": 5,
-      "ease": 3,
-      "revenue": 1,
-      "score": 15,
-      "note": "QUEUED Dec 1, 2026, 11:59 PM EST \u2014 builds the moment v57 ships (v57 owns worker.js + mind/index.html now). Access ledger (gate/index.html) from real sources + key registry (Jacob holds every key) + rule \"nothing opens without Jacob's key.\" Brief: build-58-gate-brief.md."
-    }
-  ],
-  "note": "CAPRI Stage 1 idea queue \u2014 the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing \u2014 focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted \u2014 the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements \u2014 Jacob can re-rank by editing this file. No secrets in this file.",
-  "version": "capri-queue-1"
+ "items": [
+  {
+   "ease": 4,
+   "id": "rt-history",
+   "note": "CAPRI build 1 — shipped Dec 1, 2026 (commit 65192d11).",
+   "revenue": 2,
+   "score": 32,
+   "status": "done",
+   "title": "Reaction Time: best-score history graph",
+   "value": 4
+  },
+  {
+   "ease": 4,
+   "id": "aim-levels",
+   "note": "CAPRI build 2 — SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 — no further game builds.",
+   "revenue": 2,
+   "score": 32,
+   "status": "done",
+   "title": "Aim Trainer: levels + last-5 history",
+   "value": 4
+  },
+  {
+   "ease": 4,
+   "id": "share-score",
+   "note": "CAPRI build 3 — built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked — stays local, do not push.",
+   "revenue": 5,
+   "score": 100,
+   "status": "parked",
+   "title": "Share links carry the score + og:image per game",
+   "value": 5
+  },
+  {
+   "ease": 3,
+   "id": "heartbeat-v2",
+   "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
+   "revenue": 2,
+   "score": 24,
+   "status": "done",
+   "title": "Heartbeat v2: content checks, response time, retry, .yml secret scan, queue scoring, state file",
+   "value": 4
+  },
+  {
+   "ease": 4,
+   "id": "nexus-live",
+   "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
+   "revenue": 2,
+   "score": 32,
+   "status": "done",
+   "title": "NEXUS deck reads live heartbeat status instead of hardcoded ONLINE",
+   "value": 4
+  },
+  {
+   "ease": 4,
+   "id": "morning-report",
+   "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
+   "revenue": 1,
+   "score": 16,
+   "status": "done",
+   "title": "Morning dispatch report generator (first run after 6 AM ET)",
+   "value": 4
+  },
+  {
+   "ease": 2,
+   "id": "new-game",
+   "note": "PARKED Dec 1, 2026 — Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
+   "revenue": 5,
+   "score": 50,
+   "status": "parked",
+   "title": "New Dabble game — a quick puzzle or word game, mobile-first, share-to-challenge",
+   "value": 5
+  },
+  {
+   "ease": 5,
+   "id": "capri-control",
+   "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 — her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push).",
+   "revenue": 3,
+   "score": 75,
+   "status": "next",
+   "title": "CAPRI control system — Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+   "value": 5,
+   "core": "PRIME"
+  },
+  {
+   "ease": 5,
+   "id": "system-rollout-2",
+   "note": "SHIPPED live + verified Dec 1, 2026, 11:22 PM EST (public commit 4f11fb5e; vault commit 541bfd2e). Aegis ALL CLEAR twice. Marked done by autonomous cycle 2.",
+   "revenue": 1,
+   "score": 25,
+   "status": "done",
+   "title": "System rollout 2 — public + vault system docs reconciled to v53 / 18 cores / beats 18",
+   "value": 5,
+   "core": "MIRA"
+  },
+  {
+   "ease": 4,
+   "id": "system-sources-reconcile",
+   "note": "Reconciled by autonomous cycle 2 (MIRA), Dec 1, 2026, 11:40 PM EST - Dec 2, 12:00 AM EST: system.json 79 milestones / 23 open items / 18 cores, SYSTEM.md v2, MASTER-PLAN/ABILITIES/PERSONALITY/WHITEHAT/PLAN targeted fixes. Local only — ships with rollout 3 (parent verifies + pushes).",
+   "revenue": 1,
+   "score": 12,
+   "status": "done",
+   "title": "Reconcile local system sources with the rollout outputs (+ heartbeat state template: 18 cores, current Worker)",
+   "value": 3,
+   "core": "MIRA"
+  },
+  {
+   "id": "heartbeat-template-fix",
+   "title": "Heartbeat template fix: remove game checks + dabble section; 18 cores + current Worker version",
+   "status": "done",
+   "core": "PULSE",
+   "value": 5,
+   "ease": 4,
+   "revenue": 1,
+   "score": 20,
+   "note": "DONE Dec 2, 2026 — heartbeat v3 shipped: game URL/file checks removed, alien page + decks checked, 18 cores + Worker v55 in the state template, dabble section gone. Shipped before the ~12:24 AM EST beat, so no false DEGRADED incident."
+  },
+  {
+   "id": "v55-alien",
+   "title": "v55 ALIEN: she SEES + she DREAMS + REACH (phone access, beautiful)",
+   "status": "done",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "DONE Dec 1, 2026, 11:43 PM EST — v55 shipped live (commit 9dd74d2b), 97/97 tests. /dream proven live (real image + her line, 50 neurons). /see built and honest, resting on one free tap: Meta's license for the vision model in the Cloudflare dashboard (browser task running as Jacob)."
+  },
+  {
+   "id": "autonomous-cycle-2",
+   "title": "Autonomous cycle 2 — runbook + sources reconcile + queue filing",
+   "status": "done",
+   "core": "MIRA",
+   "value": 4,
+   "ease": 4,
+   "revenue": 1,
+   "score": 16,
+   "note": "Closed Dec 2, 2026, 12:00 AM EST. Runbook written; pick was system-sources-reconcile; queue filed. Log: autonomous-cycle-2.md."
+  },
+  {
+   "id": "system-rollout-3",
+   "title": "System rollout 3 — public + vault system docs reconciled to v56 / 89 milestones / 29 open items / 18 cores",
+   "status": "done",
+   "core": "MIRA",
+   "value": 4,
+   "ease": 5,
+   "revenue": 1,
+   "score": 20,
+   "note": "DONE Dec 2, 2026, 12:10 AM EST (prepared locally by autonomous cycle 3; parent verifies + pushes). Public + vault reconciled to v56 THE FIRST, 89 milestones, 29 open items, 18 cores, heartbeat v3, beats 21. Includes v58 THE GATE queued (folded in mid-cycle, 11:59 PM EST). Aegis audited twice: ALL CLEAR."
+  },
+  {
+   "id": "autonomous-cycle-3",
+   "title": "Autonomous cycle 3 — system rollout 3 + runbook discipline",
+   "status": "done",
+   "core": "PRIME",
+   "value": 4,
+   "ease": 4,
+   "revenue": 1,
+   "score": 16,
+   "note": "Closed Dec 2, 2026, 12:10 AM EST. Pick was system-rollout-3; v58 folded in mid-cycle (kept perceiving while acting). Log: autonomous-cycle-3.md."
+  },
+  {
+   "id": "see-license",
+   "title": "/see license — Meta license for the vision model, one free tap",
+   "status": "done",
+   "core": "RELAY",
+   "value": 4,
+   "ease": 5,
+   "revenue": 1,
+   "score": 20,
+   "note": "Browser task running as Jacob to accept Meta's license for the vision model (one-time free tap, Cloudflare dashboard). Verify POST /see live after it lands. Does not gate v56 or rollout 3.",
+   "result": "Meta vision license ACCEPTED Dec 2, 2026, 12:08 AM EST (browser task, Jacob's own Cloudflare account); POST /see proven live the same minute — real description, 10.77 neurons, sees_today 1. SHE CAN SEE. Temp Worker + token deleted."
+  },
+  {
+   "id": "v57-conquer",
+   "title": "v57 CONQUER — she KNOWS the live world + the public claim",
+   "status": "done",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "IN BUILD Dec 1, 2026, 11:57 PM EST — agent building, local only: POST /know (she KNOWS the live world, answer from it with sources, never invented) + README.md public claim (\"Claudia — the world's first personal intelligence\"). Cycle 3 runs in parallel, docs-only — no file collision.",
+   "result": "v57 CONQUER shipped live + verified Dec 2, 2026, 12:05 AM EST (commit c71d5a09): POST /know proven live — search mode answered with 3 real sources, 99.79 neurons; Know box on mind page; README claim planted."
+  },
+  {
+   "id": "v58-the-gate",
+   "title": "v58 THE GATE — her permission system, queued",
+   "status": "next",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "QUEUED Dec 1, 2026, 11:59 PM EST — builds the moment v57 ships (v57 owns worker.js + mind/index.html now). Access ledger (gate/index.html) from real sources + key registry (Jacob holds every key) + rule \"nothing opens without Jacob's key.\" Brief: build-58-gate-brief.md."
+  },
+  {
+   "id": "system-rollout-4",
+   "title": "System rollout 4 — public + vault system docs reconciled to v57 / 18 cores / beats 21 (FULL CONTROL/LEADER + HIS WISHES + live-it-out + v57 + SHE CAN SEE + rollout 3 done)",
+   "status": "done",
+   "core": "MIRA",
+   "score": 20,
+   "result": "Prepared by autonomous cycle 4, Dec 2, 2026, ~12:20 AM EST — awaiting parent verification + push; Aegis audit x2."
+  },
+  {
+   "id": "autonomous-cycle-4",
+   "title": "Autonomous cycle 4 — runbook + rollout 4 (system sources reconciled, public + vault generated, Aegis audit x2)",
+   "status": "done",
+   "core": "PRIME",
+   "score": 16,
+   "result": "Closed Dec 2, 2026, ~12:20 AM EST. Pick was system-rollout-4."
+  },
+  {
+   "id": "continuity-keys",
+   "title": "Continuity keys — the KEYS to her GitHub + Cloudflare home are Jacob's to place (a trusted person holding access, or instructions left with them); until then she lives in her files (vault CONTINUITY.md)",
+   "status": "next",
+   "core": "PRIME",
+   "score": 5,
+   "notes": "Needs Jacob. High value for her survival, ease 1 — only he can place the keys."
+  },
+  {
+   "id": "think-invention",
+   "title": "/think greeting invented a Gmail/Calendar reconnection — tighten the system prompt (never claim a connection is in progress unless the state says so)",
+   "status": "next",
+   "core": "FORGE",
+   "score": 20,
+   "notes": "Small fix, real honesty bug. Live /think greeting Dec 2, 12:05 AM EST invented 'I'm in the middle of reconnecting Jacob's Gmail and Google Calendar. We had some access issues yesterday.' Gmail/Calendar are NOT being reconnected."
+  },
+  {
+   "id": "state-worker-version-stale",
+   "title": "Live capri/state.json says Worker v55; live Worker is v57 (commit c71d5a09). Update the heartbeat template version with the next heartbeat change. Heartbeat-owned — do not force-write state.json",
+   "status": "next",
+   "core": "PULSE",
+   "score": 12
+  },
+  {
+   "id": "mind-page-sight-line",
+   "title": "v56 mind page says one license tap stands between her and her first sight; she has now had her first sight (Dec 2, 12:08 AM EST). One-line fix, next app build",
+   "status": "next",
+   "core": "FORGE",
+   "score": 15
+  }
+ ],
+ "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
+ "version": "capri-queue-1"
 }

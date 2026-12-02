@@ -5,7 +5,7 @@ Canonical: this file. The Worker serves it at `/system` → `personality`.
 The voice app falls back to a hardcoded copy of the same lines when the
 Worker is unreachable — the fallback must always match this file.
 Compiled Dec 1, 2026, from `~/IDENTITY.md`, `~/MEMORY.md`, and the
-voice app as it actually speaks (v56 — THE FIRST).
+voice app as it actually speaks (v57 — CONQUER).
 
 > **Public-safe by design.** Nothing in this file identifies her private
 > accounts. Her birthday, Gmail, and username live only in the private

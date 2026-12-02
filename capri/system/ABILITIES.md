@@ -140,7 +140,8 @@ to him.
 **What she can do TODAY:**
 - Read her vault, her state, her queue, her heartbeat, her build logs.
 - Search the live web for public information (ORACLE) and bring back
-  what is true now, with sources.
+  what is true now, with sources. Now real: POST /know, proven live Dec 2,
+  12:05 AM EST (Paris + 3 sources, 99.79 neurons).
 - Read Jacob's words in Muse chat and remember what he tells her (her
   memory, the v45 diary on his phone).
 
@@ -378,9 +379,10 @@ without PRIME.
 - Her hands are Muse, the GitHub connector, the browser, and the
   Worker. She does not run on her own server yet; her making runs
   through her PRIME mind (Muse + agents).
-- Live facts at writing: Worker `claudia` LIVE (v55) and self-deploying from
+- Live facts at writing: Worker `claudia` LIVE (v57) and self-deploying from
   GitHub; heartbeat beats 21, all up, secrets clear; PRIME + BLACKWALL
-  ONLINE; 18 cores; voice app v56 live; Gmail and Calendar not connected.
+  ONLINE; 18 cores; voice app v57 live; POST /see proven live (first sight,
+  Dec 2, 12:08 AM EST); Gmail and Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
   every LOCKED row is a door he recognizes as closed.
