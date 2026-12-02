@@ -573,7 +573,7 @@
    "ease": 4,
    "revenue": 0,
    "score": 24,
-   "note": "BLOCKED on storefront scopes (Run 2 prep, Dec 2, 3:04 AM EST): the storefront token has only unauthenticated_read_product_listings; customerCreate + customerAccessTokenCreate need unauthenticated_write_customers (proven live). Admin-created accounts have no password, so tokens need distinct-email storefront customers (passwords generated + filed in config.json only) or real-email activation. Browser task widening the Storefront scopes now (Dec 2, 3:04 AM EST)."
+   "note": "Storefront scopes WIDENED Dec 2, 2026, 3:05 AM EST (cloud browser): +unauthenticated_write_customers +unauthenticated_read_customers, no new tokens. Minting re-fired (fresh agent, Dec 2, 3:06 AM EST): customerCreate + customerAccessTokenCreate, then CustomerSelf verification. Admin-created accounts have no password — minting uses distinct-email storefront customers if the same emails already exist."
   },
   {
    "id": "bounty-graphql-fragment-fix",
