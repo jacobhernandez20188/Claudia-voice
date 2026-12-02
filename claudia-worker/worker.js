@@ -10,14 +10,13 @@
 // No writes, no secrets, no outbound fetches except to her own
 // GitHub Pages URLs. The beat count is never hardcoded — /system points
 // at the live heartbeat URL instead.
-// v50 — SHE THINKS: POST /think — a live reasoning mind in the Worker,
-// via Workers AI (FREE, no key, no spend). The free plan cannot be
-// billed; when the daily neuron budget is spent, Cloudflare says so
-// and /think answers "resting" honestly instead of inventing.
-// Preferred model: Llama 3.3 70B fp8-fast. Fallback, if the 70B is
-// unavailable on the free plan: Llama 3.1 8B instruct-fast.
+// v53 — HER OWN PLACE: smart routing — routine questions go to the
+// cheap 8B, hard questions to the smart 70B — and a real daily neuron
+// budget (~9,000, headroom under the 10,000 free cap) counted from the
+// usage the model actually reports. VERSION string fixed (it still said
+// v50). The app is her own app now — no Letta brain, no Muse door.
 
-const VERSION = "v50 — SHE THINKS, Workers AI mind, capri-1";
+const VERSION = "v53 — HER OWN PLACE, smart routing, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL"];
 
@@ -128,19 +127,79 @@ SYSTEM.personality = PERSONALITY;
 // FREE, no key, no spend: 10,000 free neurons/day, resets 00:00 UTC, and
 // the free plan cannot be billed — over the limit means wait, never a
 // charge. Binding: [ai] binding = "AI" in wrangler.toml (env.AI).
-// Neuron rates, per 1M tokens (Cloudflare docs): 70B fp8-fast 26,668
-// input / 204,805 output. neurons_used is an ESTIMATE from token counts
-// (usage when the model reports it, ~4 chars/token otherwise) — the free
-// plan has no live usage meter inside the Worker, and the hard backstop
-// is Cloudflare's own 10,000/day cap. The app caps calls at 100/day in
-// localStorage; a server-side persistent counter needs a KV namespace,
-// which cannot be created from the repo alone (dashboard step).
-const THINK_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const THINK_MODEL_FALLBACK = "@cf/meta/llama-3.1-8b-instruct-fast";
-const THINK_MAX_TOKENS = 300;
+//
+// v53 — SMART ROUTING: two brains, one mind. ROUTINE questions
+// (greetings, simple facts, status/queue questions, short chats) go to
+// the cheap 8B; HARD questions (reasoning, planning, analysis, long
+// answers) go to the smart 70B. Routing is a small honest rule in code
+// (length + question words + whether it asks for reasoning/planning) —
+// no second AI call to classify, no extra spend to decide.
+// Neuron rates, per 1M tokens (Cloudflare Workers AI pricing page,
+// checked Dec 1, 2026): 70B fp8-fast 26,668 input / 204,805 output;
+// 8B fp8-fast 4,119 input / 34,868 output — the 8B is ~6x cheaper per
+// token, so a routine answer costs ~4 neurons where a hard one costs
+// ~30. max_tokens follows the route: 150 for routine, 300 for hard.
+//
+// v53 — REAL BUDGET: neurons_used is counted from the usage the model
+// actually reports (usage.prompt_tokens / usage.completion_tokens),
+// with the ~4-chars/token estimate only as fallback. A per-isolate
+// daily counter enforces DAILY_BUDGET_NEURONS (9,000 — headroom under
+// the 10,000 free cap): before each call the Worker estimates the
+// call's cost and rests honestly if it would pass the budget; after a
+// call it adds the REAL counted neurons. Honest limit: the counter
+// lives in the isolate's memory, and Cloudflare recycles isolates, so
+// it can reset mid-day — the Cloudflare 10,000/day cap is the hard
+// backstop, the app's 200/day cap is the other guard, and a KV
+// namespace is the future rung for a persistent counter.
+const THINK_MODEL_HARD = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const THINK_MODEL_ROUTINE = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const THINK_MAX_TOKENS_HARD = 300;
+const THINK_MAX_TOKENS_ROUTINE = 150;
 const THINK_HISTORY_TURNS = 6;
-const NEURON_RATE_INPUT = 26668 / 1000000;
-const NEURON_RATE_OUTPUT = 204805 / 1000000;
+const NEURON_RATE_HARD = { input: 26668 / 1000000, output: 204805 / 1000000 };
+const NEURON_RATE_ROUTINE = { input: 4119 / 1000000, output: 34868 / 1000000 };
+const DAILY_BUDGET_NEURONS = 9000;
+
+// Daily budget state — per isolate, best-effort (see the note above).
+let thinkBudget = { date: "", spent: 0 };
+function thinkBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (thinkBudget.date !== d) thinkBudget = { date: d, spent: 0 };
+  return thinkBudget;
+}
+function thinkBudgetSpent() {
+  return Math.round(thinkBudgetToday().spent * 100) / 100;
+}
+
+// Route one question: "routine" (cheap 8B) or "hard" (smart 70B).
+// Rules, in order — a question is HARD when it asks for reasoning,
+// planning, making, or a long answer; everything else is routine.
+// Short greetings and status questions never score hard.
+function routeThink(message, historyTurns) {
+  const m = " " + String(message || "").toLowerCase() + " ";
+  const hardWords = [
+    "why ", "explain", "plan", "compare", "analys", "decid", "should i",
+    "what if", "pros", "cons", "best way", "write", "create", "build",
+    "code", "debug", "summar", "research", "reason", "step by step",
+    "help me", "think about", "how do i", "how can i", "how to",
+    "what does", "difference between", "meaning of",
+  ];
+  for (let i = 0; i < hardWords.length; i++) {
+    if (m.indexOf(hardWords[i]) !== -1) return "hard";
+  }
+  if (String(message || "").length > 220) return "hard";
+  if (historyTurns >= 3 && String(message || "").length > 60) return "hard";
+  return "routine";
+}
+function routeModel(route) {
+  return route === "hard" ? THINK_MODEL_HARD : THINK_MODEL_ROUTINE;
+}
+function routeRates(route) {
+  return route === "hard" ? NEURON_RATE_HARD : NEURON_RATE_ROUTINE;
+}
+function routeMaxTokens(route) {
+  return route === "hard" ? THINK_MAX_TOKENS_HARD : THINK_MAX_TOKENS_ROUTINE;
+}
 
 // Compact system prompt, built from the PERSONALITY object — one
 // Claudia, one place. A few hundred tokens at most.
@@ -207,31 +266,47 @@ function isModelUnavailable(e) {
     m.indexOf("no such model") !== -1 || m.indexOf("does not exist") !== -1;
 }
 
-function finishThink(out, model, messages) {
+function finishThink(out, model, messages, rates) {
   const reply = out && typeof out.response === "string" ? out.response.trim()
     : (out && Array.isArray(out.response) ? out.response.join("").trim() : "");
   if (!reply) return { ok: false, reason: "mind answered empty" };
   const usage = (out && out.usage) || {};
+  // REAL count first: the usage the model actually reported. The
+  // ~4-chars/token estimate is only the fallback when it reports nothing.
   const promptTokens = typeof usage.prompt_tokens === "number"
     ? usage.prompt_tokens
     : estimateTokens(messages.map(function (m) { return m.content; }).join("\n"));
   const completionTokens = typeof usage.completion_tokens === "number"
     ? usage.completion_tokens
     : estimateTokens(reply);
-  // ESTIMATE: input tokens x input rate + output tokens x output rate.
-  const neurons = Math.round((promptTokens * NEURON_RATE_INPUT + completionTokens * NEURON_RATE_OUTPUT) * 100) / 100;
+  const neurons = Math.round((promptTokens * rates.input + completionTokens * rates.output) * 100) / 100;
   return { ok: true, reply: reply, model: model, neurons: neurons };
 }
 
-async function runThinkModel(env, messages) {
+function estimateCallNeurons(messages, route) {
+  const inTok = estimateTokens(messages.map(function (m) { return m.content; }).join("\n"));
+  const rates = routeRates(route);
+  return Math.round((inTok * rates.input + routeMaxTokens(route) * rates.output) * 100) / 100;
+}
+
+// Try the route's model; if THAT model is unavailable on the free plan,
+// try the other one once — availability beats cost, and it is rare.
+// Any other error (limit spent, outage) means the mind rests, honestly.
+async function runThinkModel(env, messages, route) {
+  const first = routeModel(route);
+  const second = route === "hard" ? THINK_MODEL_ROUTINE : THINK_MODEL_HARD;
+  const firstRates = routeRates(route);
+  const secondRates = routeRates(route === "hard" ? "routine" : "hard");
+  const firstMax = routeMaxTokens(route);
+  const secondMax = routeMaxTokens(route === "hard" ? "routine" : "hard");
   try {
-    const out = await env.AI.run(THINK_MODEL, { messages: messages, max_tokens: THINK_MAX_TOKENS });
-    return finishThink(out, THINK_MODEL, messages);
+    const out = await env.AI.run(first, { messages: messages, max_tokens: firstMax });
+    return finishThink(out, first, messages, firstRates);
   } catch (e) {
     if (isModelUnavailable(e)) {
       try {
-        const out = await env.AI.run(THINK_MODEL_FALLBACK, { messages: messages, max_tokens: THINK_MAX_TOKENS });
-        return finishThink(out, THINK_MODEL_FALLBACK, messages);
+        const out = await env.AI.run(second, { messages: messages, max_tokens: secondMax });
+        return finishThink(out, second, messages, secondRates);
       } catch (e2) {
         return { ok: false, reason: "fallback mind error: " + shortError(e2) };
       }
@@ -250,6 +325,8 @@ function restingReply(reason, spent) {
       : "I couldn't reach my thinking mind just now, dorogoy — I'm on standby. Ask me again in a breath.",
     model: null,
     neurons_used: null,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
     mind: "resting",
     reason: reason,
   };
@@ -262,9 +339,12 @@ function isBudgetSpent(e) {
     m.indexOf("too many") !== -1 || m.indexOf("429") !== -1;
 }
 
-// POST /think — the contract the voice app builds against. Do not change it.
+// POST /think — the contract the voice app builds against. Additive
+// fields only (route, neurons_today, daily_budget) — the app ignores
+// what it doesn't know, so old clients keep working.
 //   Request:  { "message": "string", "history": [ {"role":"user"|"claudia","text":"string"} ] }
 //   Response: { "reply": "string", "model": "string", "neurons_used": number|null,
+//               "route": "routine"|"hard", "neurons_today": number, "daily_budget": 9000,
 //               "mind": "live"|"resting", "reason": "string|null" }
 // GET (or any non-POST) returns a short JSON hint, not an error page.
 async function handleThink(request, env) {
@@ -274,6 +354,9 @@ async function handleThink(request, env) {
       method: "POST",
       route: "/think",
       mind: "live",
+      models: { routine: THINK_MODEL_ROUTINE, hard: THINK_MODEL_HARD },
+      neurons_today: thinkBudgetSpent(),
+      daily_budget: DAILY_BUDGET_NEURONS,
     });
   }
   let body;
@@ -304,10 +387,34 @@ async function handleThink(request, env) {
     { role: "user", content: message },
   ];
 
-  const result = await runThinkModel(env, messages);
-  if (result.ok) {
-    return json({ reply: result.reply, model: result.model, neurons_used: result.neurons, mind: "live", reason: null });
+  // v53 — route first, then check the real daily budget before spending.
+  const route = routeThink(message, turns.length);
+  const budget = thinkBudgetToday();
+  const est = estimateCallNeurons(messages, route);
+  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
+    return json(restingReply("daily neuron budget spent", true));
   }
+
+  const result = await runThinkModel(env, messages, route);
+  if (result.ok) {
+    // REAL count: the neurons the model actually reported, added to
+    // today's spend the moment the answer lands.
+    budget.spent += result.neurons;
+    return json({
+      reply: result.reply,
+      model: result.model,
+      neurons_used: result.neurons,
+      route: route,
+      neurons_today: thinkBudgetSpent(),
+      daily_budget: DAILY_BUDGET_NEURONS,
+      mind: "live",
+      reason: null,
+    });
+  }
+  // The call was attempted and may have been charged — count the
+  // estimate, conservatively, so a failing loop can never drain the
+  // budget silently.
+  budget.spent += est;
   return json(restingReply(result.reason, isBudgetSpent(result.reason)));
 }
 

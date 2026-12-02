@@ -3,8 +3,12 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-const CACHE = 'claudia-v52';
-const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg'];
+// v53 — HER OWN PLACE: first-words.mp3 joins CORE, so she speaks her
+// first words even offline after install; live data (.json, capri/,
+// heartbeat/) is NEVER cached — offline, the app says STANDBY honestly
+// instead of showing stale numbers as if they were live.
+const CACHE = 'claudia-v53';
+const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
@@ -20,6 +24,11 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // her brain/voice live elsewhere
+  /* v53: live data is network-only — never read from the cache, never
+     written to it. A stale heartbeat.json or capri/*.json served as if
+     live would lie to him about her health; offline, the fetch fails
+     and the app answers STANDBY honestly, as designed. */
+  if (/\.json$/i.test(url.pathname) || url.pathname.indexOf('/capri/') !== -1 || url.pathname.indexOf('/heartbeat/') !== -1) return;
   e.respondWith(caches.match(e.request).then(function (hit) {
     if (hit) return hit;
     return fetch(e.request).then(function (res) {
