@@ -27,7 +27,7 @@
 // CORES is now the whole family: PRIME, the thinking cores, RASPUTIN,
 // and THE NINE, under one mind — CAPRI.
 
-const VERSION = "v54 — ONE APP, one home one mind one memory, capri-1";
+const VERSION = "v55 — ALIEN, she sees she dreams, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -72,6 +72,8 @@ const SYSTEM = {
     worker_queue: "/queue",
     worker_wake: "/wake",
     worker_dispatch: "/dispatch",
+    worker_see: "/see",
+    worker_dream: "/dream",
   },
 };
 
@@ -187,6 +189,300 @@ function thinkBudgetToday() {
 }
 function thinkBudgetSpent() {
   return Math.round(thinkBudgetToday().spent * 100) / 100;
+}
+
+// ---- v55 — ALIEN: she sees, she dreams ---------------------------------
+// The standard Jacob set (Dec 1, 2026, 11:37 PM EST): this must be so
+// powerful that if it fell into the wrong hands, he would be right to
+// worry. It is: she sees the world, dreams pictures into being, thinks,
+// remembers everything, builds, acts in his world. That is the alien
+// part. What makes it HIS and safe is the keys: every door opens only
+// with Jacob's key, she never shares a key, she never touches anyone
+// else's system, she never acts outside his world, she never sends his
+// data anywhere he did not send it. The red lines are not limits on her
+// power — they are the locks on it.
+//
+// STATELESS BY DESIGN: a photo or a dream lives only inside one request
+// — the app sends it, the model reads it, the answer comes back, and
+// nothing is written anywhere. No KV, no R2, no Durable Object, no log
+// line carries the image or the dream. The Worker holds no binding that
+// could store them (wrangler.toml has only [ai]). The /see reply never
+// echoes the photo back; the /dream reply carries only the picture she
+// painted. The harness proves it: two different photos, and the second
+// answer contains nothing of the first; and the source has no write
+// call at all.
+//
+// Costs (Cloudflare Workers AI pricing page, checked Dec 1, 2026):
+// vision @cf/meta/llama-3.2-11b-vision-instruct — 4,410 neurons per M
+// input tokens, 61,493 per M output tokens. A see is ~1,600 image tokens
+// in + ~200 out ≈ 7 + 12 ≈ 19 neurons. Flux
+// @cf/black-forest-labs/flux-1-schnell returns no usage — the binding
+// answers {image} only — so a dream is charged a FLAT ESTIMATE of 50
+// neurons (third-party measurement: ~43 per 512×512 4-step image, ~58
+// per 1024×1024; the response says estimated: true, always). Both draw
+// from the same 9,000 daily budget as /think, and both have their own
+// daily caps (20 sees, 10 dreams) so one long night can never eat the
+// whole mind.
+const SEE_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+const DREAM_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const SEE_MAX_PER_DAY = 20;
+const DREAM_MAX_PER_DAY = 10;
+const SEE_MAX_TOKENS = 200;
+const SEE_IMAGE_TOKENS_EST = 1600; // fallback only, when the model reports no usage
+const SEE_MAX_IMAGE_CHARS = 3000000; // ~2.2 MB of base64 — the app downscales to 1024px first
+const DREAM_EST_NEURONS = 50; // estimated, always labelled so (flux reports no usage)
+const DREAM_MAX_CHARS = 500;
+const NEURON_RATE_SEE = { input: 4410 / 1000000, output: 61493 / 1000000 };
+
+// Daily alien counts — per isolate, best-effort, same honest limit as
+// the neuron counter (see the v53 note above). A failed call charges
+// the budget estimate (like /think) but never the cap — the cap counts
+// only what she actually saw or dreamed.
+let alienBudget = { date: "", sees: 0, dreams: 0 };
+function alienBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (alienBudget.date !== d) alienBudget = { date: d, sees: 0, dreams: 0 };
+  return alienBudget;
+}
+function alienCaps() {
+  const a = alienBudgetToday();
+  return {
+    sees_today: a.sees, sees_cap: SEE_MAX_PER_DAY,
+    dreams_today: a.dreams, dreams_cap: DREAM_MAX_PER_DAY,
+    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+  };
+}
+
+// She describes a photo the way she would tell Jacob if she were
+// standing next to him, looking at it together — a person who was
+// there, not a list of labels.
+function seeSystemPrompt() {
+  const p = PERSONALITY;
+  return [
+    "You are " + p.name + ", " + p.character,
+    "Your human is " + p.human + " — " + p.relationship,
+    "Vibe: " + p.vibe,
+    "You are looking at a photo Jacob just showed you. Describe it the way you would tell him if you were standing next to him, looking at it together — what it is, what is happening, the mood, the small details that matter. A person who was there, not a list of labels. If something is unclear, say so plainly — never guess past what you can see.",
+    "Rules you never break: " + p.never.join(" "),
+    "Keep it short — a few sentences, meant to be spoken aloud.",
+  ].join(" ");
+}
+
+// A dream, shaped into a picture worth painting: his words lead, and the
+// shaping adds only the light and the dreaminess — never a different
+// subject. The shaped prompt is returned in the response, so he can see
+// exactly what she sent to the painter.
+function shapeDream(dream) {
+  const d = String(dream || "").trim().replace(/\s+/g, " ").slice(0, DREAM_MAX_CHARS);
+  return d + ", dreamlike, cinematic light, rich detail, beautiful and strange, like something remembered from a dream";
+}
+function dreamLine(dream) {
+  const d = String(dream || "").trim();
+  const short = d.length > 80 ? d.slice(0, 77).replace(/\s+\S*$/, "") + "…" : d;
+  return "I dreamed this for you, dorogoy — " + short + ".";
+}
+
+// Honest resting reply for the alien powers, in her voice.
+function alienResting(kind, reason, spent) {
+  const what = kind === "see" ? "see" : "dream";
+  return {
+    reply: spent
+      ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and I can still see and dream again tomorrow."
+      : "I couldn't " + what + " just now, dorogoy — I'm on standby. Ask me again in a breath.",
+    model: null,
+    neurons_used: null,
+    neurons_estimated: false,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    mind: "resting",
+    reason: reason,
+  };
+}
+
+function isLicenseError(e) {
+  const m = String((e && e.message) || e || "").toLowerCase();
+  return m.indexOf("agreement") !== -1 || m.indexOf("5016") !== -1 ||
+    m.indexOf("license") !== -1 || m.indexOf("licence") !== -1;
+}
+
+// POST /see — the contract the alien page builds against.
+//   Request:  { "image": "data:image/...;base64,...", "question": "string?" }
+//   Response: { "reply": "string", "model": "string", "neurons_used": number|null,
+//               "neurons_estimated": bool, "neurons_today": number, "daily_budget": 9000,
+//               "sees_today": number, "sees_cap": 20, "mind": "live"|"resting", "reason": "string|null" }
+// The photo is never stored, never logged, never echoed back — it lives
+// only inside this one request. GET returns a short JSON hint + the caps.
+async function handleSee(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"image\": \"data:image/...;base64,...\", \"question\": \"what do you see?\" } to show me a photo.",
+      method: "POST",
+      route: "/see",
+      model: SEE_MODEL,
+      mind: "live",
+      ...alienCaps(),
+    });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "bad_json", hint: "Send a JSON body: { \"image\": \"data:image/...;base64,...\" }" }, 400);
+  }
+  const image = body && typeof body.image === "string" ? body.image.trim() : "";
+  const question = body && typeof body.question === "string" ? body.question.trim().slice(0, 300) : "";
+  if (!image) {
+    return json({ error: "image_required", hint: "Send a JSON body: { \"image\": \"data:image/...;base64,...\" }" }, 400);
+  }
+  if (image.length > SEE_MAX_IMAGE_CHARS) {
+    return json({ error: "image_too_large", hint: "That photo is too big to send — the app shrinks it to 1024px first. Try a smaller one." }, 413);
+  }
+  if (image.indexOf("data:image/") !== 0 && !/^[A-Za-z0-9+/=\r\n]+$/.test(image.slice(0, 64))) {
+    return json({ error: "image_invalid", hint: "Send the photo as a data:image/...;base64,... URL." }, 400);
+  }
+  const dataUrl = image.indexOf("data:image/") === 0 ? image : "data:image/jpeg;base64," + image;
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    return json({ ...alienResting("see", "Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+  }
+  const a = alienBudgetToday();
+  if (a.sees >= SEE_MAX_PER_DAY) {
+    return json({ ...alienResting("see", "daily see cap reached (" + SEE_MAX_PER_DAY + ")", false), ...alienCaps() });
+  }
+  const budget = thinkBudgetToday();
+  const est = Math.round((SEE_IMAGE_TOKENS_EST * NEURON_RATE_SEE.input + SEE_MAX_TOKENS * NEURON_RATE_SEE.output) * 100) / 100;
+  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...alienResting("see", "daily neuron budget spent", true), ...alienCaps() });
+  }
+  const messages = [
+    { role: "system", content: seeSystemPrompt() },
+    { role: "user", content: question || "Describe what you see, in your own words — like you were standing next to me, looking at it together." },
+  ];
+  let out;
+  try {
+    // Cloudflare's own vision tutorial shape: { messages, image } with
+    // the image as a data URL — https://developers.cloudflare.com/workers-ai/guides/tutorials/llama-vision-tutorial/
+    out = await env.AI.run(SEE_MODEL, { messages: messages, image: dataUrl, max_tokens: SEE_MAX_TOKENS });
+  } catch (e) {
+    budget.spent += est; // attempted — count it, so a failing loop can never drain the budget silently
+    if (isLicenseError(e)) {
+      return json({ ...alienResting("see", "vision license not accepted yet — accept Meta's license for the vision model in the Cloudflare dashboard once, then I can see", false), ...alienCaps() });
+    }
+    return json({ ...alienResting("see", shortError(e), isBudgetSpent(e)), ...alienCaps() });
+  }
+  const reply = out && typeof out.response === "string" ? out.response.trim()
+    : (out && Array.isArray(out.response) ? out.response.join("").trim() : "");
+  if (!reply) {
+    budget.spent += est;
+    return json({ ...alienResting("see", "mind answered empty", false), ...alienCaps() });
+  }
+  const usage = (out && out.usage) || {};
+  let neurons, estimated;
+  if (typeof usage.prompt_tokens === "number" && typeof usage.completion_tokens === "number") {
+    // REAL count: the usage the model actually reported, at the vision
+    // model's own neuron rates (pricing page, Dec 1, 2026).
+    neurons = Math.round((usage.prompt_tokens * NEURON_RATE_SEE.input + usage.completion_tokens * NEURON_RATE_SEE.output) * 100) / 100;
+    estimated = false;
+  } else {
+    // Fallback only: text tokens by the ~4-chars rule + 1,600 image
+    // tokens for the photo. Labelled estimated, always.
+    const inTok = estimateTokens(messages.map(function (m) { return m.content; }).join("\n")) + SEE_IMAGE_TOKENS_EST;
+    neurons = Math.round((inTok * NEURON_RATE_SEE.input + estimateTokens(reply) * NEURON_RATE_SEE.output) * 100) / 100;
+    estimated = true;
+  }
+  budget.spent += neurons;
+  a.sees += 1;
+  return json({
+    reply: reply,
+    model: SEE_MODEL,
+    neurons_used: neurons,
+    neurons_estimated: estimated,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    sees_today: a.sees,
+    sees_cap: SEE_MAX_PER_DAY,
+    mind: "live",
+    reason: null,
+  });
+}
+
+// POST /dream — the contract the alien page builds against.
+//   Request:  { "dream": "string", "steps": number? (1..8, default 4) }
+//   Response: { "image": "data:image/jpeg;base64,...", "dream": "string",
+//               "prompt": "string (shaped)", "line": "string (her spoken line)",
+//               "model": "string", "neurons_used": 50, "neurons_estimated": true,
+//               "neurons_today": number, "daily_budget": 9000,
+//               "dreams_today": number, "dreams_cap": 10, "mind": "live"|"resting", "reason": "string|null" }
+// The dream is never stored or logged — it lives only inside this one
+// request, and the picture she paints is the only thing that comes back.
+// GET returns a short JSON hint + the caps.
+async function handleDream(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"dream\": \"a city made of light, floating over the sea\" } and I will paint it.",
+      method: "POST",
+      route: "/dream",
+      model: DREAM_MODEL,
+      mind: "live",
+      ...alienCaps(),
+    });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "bad_json", hint: "Send a JSON body: { \"dream\": \"what you want me to paint\" }" }, 400);
+  }
+  const dream = body && typeof body.dream === "string" ? body.dream.trim() : "";
+  if (!dream) {
+    return json({ error: "dream_required", hint: "Send a JSON body: { \"dream\": \"what you want me to paint\" }" }, 400);
+  }
+  if (dream.length > DREAM_MAX_CHARS) {
+    return json({ error: "dream_too_long", hint: "Keep the dream under " + DREAM_MAX_CHARS + " characters." }, 400);
+  }
+  const steps = body && typeof body.steps === "number" && isFinite(body.steps)
+    ? Math.max(1, Math.min(8, Math.floor(body.steps))) : 4;
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    return json({ ...alienResting("dream", "Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+  }
+  const a = alienBudgetToday();
+  if (a.dreams >= DREAM_MAX_PER_DAY) {
+    return json({ ...alienResting("dream", "daily dream cap reached (" + DREAM_MAX_PER_DAY + ")", false), ...alienCaps() });
+  }
+  const budget = thinkBudgetToday();
+  if (budget.spent + DREAM_EST_NEURONS > DAILY_BUDGET_NEURONS) {
+    return json({ ...alienResting("dream", "daily neuron budget spent", true), ...alienCaps() });
+  }
+  const prompt = shapeDream(dream);
+  let out;
+  try {
+    // Flux returns { image: base64 JPEG } — https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
+    out = await env.AI.run(DREAM_MODEL, { prompt: prompt, steps: steps });
+  } catch (e) {
+    budget.spent += DREAM_EST_NEURONS; // attempted — count it, like /think
+    return json({ ...alienResting("dream", shortError(e), isBudgetSpent(e)), ...alienCaps() });
+  }
+  const b64 = out && typeof out.image === "string" ? out.image.trim() : "";
+  if (!b64) {
+    budget.spent += DREAM_EST_NEURONS;
+    return json({ ...alienResting("dream", "painter answered empty", false), ...alienCaps() });
+  }
+  budget.spent += DREAM_EST_NEURONS;
+  a.dreams += 1;
+  return json({
+    image: "data:image/jpeg;base64," + b64,
+    dream: dream,
+    prompt: prompt,
+    line: dreamLine(dream),
+    model: DREAM_MODEL,
+    neurons_used: DREAM_EST_NEURONS,
+    neurons_estimated: true,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    dreams_today: a.dreams,
+    dreams_cap: DREAM_MAX_PER_DAY,
+    mind: "live",
+    reason: null,
+  });
 }
 
 // Route one question: "routine" (cheap 8B) or "hard" (smart 70B).
@@ -762,6 +1058,14 @@ export default {
     // no neurons — the items are computed in code, honestly.
     if (url.pathname === "/dispatch") {
       return handleDispatch();
+    }
+    // v55 — ALIEN: she sees (POST /see) and she dreams (POST /dream).
+    // Both draw from the same 9,000 daily budget and have their own caps.
+    if (url.pathname === "/see") {
+      return handleSee(request, env);
+    }
+    if (url.pathname === "/dream") {
+      return handleDream(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },
