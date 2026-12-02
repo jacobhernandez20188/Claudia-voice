@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-02T07:57:00Z",
-  "learned_today": 3,
+  "updated_utc": "2026-12-02T08:58:15Z",
+  "learned_today": 4,
   "entries": [
     {
       "id": "2026-12-02-001",
@@ -34,6 +34,17 @@
       "source": "https://shopify.dev/docs/agents/orders/order-webhooks",
       "source_name": "Shopify Developers Platform — Order webhooks",
       "neurons_used": 120.1,
+      "verified": true
+    },
+    {
+      "id": "2026-12-02-004",
+      "learned_utc": "2026-12-02T08:58:15Z",
+      "date": "2026-12-02",
+      "topic": "GitLab bug bounty rewards",
+      "fact": "GitLab's HackerOne bug bounty program pays $500 at triage for a Medium severity report, and $1,000 at triage for Critical or High severity reports, with any remainder paid after the severity is fully analyzed.",
+      "source": "https://hackerone.com/gitlab",
+      "source_name": "HackerOne — GitLab Bounty Policy",
+      "neurons_used": 46.41,
       "verified": true
     }
   ]
