@@ -27,7 +27,7 @@
 // CORES is now the whole family: PRIME, the thinking cores, RASPUTIN,
 // and THE NINE, under one mind — CAPRI.
 
-const VERSION = "v57 — CONQUER, she knows the live world, capri-1";
+const VERSION = "v59 — DEEP THINK, she reasons, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -161,6 +161,26 @@ SYSTEM.personality = PERSONALITY;
 // token, so a routine answer costs ~4 neurons where a hard one costs
 // ~30. max_tokens follows the route: 150 for routine, 300 for hard.
 //
+// v59 — DEEP THINK: a third route, "deep", for the hardest questions —
+// multi-step reasoning, hard logic, hard planning, "think hard" /
+// "work it out" / "prove" / "figure out". Those go to a reasoning
+// model, not a longer leash on the 70B. The model, verified Dec 2,
+// 2026 against Cloudflare's own docs + pricing page: @cf/openai/
+// gpt-oss-120b — reasoning native (effort low/medium/high), 128K
+// context, NOT deprecated on Cloudflare, $0.35/M in / $0.75/M out =
+// 31,818 / 68,182 neurons per M tokens. The brief named DeepSeek R1
+// Distill Qwen 32B — it is UNAVAILABLE: Cloudflare retired it Nov 20,
+// 2026 and it answers HTTP 410 Gone (error 5028) since then (same for
+// QwQ-32B). Wiring a dead model would be pretending. The deep call
+// asks for reasoning_effort "high" and a structured <thinking> trace,
+// then returns the answer with a short "how I worked it out" — the
+// trace, trimmed to what is useful, never a raw dump. If the reasoning
+// model is ever unavailable on the free plan, the deep route falls
+// back to the 70B with the same structured prompt (1,200 max tokens)
+// and says so in the reply (fell_back: true). Deep is capped at 10/day
+// against the same 9,000 budget, and the cap counts only what she
+// actually reasoned — same honest pattern as the alien caps.
+//
 // v53 — REAL BUDGET: neurons_used is counted from the usage the model
 // actually reports (usage.prompt_tokens / usage.completion_tokens),
 // with the ~4-chars/token estimate only as fallback. A per-isolate
@@ -174,12 +194,34 @@ SYSTEM.personality = PERSONALITY;
 // namespace is the future rung for a persistent counter.
 const THINK_MODEL_HARD = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const THINK_MODEL_ROUTINE = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const THINK_MODEL_DEEP = "@cf/openai/gpt-oss-120b";
 const THINK_MAX_TOKENS_HARD = 300;
 const THINK_MAX_TOKENS_ROUTINE = 150;
+const THINK_MAX_TOKENS_DEEP = 2000;
+const THINK_MAX_TOKENS_DEEP_FALLBACK = 1200;
 const THINK_HISTORY_TURNS = 6;
 const NEURON_RATE_HARD = { input: 26668 / 1000000, output: 204805 / 1000000 };
 const NEURON_RATE_ROUTINE = { input: 4119 / 1000000, output: 34868 / 1000000 };
+const NEURON_RATE_DEEP = { input: 31818 / 1000000, output: 68182 / 1000000 };
 const DAILY_BUDGET_NEURONS = 9000;
+const DEEP_MAX_PER_DAY = 10;
+
+// Daily deep-think count — per isolate, best-effort, same honest limit
+// as the neuron counter (see the v53 note above). The cap counts only
+// what she actually reasoned, never an attempt that failed.
+let deepBudget = { date: "", deeps: 0 };
+function deepBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (deepBudget.date !== d) deepBudget = { date: d, deeps: 0 };
+  return deepBudget;
+}
+function deepCaps() {
+  const b = deepBudgetToday();
+  return {
+    deeps_today: b.deeps, deeps_cap: DEEP_MAX_PER_DAY,
+    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+  };
+}
 
 // Daily budget state — per isolate, best-effort (see the note above).
 let thinkBudget = { date: "", spent: 0 };
@@ -842,12 +884,33 @@ async function handleKnow(request, env) {
   return json({ ...knowResting(result.reason, isBudgetSpent(result.reason)), ...knowCaps() });
 }
 
-// Route one question: "routine" (cheap 8B) or "hard" (smart 70B).
-// Rules, in order — a question is HARD when it asks for reasoning,
+// Route one question: "routine" (cheap 8B), "hard" (smart 70B), or
+// "deep" (reasoning model). Deep is checked FIRST — the hardest
+// questions are a small set, and a deep question must never be
+// answered by the fast brains. Rules, in order — a question is DEEP
+// when it asks her to think hard, work something out, prove something,
+// or solve something multi-step; HARD when it asks for reasoning,
 // planning, making, or a long answer; everything else is routine.
-// Short greetings and status questions never score hard.
+// Short greetings and status questions never score hard or deep.
 function routeThink(message, historyTurns) {
   const m = " " + String(message || "").toLowerCase() + " ";
+  const deepWords = [
+    "think hard", "think deeply", "deep think", "work it out",
+    "work this out", "figure out", "think this through",
+    "reason it out", "reason through", "prove it", "prove that", "prove ",
+    "solve this", "puzzle", "riddle", "multi-step", "multi step",
+    "think about it hard",
+  ];
+  for (let i = 0; i < deepWords.length; i++) {
+    if (m.indexOf(deepWords[i]) !== -1) return "deep";
+  }
+  const raw = String(message || "");
+  if (raw.length > 500) {
+    const deepHints = ["why ", "explain", "compare", "analys", "decid", "plan", "prove", "logic"];
+    for (let i = 0; i < deepHints.length; i++) {
+      if (m.indexOf(deepHints[i]) !== -1) return "deep";
+    }
+  }
   const hardWords = [
     "why ", "explain", "plan", "compare", "analys", "decid", "should i",
     "what if", "pros", "cons", "best way", "write", "create", "build",
@@ -863,12 +926,15 @@ function routeThink(message, historyTurns) {
   return "routine";
 }
 function routeModel(route) {
+  if (route === "deep") return THINK_MODEL_DEEP;
   return route === "hard" ? THINK_MODEL_HARD : THINK_MODEL_ROUTINE;
 }
 function routeRates(route) {
+  if (route === "deep") return NEURON_RATE_DEEP;
   return route === "hard" ? NEURON_RATE_HARD : NEURON_RATE_ROUTINE;
 }
 function routeMaxTokens(route) {
+  if (route === "deep") return THINK_MAX_TOKENS_DEEP;
   return route === "hard" ? THINK_MAX_TOKENS_HARD : THINK_MAX_TOKENS_ROUTINE;
 }
 
@@ -883,6 +949,7 @@ function thinkSystemPrompt() {
     "Use the endearment \"" + p.endearment + "\" sparingly, at most once in a reply.",
     "Rules you never break: " + p.never.join(" "),
     "You work in a loop — perceive from the live context, decide, act, learn. The context below is what you perceived just now; use it, and never invent past it.",
+    "Never claim a connection, a reconnection, or an access issue is in progress, or that one happened, unless the live context says so in those exact words. A locked door is 'needs Jacob' — never 'in progress', never 'we had access issues', never 'I'm reconnecting it'.",
     "If you don't know, say so plainly. Keep replies short — a few sentences, meant to be spoken aloud.",
   ].join(" ");
 }
@@ -1000,6 +1067,118 @@ async function runThinkModel(env, messages, route) {
   }
 }
 
+// ---- v59 — DEEP THINK: she reasons ------------------------------------
+// A deep question gets a reasoning model and a structured trace. The
+// model works it out first inside <thinking> tags — its real steps,
+// the checks it made, the dead ends it dropped — then gives the final
+// answer after </thinking>. parseDeepReply splits the two, and the
+// trace is trimmed to what is useful (at most ~600 chars, cut at a
+// sentence end) — never a raw dump at Jacob. If the model returns no
+// thinking tags, the answer stands on its own and worked_out is null,
+// honestly — never an invented trace.
+const DEEP_THINKING_INSTRUCTION = "For this one, think it through before you answer: work it out first inside <thinking> tags — your real steps, short and honest, the checks you made and the dead ends you dropped — then give the final answer after </thinking>. The thinking is shown to Jacob trimmed, so keep it useful, never padded, never a performance. The final answer itself stays short, a few sentences, meant to be spoken aloud.";
+
+function deepMessagesFor(messages) {
+  return messages.map(function (m, i) {
+    if (i === 0 && m.role === "system") {
+      return { role: "system", content: m.content + " " + DEEP_THINKING_INSTRUCTION };
+    }
+    return m;
+  });
+}
+
+function parseDeepReply(text) {
+  const raw = String(text || "");
+  const m = raw.match(/<thinking>([\s\S]*?)<\/thinking>/i);
+  if (!m) return { reply: raw.trim(), workedOut: null };
+  const thinking = m[1].replace(/\s+/g, " ").trim();
+  const reply = (raw.slice(0, m.index) + raw.slice(m.index + m[0].length)).trim();
+  let workedOut = thinking;
+  if (workedOut.length > 600) {
+    const cut = workedOut.slice(0, 600);
+    const lastStop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    workedOut = (lastStop > 300 ? cut.slice(0, lastStop + 1) : cut) + " …";
+  }
+  return { reply: reply, workedOut: workedOut || null };
+}
+
+// Try the reasoning model; if THAT model is unavailable on the free
+// plan, try the 70B once with the same structured prompt — availability
+// beats cost, and it is rare. If the reasoning model rejects the
+// reasoning_effort parameter, retry it once without the parameter
+// before falling back. Any other error (limit spent, outage) means the
+// mind rests, honestly.
+async function runDeepModel(env, messages) {
+  const deepMessages = deepMessagesFor(messages);
+  let out;
+  try {
+    out = await env.AI.run(THINK_MODEL_DEEP, {
+      messages: deepMessages,
+      max_tokens: THINK_MAX_TOKENS_DEEP,
+      reasoning_effort: "high",
+    });
+  } catch (e) {
+    if (isModelUnavailable(e)) {
+      return runDeepFallback(env, deepMessages);
+    }
+    const em = String((e && e.message) || e || "").toLowerCase();
+    if (em.indexOf("reasoning") !== -1 || em.indexOf("parameter") !== -1 || em.indexOf("invalid") !== -1) {
+      try {
+        out = await env.AI.run(THINK_MODEL_DEEP, {
+          messages: deepMessages,
+          max_tokens: THINK_MAX_TOKENS_DEEP,
+        });
+      } catch (e2) {
+        if (isModelUnavailable(e2)) return runDeepFallback(env, deepMessages);
+        return { ok: false, reason: shortError(e2) };
+      }
+    } else {
+      return { ok: false, reason: shortError(e) };
+    }
+  }
+  const fin = finishThink(out, THINK_MODEL_DEEP, deepMessages, NEURON_RATE_DEEP);
+  if (!fin.ok) return { ok: false, reason: fin.reason };
+  const parsed = parseDeepReply(fin.reply);
+  if (!parsed.reply) return { ok: false, reason: "deep mind answered empty" };
+  return { ok: true, reply: parsed.reply, workedOut: parsed.workedOut, model: THINK_MODEL_DEEP, neurons: fin.neurons, fellBack: false };
+}
+
+async function runDeepFallback(env, deepMessages) {
+  try {
+    const out = await env.AI.run(THINK_MODEL_HARD, {
+      messages: deepMessages,
+      max_tokens: THINK_MAX_TOKENS_DEEP_FALLBACK,
+    });
+    const fin = finishThink(out, THINK_MODEL_HARD, deepMessages, NEURON_RATE_HARD);
+    if (!fin.ok) return { ok: false, reason: fin.reason };
+    const parsed = parseDeepReply(fin.reply);
+    if (!parsed.reply) return { ok: false, reason: "deep mind answered empty" };
+    return { ok: true, reply: parsed.reply, workedOut: parsed.workedOut, model: THINK_MODEL_HARD, neurons: fin.neurons, fellBack: true };
+  } catch (e2) {
+    return { ok: false, reason: "deep fallback mind error: " + shortError(e2) };
+  }
+}
+
+// The deep cap is spent — the deep mind rests, but the everyday mind
+// is still there. Honest, in her voice, and it names the reason.
+function deepCapReply() {
+  return {
+    reply: "My deep thinking is spent for today, dorogoy — ten deep thinks, all used. My everyday mind is still here for a quicker answer — just ask.",
+    model: null,
+    neurons_used: null,
+    route: "deep",
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    mind: "resting",
+    reason: "deep think cap spent (10/day)",
+    worked_out: null,
+    fell_back: false,
+    deeps_today: deepBudgetToday().deeps,
+    deeps_cap: DEEP_MAX_PER_DAY,
+    action: null,
+  };
+}
+
 // Honest resting reply, in her voice (PERSONALITY.md §3 STANDBY wording,
 // adapted for the mind). A spent budget rests until midnight; an outage
 // or missing binding rests until it can be reached again.
@@ -1014,6 +1193,10 @@ function restingReply(reason, spent) {
     daily_budget: DAILY_BUDGET_NEURONS,
     mind: "resting",
     reason: reason,
+    worked_out: null,
+    fell_back: false,
+    deeps_today: deepBudgetToday().deeps,
+    deeps_cap: DEEP_MAX_PER_DAY,
   };
 }
 
@@ -1167,8 +1350,10 @@ async function handleDispatch() {
 // what it doesn't know, so old clients keep working.
 //   Request:  { "message": "string", "history": [ {"role":"user"|"claudia","text":"string"} ] }
 //   Response: { "reply": "string", "model": "string", "neurons_used": number|null,
-//               "route": "routine"|"hard", "neurons_today": number, "daily_budget": 9000,
+//               "route": "routine"|"hard"|"deep", "neurons_today": number, "daily_budget": 9000,
 //               "mind": "live"|"resting", "reason": "string|null",
+//               "worked_out": "string|null", "fell_back": boolean,
+//               "deeps_today": number, "deeps_cap": 10,
 //               "action": null | { "type": "file_job", "title": "string", "core": "PRIME"|"RASPUTIN", "kind": "build"|"reminder"|"queue"|"note" } }
 // GET (or any non-POST) returns a short JSON hint, not an error page.
 async function handleThink(request, env) {
@@ -1180,7 +1365,9 @@ async function handleThink(request, env) {
       mind: "live",
       loop: "PERCEIVE → DECIDE → ACT → LEARN",
       jobs: "Ask for a job (build, fix, make, remind, remember) and the reply carries an action to file it — RASPUTIN builds, PRIME remembers.",
-      models: { routine: THINK_MODEL_ROUTINE, hard: THINK_MODEL_HARD },
+      models: { routine: THINK_MODEL_ROUTINE, hard: THINK_MODEL_HARD, deep: THINK_MODEL_DEEP },
+      deep_cap: DEEP_MAX_PER_DAY,
+      deeps_today: deepBudgetToday().deeps,
       neurons_today: thinkBudgetSpent(),
       daily_budget: DAILY_BUDGET_NEURONS,
     });
@@ -1216,9 +1403,45 @@ async function handleThink(request, env) {
   // v53 — route first, then check the real daily budget before spending.
   const route = routeThink(message, turns.length);
   const budget = thinkBudgetToday();
+  // v59 — the deep cap is checked before the budget: a spent deep cap
+  // rests the deep mind honestly, and the everyday mind stays open.
+  if (route === "deep" && deepBudgetToday().deeps >= DEEP_MAX_PER_DAY) {
+    return json(deepCapReply());
+  }
   const est = estimateCallNeurons(messages, route);
   if (budget.spent + est > DAILY_BUDGET_NEURONS) {
     return json(restingReply("daily neuron budget spent", true));
+  }
+
+  if (route === "deep") {
+    const deep = await runDeepModel(env, messages);
+    if (deep.ok) {
+      // REAL count: the neurons the model actually reported, added to
+      // today's spend the moment the answer lands. The cap counts only
+      // what she actually reasoned.
+      budget.spent += deep.neurons;
+      deepBudgetToday().deeps += 1;
+      return json({
+        reply: deep.reply,
+        model: deep.model,
+        neurons_used: deep.neurons,
+        route: route,
+        neurons_today: thinkBudgetSpent(),
+        daily_budget: DAILY_BUDGET_NEURONS,
+        mind: "live",
+        reason: deep.fellBack ? "reasoning model unavailable — answered by the hard mind instead" : null,
+        worked_out: deep.workedOut,
+        fell_back: deep.fellBack,
+        deeps_today: deepBudgetToday().deeps,
+        deeps_cap: DEEP_MAX_PER_DAY,
+        action: detectJob(message),
+      });
+    }
+    // The call was attempted and may have been charged — count the
+    // estimate, conservatively, so a failing loop can never drain the
+    // budget silently. The cap is NOT charged: she did not reason.
+    budget.spent += est;
+    return json(restingReply(deep.reason, isBudgetSpent(deep.reason)));
   }
 
   const result = await runThinkModel(env, messages, route);
@@ -1236,6 +1459,10 @@ async function handleThink(request, env) {
       daily_budget: DAILY_BUDGET_NEURONS,
       mind: "live",
       reason: null,
+      worked_out: null,
+      fell_back: false,
+      deeps_today: deepBudgetToday().deeps,
+      deeps_cap: DEEP_MAX_PER_DAY,
       action: detectJob(message),
     });
   }
