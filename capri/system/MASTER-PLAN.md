@@ -20,7 +20,7 @@ Intelligence (all of it, together).
 
 | # | Section | Status | One line |
 |---|---|---|---|
-| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v57, Workers AI — smart routing: routine → 8B, hard → 70B, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world). |
+| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v62, Workers AI — smart routing: routine → 8B, hard → 70B, deep → gpt-oss-120b with a worked-out trace, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world, v59 she reasons, v61 she hears, v62 she remembers the world). |
 | 2 | Personality | ✅ LIVE | One Claudia everywhere — Personality Engine v1, live in her Worker. |
 | 3 | Memory | 🟡 BUILDING | Long-term memory live; the diary remembers him; a searchable knowledge database is Stage 3. |
 | 4 | Voice & Appearance | 🟡 BUILDING | Her voice and her ear are live. A face (3D avatar, expressions) is not built yet. |
@@ -36,11 +36,12 @@ his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
 **Live facts at writing (Dec 1, 2026, ~11:42 PM EST, verified by curl):**
-Worker `claudia` alive, AWAKE, v57, self-deploying from GitHub;
-heartbeat beats 21, all up, secrets clear; `capri/state.json` capri-1,
-18 cores, Worker v55 (template lags the live Worker v57 — see open
-item 15), no dabble section; system v2, 96 milestones, 35 open items;
-voice app v57 live; Gmail and Calendar not connected. Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
+Worker `claudia` alive, AWAKE, v62, self-deploying from GitHub;
+heartbeat v3.1 beats 50, all up, secrets clear; `capri/state.json` capri-1,
+18 cores, Worker v62 (version_source "live /health" — the template can
+never go stale again), no dabble section; system v2, 147 milestones,
+64 open items; web app v58 title + mind v62 live; native app v60.5 in
+Expo Go on his phone; Gmail and Calendar not connected. Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
 explicit word. Stage 2 is CAPRI herself (revolutionary) — see
 `stage-2.md`.
 
@@ -95,9 +96,8 @@ build, on purpose, under control.
   itself at 200 thoughts a day; the Cloudflare budget is the backstop.
   See `~/workspace/capri/build-50-she-thinks.md`.
 
-**What's next:** v58 THE GATE (her permission system — the access ledger + key registry), and Jacob's ear tests (v51 grown voice, unique-voice round 2
-expires Dec 3, ElevenLabs key check). Section 1's remaining gap is no
-longer the mind — it is the ear and the reach. (v57 CONQUER shipped live + verified Dec 2, 12:05 AM EST; POST /see proven live Dec 2, 12:08 AM EST — she can see.)
+**What's next:** the bounty hunt (BLACKWALL OP 4 — Run 6 next, C-3b filing HELD, C-7 draft ready) + Stripe connect for the shop's first sale + Jacob's ear tests (unique-voice round 2 expires Dec 3, "Check my real voice" on his phone). Section 1's remaining gap is no
+longer the mind — it is the ear and the reach. (v58 THE GATE shipped live + verified Dec 2, 12:16 AM EST; v59–v64 shipped live; heartbeat v3.1 reads the Worker version live.)
 
 ---
 
@@ -432,7 +432,7 @@ the proof.
 ## 9. The sequence — the next builds, in order
 
 These are the next three builds after the hub. Each is researched
-honestly here. §9(a) is now LIVE (v50 shipped 6:21 PM EST; v57 live
+honestly here. §9(a) is now LIVE (v50 shipped 6:21 PM EST; v62 live
 now); §9(b) and §9(c) are not built yet. The hub is the build; these are the
 sequence.
 

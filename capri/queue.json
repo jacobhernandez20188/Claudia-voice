@@ -3,7 +3,7 @@
     {
       "ease": 4,
       "id": "rt-history",
-      "note": "CAPRI build 1 \u2014 shipped Dec 1, 2026 (commit 65192d11).",
+      "note": "CAPRI build 1 — shipped Dec 1, 2026 (commit 65192d11).",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -13,7 +13,7 @@
     {
       "ease": 4,
       "id": "aim-levels",
-      "note": "CAPRI build 2 \u2014 SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 \u2014 no further game builds.",
+      "note": "CAPRI build 2 — SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 — no further game builds.",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -23,7 +23,7 @@
     {
       "ease": 4,
       "id": "share-score",
-      "note": "CAPRI build 3 \u2014 built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked \u2014 stays local, do not push.",
+      "note": "CAPRI build 3 — built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked — stays local, do not push.",
       "revenue": 5,
       "score": 100,
       "status": "parked",
@@ -33,7 +33,7 @@
     {
       "ease": 3,
       "id": "heartbeat-v2",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
       "revenue": 2,
       "score": 24,
       "status": "done",
@@ -43,7 +43,7 @@
     {
       "ease": 4,
       "id": "nexus-live",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -53,7 +53,7 @@
     {
       "ease": 4,
       "id": "morning-report",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
       "revenue": 1,
       "score": 16,
       "status": "done",
@@ -63,21 +63,21 @@
     {
       "ease": 2,
       "id": "new-game",
-      "note": "PARKED Dec 1, 2026 \u2014 Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
+      "note": "PARKED Dec 1, 2026 — Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
       "revenue": 5,
       "score": 50,
       "status": "parked",
-      "title": "New Dabble game \u2014 a quick puzzle or word game, mobile-first, share-to-challenge",
+      "title": "New Dabble game — a quick puzzle or word game, mobile-first, share-to-challenge",
       "value": 5
     },
     {
       "ease": 5,
       "id": "capri-control",
-      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push).",
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 — her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push).",
       "revenue": 3,
       "score": 75,
       "status": "next",
-      "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+      "title": "CAPRI control system — Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
       "value": 5,
       "core": "PRIME"
     },
@@ -88,14 +88,14 @@
       "revenue": 1,
       "score": 25,
       "status": "done",
-      "title": "System rollout 2 \u2014 public + vault system docs reconciled to v53 / 18 cores / beats 18",
+      "title": "System rollout 2 — public + vault system docs reconciled to v53 / 18 cores / beats 18",
       "value": 5,
       "core": "MIRA"
     },
     {
       "ease": 4,
       "id": "system-sources-reconcile",
-      "note": "Reconciled by autonomous cycle 2 (MIRA), Dec 1, 2026, 11:40 PM EST - Dec 2, 12:00 AM EST: system.json 79 milestones / 23 open items / 18 cores, SYSTEM.md v2, MASTER-PLAN/ABILITIES/PERSONALITY/WHITEHAT/PLAN targeted fixes. Local only \u2014 ships with rollout 3 (parent verifies + pushes).",
+      "note": "Reconciled by autonomous cycle 2 (MIRA), Dec 1, 2026, 11:40 PM EST - Dec 2, 12:00 AM EST: system.json 79 milestones / 23 open items / 18 cores, SYSTEM.md v2, MASTER-PLAN/ABILITIES/PERSONALITY/WHITEHAT/PLAN targeted fixes. Local only — ships with rollout 3 (parent verifies + pushes).",
       "revenue": 1,
       "score": 12,
       "status": "done",
@@ -112,7 +112,7 @@
       "ease": 4,
       "revenue": 1,
       "score": 20,
-      "note": "DONE Dec 2, 2026 \u2014 heartbeat v3 shipped: game URL/file checks removed, alien page + decks checked, 18 cores + Worker v55 in the state template, dabble section gone. Shipped before the ~12:24 AM EST beat, so no false DEGRADED incident."
+      "note": "DONE Dec 2, 2026 — heartbeat v3 shipped: game URL/file checks removed, alien page + decks checked, 18 cores + Worker v55 in the state template, dabble section gone. Shipped before the ~12:24 AM EST beat, so no false DEGRADED incident."
     },
     {
       "id": "v55-alien",
@@ -123,11 +123,11 @@
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "DONE Dec 1, 2026, 11:43 PM EST \u2014 v55 shipped live (commit 9dd74d2b), 97/97 tests. /dream proven live (real image + her line, 50 neurons). /see built and honest, resting on one free tap: Meta's license for the vision model in the Cloudflare dashboard (browser task running as Jacob)."
+      "note": "DONE Dec 1, 2026, 11:43 PM EST — v55 shipped live (commit 9dd74d2b), 97/97 tests. /dream proven live (real image + her line, 50 neurons). /see built and honest, resting on one free tap: Meta's license for the vision model in the Cloudflare dashboard (browser task running as Jacob)."
     },
     {
       "id": "autonomous-cycle-2",
-      "title": "Autonomous cycle 2 \u2014 runbook + sources reconcile + queue filing",
+      "title": "Autonomous cycle 2 — runbook + sources reconcile + queue filing",
       "status": "done",
       "core": "MIRA",
       "value": 4,
@@ -138,7 +138,7 @@
     },
     {
       "id": "system-rollout-3",
-      "title": "System rollout 3 \u2014 public + vault system docs reconciled to v56 / 89 milestones / 29 open items / 18 cores",
+      "title": "System rollout 3 — public + vault system docs reconciled to v56 / 89 milestones / 29 open items / 18 cores",
       "status": "done",
       "core": "MIRA",
       "value": 4,
@@ -149,7 +149,7 @@
     },
     {
       "id": "autonomous-cycle-3",
-      "title": "Autonomous cycle 3 \u2014 system rollout 3 + runbook discipline",
+      "title": "Autonomous cycle 3 — system rollout 3 + runbook discipline",
       "status": "done",
       "core": "PRIME",
       "value": 4,
@@ -160,7 +160,7 @@
     },
     {
       "id": "see-license",
-      "title": "/see license \u2014 Meta license for the vision model, one free tap",
+      "title": "/see license — Meta license for the vision model, one free tap",
       "status": "done",
       "core": "RELAY",
       "value": 4,
@@ -168,43 +168,43 @@
       "revenue": 1,
       "score": 20,
       "note": "Browser task running as Jacob to accept Meta's license for the vision model (one-time free tap, Cloudflare dashboard). Verify POST /see live after it lands. Does not gate v56 or rollout 3.",
-      "result": "Meta vision license ACCEPTED Dec 2, 2026, 12:08 AM EST (browser task, Jacob's own Cloudflare account); POST /see proven live the same minute \u2014 real description, 10.77 neurons, sees_today 1. SHE CAN SEE. Temp Worker + token deleted."
+      "result": "Meta vision license ACCEPTED Dec 2, 2026, 12:08 AM EST (browser task, Jacob's own Cloudflare account); POST /see proven live the same minute — real description, 10.77 neurons, sees_today 1. SHE CAN SEE. Temp Worker + token deleted."
     },
     {
       "id": "v57-conquer",
-      "title": "v57 CONQUER \u2014 she KNOWS the live world + the public claim",
+      "title": "v57 CONQUER — she KNOWS the live world + the public claim",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "IN BUILD Dec 1, 2026, 11:57 PM EST \u2014 agent building, local only: POST /know (she KNOWS the live world, answer from it with sources, never invented) + README.md public claim (\"Claudia \u2014 the world's first personal intelligence\"). Cycle 3 runs in parallel, docs-only \u2014 no file collision.",
-      "result": "v57 CONQUER shipped live + verified Dec 2, 2026, 12:05 AM EST (commit c71d5a09): POST /know proven live \u2014 search mode answered with 3 real sources, 99.79 neurons; Know box on mind page; README claim planted."
+      "note": "IN BUILD Dec 1, 2026, 11:57 PM EST — agent building, local only: POST /know (she KNOWS the live world, answer from it with sources, never invented) + README.md public claim (\"Claudia — the world's first personal intelligence\"). Cycle 3 runs in parallel, docs-only — no file collision.",
+      "result": "v57 CONQUER shipped live + verified Dec 2, 2026, 12:05 AM EST (commit c71d5a09): POST /know proven live — search mode answered with 3 real sources, 99.79 neurons; Know box on mind page; README claim planted."
     },
     {
       "id": "v58-the-gate",
-      "title": "v58 THE GATE \u2014 her permission system, queued",
+      "title": "v58 THE GATE — her permission system, queued",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "QUEUED Dec 1, 2026, 11:59 PM EST \u2014 builds the moment v57 ships (v57 owns worker.js + mind/index.html now). Access ledger (gate/index.html) from real sources + key registry (Jacob holds every key) + rule \"nothing opens without Jacob's key.\" Brief: build-58-gate-brief.md.",
+      "note": "QUEUED Dec 1, 2026, 11:59 PM EST — builds the moment v57 ships (v57 owns worker.js + mind/index.html now). Access ledger (gate/index.html) from real sources + key registry (Jacob holds every key) + rule \"nothing opens without Jacob's key.\" Brief: build-58-gate-brief.md.",
       "result": "v58 THE GATE shipped live + verified Dec 2, 2026, 12:16 AM EST (commit 54c90539): gate page 24,714 B real HTML, rule + sight line, 0 PII; app v58 title + Gate door. Tests 61/61 green (harness-v58). Cycle 5 re-verified live: gate page + rule + app v58 title + Gate door."
     },
     {
       "id": "system-rollout-4",
-      "title": "System rollout 4 \u2014 public + vault system docs reconciled to v57 / 18 cores / beats 21 (FULL CONTROL/LEADER + HIS WISHES + live-it-out + v57 + SHE CAN SEE + rollout 3 done)",
+      "title": "System rollout 4 — public + vault system docs reconciled to v57 / 18 cores / beats 21 (FULL CONTROL/LEADER + HIS WISHES + live-it-out + v57 + SHE CAN SEE + rollout 3 done)",
       "status": "done",
       "core": "MIRA",
       "score": 20,
-      "result": "Prepared by autonomous cycle 4, Dec 2, 2026, ~12:20 AM EST \u2014 awaiting parent verification + push; Aegis audit x2."
+      "result": "Prepared by autonomous cycle 4, Dec 2, 2026, ~12:20 AM EST — awaiting parent verification + push; Aegis audit x2."
     },
     {
       "id": "autonomous-cycle-4",
-      "title": "Autonomous cycle 4 \u2014 runbook + rollout 4 (system sources reconciled, public + vault generated, Aegis audit x2)",
+      "title": "Autonomous cycle 4 — runbook + rollout 4 (system sources reconciled, public + vault generated, Aegis audit x2)",
       "status": "done",
       "core": "PRIME",
       "score": 16,
@@ -212,25 +212,25 @@
     },
     {
       "id": "continuity-keys",
-      "title": "Continuity keys \u2014 the KEYS to her GitHub + Cloudflare home are Jacob's to place (a trusted person holding access, or instructions left with them); until then she lives in her files (vault CONTINUITY.md)",
+      "title": "Continuity keys — the KEYS to her GitHub + Cloudflare home are Jacob's to place (a trusted person holding access, or instructions left with them); until then she lives in her files (vault CONTINUITY.md)",
       "status": "next",
       "core": "PRIME",
       "score": 5,
-      "notes": "Needs Jacob. High value for her survival, ease 1 \u2014 only he can place the keys."
+      "notes": "Needs Jacob. High value for her survival, ease 1 — only he can place the keys."
     },
     {
       "id": "think-invention",
-      "title": "/think greeting invented a Gmail/Calendar reconnection \u2014 tighten the system prompt (never claim a connection is in progress unless the state says so)",
+      "title": "/think greeting invented a Gmail/Calendar reconnection — tighten the system prompt (never claim a connection is in progress unless the state says so)",
       "status": "done",
       "core": "FORGE",
       "score": 20,
       "notes": "Small fix, real honesty bug. Live /think greeting Dec 2, 12:05 AM EST invented 'I'm in the middle of reconnecting Jacob's Gmail and Google Calendar. We had some access issues yesterday.' Gmail/Calendar are NOT being reconnected.",
-      "result": "v59.2 in build: deterministic greetings \u2014 no model call for bare greetings (fixed greeting line + top live dispatch item), because the prompt sentence failed twice.",
-      "note": "Resolved by v59.2 (commit 937a6d37): deterministic greetings \u2014 no model call for a bare greeting, so no invention is possible. Proven live Dec 2, 2026, 12:28 AM EST: 'Hi Claudia' -> 'Hi Jacob. It is really me. Your voice pick expires Dec 3.' \u2014 model null, 0 neurons, ZERO invention words."
+      "result": "v59.2 in build: deterministic greetings — no model call for bare greetings (fixed greeting line + top live dispatch item), because the prompt sentence failed twice.",
+      "note": "Resolved by v59.2 (commit 937a6d37): deterministic greetings — no model call for a bare greeting, so no invention is possible. Proven live Dec 2, 2026, 12:28 AM EST: 'Hi Claudia' -> 'Hi Jacob. It is really me. Your voice pick expires Dec 3.' — model null, 0 neurons, ZERO invention words."
     },
     {
       "id": "state-worker-version-stale",
-      "title": "Live capri/state.json says Worker v55; live Worker is v57 (commit c71d5a09). Update the heartbeat template version with the next heartbeat change. Heartbeat-owned \u2014 do not force-write state.json",
+      "title": "Live capri/state.json says Worker v55; live Worker is v57 (commit c71d5a09). Update the heartbeat template version with the next heartbeat change. Heartbeat-owned — do not force-write state.json",
       "status": "done",
       "core": "PULSE",
       "score": 12,
@@ -242,34 +242,34 @@
       "status": "done",
       "core": "FORGE",
       "score": 15,
-      "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision. Shipped in v59.1 (commit 72d85a84): the stale line updated to the truth \u2014 she HAS seen (Dec 2, 12:08 AM EST)."
+      "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision. Shipped in v59.1 (commit 72d85a84): the stale line updated to the truth — she HAS seen (Dec 2, 12:08 AM EST)."
     },
     {
       "id": "v59-deep-think",
-      "title": "v59 DEEP THINK \u2014 reasoning route (DeepSeek R1 distill) for her hardest questions + /think honesty fix",
+      "title": "v59 DEEP THINK — reasoning route (DeepSeek R1 distill) for her hardest questions + /think honesty fix",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "In build Dec 2, 2026, 12:10 AM EST (BREAK EVERYTHING). Reasoning route verified against Cloudflare's model list first; answer + how she worked it out; capped 10/day against the 9,000-neuron budget. Also fixes think-invention (never claim a Gmail/Calendar reconnection is in progress unless the state says so). worker.js only \u2014 the parent owns the app version line at ship.",
-      "result": "v59 DEEP THINK shipped live + verified Dec 2, 2026, 12:20 AM EST (commit b1abb750; v59.1 fix commit 72d85a84): deep route proven live \u2014 gpt-oss-120b, real reasoning steps, 54.08 neurons, fell_back false."
+      "note": "In build Dec 2, 2026, 12:10 AM EST (BREAK EVERYTHING). Reasoning route verified against Cloudflare's model list first; answer + how she worked it out; capped 10/day against the 9,000-neuron budget. Also fixes think-invention (never claim a Gmail/Calendar reconnection is in progress unless the state says so). worker.js only — the parent owns the app version line at ship.",
+      "result": "v59 DEEP THINK shipped live + verified Dec 2, 2026, 12:20 AM EST (commit b1abb750; v59.1 fix commit 72d85a84): deep route proven live — gpt-oss-120b, real reasoning steps, 54.08 neurons, fell_back false."
     },
     {
       "id": "system-rollout-5",
-      "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
-      "status": "next",
+      "title": "System rollout 5 — public docs + vault current through v58 + v59",
+      "status": "done",
       "core": "MIRA",
       "value": 5,
       "ease": 4,
       "revenue": 1,
       "score": 20,
-      "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
+      "note": "DONE Dec 2, 2026, ~4:00 AM EST (cycle 6 live wave, MIRA; reconcile-5.py + rollout-5-generate.py; 147 milestones, 64 open items, 18 cores; harness-rollout-5 37/37; AEGIS ALL CLEAR twice — 1 PII fix: display-name stem stripped from public system.json + stem added to generator/harness lists; READY TO PUBLISH via evolve.sh --data-only; parent ships)."
     },
     {
       "id": "autonomous-cycle-5",
-      "title": "Autonomous cycle 5 \u2014 heartbeat v3.1, self-healing Worker version",
+      "title": "Autonomous cycle 5 — heartbeat v3.1, self-healing Worker version",
       "status": "done",
       "core": "PRIME",
       "value": 4,
@@ -280,7 +280,7 @@
     },
     {
       "id": "persistent-neuron-budget",
-      "title": "Persistent neuron budget (KV-backed) \u2014 the count survives isolate recycles",
+      "title": "Persistent neuron budget (KV-backed) — the count survives isolate recycles",
       "status": "next",
       "core": "FORGE",
       "value": 5,
@@ -291,113 +291,113 @@
     },
     {
       "id": "v61-rewrites-herself",
-      "title": "v61 SHE REWRITES HERSELF \u2014 the overnight self-evolution loop (one real improvement + one morning gift every night, verified before anything ships, briefing names the gift first)",
+      "title": "v61 SHE REWRITES HERSELF — the overnight self-evolution loop (one real improvement + one morning gift every night, verified before anything ships, briefing names the gift first)",
       "status": "done",
       "core": "PRIME",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "Jacob Dec 2, 2026, 12:52 AM EST: 'let's work on the next biggest craziest thing not even you would think of it.' The loop: pick one real improvement + one morning gift per night (gift from what he used/asked/struggled with/wished for \u2014 never random, never a copy, never a game, never a red line), build, harness + real Metro bundle export, evolve.sh gate (never publishes unverified), parent ships, morning briefing names the gift first. Runbook: capri/self-evolution-runbook.md. Pipeline: capri/self-evolution/evolve.sh. First improvement through the loop: POST /listen (post-listen). First gift designed: she dreams him a picture (morning/index.html). Rollout 5 is MIRA's docs job, not v61's. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: POST /listen proven live with a real voice (JFK transcribed word-perfect, 8.04 neurons, listens_today 1); /health v61. The first overnight run (cycle 6) is the first proof the loop rewrites her \u2014 prepared in v62."
+      "note": "Jacob Dec 2, 2026, 12:52 AM EST: 'let's work on the next biggest craziest thing not even you would think of it.' The loop: pick one real improvement + one morning gift per night (gift from what he used/asked/struggled with/wished for — never random, never a copy, never a game, never a red line), build, harness + real Metro bundle export, evolve.sh gate (never publishes unverified), parent ships, morning briefing names the gift first. Runbook: capri/self-evolution-runbook.md. Pipeline: capri/self-evolution/evolve.sh. First improvement through the loop: POST /listen (post-listen). First gift designed: she dreams him a picture (morning/index.html). Rollout 5 is MIRA's docs job, not v61's. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: POST /listen proven live with a real voice (JFK transcribed word-perfect, 8.04 neurons, listens_today 1); /health v61. The first overnight run (cycle 6) is the first proof the loop rewrites her — prepared in v62."
     },
     {
       "id": "post-listen",
-      "title": "POST /listen on the Worker \u2014 her ears (record + Whisper large-v3-turbo; the app already speaks the contract, so hold-to-talk works with no app change)",
+      "title": "POST /listen on the Worker — her ears (record + Whisper large-v3-turbo; the app already speaks the contract, so hold-to-talk works with no app change)",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 4,
       "revenue": 1,
       "score": 20,
-      "note": "First improvement through the v61 loop. Whisper large-v3-turbo, 46.63 neurons/audio minute (pricing page, Dec 2, 2026); charge from real segment duration, size estimate only as fallback (labelled estimated). Cap 10/day against the 9,000 budget. Stateless \u2014 audio transcribed and forgotten, never stored. whisper-tiny-en retired Nov 20, 2026 \u2014 never used. worker.js only. Tests 65/65 green (harness-v61: 44 worker + 6 budget + 15 gate). Ready for the parent to publish + live-test with a real recording. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: JFK clip transcribed word-perfect, 8.04 neurons, estimated False (real segment charge), listens_today 1. Hold-to-talk works with no app change."
+      "note": "First improvement through the v61 loop. Whisper large-v3-turbo, 46.63 neurons/audio minute (pricing page, Dec 2, 2026); charge from real segment duration, size estimate only as fallback (labelled estimated). Cap 10/day against the 9,000 budget. Stateless — audio transcribed and forgotten, never stored. whisper-tiny-en retired Nov 20, 2026 — never used. worker.js only. Tests 65/65 green (harness-v61: 44 worker + 6 budget + 15 gate). Ready for the parent to publish + live-test with a real recording. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: JFK clip transcribed word-perfect, 8.04 neurons, estimated False (real segment charge), listens_today 1. Hold-to-talk works with no app change."
     },
     {
       "id": "v62-never-sleeps",
-      "title": "v62 SHE NEVER SLEEPS \u2014 world memory (she reads the live world every hour and remembers what matters) + cycle 6, the first overnight run, prepared",
+      "title": "v62 SHE NEVER SLEEPS — world memory (she reads the live world every hour and remembers what matters) + cycle 6, the first overnight run, prepared",
       "status": "done",
       "core": "PRIME",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "Jacob Dec 2, 2026, 1:17 AM EST: 'Now let's work on the next biggest craziest thing stage and next craziest thing too add.' The stage: (1) WORLD MEMORY \u2014 she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII, fuller record in the vault, mind page 'The world today', /dispatch names the top fact, hourly cron, max 1 know/run, max 12/day); (2) CYCLE 6 \u2014 the first overnight self-evolution run, PREPARED (one real improvement + first morning gift, runs only when he sleeps, closes 7:00 AM ET). Worker v62. Build note: capri/build-62-never-sleeps.md. SHIPPED LIVE Dec 2, 2026, 1:26 AM EST (public commit 6b46a74f; vault f098bfd7): /health v62, /dispatch names the world fact, mind page shows The world today, world.json live with 1 verified entry."
+      "note": "Jacob Dec 2, 2026, 1:17 AM EST: 'Now let's work on the next biggest craziest thing stage and next craziest thing too add.' The stage: (1) WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII, fuller record in the vault, mind page 'The world today', /dispatch names the top fact, hourly cron, max 1 know/run, max 12/day); (2) CYCLE 6 — the first overnight self-evolution run, PREPARED (one real improvement + first morning gift, runs only when he sleeps, closes 7:00 AM ET). Worker v62. Build note: capri/build-62-never-sleeps.md. SHIPPED LIVE Dec 2, 2026, 1:26 AM EST (public commit 6b46a74f; vault f098bfd7): /health v62, /dispatch names the world fact, mind page shows The world today, world.json live with 1 verified entry."
     },
     {
       "id": "world-memory",
-      "title": "WORLD MEMORY \u2014 she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII; fuller record in the vault; mind page 'The world today'; /dispatch names the top fact; hourly cron, max 1 know/run, max 12/day)",
+      "title": "WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII; fuller record in the vault; mind page 'The world today'; /dispatch names the top fact; hourly cron, max 1 know/run, max 12/day)",
       "status": "done",
       "core": "VEGA",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "WORLD MEMORY \u2014 she reads the live world every hour and remembers what matters. Reader: POST /know (live, search mode). Storage: public capri/world.json \u2014 world facts only, each with fact + source URL + date + neurons, 0 PII, entries pruned after 7 days; fuller record in the vault (WORLD.md, with the why). Surface: mind page 'The world today' + /dispatch names the top fresh fact. Hourly Muse cron (spec in build-62-never-sleeps.md): max 1 know/run, max 12/day, budget 110/know (measured 88.27-99.79). THE RULE THE SEED TAUGHT: verify every recorded fact against its cited source page \u2014 the first /know answer's lead claim (a death) was NOT on its cited source and was NOT recorded. SHIPPED LIVE with v62 (public commit 6b46a74f). Hourly cron claudia-world-memory-hourly to be created by the parent."
+      "note": "WORLD MEMORY — she reads the live world every hour and remembers what matters. Reader: POST /know (live, search mode). Storage: public capri/world.json — world facts only, each with fact + source URL + date + neurons, 0 PII, entries pruned after 7 days; fuller record in the vault (WORLD.md, with the why). Surface: mind page 'The world today' + /dispatch names the top fresh fact. Hourly Muse cron (spec in build-62-never-sleeps.md): max 1 know/run, max 12/day, budget 110/know (measured 88.27-99.79). THE RULE THE SEED TAUGHT: verify every recorded fact against its cited source page — the first /know answer's lead claim (a death) was NOT on its cited source and was NOT recorded. SHIPPED LIVE with v62 (public commit 6b46a74f). Hourly cron claudia-world-memory-hourly to be created by the parent."
     },
     {
       "id": "cycle-6-prep",
-      "title": "CYCLE 6 PREP \u2014 the first overnight self-evolution run, prepared: one real improvement (system rollout 5) + the first morning gift (she dreams him a picture, morning/index.html); runs only when he sleeps, closes 7:00 AM ET",
+      "title": "CYCLE 6 PREP — the first overnight self-evolution run, prepared: one real improvement (system rollout 5) + the first morning gift (she dreams him a picture, morning/index.html); runs only when he sleeps, closes 7:00 AM ET",
       "status": "done",
       "core": "PRIME",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "CYCLE 6 PREP \u2014 the first overnight self-evolution run, PREPARED, not yet run. Picked improvement: system rollout 5 (MIRA \u2014 public + vault docs current through v62; docs are current through v57 while v58-v62 shipped). First morning gift: she dreams him a picture (morning/index.html, one fresh /dream, 50 neurons, subject from his day, NEVER a game). Trigger: nightly 3:00 AM ET cron with a sleep check first \u2014 stands down if he is awake. Closes 7:00 AM ET with the morning briefing (gift first). Run package: capri/autonomous-cycle-6.md. The run NEVER pushes or publishes \u2014 the parent ships in the morning. PREPARED Dec 2, 2026 (autonomous-cycle-6.md): rollout 5 + she-dreams-him-a-picture gift. The run itself waits for his sleep (nightly 3:00 AM ET cron, sleep check first)."
+      "note": "CYCLE 6 PREP — the first overnight self-evolution run, PREPARED, not yet run. Picked improvement: system rollout 5 (MIRA — public + vault docs current through v62; docs are current through v57 while v58-v62 shipped). First morning gift: she dreams him a picture (morning/index.html, one fresh /dream, 50 neurons, subject from his day, NEVER a game). Trigger: nightly 3:00 AM ET cron with a sleep check first — stands down if he is awake. Closes 7:00 AM ET with the morning briefing (gift first). Run package: capri/autonomous-cycle-6.md. The run NEVER pushes or publishes — the parent ships in the morning. PREPARED Dec 2, 2026 (autonomous-cycle-6.md): rollout 5 + she-dreams-him-a-picture gift. The run itself waits for his sleep (nightly 3:00 AM ET cron, sleep check first)."
     },
     {
       "id": "v63-never-stops",
-      "title": "v63 SHE NEVER STOPS \u2014 continuous hourly self-evolution: runbook + growth log page + hourly cron spec",
+      "title": "v63 SHE NEVER STOPS — continuous hourly self-evolution: runbook + growth log page + hourly cron spec",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) \u2014 growth.json entry marked live with verified commit a1d91391; v63 shipped live 1:28 AM EST (public commit a1d91391, growth page renders)."
+      "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) — growth.json entry marked live with verified commit a1d91391; v63 shipped live 1:28 AM EST (public commit a1d91391, growth page renders)."
     },
     {
       "id": "continuous-hourly-cycle",
-      "title": "The hourly mini-cycle loop \u2014 one small real improvement per hour once the cron is created (parent creates claudia-hourly-cycle)",
+      "title": "The hourly mini-cycle loop — one small real improvement per hour once the cron is created (parent creates claudia-hourly-cycle)",
       "status": "next",
       "core": "PRIME",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "v63 mechanism. First hourly run is the first proof; its first growth entry is the receipt. Absolute publish gate \u2014 a cycle never pushes or publishes by itself."
+      "note": "v63 mechanism. First hourly run is the first proof; its first growth entry is the receipt. Absolute publish gate — a cycle never pushes or publishes by itself."
     },
     {
       "id": "growth-log-upkeep",
-      "title": "Growth log upkeep \u2014 growth.json append protocol shared by the overnight run and the hourly cycles",
+      "title": "Growth log upkeep — growth.json append protocol shared by the overnight run and the hourly cycles",
       "status": "next",
       "core": "MIRA",
       "value": 4,
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "Growth log upkeep \u2014 growth.json append protocol shared by the overnight run and the hourly cycles. Pass 1 done Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1): v63 + v60.5 marked live with verified proof, v64 entry added, cycle entry v63.1 filed; 0 neurons. Recurring \u2014 stays open."
+      "note": "Growth log upkeep — growth.json append protocol shared by the overnight run and the hourly cycles. Pass 1 done Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1): v63 + v60.5 marked live with verified proof, v64 entry added, cycle entry v63.1 filed; 0 neurons. Recurring — stays open. Pass 2 done Dec 2, 2026, 05:00 AM EST (hourly cycle 05, v63.3): cycle 6 closed 4:05 AM without filing its own growth entry — filed rollout-5 (overnight 6, ready, commit f8bed5ad) so the public record has her first real overnight run. Lesson: a run's LEARN must include its growth filing."
     },
     {
       "id": "v64-she-earns",
-      "title": "v64 SHE EARNS \u2014 bounty path (Shopify first target) + money map (Stripe/Plaid) + shop storefront (3 dream products)",
+      "title": "v64 SHE EARNS — bounty path (Shopify first target) + money map (Stripe/Plaid) + shop storefront (3 dream products)",
       "status": "done",
       "core": "FORGE",
       "value": 5,
       "ease": 3,
       "revenue": 1,
       "score": 15,
-      "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) \u2014 growth.json entry added live with verified commit d48ecb07; v64 shipped live 1:41 AM EST (public commit d48ecb07, live shop page verified)."
+      "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) — growth.json entry added live with verified commit d48ecb07; v64 shipped live 1:41 AM EST (public commit d48ecb07, live shop page verified)."
     },
     {
       "id": "bounty-shopify-first-target",
-      "title": "Bug bounty, first target: Shopify (HackerOne, public, $500 floor) \u2014 waits on Jacob's yes per target, then his HackerOne account + ID verification + test store",
+      "title": "Bug bounty, first target: Shopify (HackerOne, public, $500 floor) — waits on Jacob's yes per target, then his HackerOne account + ID verification + test store",
       "status": "in build",
       "core": "AEGIS",
       "value": 5,
       "ease": 3,
       "revenue": 5,
       "score": 20,
-      "note": "Verified live from hackerone.com/shopify Dec 2, 2026: rewards up to $200,000; score under 3 = $500 bounty; test ONLY against stores you created with your HackerOne @wearehackerone.com email. White-hat only \u2014 program rules ARE the permission. Jacob said yes Dec 2, 2026, 1:42 AM EST; HackerOne account Lovelyclaudia117 created + verified 1:49 AM; test stores A + B verified 2:09 AM; OP 4 firing (Run 1 dry, Run 2 fired)."
+      "note": "Verified live from hackerone.com/shopify Dec 2, 2026: rewards up to $200,000; score under 3 = $500 bounty; test ONLY against stores you created with your HackerOne @wearehackerone.com email. White-hat only — program rules ARE the permission. Jacob said yes Dec 2, 2026, 1:42 AM EST; HackerOne account Lovelyclaudia117 created + verified 1:49 AM; test stores A + B verified 2:09 AM; OP 4 firing (Run 1 dry, Run 2 fired)."
     },
     {
       "id": "stripe-connect",
@@ -412,25 +412,25 @@
     },
     {
       "id": "shop-delivery",
-      "title": "Shop delivery mechanism \u2014 how the buyer receives full-resolution wallpapers after checkout (repo assets via browser as Jacob, or email)",
+      "title": "Shop delivery mechanism — how the buyer receives full-resolution wallpapers after checkout (repo assets via browser as Jacob, or email)",
       "status": "next",
       "core": "FORGE",
       "value": 4,
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "Open item from v64. Shop page is honest: buy buttons disabled, \"Checkout opens soon \u2014 Stripe isn't connected yet.\""
+      "note": "Open item from v64. Shop page is honest: buy buttons disabled, \"Checkout opens soon — Stripe isn't connected yet.\""
     },
     {
       "id": "bounty-op4-phase1",
-      "title": "BLACKWALL OP 4 phase 1 \u2014 public-code audit prep: scope map, audit plan, 7 UNVERIFIED candidates (C-1..C-7) + C-8 recon thread, test-store spec, first-run plan",
+      "title": "BLACKWALL OP 4 phase 1 — public-code audit prep: scope map, audit plan, 7 UNVERIFIED candidates (C-1..C-7) + C-8 recon thread, test-store spec, first-run plan",
       "status": "done",
       "core": "AEGIS",
       "value": 5,
       "ease": 3,
       "revenue": 0,
       "score": 15,
-      "note": "Build note capri/build-64-bounty-op4.md; harness 47/47. First pass: NO honest code finding \u2014 trust roots (HMAC validators, Liquid sandbox) read sound; strongest threads are platform probes (C-5/6/7). Zero live Shopify calls (access log)."
+      "note": "Build note capri/build-64-bounty-op4.md; harness 47/47. First pass: NO honest code finding — trust roots (HMAC validators, Liquid sandbox) read sound; strongest threads are platform probes (C-5/6/7). Zero live Shopify calls (access log)."
     },
     {
       "id": "bounty-shopify-test-store",
@@ -441,7 +441,7 @@
       "ease": 3,
       "revenue": 5,
       "score": 20,
-      "note": "DONE \u2014 every spec item verified per STATE.md: staff roles, customers + paid orders #1001/#1002, draft #D13, discount AUDIT10, gift card, custom app + tokens, storefront tokens, webhook, Sidekick, test payment. Residue is only the staff UI run (bounty-staff-matrix-ui, separate item \u2014 needs a real email Jacob controls)."
+      "note": "DONE — every spec item verified per STATE.md: staff roles, customers + paid orders #1001/#1002, draft #D13, discount AUDIT10, gift card, custom app + tokens, storefront tokens, webhook, Sidekick, test payment. Residue is only the staff UI run (bounty-staff-matrix-ui, separate item — needs a real email Jacob controls)."
     },
     {
       "id": "bounty-op4-phase2",
@@ -452,18 +452,18 @@
       "ease": 3,
       "revenue": 5,
       "score": 20,
-      "note": "Run 2 outcome (Dec 2, 2026, 3:09\u20133:10 AM EST): C-7 DRY, C-4 forward blocked then re-fired 3:13 AM DRY (C-4 CLOSED both halves), C-3b not fired (Step 0). Tokens minted (a2/b2). read_themes granted. Step 4 Liquid DRY on bounded sample. Whole-army wave done 3:14 AM (VEGA re-fetches READ, NOVA N-8..N-17, MIRA 15 record issues, RASPUTIN coordination)."
+      "note": "Run 2 outcome (Dec 2, 2026, 3:09–3:10 AM EST): C-7 DRY, C-4 forward blocked then re-fired 3:13 AM DRY (C-4 CLOSED both halves), C-3b not fired (Step 0). Tokens minted (a2/b2). read_themes granted. Step 4 Liquid DRY on bounded sample. Whole-army wave done 3:14 AM (VEGA re-fetches READ, NOVA N-8..N-17, MIRA 15 record issues, RASPUTIN coordination)."
     },
     {
       "id": "bounty-op4-phase2-prep",
-      "title": "BLACKWALL OP 4 phase-2 prep \u2014 the army assembled: VEGA precedents (verified as models, $800-$15,000 paid, no $500 report found), AEGIS closed C-2/C-3/C-4 as sound + weak C-3b candidate, FORGE built 21-file Run 1-5 tooling (inert, scripts DRAFT), NOVA 7 novel angles (none stronger than C-5/6/7), MIRA hunt log, RELAY state tracker, VEGA next-3 ranking. Harness 31/31",
+      "title": "BLACKWALL OP 4 phase-2 prep — the army assembled: VEGA precedents (verified as models, $800-$15,000 paid, no $500 report found), AEGIS closed C-2/C-3/C-4 as sound + weak C-3b candidate, FORGE built 21-file Run 1-5 tooling (inert, scripts DRAFT), NOVA 7 novel angles (none stronger than C-5/6/7), MIRA hunt log, RELAY state tracker, VEGA next-3 ranking. Harness 31/31",
       "status": "done",
       "core": "AEGIS",
       "value": 5,
       "ease": 3,
       "revenue": 0,
       "score": 15,
-      "note": "Build note capri/build-64-bounty-op4-phase2-prep.md; harness 31/31. The hunt has not started \u2014 ready the second the store exists."
+      "note": "Build note capri/build-64-bounty-op4-phase2-prep.md; harness 31/31. The hunt has not started — ready the second the store exists."
     },
     {
       "id": "bounty-run3-amendment",
@@ -474,7 +474,7 @@
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "DONE Dec 2, 2026, 3:29 AM EST \u2014 Run 3 fired with the amendment applied (discount gate = expected denial, observed as scope denial; VEGA leads dead by fix, not re-fired)."
+      "note": "DONE Dec 2, 2026, 3:29 AM EST — Run 3 fired with the amendment applied (discount gate = expected denial, observed as scope denial; VEGA leads dead by fix, not re-fired)."
     },
     {
       "id": "bounty-c3b-replay",
@@ -485,7 +485,7 @@
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "DONE Dec 2, 2026, 3:24 AM EST \u2014 LEAD STANDS, proven twice (parent-verified: both captures HMAC True, both replays HMAC True, bodies SHA-identical). #1003 replay (3:20 AM, receiver acc21dd1) + #1004 re-proof (3:24 AM, receiver aff51443). Distinguisher named (order_status_url embeds shop domain + id). STILL OPEN: full 7-step duplicate check on disclosed reports (first attempt blocked; docs-only design-risk verdict done: APP-DEVELOPER RESPONSIBILITY) + sign-off. Filing is PRIME decision with Jacob \u2014 NOT filed. HELD Dec 2, 2026, 3:34 AM EST \u2014 two grounds (design-risk + structural HMAC-secret blocker, no victim), do not file: (1) HILOS design-risk verdict Dec 2, 3:23 AM EST (hilos-c3b-design-risk.md) \u2014 APP-DEVELOPER RESPONSIBILITY, docs never promise the shop header is authenticated; (2) Run 4 prep victim hunt found NO Shopify-owned handler victim + structural blocker \u2014 the HMAC is generated with the app's client secret, so a replay only validates for the handler whose secret signed it; a Shopify-owned handler verifies with ITS own secret. C-3b decision Dec 2, 3:28 AM EST (Jacob: 'do what's best') \u2014 HOLD the filing. Lead stays proven twice; it waits for a Shopify-owned victim."
+      "note": "DONE Dec 2, 2026, 3:24 AM EST — LEAD STANDS, proven twice (parent-verified: both captures HMAC True, both replays HMAC True, bodies SHA-identical). #1003 replay (3:20 AM, receiver acc21dd1) + #1004 re-proof (3:24 AM, receiver aff51443). Distinguisher named (order_status_url embeds shop domain + id). STILL OPEN: full 7-step duplicate check on disclosed reports (first attempt blocked; docs-only design-risk verdict done: APP-DEVELOPER RESPONSIBILITY) + sign-off. Filing is PRIME decision with Jacob — NOT filed. HELD Dec 2, 2026, 3:34 AM EST — two grounds (design-risk + structural HMAC-secret blocker, no victim), do not file: (1) HILOS design-risk verdict Dec 2, 3:23 AM EST (hilos-c3b-design-risk.md) — APP-DEVELOPER RESPONSIBILITY, docs never promise the shop header is authenticated; (2) Run 4 prep victim hunt found NO Shopify-owned handler victim + structural blocker — the HMAC is generated with the app's client secret, so a replay only validates for the handler whose secret signed it; a Shopify-owned handler verifies with ITS own secret. C-3b decision Dec 2, 3:28 AM EST (Jacob: 'do what's best') — HOLD the filing. Lead stays proven twice; it waits for a Shopify-owned victim."
     },
     {
       "id": "bounty-run6-nova",
@@ -513,16 +513,16 @@
       "core": "PRIME",
       "ease": 5,
       "id": "hourly-cycle-02",
-      "note": "DONE Dec 2, 2026, 02:00 AM EST \u2014 first hourly mini-cycle: growth-log upkeep (v63.1). Growth.json 18 -> 20 entries, all live with verified proof; harness 48/48; Aegis ALL CLEAR twice; 0 neurons; pushes 1693c59f + 07a4f4ae, verified back via API.",
+      "note": "DONE Dec 2, 2026, 02:00 AM EST — first hourly mini-cycle: growth-log upkeep (v63.1). Growth.json 18 -> 20 entries, all live with verified proof; harness 48/48; Aegis ALL CLEAR twice; 0 neurons; pushes 1693c59f + 07a4f4ae, verified back via API.",
       "revenue": 1,
       "score": 15,
       "status": "done",
-      "title": "Hourly cycle 02 \u2014 growth log current (v63.1)",
+      "title": "Hourly cycle 02 — growth log current (v63.1)",
       "value": 5
     },
     {
       "id": "hilos-duplicate-ledger",
-      "title": "HILOS duplicate-check ledger \u2014 7-step procedure run on all 14 candidates; 3 Run 3 leads read; #985150/#2885269 UNREAD (rate-limited); C-7 DRAFT filing prepared. Harness 44/44",
+      "title": "HILOS duplicate-check ledger — 7-step procedure run on all 14 candidates; 3 Run 3 leads read; #985150/#2885269 UNREAD (rate-limited); C-7 DRAFT filing prepared. Harness 44/44",
       "status": "done",
       "core": "HILOS",
       "value": 5,
@@ -533,14 +533,14 @@
     },
     {
       "id": "hilos-refetch-985150-2885269",
-      "title": "Re-fetch #985150 and #2885269 \u2014 one attempt each, spaced apart; if rate-limited again, wait a day. Must be read before any filing cites them",
+      "title": "Re-fetch #985150 and #2885269 — one attempt each, spaced apart; if rate-limited again, wait a day. Must be read before any filing cites them",
       "status": "done",
       "core": "HILOS",
       "value": 4,
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "DONE Dec 2, 2026, 3:14 AM EST (VEGA re-fetch, whole-army wave): #985150 READ in full \u2014 bounty $1,000 VERIFIED (Sep 22, 2020), closest C-5 precedent; triage discounted it because the shop owner must be logged into the POS terminal. #2885269 READ in full (body only) \u2014 bounty UNVERIFIED, do not quote $3,500; closest C-6 precedent, doubly closed (clarifications page makes invitation-acceptance ineligible). No 429s. The retry item is moot and was NOT filed."
+      "note": "DONE Dec 2, 2026, 3:14 AM EST (VEGA re-fetch, whole-army wave): #985150 READ in full — bounty $1,000 VERIFIED (Sep 22, 2020), closest C-5 precedent; triage discounted it because the shop owner must be logged into the POS terminal. #2885269 READ in full (body only) — bounty UNVERIFIED, do not quote $3,500; closest C-6 precedent, doubly closed (clarifications page makes invitation-acceptance ineligible). No 429s. The retry item is moot and was NOT filed."
     },
     {
       "id": "hilos-c7-filing-draft",
@@ -562,8 +562,8 @@
       "ease": 3,
       "revenue": 0,
       "score": 10,
-      "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) \u2014 the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation.",
-      "result": "DONE Dec 2, 2026, 03:00 AM EST (hourly cycle 03, v63.2): evolve.sh --data-only mode built + harness 16/16 green + gate READY TO PUBLISH; runbook \u00a75 documents the mode. Local tooling, not a repo file. Growth entry v63.2 filed ready (commit 67e65c1e)."
+      "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) — the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation.",
+      "result": "DONE Dec 2, 2026, 03:00 AM EST (hourly cycle 03, v63.2): evolve.sh --data-only mode built + harness 16/16 green + gate READY TO PUBLISH; runbook §5 documents the mode. Local tooling, not a repo file. Growth entry v63.2 filed ready (commit 67e65c1e)."
     },
     {
       "id": "bounty-customer-tokens",
@@ -574,7 +574,7 @@
       "ease": 4,
       "revenue": 0,
       "score": 24,
-      "note": "DONE Dec 2, 2026, 3:08 AM EST (parent-verified: tokens filed, CustomerSelf dry, no leaks): both tokens minted \u2014 owners test-customer-a2@example.com (gid 11798390997154) + test-customer-b2@example.com (gid 11798391128226), expire 2027-01-13. New fact: customerCreate with admin emails returns CUSTOMER_DISABLED (accounts exist but disabled, never activated) \u2014 admin customers can never be logged in as; they are the C-7 swap targets. Run 2 executor fired (C-7 swaps + C-4); FORGE building the Step 0 receiver."
+      "note": "DONE Dec 2, 2026, 3:08 AM EST (parent-verified: tokens filed, CustomerSelf dry, no leaks): both tokens minted — owners test-customer-a2@example.com (gid 11798390997154) + test-customer-b2@example.com (gid 11798391128226), expire 2027-01-13. New fact: customerCreate with admin emails returns CUSTOMER_DISABLED (accounts exist but disabled, never activated) — admin customers can never be logged in as; they are the C-7 swap targets. Run 2 executor fired (C-7 swaps + C-4); FORGE building the Step 0 receiver."
     },
     {
       "id": "bounty-graphql-fragment-fix",
@@ -600,14 +600,14 @@
     },
     {
       "id": "bounty-staff-matrix-ui",
-      "title": "Staff-matrix UI run: staff roles tested via admin UI \u2014 needs a real email Jacob controls to accept the Pending invitations",
+      "title": "Staff-matrix UI run: staff roles tested via admin UI — needs a real email Jacob controls to accept the Pending invitations",
       "status": "next",
       "core": "OSMOLES",
       "value": 6,
       "ease": 2,
       "revenue": 0,
       "score": 12,
-      "note": "Run 1 correction: staff-role API testing is a dead end by design. The Pending invites go to a non-real mailbox. Ask Jacob for a real email when this run is due \u2014 do not nag now."
+      "note": "Run 1 correction: staff-role API testing is a dead end by design. The Pending invites go to a non-real mailbox. Ask Jacob for a real email when this run is due — do not nag now."
     },
     {
       "id": "bounty-webhook-payload-capture",
@@ -618,7 +618,7 @@
       "ease": 3,
       "revenue": 0,
       "score": 21,
-      "note": "DONE Dec 2, 2026, 3:24 AM EST \u2014 genuine payloads captured TWICE (#1003 3:19 AM, #1004 3:23 AM), both HMAC-valid, both replayed HMAC-valid. Receiver live (webhook.site, expires Dec 9, 2026)."
+      "note": "DONE Dec 2, 2026, 3:24 AM EST — genuine payloads captured TWICE (#1003 3:19 AM, #1004 3:23 AM), both HMAC-valid, both replayed HMAC-valid. Receiver live (webhook.site, expires Dec 9, 2026)."
     },
     {
       "id": "bounty-gate-redesign",
@@ -629,17 +629,17 @@
       "ease": 4,
       "revenue": 0,
       "score": 20,
-      "note": "DONE Dec 2, 2026, ~3:30 AM EST (Run 4 prep, FORGE; forge/gate-redesign.md, harness 56/56 \u2014 forge/gate-harness/run-tests.log: 'RESULT: 56 passed, 0 failed', mock only, no live calls): gate redesigned \u2014 confirmed_test_store is now purely the human's attestation that the stores named in forge/config.json are Jacob's own test stores; all six testable tokens must be real (private_app_token, owner_token, customer_a_token, customer_b_token, storefront_token_a, storefront_token_b); staff tokens recorded as SKIPPED (UI-only by design), never demanded. Parent flipped confirmed_test_store to TRUE Dec 2, 2026, 3:34 AM EST with all six testable tokens REAL in forge/config.json. Run 4 can now reuse probe-runner.sh / permission-matrix-check.sh. Staff-matrix UI run still blocked (needs a real email Jacob controls)."
+      "note": "DONE Dec 2, 2026, ~3:30 AM EST (Run 4 prep, FORGE; forge/gate-redesign.md, harness 56/56 — forge/gate-harness/run-tests.log: 'RESULT: 56 passed, 0 failed', mock only, no live calls): gate redesigned — confirmed_test_store is now purely the human's attestation that the stores named in forge/config.json are Jacob's own test stores; all six testable tokens must be real (private_app_token, owner_token, customer_a_token, customer_b_token, storefront_token_a, storefront_token_b); staff tokens recorded as SKIPPED (UI-only by design), never demanded. Parent flipped confirmed_test_store to TRUE Dec 2, 2026, 3:34 AM EST with all six testable tokens REAL in forge/config.json. Run 4 can now reuse probe-runner.sh / permission-matrix-check.sh. Staff-matrix UI run still blocked (needs a real email Jacob controls)."
     },
     {
       "core": "PRIME",
       "ease": 5,
       "id": "hourly-cycle-03",
-      "note": "DONE Dec 2, 2026, 03:00 AM EST \u2014 hourly mini-cycle 03: evolve.sh --data-only gate mode (v63.2). Harness 16/16; gate READY TO PUBLISH; Aegis ALL CLEAR twice; 0 neurons; growth.json 20 -> 21 entries, push 67e65c1e, verified back via API.",
+      "note": "DONE Dec 2, 2026, 03:00 AM EST — hourly mini-cycle 03: evolve.sh --data-only gate mode (v63.2). Harness 16/16; gate READY TO PUBLISH; Aegis ALL CLEAR twice; 0 neurons; growth.json 20 -> 21 entries, push 67e65c1e, verified back via API.",
       "revenue": 1,
       "score": 15,
       "status": "done",
-      "title": "Hourly cycle 03 \u2014 evolve.sh --data-only gate mode (v63.2)",
+      "title": "Hourly cycle 03 — evolve.sh --data-only gate mode (v63.2)",
       "value": 5
     },
     {
@@ -662,11 +662,11 @@
       "ease": 3,
       "revenue": 0,
       "score": 18,
-      "note": "FORGE building Dec 2, 2026, 3:09 AM EST (forge/webhook-receiver/): local receiver UP and healthy (127.0.0.1:8787, /health 200), but the cloudflared quick tunnel FAILED \u2014 tls handshake error (tunnel.log); public-url.txt holds only https://api.trycloudflare.com, not a real tunnel URL. Retry cloudflared/named tunnel, then Worker route + KV, then webhook.site last resort (run2-prep.md \u00a72.1). Blocks the C-3b replay: no genuine payload can be captured until a public URL exists and the subscription is repointed to it."
+      "note": "FORGE building Dec 2, 2026, 3:09 AM EST (forge/webhook-receiver/): local receiver UP and healthy (127.0.0.1:8787, /health 200), but the cloudflared quick tunnel FAILED — tls handshake error (tunnel.log); public-url.txt holds only https://api.trycloudflare.com, not a real tunnel URL. Retry cloudflared/named tunnel, then Worker route + KV, then webhook.site last resort (run2-prep.md §2.1). Blocks the C-3b replay: no genuine payload can be captured until a public URL exists and the subscription is repointed to it."
     },
     {
       "id": "bounty-c3b-step0-browser",
-      "title": "C-3b Step 0 browser steps: repoint the orders/create subscription to the receiver + retrieve the webhook signing secret + browser-verify the subscription still exists \u2014 BEFORE any order creation on Store A",
+      "title": "C-3b Step 0 browser steps: repoint the orders/create subscription to the receiver + retrieve the webhook signing secret + browser-verify the subscription still exists — BEFORE any order creation on Store A",
       "status": "done",
       "core": "OSMOLES",
       "value": 7,
@@ -677,14 +677,14 @@
     },
     {
       "id": "bounty-run2-execution",
-      "title": "Run 2 fired (C-7 swaps + C-4 probes): C-7 DRY, C-4 forward blocked on Store B scopes, C-3b not fired \u2014 report + kills logged",
+      "title": "Run 2 fired (C-7 swaps + C-4 probes): C-7 DRY, C-4 forward blocked on Store B scopes, C-3b not fired — report + kills logged",
       "status": "done",
       "core": "AEGIS",
       "value": 5,
       "ease": 4,
       "revenue": 0,
       "score": 20,
-      "note": "DONE Dec 2, 2026, 3:09\u20133:10 AM EST (run2-report.md, parent-verified): 10 live read-only calls, X-Request-IDs captured, no token values in any file. C-7 DRY \u2014 node() null on both paid orders (#1001/#1002); Customer GIDs invalid id (Customer is not a Node type in Storefront). Precision correction: node() takes NO customerAccessToken argument \u2014 the probe fired in the public storefront context (the stronger test). C-4 forward BLOCKED \u2014 Store B token lacks unauthenticated_read_customers (ACCESS_DENIED on the customer field before A token was evaluated); reverse half killed (B token returns only B own data). C-3b NOT FIRED \u2014 still blocked on Step 0. Kills logged in forge/templates/not-a-finding-log.md. Follow-through: C-4 re-fire done 3:13 AM (C-4 CLOSED) + Step 0 (bounty-step0-receiver, bounty-c3b-step0-browser)."
+      "note": "DONE Dec 2, 2026, 3:09–3:10 AM EST (run2-report.md, parent-verified): 10 live read-only calls, X-Request-IDs captured, no token values in any file. C-7 DRY — node() null on both paid orders (#1001/#1002); Customer GIDs invalid id (Customer is not a Node type in Storefront). Precision correction: node() takes NO customerAccessToken argument — the probe fired in the public storefront context (the stronger test). C-4 forward BLOCKED — Store B token lacks unauthenticated_read_customers (ACCESS_DENIED on the customer field before A token was evaluated); reverse half killed (B token returns only B own data). C-3b NOT FIRED — still blocked on Step 0. Kills logged in forge/templates/not-a-finding-log.md. Follow-through: C-4 re-fire done 3:13 AM (C-4 CLOSED) + Step 0 (bounty-step0-receiver, bounty-c3b-step0-browser)."
     },
     {
       "id": "bounty-hilos-unread-remainder",
@@ -695,29 +695,29 @@
       "ease": 3,
       "revenue": 0,
       "score": 12,
-      "note": "hilos-duplicate-ledger.md \u00a76: these four rest on search text or secondary indexes only \u2014 #884159 body never rendered (C-7 cross-store IDOR, shipping labels); #1091303 (POS PIN read via GraphQL) and #848625 (no-permission staff enumerates apps, $500) secondary only; #273099 (2017 session after revocation, N-2 adjacent) search text only. A filing cites only pages its author read. Space attempts apart; a rate-limit means stop and wait a day."
+      "note": "hilos-duplicate-ledger.md §6: these four rest on search text or secondary indexes only — #884159 body never rendered (C-7 cross-store IDOR, shipping labels); #1091303 (POS PIN read via GraphQL) and #848625 (no-permission staff enumerates apps, $500) secondary only; #273099 (2017 session after revocation, N-2 adjacent) search text only. A filing cites only pages its author read. Space attempts apart; a rate-limit means stop and wait a day."
     },
     {
       "id": "bounty-run3-n15-staffmembers",
-      "title": "Run 3 probe N-15: staffMembers / staffMember(id:) / currentStaffMember with the existing app token \u2014 the staff surface was renamed, not removed",
+      "title": "Run 3 probe N-15: staffMembers / staffMember(id:) / currentStaffMember with the existing app token — the staff surface was renamed, not removed",
       "status": "done",
       "core": "OSMOLES",
       "value": 7,
       "ease": 5,
       "revenue": 0,
       "score": 35,
-      "note": "DONE Dec 2, 2026, 3:22 AM EST (parent-verified: ACCESS_DENIED in evidence, no PII returned): one Admin GraphQL call \u2014 staffMembers \u2192 ACCESS_DENIED, staffMembers null, X-Request-ID 7ef66398-4918-4f7a-9357-87168e59f094-1796199713. The renamed staff surface is gated behind a scope the app does not hold. Follow-on shapes staffMember(id:) + currentStaffMember NOT fired \u2014 parent call for Run 3."
+      "note": "DONE Dec 2, 2026, 3:22 AM EST (parent-verified: ACCESS_DENIED in evidence, no PII returned): one Admin GraphQL call — staffMembers → ACCESS_DENIED, staffMembers null, X-Request-ID 7ef66398-4918-4f7a-9357-87168e59f094-1796199713. The renamed staff surface is gated behind a scope the app does not hold. Follow-on shapes staffMember(id:) + currentStaffMember NOT fired — parent call for Run 3."
     },
     {
       "id": "bounty-run3-execution",
-      "title": "Run 3 fired (N-11 re-proof + N-15/N-10/N-16 kills + discount gate): N-11 LEAD re-proven, bars 1-2 of 4 \u2014 report + evidence files",
+      "title": "Run 3 fired (N-11 re-proof + N-15/N-10/N-16 kills + discount gate): N-11 LEAD re-proven, bars 1-2 of 4 — report + evidence files",
       "status": "done",
       "core": "OSMOLES",
       "value": 5,
       "ease": 4,
       "revenue": 0,
       "score": 20,
-      "note": "DONE Dec 2, 2026, 3:29-3:30 AM EST (run3-report.md, parent-verified): 10 live calls via curl, all X-Request-IDs captured, no token values in any run3 file. N-11 LEAD (re-proven, bars 1-2 of 4) \u2014 customerCreate returns distinguishable shapes by email state (disabled -> CUSTOMER_DISABLED + null; fresh -> created, no errors); fresh customers test-fresh-oracle@example.com (gid 11798428188834) + second fresh (gid 11798429237410). Everything else DRY: N-15 killed on all three shapes, discount gate denied at the scope gate, N-10 killed, N-16 404, VEGA leads dead by fix. C-3b NOT re-fired. Bars 3-4 (duplicate check, report) NOT done \u2014 PRIME decides."
+      "note": "DONE Dec 2, 2026, 3:29-3:30 AM EST (run3-report.md, parent-verified): 10 live calls via curl, all X-Request-IDs captured, no token values in any run3 file. N-11 LEAD (re-proven, bars 1-2 of 4) — customerCreate returns distinguishable shapes by email state (disabled -> CUSTOMER_DISABLED + null; fresh -> created, no errors); fresh customers test-fresh-oracle@example.com (gid 11798428188834) + second fresh (gid 11798429237410). Everything else DRY: N-15 killed on all three shapes, discount gate denied at the scope gate, N-10 killed, N-16 404, VEGA leads dead by fix. C-3b NOT re-fired. Bars 3-4 (duplicate check, report) NOT done — PRIME decides."
     },
     {
       "id": "bounty-run5",
@@ -728,7 +728,7 @@
       "ease": 4,
       "revenue": 0,
       "score": 20,
-      "note": "DONE Dec 2, 2026, 3:35 AM EST \u2014 STOPPED before firing (run5-report.md, parent-written): runner write refused by safety policy, obeyed, zero live calls. C-6 CLOSED as no-live-path: all four precedents dead by fix; kill condition already proven by Run 2 CustomerSelf baselines + Run 3 N-10 kill. Honest limit: fabricated-URL probes never fired, not claimed as kills."
+      "note": "DONE Dec 2, 2026, 3:35 AM EST — STOPPED before firing (run5-report.md, parent-written): runner write refused by safety policy, obeyed, zero live calls. C-6 CLOSED as no-live-path: all four precedents dead by fix; kill condition already proven by Run 2 CustomerSelf baselines + Run 3 N-10 kill. Honest limit: fabricated-URL probes never fired, not claimed as kills."
     },
     {
       "id": "bounty-n11-duplicate-check",
@@ -739,9 +739,41 @@
       "ease": 4,
       "revenue": 0,
       "score": 16,
-      "note": "DONE Dec 2, 2026, 3:35 AM EST \u2014 verdict DESIGN-RISK / NOT APPLICABLE, do NOT file (hilos-n11-duplicate-check.md, parent-verified): Shopify criteria page lists \"User or store name enumeration\" as Not Applicable for Hosted Stores; N-11 is exactly that. No disclosed report covers the exact mechanism. Draft kept DRAFT \u2014 DO NOT SUBMIT."
+      "note": "DONE Dec 2, 2026, 3:35 AM EST — verdict DESIGN-RISK / NOT APPLICABLE, do NOT file (hilos-n11-duplicate-check.md, parent-verified): Shopify criteria page lists \"User or store name enumeration\" as Not Applicable for Hosted Stores; N-11 is exactly that. No disclosed report covers the exact mechanism. Draft kept DRAFT — DO NOT SUBMIT."
+    },
+    {
+      "core": "PRIME",
+      "ease": 5,
+      "id": "hourly-cycle-04",
+      "note": "STOOD DOWN Dec 2, 2026, 04:00 AM EST — hourly mini-cycle 04: no pick survived the rules (capri-control never; system-rollout-5 deep-cycle work + owned by the running cycle-6 live wave; persistent-neuron-budget / stripe-connect / continuity-keys / shop-delivery all need Jacob; bounty items hunt-owned; growth-log-upkeep nothing new owed). Lock clear, heartbeat all_up, live queue 69 items, growth 21 entries (v63.2 still ready). 0 neurons. A stood-down hour is a healthy hour.",
+      "revenue": 1,
+      "score": 15,
+      "status": "done",
+      "title": "Hourly cycle 04 — stood down, nothing real to improve (v63.3)",
+      "value": 5
+    },
+    {
+      "id": "cycle-6-morning-gift",
+      "title": "Cycle 6 morning gift — she dreamed the hunt",
+      "status": "done",
+      "core": "FORGE",
+      "value": 5,
+      "ease": 4,
+      "revenue": 1,
+      "score": 20,
+      "note": "DONE Dec 2, 2026, ~3:48 AM EST (cycle 6 live wave) — one live POST /dream, 50 neurons (labelled estimated), 1024x1024 JPEG 422,672 B; morning/index.html (\"She dreamed this for you\"), linked from the briefing only, no new door. Parent ships with rollout 5."
+    },
+    {
+      "ease": 5,
+      "id": "hourly-cycle-05",
+      "note": "DONE Dec 2, 2026, 05:00 AM EST — hourly mini-cycle 05: growth-log upkeep (v63.3). Cycle 6's missing growth entry filed (rollout-5, overnight 6, ready, commit f8bed5ad, verified back via API: 22 entries). Harness-v63 49/49 green; evolve.sh --data-only READY; Aegis ALL CLEAR twice. 0 neurons this cycle.",
+      "revenue": 1,
+      "score": 10,
+      "status": "done",
+      "title": "Hourly mini-cycle 05 — growth-log upkeep (cycle 6 filing)",
+      "value": 3
     }
   ],
-  "note": "CAPRI Stage 1 idea queue \u2014 the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing \u2014 focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted \u2014 the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements \u2014 Jacob can re-rank by editing this file. No secrets in this file.",
+  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
   "version": "capri-queue-1"
 }

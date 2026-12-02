@@ -70,8 +70,9 @@ this — it finds his weaknesses before anyone else does.
 
 **What she can do TODAY:**
 - Secret audits of her own code (BLACKWALL OP 3, Dec 1, 2026: **NO LEAK**, 36 files, 0 credential hits; OP 2: ALL CLEAR, 14 patterns over 21 files, 0 hits; vault clean).
+- Bug-bounty auditing on programs that invite it (BLACKWALL OP 4, Shopify — public program, $500 floor, test only against his own stores; Runs 1–3 fired, C-3b LEAD proven twice and HELD, N-11 NOT APPLICABLE, C-6 closed, C-4 closed, C-7 dry, C-1 dry; NO filing yet; no live merchant touched, no other person's data).
 - Hourly secret scan of the public repo by the heartbeat tripwire
-  (beats 21, secrets clear, Dec 2, 2026).
+  (beats 50, secrets clear, Dec 2, 2026, 3:50 AM EST).
 - External-destination review: every URL her pages fetch, checked
   against a benign baseline (14 destinations, no trackers, no third-party
   scripts — OP 2 §2).
@@ -379,10 +380,11 @@ without PRIME.
 - Her hands are Muse, the GitHub connector, the browser, and the
   Worker. She does not run on her own server yet; her making runs
   through her PRIME mind (Muse + agents).
-- Live facts at writing: Worker `claudia` LIVE (v57) and self-deploying from
-  GitHub; heartbeat beats 21, all up, secrets clear; PRIME + BLACKWALL
-  ONLINE; 18 cores; voice app v57 live; POST /see proven live (first sight,
-  Dec 2, 12:08 AM EST); Gmail and Calendar not connected.
+- Live facts at writing: Worker `claudia` LIVE (v62) and self-deploying from
+  GitHub; heartbeat v3.1 beats 50, all up, secrets clear; PRIME + BLACKWALL
+  ONLINE; 18 cores; web app v58 title + mind v62 live; native app v60.5 in
+  Expo Go; POST /listen proven live (JFK word-perfect, 8.04 neurons);
+  world memory 3 entries; Gmail and Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
   every LOCKED row is a door he recognizes as closed.

@@ -151,6 +151,14 @@ That is where she practices; the real world is where she discloses.
   findings (Jacob's email live in three public files; the diary's
   "never sent anywhere" wording vs. ElevenLabs TTS; an unfiltered
   game-history render). Full report: `~/workspace/capri/blackwall-op3.md`.
+- **BLACKWALL OP 4** (Dec 2, 2026, 1:42–3:47 AM EST): the Shopify bounty
+  hunt — public program, $500 floor, test only against his own stores.
+  Runs 1–3 fired (Run 1 dry, 28 calls; Run 2 C-7 dry, C-4 closed; Run 3
+  N-11 LEAD re-proven, then NOT APPLICABLE on duplicate check); C-3b
+  replay LEAD proven twice, filing HELD; Run 5 stopped, zero calls,
+  C-6 closed no-live-path; C-1 dry; unread remainder read in full.
+  NO filing yet. No live merchant touched, no other person's data.
+  Full record: `~/workspace/capri/hunt-shopify/`.
 
 *White-hat hacking is not a smaller version of Capri's power. It is the
 version that lasts — because it is the version that never has to hide.*

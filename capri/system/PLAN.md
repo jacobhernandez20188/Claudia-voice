@@ -17,7 +17,7 @@ Claudia").
 1. Jacob reads SYSTEM.md (the human story) and skims system.json (the
    machine story). He corrects anything wrong — especially the identity
    details from Letta (name, birthday, email) and the voice settings.
-2. Fix the gaps first (see SYSTEM.md §7–§8): Worker reconciliation — RESOLVED (exact repo file live, renamed, Git-connected, v57 verified live — POST /know + POST /see proven live Dec 2); heartbeat — current (v3, beats 21, all_up true); Letta tail / API key — still open. The system should not go
+2. Fix the gaps first (see SYSTEM.md §7–§8): Worker reconciliation — RESOLVED (exact repo file live, renamed, Git-connected, v62 verified live — /health AWAKE v62, Dec 2, 3:50 AM EST; POST /know + POST /see + POST /listen proven live); heartbeat — current (v3.1, beats 50, all_up true, Worker version from live /health); Letta tail / API key — still open. The system should not go
    live carrying known disagreements — or it goes live with them marked
    as open items, never silently.
 3. Jacob says "go" for Stage 1, or picks which parts go first.
