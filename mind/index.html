@@ -85,6 +85,11 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 .know .srcs{margin-top:10px;font-size:.82rem;line-height:1.7}
 .know .srcs a{color:var(--teal);text-decoration:none}
 .know .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
+/* v62 — SHE NEVER SLEEPS: the world she remembers, read live from world.json */
+.world .fact{margin-top:10px;font-size:.95rem;line-height:1.7}
+.world .srcs{margin-top:10px;font-size:.82rem;line-height:1.7}
+.world .srcs a{color:var(--teal);text-decoration:none}
+.world .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
 .foot{margin-top:22px;text-align:center;font-size:.78rem;color:var(--dim);line-height:1.7}
 .foot a{color:var(--teal)}
 </style>
@@ -195,6 +200,16 @@ not a pitch. Every claim links to its receipt.</div>
   <div class="meta" id="knowMeta"></div>
 </div>
 
+<div class="card world">
+  <h2><span>🌎</span>The world today</h2>
+  <p class="sub">She reads the live world every hour and remembers what matters — one
+  fact at a time, each with its source named. Nothing stale is ever shown as
+  today's. New in v62 — SHE NEVER SLEEPS.</p>
+  <div class="fact" id="worldFact">Listening to the world…</div>
+  <div class="srcs" id="worldSrcs"></div>
+  <div class="meta" id="worldMeta"></div>
+</div>
+
 <div class="row">
   <button id="refreshBtn" type="button">↻ Listen again</button>
 </div>
@@ -215,6 +230,7 @@ Only Jacob's key opens this. She never shares a key. She never touches what isn'
      GET her Worker /dispatch — her own decision, no neurons
      queue.json — the work she is doing now
      lessons.json — what she learned, in her words
+     world.json — the world she remembers, fresh entries only (v62)
    The growth timeline above is fixed history: real commits, already made,
    each linked to GitHub. Every fetched value is rendered with textContent
    only, never innerHTML. A source that cannot be read renders STANDBY
@@ -287,13 +303,56 @@ function renderLiveNow(beat, state, disp, queue, lessons){
   box.appendChild(src);
 }
 
+/* ---------- WORLD (v62 — SHE NEVER SLEEPS): the world she remembers ----------
+   Read live from capri/world.json (cache: no-store). Only entries dated
+   today are shown as today's — up to 3, latest first, each with its source
+   named. When nothing is new today, the single latest entry is shown with
+   its real date labelled, never as today's. An unreadable world.json renders
+   STANDBY and names itself. Nothing is invented. Rendered with textContent
+   only, never innerHTML. */
+function renderWorld(world){
+  var fact = el('worldFact'), srcs = el('worldSrcs'), meta = el('worldMeta');
+  if (!fact || !srcs || !meta) return;
+  fact.textContent = ''; srcs.textContent = ''; meta.textContent = '';
+  if (!world){
+    txt(fact, standbyText('world.json'));
+    return;
+  }
+  var entries = Array.isArray(world.entries) ? world.entries : [];
+  if (!entries.length){
+    txt(fact, 'She has not learned anything from the world yet today.');
+    txt(meta, 'She reads the live world every hour and keeps only what matters.');
+    return;
+  }
+  var today = new Date().toISOString().slice(0, 10);
+  var fresh = entries.filter(function(e){ return String(e.date || '') === today && e.fact; });
+  var show = fresh.length ? fresh.slice(-3).reverse() : [entries[entries.length - 1]];
+  var stale = !fresh.length;
+  var top = show[0];
+  show.forEach(function(e, i){
+    var d = document.createElement('div');
+    txt(d, (show.length > 1 ? (i + 1) + '. ' : '') + e.fact);
+    fact.appendChild(d);
+    if (e.source){
+      var a = document.createElement('a');
+      a.href = e.source; a.target = '_blank'; a.rel = 'noopener';
+      txt(a, (show.length > 1 ? (i + 1) + '. ' : '') + (e.source_name || e.source));
+      srcs.appendChild(a);
+      srcs.appendChild(document.createElement('br'));
+    }
+  });
+  txt(meta, (stale ? 'Nothing new today yet — last learned ' + (top.date || 'an earlier day') + ': ' : 'Learned today · ') +
+    (top.neurons_used != null ? top.neurons_used + ' neurons · ' : '') + 'free, $0');
+}
+
 function loadAll(){
   return Promise.allSettled([
     fetchJSON('../heartbeat/heartbeat.json'),
     fetchJSON('../capri/state.json'),
     fetchJSON(WORKER_BASE + '/dispatch'),
     fetchJSON('../capri/queue.json'),
-    fetchJSON('../capri/lessons.json')
+    fetchJSON('../capri/lessons.json'),
+    fetchJSON('../capri/world.json')
   ]).then(function(res){
     renderLiveNow(
       res[0].status === 'fulfilled' ? res[0].value : null,
@@ -302,6 +361,7 @@ function loadAll(){
       res[3].status === 'fulfilled' ? res[3].value : null,
       res[4].status === 'fulfilled' ? res[4].value : null
     );
+    renderWorld(res[5].status === 'fulfilled' ? res[5].value : null);
   });
 }
 
@@ -419,6 +479,7 @@ if (knowQ) knowQ.addEventListener('keydown', function(e){ if (e && e.key === 'En
 window.__first = {
   loadAll: loadAll,
   renderLiveNow: renderLiveNow,
+  renderWorld: renderWorld,
   askKnow: askKnow,
   speak: speak,
   WORKER_BASE: WORKER_BASE

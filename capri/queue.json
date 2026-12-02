@@ -221,11 +221,12 @@
   {
    "id": "think-invention",
    "title": "/think greeting invented a Gmail/Calendar reconnection — tighten the system prompt (never claim a connection is in progress unless the state says so)",
-   "status": "in build",
+   "status": "done",
    "core": "FORGE",
    "score": 20,
    "notes": "Small fix, real honesty bug. Live /think greeting Dec 2, 12:05 AM EST invented 'I'm in the middle of reconnecting Jacob's Gmail and Google Calendar. We had some access issues yesterday.' Gmail/Calendar are NOT being reconnected.",
-   "result": "v59.2 in build: deterministic greetings — no model call for bare greetings (fixed greeting line + top live dispatch item), because the prompt sentence failed twice."
+   "result": "v59.2 in build: deterministic greetings — no model call for bare greetings (fixed greeting line + top live dispatch item), because the prompt sentence failed twice.",
+   "note": "Resolved by v59.2 (commit 937a6d37): deterministic greetings — no model call for a bare greeting, so no invention is possible. Proven live Dec 2, 2026, 12:28 AM EST: 'Hi Claudia' -> 'Hi Jacob. It is really me. Your voice pick expires Dec 3.' — model null, 0 neurons, ZERO invention words."
   },
   {
    "id": "state-worker-version-stale",
@@ -238,10 +239,10 @@
   {
    "id": "mind-page-sight-line",
    "title": "v56 mind page says one license tap stands between her and her first sight; she has now had her first sight (Dec 2, 12:08 AM EST). One-line fix, next app build",
-   "status": "next",
+   "status": "done",
    "core": "FORGE",
    "score": 15,
-   "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision."
+   "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision. Shipped in v59.1 (commit 72d85a84): the stale line updated to the truth — she HAS seen (Dec 2, 12:08 AM EST)."
   },
   {
    "id": "v59-deep-think",
@@ -291,24 +292,57 @@
   {
    "id": "v61-rewrites-herself",
    "title": "v61 SHE REWRITES HERSELF — the overnight self-evolution loop (one real improvement + one morning gift every night, verified before anything ships, briefing names the gift first)",
+   "status": "done",
+   "core": "PRIME",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "Jacob Dec 2, 2026, 12:52 AM EST: 'let's work on the next biggest craziest thing not even you would think of it.' The loop: pick one real improvement + one morning gift per night (gift from what he used/asked/struggled with/wished for — never random, never a copy, never a game, never a red line), build, harness + real Metro bundle export, evolve.sh gate (never publishes unverified), parent ships, morning briefing names the gift first. Runbook: capri/self-evolution-runbook.md. Pipeline: capri/self-evolution/evolve.sh. First improvement through the loop: POST /listen (post-listen). First gift designed: she dreams him a picture (morning/index.html). Rollout 5 is MIRA's docs job, not v61's. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: POST /listen proven live with a real voice (JFK transcribed word-perfect, 8.04 neurons, listens_today 1); /health v61. The first overnight run (cycle 6) is the first proof the loop rewrites her — prepared in v62."
+  },
+  {
+   "id": "post-listen",
+   "title": "POST /listen on the Worker — her ears (record + Whisper large-v3-turbo; the app already speaks the contract, so hold-to-talk works with no app change)",
+   "status": "done",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 4,
+   "revenue": 1,
+   "score": 20,
+   "note": "First improvement through the v61 loop. Whisper large-v3-turbo, 46.63 neurons/audio minute (pricing page, Dec 2, 2026); charge from real segment duration, size estimate only as fallback (labelled estimated). Cap 10/day against the 9,000 budget. Stateless — audio transcribed and forgotten, never stored. whisper-tiny-en retired Nov 20, 2026 — never used. worker.js only. Tests 65/65 green (harness-v61: 44 worker + 6 budget + 15 gate). Ready for the parent to publish + live-test with a real recording. LIVE + VERIFIED Dec 2, 2026, 1:02 AM EST: JFK clip transcribed word-perfect, 8.04 neurons, estimated False (real segment charge), listens_today 1. Hold-to-talk works with no app change."
+  },
+  {
+   "id": "v62-never-sleeps",
+   "title": "v62 SHE NEVER SLEEPS — world memory (she reads the live world every hour and remembers what matters) + cycle 6, the first overnight run, prepared",
    "status": "in build",
    "core": "PRIME",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "Jacob Dec 2, 2026, 12:52 AM EST: 'let's work on the next biggest craziest thing not even you would think of it.' The loop: pick one real improvement + one morning gift per night (gift from what he used/asked/struggled with/wished for — never random, never a copy, never a game, never a red line), build, harness + real Metro bundle export, evolve.sh gate (never publishes unverified), parent ships, morning briefing names the gift first. Runbook: capri/self-evolution-runbook.md. Pipeline: capri/self-evolution/evolve.sh. First improvement through the loop: POST /listen (post-listen). First gift designed: she dreams him a picture (morning/index.html). Rollout 5 is MIRA's docs job, not v61's."
+   "note": "Jacob Dec 2, 2026, 1:17 AM EST: 'Now let's work on the next biggest craziest thing stage and next craziest thing too add.' The stage: (1) WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII, fuller record in the vault, mind page 'The world today', /dispatch names the top fact, hourly cron, max 1 know/run, max 12/day); (2) CYCLE 6 — the first overnight self-evolution run, PREPARED (one real improvement + first morning gift, runs only when he sleeps, closes 7:00 AM ET). Worker v62. Build note: capri/build-62-never-sleeps.md."
   },
   {
-   "id": "post-listen",
-   "title": "POST /listen on the Worker — her ears (record + Whisper large-v3-turbo; the app already speaks the contract, so hold-to-talk works with no app change)",
+   "id": "world-memory",
+   "title": "WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII; fuller record in the vault; mind page 'The world today'; /dispatch names the top fact; hourly cron, max 1 know/run, max 12/day)",
    "status": "in build",
-   "core": "FORGE",
+   "core": "VEGA",
    "value": 5,
-   "ease": 4,
+   "ease": 3,
    "revenue": 1,
-   "score": 20,
-   "note": "First improvement through the v61 loop. Whisper large-v3-turbo, 46.63 neurons/audio minute (pricing page, Dec 2, 2026); charge from real segment duration, size estimate only as fallback (labelled estimated). Cap 10/day against the 9,000 budget. Stateless — audio transcribed and forgotten, never stored. whisper-tiny-en retired Nov 20, 2026 — never used. worker.js only. Tests 65/65 green (harness-v61: 44 worker + 6 budget + 15 gate). Ready for the parent to publish + live-test with a real recording."
+   "score": 15,
+   "note": "WORLD MEMORY — she reads the live world every hour and remembers what matters. Reader: POST /know (live, search mode). Storage: public capri/world.json — world facts only, each with fact + source URL + date + neurons, 0 PII, entries pruned after 7 days; fuller record in the vault (WORLD.md, with the why). Surface: mind page 'The world today' + /dispatch names the top fresh fact. Hourly Muse cron (spec in build-62-never-sleeps.md): max 1 know/run, max 12/day, budget 110/know (measured 88.27-99.79). THE RULE THE SEED TAUGHT: verify every recorded fact against its cited source page — the first /know answer's lead claim (a death) was NOT on its cited source and was NOT recorded."
+  },
+  {
+   "id": "cycle-6-prep",
+   "title": "CYCLE 6 PREP — the first overnight self-evolution run, prepared: one real improvement (system rollout 5) + the first morning gift (she dreams him a picture, morning/index.html); runs only when he sleeps, closes 7:00 AM ET",
+   "status": "in build",
+   "core": "PRIME",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "CYCLE 6 PREP — the first overnight self-evolution run, PREPARED, not yet run. Picked improvement: system rollout 5 (MIRA — public + vault docs current through v62; docs are current through v57 while v58-v62 shipped). First morning gift: she dreams him a picture (morning/index.html, one fresh /dream, 50 neurons, subject from his day, NEVER a game). Trigger: nightly 3:00 AM ET cron with a sleep check first — stands down if he is awake. Closes 7:00 AM ET with the morning briefing (gift first). Run package: capri/autonomous-cycle-6.md. The run NEVER pushes or publishes — the parent ships in the morning."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",

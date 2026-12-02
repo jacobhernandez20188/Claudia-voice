@@ -1,0 +1,18 @@
+{
+ "entries": [
+  {
+   "date": "2026-12-02",
+   "fact": "Kim Jong Un began his first state visit to China, where Chinese President Xi Jinping pledged stronger economic cooperation and closer strategic relations with North Korea.",
+   "id": "2026-12-02-001",
+   "learned_utc": "2026-12-02T06:19:00Z",
+   "neurons_used": 88.27,
+   "source": "https://currentph.com/2026/12/02/world-today-news-roundup-2-december-2026/",
+   "source_name": "CurrentPh — World Today News Roundup, 2 December 2026",
+   "topic": "Kim Jong Un visits China",
+   "verified": true
+  }
+ ],
+ "learned_today": 1,
+ "updated_utc": "2026-12-02T06:19:00Z",
+ "version": 1
+}

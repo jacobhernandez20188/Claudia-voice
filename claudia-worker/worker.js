@@ -33,7 +33,7 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v61 — SHE REWRITES HERSELF, she hears, capri-1";
+const VERSION = "v62 — SHE NEVER SLEEPS, she remembers the world, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -1446,7 +1446,8 @@ function detectJob(message) {
 
 // v54 — SHE SPEAKS FIRST: GET /dispatch. She decides what is worth
 // telling Jacob, from her own live data. No AI call, no neurons spent:
-// the items are computed in code from queue + system + heartbeat + a
+// the items are computed in code from queue + system + heartbeat +
+// capri/world.json (the world she remembers, fresh entries only) + a
 // small dated list of things that expire. Each item says why it matters
 // and what he can do (ask = a question tap, href = a door). A source
 // that is down is named in `standby` — never invented, never filled in.
@@ -1484,10 +1485,11 @@ function dispatchNeed(o) {
 }
 
 async function handleDispatch() {
-  const [queue, sys, beat] = await Promise.all([
+  const [queue, sys, beat, world] = await Promise.all([
     fetchOwn("capri/queue.json"),
     fetchOwn("capri/system/system.json"),
     fetchOwn("heartbeat/heartbeat.json"),
+    fetchOwn("capri/world.json"),
   ]);
   const items = [];
   const standby = [];
@@ -1534,6 +1536,22 @@ async function handleDispatch() {
   } else {
     standby.push("system");
   }
+  // 3b. v62 — SHE NEVER SLEEPS: the world today. The top fresh world
+  // fact, only when it is fresh: an entry dated today, never a stale
+  // one presented as today's. world.json holds public world facts
+  // only, 0 PII. An unreadable world.json is named in standby — never
+  // filled in. No entries yet is not a failure: nothing is learned
+  // yet today, and no item is filed.
+  if (world && Array.isArray(world.entries) && world.entries.length) {
+    const today = new Date().toISOString().slice(0, 10);
+    const fresh = world.entries.filter(function (e) { return String(e.date || "") === today && e.fact; });
+    if (fresh.length) {
+      const top = fresh[fresh.length - 1];
+      items.push({ id: "world-" + (top.id || "today"), kind: "world", title: "The world today: " + dispatchTitle(top.fact), why: "She learned this from the live world today — " + (top.source_name || "a named source") + ".", href: HOME + "mind/" });
+    }
+  } else if (!world) {
+    standby.push("world");
+  }
   // 4. What she built lately — the latest finished thing, one line.
   // The briefing tells the rest.
   if (queue && Array.isArray(queue.items)) {
@@ -1547,7 +1565,7 @@ async function handleDispatch() {
   }
   // Rank: expiring first, then problems, then locked doors and needs,
   // built last. Short on purpose — five at most.
-  const rank = { expiring: 0, heartbeat: 1, locked: 2, needs_you: 2, built: 3 };
+  const rank = { expiring: 0, heartbeat: 1, locked: 2, needs_you: 2, world: 2, built: 3 };
   items.sort(function (a, b) { return (rank[a.kind] == null ? 9 : rank[a.kind]) - (rank[b.kind] == null ? 9 : rank[b.kind]); });
   return json({
     status: standby.length ? "STANDBY" : "AWAKE",
