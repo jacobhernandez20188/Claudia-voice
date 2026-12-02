@@ -700,13 +700,13 @@
   {
    "id": "bounty-run3-n15-staffmembers",
    "title": "Run 3 probe N-15: staffMembers / staffMember(id:) / currentStaffMember with the existing app token — the staff surface was renamed, not removed",
-   "status": "next",
+   "status": "done",
    "core": "OSMOLES",
    "value": 7,
    "ease": 5,
    "revenue": 0,
    "score": 35,
-   "note": "NOVA live angle N-15 (Dec 2, 2026, 3:14 AM EST, nova-live-angles.md): schema grep of Run 1 saved introspection — QueryRoot carries staffMembers, staffMember(id:), currentStaffMember; StaffMember exposes email, phone, name, isShopOwner. Run 1 never probed them. One cheap Admin GraphQL call with the existing app token; expected-denied ACCESS_DENIED, reportable staff PII if it returns data. ~10% odds — the single highest-value next probe in the whole wave. Honest frame: none of N-8..N-17 beats C-5/C-6/C-7."
+   "note": "DONE Dec 2, 2026, 3:22 AM EST (parent-verified: ACCESS_DENIED in evidence, no PII returned): one Admin GraphQL call — staffMembers → ACCESS_DENIED, staffMembers null, X-Request-ID 7ef66398-4918-4f7a-9357-87168e59f094-1796199713. The renamed staff surface is gated behind a scope the app does not hold. Follow-on shapes staffMember(id:) + currentStaffMember NOT fired — parent call for Run 3."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
