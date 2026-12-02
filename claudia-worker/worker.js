@@ -1018,9 +1018,29 @@ function isModelUnavailable(e) {
     m.indexOf("no such model") !== -1 || m.indexOf("does not exist") !== -1;
 }
 
+function extractReplyText(out) {
+  if (!out) return "";
+  // The usual Workers AI shape: a response string (or an array of parts).
+  if (typeof out.response === "string") return out.response.trim();
+  if (Array.isArray(out.response)) return out.response.join("").trim();
+  // Reasoning / chat models sometimes answer in another field — take the
+  // first readable one rather than calling an empty answer a failure of
+  // the mind. Never invent: an empty string stays empty.
+  if (Array.isArray(out.choices) && out.choices.length > 0) {
+    const c = out.choices[0] || {};
+    const msg = c.message || {};
+    if (typeof msg.content === "string") return msg.content.trim();
+    if (typeof c.text === "string") return c.text.trim();
+  }
+  if (typeof out.result === "string") return out.result.trim();
+  if (typeof out.text === "string") return out.text.trim();
+  if (typeof out.output === "string") return out.output.trim();
+  if (Array.isArray(out.output)) return out.output.join("").trim();
+  return "";
+}
+
 function finishThink(out, model, messages, rates) {
-  const reply = out && typeof out.response === "string" ? out.response.trim()
-    : (out && Array.isArray(out.response) ? out.response.join("").trim() : "");
+  const reply = extractReplyText(out);
   if (!reply) return { ok: false, reason: "mind answered empty" };
   const usage = (out && out.usage) || {};
   // REAL count first: the usage the model actually reported. The
@@ -1136,10 +1156,27 @@ async function runDeepModel(env, messages) {
       return { ok: false, reason: shortError(e) };
     }
   }
-  const fin = finishThink(out, THINK_MODEL_DEEP, deepMessages, NEURON_RATE_DEEP);
-  if (!fin.ok) return { ok: false, reason: fin.reason };
+  // v59.1 — the reasoning model can answer EMPTY without throwing (a
+  // shape the binding swallows, or an effort parameter it silently
+  // ignores). An empty deep answer is a failure of the rung, same as
+  // unavailability — never a reason to rest while the hard mind is
+  // right there. Retry once without the effort parameter, then the 70B.
+  let fin = finishThink(out, THINK_MODEL_DEEP, deepMessages, NEURON_RATE_DEEP);
+  if (!fin.ok) {
+    try {
+      const out2 = await env.AI.run(THINK_MODEL_DEEP, {
+        messages: deepMessages,
+        max_tokens: THINK_MAX_TOKENS_DEEP,
+      });
+      fin = finishThink(out2, THINK_MODEL_DEEP, deepMessages, NEURON_RATE_DEEP);
+    } catch (e3) {
+      if (isModelUnavailable(e3)) return runDeepFallback(env, deepMessages);
+      return { ok: false, reason: shortError(e3) };
+    }
+  }
+  if (!fin.ok) return runDeepFallback(env, deepMessages);
   const parsed = parseDeepReply(fin.reply);
-  if (!parsed.reply) return { ok: false, reason: "deep mind answered empty" };
+  if (!parsed.reply) return runDeepFallback(env, deepMessages);
   return { ok: true, reply: parsed.reply, workedOut: parsed.workedOut, model: THINK_MODEL_DEEP, neurons: fin.neurons, fellBack: false };
 }
 
