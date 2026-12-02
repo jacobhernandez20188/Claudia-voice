@@ -618,7 +618,7 @@
    "ease": 3,
    "revenue": 0,
    "score": 21,
-   "note": "Step 0 DONE Dec 2, 2026, 3:16 AM EST: receiver live (webhook.site, expires Dec 9, 2026), subscription repointed, secret filed, verified present. NEXT: trigger the first order on Store A and capture the genuine delivery (run2-prep.md §2.3 step 2)."
+   "note": "FIRST ORDER FIRED Dec 2, 2026, 3:17 AM EST: order #1003 (Customer A, $885.95, Paid, from draft #D13, confirmation #08IJ03CCH). Capture verification in flight (fresh agent, Dec 2, 3:18 AM EST): checking the receiver for the genuine delivery + HMAC verification against the filed secret. If captured, the C-3b replay unblocks."
   },
   {
    "id": "bounty-gate-redesign",
