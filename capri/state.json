@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-02T06:00:45.957649Z",
+  "updated_utc": "2026-12-02T06:26:15.621179Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 26,
+    "beats": 27,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v3.1 beat 26 \u2014 all up"
+      "last_action": "Heartbeat v3.1 beat 27 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -97,17 +97,17 @@
       "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
     },
     {
-      "id": "mind-page-sight-line",
-      "title": "v56 mind page says one license tap stands between her and her first sight; she has now had her first sight (Dec 2, 12:08 AM EST). One-line fix, next app build",
+      "id": "persistent-neuron-budget",
+      "title": "Persistent neuron budget (KV-backed) \u2014 the count survives isolate recycles",
       "score": 15,
       "status": "next",
-      "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision."
+      "note": "From the BREAK EVERYTHING break-list. The per-isolate budget counter is the known honest limit (resets if Cloudflare recycles the isolate; Cloudflare's 10,000/day cap is the hard backstop). Needs a KV namespace created via the Cloudflare dashboard (parent/browser task) + a wrangler.toml binding + Worker counter code. $0 (KV free tier)."
     }
   ],
   "worker": {
     "name": "claudia",
-    "version": "v59",
-    "version_source": "previous state.json",
+    "version": "v61",
+    "version_source": "live /health",
     "url": "https://claudia.jacobhernandez20188.workers.dev"
   },
   "voice": {
