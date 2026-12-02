@@ -3,13 +3,12 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-// v57 — CONQUER: cache bump only (claudia-v56 → claudia-v57). The mind
-// page (with the Know box) is already in CORE; live data stays
-// network-only (v53 rule), and /know is a cross-origin POST to her
-// Worker — the fetch handler only touches same-origin GETs, so a
-// knowing can never be served from the cache.
-const CACHE = 'claudia-v57';
-const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html'];
+// v58 — THE GATE: cache bump only (claudia-v57 → claudia-v58) + gate/index.html
+// in CORE. The gate reads live files (inbox/queue/system/lessons) — those
+// stay network-only (v53 rule), and there is no Worker call from this page
+// at all, so nothing here can be served stale as live.
+const CACHE = 'claudia-v58';
+const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
