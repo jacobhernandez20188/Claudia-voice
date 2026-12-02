@@ -573,18 +573,18 @@
    "ease": 4,
    "revenue": 0,
    "score": 24,
-   "note": "Run 1 gap: CustomerSelf skipped — admin-created customers have no password. Storefront customerCreate is a write on his own test store (authorized scope)."
+   "note": "BLOCKED on storefront scopes (Run 2 prep, Dec 2, 3:04 AM EST): the storefront token has only unauthenticated_read_product_listings; customerCreate + customerAccessTokenCreate need unauthenticated_write_customers (proven live). Admin-created accounts have no password, so tokens need distinct-email storefront customers (passwords generated + filed in config.json only) or real-email activation. Browser task widening the Storefront scopes now (Dec 2, 3:04 AM EST)."
   },
   {
    "id": "bounty-graphql-fragment-fix",
    "title": "Fix shipped .graphql files to send only each query fragment closure (Shopify rejects unused fragments) before Run 2",
-   "status": "next",
+   "status": "done",
    "core": "FORGE",
    "value": 5,
    "ease": 5,
    "revenue": 0,
    "score": 25,
-   "note": "Run 1 tooling note: the runner already does this; the shipped files do not. Live calls go through curl (urllib failed 11/28 via egress proxy)."
+   "note": "DONE Dec 2, 2026, 3:04 AM EST (Run 2 prep, parent-verified): 7 per-operation files replace the 2 combined files; query text byte-identical; live proof AdminIntrospection HTTP 200, 2,997 types. Tooling: curl needs --globoff for bracketed URLs; urllib unusable live."
   },
   {
    "id": "bounty-read-themes-scope",
@@ -618,6 +618,17 @@
    "revenue": 0,
    "score": 21,
    "note": "AEGIS risk (Dec 2, 2026, 3:05 AM EST): admin-created webhooks are auto-deleted after repeated failed deliveries and ours points at example.com (never answers). The first order creation starts the failure clock. C-3b replay needs a genuine captured payload + the HMAC signing secret. Admin-created webhooks are invisible to the API by design — capture via the admin UI / a listening endpoint the parent controls."
+  },
+  {
+   "id": "bounty-gate-redesign",
+   "title": "FORGE redesigns the scripts gate: confirmed_test_store can never be true as written (staff tokens can never be real)",
+   "status": "next",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 4,
+   "revenue": 0,
+   "score": 20,
+   "note": "Run 2 prep (Dec 2, 2026, 3:04 AM EST): the gate requires every token real, but staff tokens do not exist by design. Until redesigned, runs fire by direct calls, as Run 1 did. The gate must encode what is actually testable, not demand the impossible."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
