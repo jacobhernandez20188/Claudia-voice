@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-02T05:20:25.537353Z",
+  "updated_utc": "2026-12-02T05:28:45.265229Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 24,
+    "beats": 25,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v3.1 beat 24 \u2014 all up"
+      "last_action": "Heartbeat v3.1 beat 25 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -90,18 +90,18 @@
       "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push)."
     },
     {
-      "id": "think-invention",
-      "title": "/think greeting invented a Gmail/Calendar reconnection \u2014 tighten the system prompt (never claim a connection is in progress unless the state says so)",
-      "score": 20,
-      "status": "next",
-      "note": ""
-    },
-    {
       "id": "system-rollout-5",
       "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
       "score": 20,
       "status": "next",
       "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
+    },
+    {
+      "id": "mind-page-sight-line",
+      "title": "v56 mind page says one license tap stands between her and her first sight; she has now had her first sight (Dec 2, 12:08 AM EST). One-line fix, next app build",
+      "score": 15,
+      "status": "next",
+      "note": "v58 shipped 12:16 AM EST (sw.js now v58 live), so the sight-line fix can no longer ride v58's cache bump. Ship it with v59's push: the v59 cache bump covers the new mind page. mind/index.html itself is free (v58 never owned it); only sw.js was the collision."
     }
   ],
   "worker": {
