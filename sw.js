@@ -3,14 +3,14 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-// v55 — ALIEN: cache bump only (claudia-v54 → claudia-v55) + alien/index.html
+// v56 — THE FIRST: cache bump only (claudia-v55 → claudia-v56) + mind/index.html
 // joins CORE. Live data (.json, capri/, heartbeat/) stays network-only
-// (v53 rule), so her lessons and dispatch are always fresh, never
-// stale-as-live. /see and /dream are cross-origin POSTs to her Worker —
-// the fetch handler only touches same-origin GETs, so an alien answer
-// can never be served from the cache.
-const CACHE = 'claudia-v55';
-const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html'];
+// (v53 rule), so her loop readout and dispatch are always fresh, never
+// stale-as-live. /dispatch is a cross-origin GET to her Worker — the fetch
+// handler only touches same-origin GETs, so her decisions can never be
+// served from the cache.
+const CACHE = 'claudia-v56';
+const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
