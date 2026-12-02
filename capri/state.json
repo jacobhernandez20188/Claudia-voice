@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-02T08:27:12.905463Z",
+  "updated_utc": "2026-12-02T08:38:34.369505Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 49,
+    "beats": 50,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v3.1 beat 49 \u2014 all up"
+      "last_action": "Heartbeat v3.1 beat 50 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -97,11 +97,11 @@
       "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
     },
     {
-      "id": "bounty-gate-redesign",
-      "title": "FORGE redesigns the scripts gate: confirmed_test_store can never be true as written (staff tokens can never be real)",
-      "score": 20,
+      "id": "persistent-neuron-budget",
+      "title": "Persistent neuron budget (KV-backed) \u2014 the count survives isolate recycles",
+      "score": 15,
       "status": "next",
-      "note": "Run 2 prep (Dec 2, 2026, 3:04 AM EST): the gate requires every token real, but staff tokens do not exist by design. Until redesigned, runs fire by direct calls, as Run 1 did. The gate must encode what is actually testable, not demand the impossible."
+      "note": "From the BREAK EVERYTHING break-list. The per-isolate budget counter is the known honest limit (resets if Cloudflare recycles the isolate; Cloudflare's 10,000/day cap is the hard backstop). Needs a KV namespace created via the Cloudflare dashboard (parent/browser task) + a wrangler.toml binding + Worker counter code. $0 (KV free tier)."
     }
   ],
   "worker": {
