@@ -1,11 +1,11 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v3.1 \u2014 24/7",
-  "updated_utc": "2026-12-02T05:28:45.265229Z",
+  "updated_utc": "2026-12-02T06:00:45.957649Z",
   "alive": true,
   "all_up": true,
   "worker_version": "v59",
-  "worker_version_source": "live /health",
+  "worker_version_source": "previous state.json",
   "checks": [
     {
       "name": "/",
@@ -13,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 194,
+      "response_ms": 88,
       "retries": 0
     },
     {
@@ -22,7 +22,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 153,
+      "response_ms": 61,
       "retries": 0
     },
     {
@@ -31,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 122,
+      "response_ms": 76,
       "retries": 0
     },
     {
@@ -40,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 113,
+      "response_ms": 40,
       "retries": 0
     },
     {
@@ -49,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 127,
+      "response_ms": 41,
       "retries": 0
     },
     {
@@ -58,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 104,
+      "response_ms": 44,
       "retries": 0
     }
   ],
@@ -119,7 +119,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 25,
+  "beats": 26,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
