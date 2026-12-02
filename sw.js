@@ -3,11 +3,10 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-// v53 — HER OWN PLACE: first-words.mp3 joins CORE, so she speaks her
-// first words even offline after install; live data (.json, capri/,
-// heartbeat/) is NEVER cached — offline, the app says STANDBY honestly
-// instead of showing stale numbers as if they were live.
-const CACHE = 'claudia-v53';
+// v54 — ONE APP: cache bump only (claudia-v53 → claudia-v54). Live
+// data (.json, capri/, heartbeat/) stays network-only (v53 rule), so
+// her lessons and dispatch are always fresh, never stale-as-live.
+const CACHE = 'claudia-v54';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3'];
 
 self.addEventListener('install', function (e) {
