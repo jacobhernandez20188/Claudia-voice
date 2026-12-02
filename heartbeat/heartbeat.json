@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v3.1 \u2014 24/7",
-  "updated_utc": "2026-12-02T08:09:12.862642Z",
+  "updated_utc": "2026-12-02T08:11:32.428739Z",
   "alive": true,
   "all_up": true,
   "worker_version": "v62",
@@ -13,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 121,
+      "response_ms": 124,
       "retries": 0
     },
     {
@@ -22,7 +22,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 34,
+      "response_ms": 56,
       "retries": 0
     },
     {
@@ -31,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 39,
+      "response_ms": 197,
       "retries": 0
     },
     {
@@ -40,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 21,
+      "response_ms": 52,
       "retries": 0
     },
     {
@@ -49,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 33,
+      "response_ms": 73,
       "retries": 0
     },
     {
@@ -58,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 39,
+      "response_ms": 93,
       "retries": 0
     }
   ],
@@ -119,7 +119,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 41,
+  "beats": 42,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -130,18 +130,18 @@
       "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push)."
     },
     {
+      "id": "bounty-c4-storeb-scopes",
+      "title": "Widen Store B app Storefront scopes (+unauthenticated_read_customers), then re-fire C-4 forward probe 9 unchanged",
+      "score": 24,
+      "status": "next",
+      "note": "Run 2 (Dec 2, 2026, 3:11 AM EST, parent-verified): C-7 DRY (node() null on both orders; Customer GIDs invalid id \u2014 Customer is not a Node type). C-4 forward blocked: ACCESS_DENIED on the customer field \u2014 Store B token lacks unauthenticated_read_customers (c4-cross-b.json). Browser task widening Store B now. Reverse half killed (B token returns only B own data)."
+    },
+    {
       "id": "bounty-webhook-payload-capture",
       "title": "Capture a genuine orders/create webhook payload + the store signing secret (Notifications page) before any order event fires, file the secret in config.json only",
       "score": 21,
       "status": "next",
       "note": "AEGIS risk (Dec 2, 2026, 3:05 AM EST): admin-created webhooks are auto-deleted after repeated failed deliveries and ours points at example.com (never answers). The first order creation starts the failure clock. C-3b replay needs a genuine captured payload + the HMAC signing secret. Admin-created webhooks are invisible to the API by design \u2014 capture via the admin UI / a listening endpoint the parent controls."
-    },
-    {
-      "id": "system-rollout-5",
-      "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
-      "score": 20,
-      "status": "next",
-      "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
     }
   ],
   "queue_error": null,
