@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
+        with:
+          # Full history, not a shallow clone: the commit step below
+          # rebases on a push race, and a rebase needs the real history.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -51,5 +55,23 @@ jobs:
             echo "No change — Claudia is steady."
           else
             git commit -m "Heartbeat: $(date -u +%Y-%m-%dT%H:%M:%SZ) — alive, checked live site + games"
-            git push
+            # Pushes race the hourly world-memory + growth pushes — three
+            # pushes landed inside 15 seconds at 14:23 UTC, Dec 2, 2026.
+            # A bare push fails non-fast-forward when HEAD moved between
+            # checkout and push, and the beat is lost silently. Rebase
+            # onto the new HEAD and retry, so one lost race never costs
+            # a beat. Three attempts, then fail loudly — the next hour's
+            # run retries from a clean checkout.
+            for attempt in 1 2 3; do
+              if git push; then
+                echo "Beat pushed (attempt $attempt)."
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "Beat NOT pushed after 3 attempts."
+                exit 1
+              fi
+              echo "Push failed (attempt $attempt) — rebasing onto the new HEAD and retrying."
+              git pull --rebase || { echo "Rebase failed — the beat is not pushed."; exit 1; }
+            done
           fi
