@@ -391,13 +391,13 @@
   {
    "id": "bounty-shopify-first-target",
    "title": "Bug bounty, first target: Shopify (HackerOne, public, $500 floor) — waits on Jacob's yes per target, then his HackerOne account + ID verification + test store",
-   "status": "next",
+   "status": "in build",
    "core": "AEGIS",
    "value": 5,
    "ease": 3,
    "revenue": 5,
    "score": 20,
-   "note": "Verified live from hackerone.com/shopify Dec 2, 2026: rewards up to $200,000; score under 3 = $500 bounty; test ONLY against stores you created with your HackerOne @wearehackerone.com email. White-hat only — program rules ARE the permission."
+   "note": "Verified live from hackerone.com/shopify Dec 2, 2026: rewards up to $200,000; score under 3 = $500 bounty; test ONLY against stores you created with your HackerOne @wearehackerone.com email. White-hat only — program rules ARE the permission. Jacob said yes Dec 2, 2026, 1:42 AM EST; HackerOne account Lovelyclaudia117 created + verified 1:49 AM; test stores A + B verified 2:09 AM; OP 4 firing (Run 1 dry, Run 2 fired)."
   },
   {
    "id": "stripe-connect",
@@ -441,7 +441,7 @@
    "ease": 3,
    "revenue": 5,
    "score": 20,
-   "note": "DONE Dec 2, 2026, 2:09 AM EST (browser-verified): Store A claudia-test-a.myshopify.com (Shop ID 85234843810) + Store B claudia-test-b.myshopify.com (Shop ID 83715227900), both Dev/Advanced, org Claudia's Shop. HackerOne account + 2FA done. Still open per the test-store spec: staff roles, two customers, draft orders/discounts/gift cards, minimal-scope private app, webhooks, Sidekick, test payment — the run agent reports what is still missing."
+   "note": "DONE — every spec item verified per STATE.md: staff roles, customers + paid orders #1001/#1002, draft #D13, discount AUDIT10, gift card, custom app + tokens, storefront tokens, webhook, Sidekick, test payment. Residue is only the staff UI run (bounty-staff-matrix-ui, separate item — needs a real email Jacob controls)."
   },
   {
    "id": "bounty-op4-phase2",
@@ -452,7 +452,7 @@
    "ease": 3,
    "revenue": 5,
    "score": 20,
-   "note": "Run 1 FIRED DRY Dec 2, 2026, 2:52 AM EST (28 live read-only calls, no deviation, no lead, no finding; schemas saved). Webhook DONE. Next: Runs 2–5 + Run 6 NOVA, customer tokens, read_themes, staff-matrix UI run."
+   "note": "Run 2 outcome (Dec 2, 2026, 3:09–3:10 AM EST): C-7 DRY, C-4 forward blocked then re-fired 3:13 AM DRY (C-4 CLOSED both halves), C-3b not fired (Step 0). Tokens minted (a2/b2). read_themes granted. Step 4 Liquid DRY on bounded sample. Whole-army wave done 3:14 AM (VEGA re-fetches READ, NOVA N-8..N-17, MIRA 15 record issues, RASPUTIN coordination)."
   },
   {
    "id": "bounty-op4-phase2-prep",
@@ -485,7 +485,7 @@
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "Test-store phase."
+   "note": "BLOCKED on Step 0 (bounty-step0-receiver + bounty-c3b-step0-browser): receiver needs a public URL, subscription must be repointed, signing secret filed, subscription browser-verified — ALL BEFORE any order creation on Store A (failure clock: admin-created webhooks auto-delete after repeated failed deliveries to dead example.com)."
   },
   {
    "id": "bounty-run6-nova",
@@ -534,13 +534,13 @@
   {
    "id": "hilos-refetch-985150-2885269",
    "title": "Re-fetch #985150 and #2885269 — one attempt each, spaced apart; if rate-limited again, wait a day. Must be read before any filing cites them",
-   "status": "next",
+   "status": "done",
    "core": "HILOS",
    "value": 4,
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "Closest precedents left unread (C-5 and C-6 respectively)."
+   "note": "DONE Dec 2, 2026, 3:14 AM EST (VEGA re-fetch, whole-army wave): #985150 READ in full — bounty $1,000 VERIFIED (Sep 22, 2020), closest C-5 precedent; triage discounted it because the shop owner must be logged into the POS terminal. #2885269 READ in full (body only) — bounty UNVERIFIED, do not quote $3,500; closest C-6 precedent, doubly closed (clarifications page makes invitation-acceptance ineligible). No 429s. The retry item is moot and was NOT filed."
   },
   {
    "id": "hilos-c7-filing-draft",
@@ -551,7 +551,7 @@
    "ease": 3,
    "revenue": 5,
    "score": 10,
-   "note": "Test-store phase. Filing is PRIME decision with Jacob account."
+   "note": "Test-store phase. Filing is PRIME decision with Jacob account. Run 2 killed the C-7 node() vector; the draft survives only for a future C-7 object/vector."
   },
   {
    "id": "evolve-data-only",
@@ -596,7 +596,7 @@
    "ease": 4,
    "revenue": 0,
    "score": 20,
-   "note": "DONE Dec 2, 2026, 2:56 AM EST (cloud browser): read_themes added to Claudia Audit App on Store A; scopes now read_orders, read_products, read_themes. No reinstall, no new token (existing token still valid). Step 4 Liquid enumeration unblocked."
+   "note": "DONE Dec 2, 2026, 2:56 AM EST (cloud browser): read_themes granted, no reinstall, no new token. Effective Admin scopes are FIVE (read_orders, read_products, read_themes + auto-granted read_all_orders + unauthenticated_read_product_listings). themes.json returns 200 (3 themes). Step 4 Liquid enumeration unblocked and fired DRY on a bounded sample."
   },
   {
    "id": "bounty-staff-matrix-ui",
@@ -612,13 +612,13 @@
   {
    "id": "bounty-webhook-payload-capture",
    "title": "Capture a genuine orders/create webhook payload + the store signing secret (Notifications page) before any order event fires, file the secret in config.json only",
-   "status": "next",
+   "status": "in build",
    "core": "OSMOLES",
    "value": 7,
    "ease": 3,
    "revenue": 0,
    "score": 21,
-   "note": "AEGIS risk (Dec 2, 2026, 3:05 AM EST): admin-created webhooks are auto-deleted after repeated failed deliveries and ours points at example.com (never answers). The first order creation starts the failure clock. C-3b replay needs a genuine captured payload + the HMAC signing secret. Admin-created webhooks are invisible to the API by design — capture via the admin UI / a listening endpoint the parent controls."
+   "note": "IN BUILD Dec 2, 2026, 3:09 AM EST (FORGE, bounty-step0-receiver): local receiver UP (127.0.0.1:8787, /health 200); cloudflared quick tunnel FAILED (tls handshake error) — retry/named tunnel, then Worker route + KV, then webhook.site last resort. AEGIS risk: admin-created webhooks are auto-deleted after repeated failed deliveries and ours points at example.com (never answers). The first order creation starts the failure clock. C-3b replay needs a genuine captured payload + the HMAC signing secret."
   },
   {
    "id": "bounty-gate-redesign",
@@ -652,6 +652,61 @@
    "revenue": 0,
    "score": 24,
    "note": "DONE Dec 2, 2026, 3:12 AM EST (cloud browser): Store B scopes widened (+unauthenticated_read_customers), no new tokens, Admin untouched. C-4 forward probe 9 re-fired (fresh agent, Dec 2, 3:12 AM EST)."
+  },
+  {
+   "id": "bounty-step0-receiver",
+   "title": "Step 0 webhook receiver: build the endpoint + get it a public URL (cloudflared tunnel, else Worker route + KV, else webhook.site last resort)",
+   "status": "in build",
+   "core": "FORGE",
+   "value": 6,
+   "ease": 3,
+   "revenue": 0,
+   "score": 18,
+   "note": "FORGE building Dec 2, 2026, 3:09 AM EST (forge/webhook-receiver/): local receiver UP and healthy (127.0.0.1:8787, /health 200), but the cloudflared quick tunnel FAILED — tls handshake error (tunnel.log); public-url.txt holds only https://api.trycloudflare.com, not a real tunnel URL. Retry cloudflared/named tunnel, then Worker route + KV, then webhook.site last resort (run2-prep.md §2.1). Blocks the C-3b replay: no genuine payload can be captured until a public URL exists and the subscription is repointed to it."
+  },
+  {
+   "id": "bounty-c3b-step0-browser",
+   "title": "C-3b Step 0 browser steps: repoint the orders/create subscription to the receiver + retrieve the webhook signing secret + browser-verify the subscription still exists — BEFORE any order creation on Store A",
+   "status": "next",
+   "core": "OSMOLES",
+   "value": 7,
+   "ease": 3,
+   "revenue": 0,
+   "score": 21,
+   "note": "run2-prep.md §2.1 Step 0. Subscription on Store A points at dead example.com; admin-created webhooks are auto-DELETED after repeated failed deliveries, and the first order creation starts the failure clock. Steps: (1) browser repoints the subscription URL to the receiver (Settings > Notifications > Webhooks, More actions > Edit, keep Format JSON); (2) browser retrieves the store signing secret from the same page and files it into forge/config.json as webhook_secret (never elsewhere); (3) browser verifies the subscription still exists (admin-created webhooks are invisible to the API by design — only the browser can confirm it). If the subscription is already gone, create a NEW orders/create subscription pointing at the receiver and file its secret; record the replacement, do not pretend it is the original. NO order creation on Store A until all three are done."
+  },
+  {
+   "id": "bounty-run2-execution",
+   "title": "Run 2 fired (C-7 swaps + C-4 probes): C-7 DRY, C-4 forward blocked on Store B scopes, C-3b not fired — report + kills logged",
+   "status": "done",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 4,
+   "revenue": 0,
+   "score": 20,
+   "note": "DONE Dec 2, 2026, 3:09–3:10 AM EST (run2-report.md, parent-verified): 10 live read-only calls, X-Request-IDs captured, no token values in any file. C-7 DRY — node() null on both paid orders (#1001/#1002); Customer GIDs invalid id (Customer is not a Node type in Storefront). Precision correction: node() takes NO customerAccessToken argument — the probe fired in the public storefront context (the stronger test). C-4 forward BLOCKED — Store B token lacks unauthenticated_read_customers (ACCESS_DENIED on the customer field before A token was evaluated); reverse half killed (B token returns only B own data). C-3b NOT FIRED — still blocked on Step 0. Kills logged in forge/templates/not-a-finding-log.md. Follow-through: C-4 re-fire done 3:13 AM (C-4 CLOSED) + Step 0 (bounty-step0-receiver, bounty-c3b-step0-browser)."
+  },
+  {
+   "id": "bounty-hilos-unread-remainder",
+   "title": "Read the remaining unread precedent reports before any filing cites them: #884159 (C-7), #1091303 + #848625 (C-5), #273099 (N-2)",
+   "status": "next",
+   "core": "HILOS",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 12,
+   "note": "hilos-duplicate-ledger.md §6: these four rest on search text or secondary indexes only — #884159 body never rendered (C-7 cross-store IDOR, shipping labels); #1091303 (POS PIN read via GraphQL) and #848625 (no-permission staff enumerates apps, $500) secondary only; #273099 (2017 session after revocation, N-2 adjacent) search text only. A filing cites only pages its author read. Space attempts apart; a rate-limit means stop and wait a day."
+  },
+  {
+   "id": "bounty-run3-n15-staffmembers",
+   "title": "Run 3 probe N-15: staffMembers / staffMember(id:) / currentStaffMember with the existing app token — the staff surface was renamed, not removed",
+   "status": "next",
+   "core": "OSMOLES",
+   "value": 7,
+   "ease": 5,
+   "revenue": 0,
+   "score": 35,
+   "note": "NOVA live angle N-15 (Dec 2, 2026, 3:14 AM EST, nova-live-angles.md): schema grep of Run 1 saved introspection — QueryRoot carries staffMembers, staffMember(id:), currentStaffMember; StaffMember exposes email, phone, name, isShopOwner. Run 1 never probed them. One cheap Admin GraphQL call with the existing app token; expected-denied ACCESS_DENIED, reportable staff PII if it returns data. ~10% odds — the single highest-value next probe in the whole wave. Honest frame: none of N-8..N-17 beats C-5/C-6/C-7."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
