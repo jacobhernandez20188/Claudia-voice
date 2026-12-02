@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-02T08:58:15Z",
-  "learned_today": 4,
+  "updated_utc": "2026-12-02T11:57:17Z",
+  "learned_today": 5,
   "entries": [
     {
       "id": "2026-12-02-001",
@@ -45,6 +45,17 @@
       "source": "https://hackerone.com/gitlab",
       "source_name": "HackerOne — GitLab Bounty Policy",
       "neurons_used": 46.41,
+      "verified": true
+    },
+    {
+      "id": "2026-12-02-005",
+      "learned_utc": "2026-12-02T11:57:17Z",
+      "date": "2026-12-02",
+      "topic": "Automattic bug bounty rewards",
+      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 — with the final amount at Automattic's discretion based on real-world impact.",
+      "source": "https://hackerone.com/automattic",
+      "source_name": "HackerOne — Automattic Bounty Policy",
+      "neurons_used": 102.93,
       "verified": true
     }
   ]
