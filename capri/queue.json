@@ -645,13 +645,13 @@
   {
    "id": "bounty-c4-storeb-scopes",
    "title": "Widen Store B app Storefront scopes (+unauthenticated_read_customers), then re-fire C-4 forward probe 9 unchanged",
-   "status": "next",
+   "status": "done",
    "core": "OSMOLES",
    "value": 6,
    "ease": 4,
    "revenue": 0,
    "score": 24,
-   "note": "Run 2 (Dec 2, 2026, 3:11 AM EST, parent-verified): C-7 DRY (node() null on both orders; Customer GIDs invalid id — Customer is not a Node type). C-4 forward blocked: ACCESS_DENIED on the customer field — Store B token lacks unauthenticated_read_customers (c4-cross-b.json). Browser task widening Store B now. Reverse half killed (B token returns only B own data)."
+   "note": "DONE Dec 2, 2026, 3:12 AM EST (cloud browser): Store B scopes widened (+unauthenticated_read_customers), no new tokens, Admin untouched. C-4 forward probe 9 re-fired (fresh agent, Dec 2, 3:12 AM EST)."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
