@@ -200,7 +200,18 @@
    "title": "GROWTH LOG CURRENT",
    "version": "v63.1",
    "what": "Hourly upkeep — v63 and v60.5 marked live with verified proof, v64's entry added, so the growth page shows what is actually live. 0 neurons."
+  },
+  {
+   "cycle": "hourly",
+   "date_utc": "2026-12-02T08:05:30Z",
+   "link": null,
+   "link_label": null,
+   "neurons_spent": 0,
+   "status": "ready",
+   "title": "GATE GOES DATA-ONLY",
+   "version": "v63.2",
+   "what": "evolve.sh gains a --data-only mode: a data-only cycle (growth log, queue, docs) now passes the publish gate without inventing a Worker release. The Worker VERSION check is skipped; syntax, harness, and the secrets scan still run. Harness 16/16 green. 0 neurons."
   }
  ],
- "updated_utc": "2026-12-02T07:06:40Z"
+ "updated_utc": "2026-12-02T08:05:30Z"
 }
