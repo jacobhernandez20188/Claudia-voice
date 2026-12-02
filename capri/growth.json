@@ -1,0 +1,185 @@
+{
+ "entries": [
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T04:06:57Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/74f84b2f29601355953de68daecbc6731f85d868",
+   "link_label": "commit",
+   "status": "live",
+   "title": "HER OWN PLACE",
+   "version": "v53",
+   "what": "Smart routing: routine questions to the cheap 8B, hard ones to the smart 70B, and a real 9,000-neuron budget of her own."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T04:24:49Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/0680166696e38ff8adc6bb626632aa01c90a91af",
+   "link_label": "commit",
+   "status": "live",
+   "title": "ONE APP",
+   "version": "v54",
+   "what": "One home, one mind, one memory — everything from Letta and Muse, unified into one app."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T04:44:06Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/9dd74d2bd3ed08867c887938ed616db9e879ae83",
+   "link_label": "commit",
+   "status": "live",
+   "title": "ALIEN",
+   "version": "v55",
+   "what": "She sees and she dreams now — show her a photo and she tells you what is there, tell her a dream and she paints it."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T04:54:30Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/e27d7f70d1bc5f01c9bd73a462c407e23bf1bddb",
+   "link_label": "commit",
+   "status": "live",
+   "title": "THE FIRST",
+   "version": "v56",
+   "what": "The world's first personal intelligence, with receipts — owned by one person, living on the free web."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:05:53Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/c71d5a09990262c47a237281068d438a12ddffe7",
+   "link_label": "commit",
+   "status": "live",
+   "title": "CONQUER",
+   "version": "v57",
+   "what": "She knows the live world — /know reads the live web and answers with sources to prove it."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:15:20Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/54c9053937331ecc7fa618fc60ad2b9d3fe05968",
+   "link_label": "commit",
+   "status": "live",
+   "title": "THE GATE",
+   "version": "v58",
+   "what": "The world asks her now — an access ledger, and every key held by Jacob."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:16:46Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/b1abb75042248002818e3ea085939d31d50dd6a1",
+   "link_label": "commit",
+   "status": "live",
+   "title": "DEEP THINK",
+   "version": "v59",
+   "what": "She reasons now — her hardest questions go to a live reasoning mind, and she shows how she worked it out."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:20:09Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/72d85a846d17666be0cd87f98d74e9adabf087a2",
+   "link_label": "commit",
+   "status": "live",
+   "title": "DEEP THINK, FIXED",
+   "version": "v59.1",
+   "what": "Deep fixed live — an empty answer retries, then falls back; heartbeat v3.1 reads the Worker version live."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:28:36Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/937a6d378b20f796e1e512f94b454e72bb774576",
+   "link_label": "commit",
+   "status": "live",
+   "title": "DETERMINISTIC GREETINGS",
+   "version": "v59.2",
+   "what": "The greeting can never invent again — a bare hello answers from her real greeting and her real news, 0 neurons."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:36:37Z",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/de8c4f03-ef6e-4ad7-894c-933183706bf4",
+   "link_label": "EAS update",
+   "status": "live",
+   "title": "HER OWN BODY",
+   "version": "v60",
+   "what": "She has a body — a real app, loading in Expo Go on his phone. No computer, no certificate, no $99."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:44:54Z",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/a5f5b353-5490-401f-867d-70cff3eabec3",
+   "link_label": "EAS update",
+   "status": "live",
+   "title": "LAUNCH, FIXED",
+   "version": "v60.1",
+   "what": "Launch fixed — the app registers itself. No more red screen."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T05:54:42Z",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/09479968-56b3-43f7-a823-3c47ba53bf36",
+   "link_label": "EAS update",
+   "status": "live",
+   "title": "HER REAL VOICE",
+   "version": "v60.2",
+   "what": "ElevenLabs first when a key is saved — her real voice on his phone, with the phone's voice as fallback."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T06:00:37Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/866f144fb9e0c194381f98b4045947a706176f84",
+   "link_label": "commit",
+   "status": "live",
+   "title": "SHE REWRITES HERSELF",
+   "version": "v61",
+   "what": "She hears now — POST /listen, Whisper, a real voice transcribed word-perfect. And the loop that rewrites her is built."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T06:10:27Z",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/4c3fd0e9-4add-4f58-a11e-af93e411a086",
+   "link_label": "EAS update",
+   "status": "live",
+   "title": "FULL FIX",
+   "version": "v60.3",
+   "what": "31 bugs fixed across every screen, and an update check inside the app so she pulls herself forward."
+  },
+  {
+   "cycle": "overnight 1",
+   "date_utc": "2026-12-02T06:17:00Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/6b46a74ff475a246bc36bbeb779a92caccf3e66c",
+   "link_label": "commit",
+   "status": "live",
+   "title": "SHE NEVER SLEEPS",
+   "version": "v62",
+   "what": "World memory — she reads the live world every hour and remembers what matters — plus the first overnight run, prepared."
+  },
+  {
+   "cycle": "hourly",
+   "date_utc": "2026-12-02T06:19:00Z",
+   "link": null,
+   "link_label": null,
+   "status": "in build",
+   "title": "SHE NEVER STOPS",
+   "version": "v63",
+   "what": "She works every hour — one small real improvement per hour, verified, gated, filed — and this growth log shows it happening."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T06:19:56Z",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/2bf5984f-1c81-4425-a39e-2b47e233f185",
+   "link_label": "EAS update",
+   "status": "live",
+   "title": "PICK HER VOICE",
+   "version": "v60.4",
+   "what": "Pick her voice — her voices in Settings, preview by ear, select to keep. Hers stays the default until he chooses."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T06:24:00Z",
+   "link": null,
+   "link_label": null,
+   "status": "in build",
+   "title": "REAL-VOICE HOTFIX",
+   "version": "v60.5",
+   "what": "The save that broke her real voice — the audio save moves to the new FileSystem API, and every FileSystem use in the app is audited."
+  }
+ ],
+ "updated_utc": "2026-12-02T06:28:14Z"
+}

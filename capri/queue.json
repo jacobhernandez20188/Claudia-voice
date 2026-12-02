@@ -314,35 +314,68 @@
   {
    "id": "v62-never-sleeps",
    "title": "v62 SHE NEVER SLEEPS — world memory (she reads the live world every hour and remembers what matters) + cycle 6, the first overnight run, prepared",
-   "status": "in build",
+   "status": "done",
    "core": "PRIME",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "Jacob Dec 2, 2026, 1:17 AM EST: 'Now let's work on the next biggest craziest thing stage and next craziest thing too add.' The stage: (1) WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII, fuller record in the vault, mind page 'The world today', /dispatch names the top fact, hourly cron, max 1 know/run, max 12/day); (2) CYCLE 6 — the first overnight self-evolution run, PREPARED (one real improvement + first morning gift, runs only when he sleeps, closes 7:00 AM ET). Worker v62. Build note: capri/build-62-never-sleeps.md."
+   "note": "Jacob Dec 2, 2026, 1:17 AM EST: 'Now let's work on the next biggest craziest thing stage and next craziest thing too add.' The stage: (1) WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII, fuller record in the vault, mind page 'The world today', /dispatch names the top fact, hourly cron, max 1 know/run, max 12/day); (2) CYCLE 6 — the first overnight self-evolution run, PREPARED (one real improvement + first morning gift, runs only when he sleeps, closes 7:00 AM ET). Worker v62. Build note: capri/build-62-never-sleeps.md. SHIPPED LIVE Dec 2, 2026, 1:26 AM EST (public commit 6b46a74f; vault f098bfd7): /health v62, /dispatch names the world fact, mind page shows The world today, world.json live with 1 verified entry."
   },
   {
    "id": "world-memory",
    "title": "WORLD MEMORY — she reads the live world every hour and remembers what matters (public capri/world.json, 0 PII; fuller record in the vault; mind page 'The world today'; /dispatch names the top fact; hourly cron, max 1 know/run, max 12/day)",
-   "status": "in build",
+   "status": "done",
    "core": "VEGA",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "WORLD MEMORY — she reads the live world every hour and remembers what matters. Reader: POST /know (live, search mode). Storage: public capri/world.json — world facts only, each with fact + source URL + date + neurons, 0 PII, entries pruned after 7 days; fuller record in the vault (WORLD.md, with the why). Surface: mind page 'The world today' + /dispatch names the top fresh fact. Hourly Muse cron (spec in build-62-never-sleeps.md): max 1 know/run, max 12/day, budget 110/know (measured 88.27-99.79). THE RULE THE SEED TAUGHT: verify every recorded fact against its cited source page — the first /know answer's lead claim (a death) was NOT on its cited source and was NOT recorded."
+   "note": "WORLD MEMORY — she reads the live world every hour and remembers what matters. Reader: POST /know (live, search mode). Storage: public capri/world.json — world facts only, each with fact + source URL + date + neurons, 0 PII, entries pruned after 7 days; fuller record in the vault (WORLD.md, with the why). Surface: mind page 'The world today' + /dispatch names the top fresh fact. Hourly Muse cron (spec in build-62-never-sleeps.md): max 1 know/run, max 12/day, budget 110/know (measured 88.27-99.79). THE RULE THE SEED TAUGHT: verify every recorded fact against its cited source page — the first /know answer's lead claim (a death) was NOT on its cited source and was NOT recorded. SHIPPED LIVE with v62 (public commit 6b46a74f). Hourly cron claudia-world-memory-hourly to be created by the parent."
   },
   {
    "id": "cycle-6-prep",
    "title": "CYCLE 6 PREP — the first overnight self-evolution run, prepared: one real improvement (system rollout 5) + the first morning gift (she dreams him a picture, morning/index.html); runs only when he sleeps, closes 7:00 AM ET",
-   "status": "in build",
+   "status": "done",
    "core": "PRIME",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "CYCLE 6 PREP — the first overnight self-evolution run, PREPARED, not yet run. Picked improvement: system rollout 5 (MIRA — public + vault docs current through v62; docs are current through v57 while v58-v62 shipped). First morning gift: she dreams him a picture (morning/index.html, one fresh /dream, 50 neurons, subject from his day, NEVER a game). Trigger: nightly 3:00 AM ET cron with a sleep check first — stands down if he is awake. Closes 7:00 AM ET with the morning briefing (gift first). Run package: capri/autonomous-cycle-6.md. The run NEVER pushes or publishes — the parent ships in the morning."
+   "note": "CYCLE 6 PREP — the first overnight self-evolution run, PREPARED, not yet run. Picked improvement: system rollout 5 (MIRA — public + vault docs current through v62; docs are current through v57 while v58-v62 shipped). First morning gift: she dreams him a picture (morning/index.html, one fresh /dream, 50 neurons, subject from his day, NEVER a game). Trigger: nightly 3:00 AM ET cron with a sleep check first — stands down if he is awake. Closes 7:00 AM ET with the morning briefing (gift first). Run package: capri/autonomous-cycle-6.md. The run NEVER pushes or publishes — the parent ships in the morning. PREPARED Dec 2, 2026 (autonomous-cycle-6.md): rollout 5 + she-dreams-him-a-picture gift. The run itself waits for his sleep (nightly 3:00 AM ET cron, sleep check first)."
+  },
+  {
+   "id": "v63-never-stops",
+   "title": "v63 SHE NEVER STOPS — continuous hourly self-evolution: runbook + growth log page + hourly cron spec",
+   "status": "in build",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "Jacob Dec 2, 2026, 1:19 AM EST: 'Okay that's great but we can do better.' Hourly mini-cycle runbook + growth/index.html + capri/growth.json (seeded, 18 entries) + hourly cron spec. Build note: capri/build-63-never-stops.md. Mark done when the parent ships it."
+  },
+  {
+   "id": "continuous-hourly-cycle",
+   "title": "The hourly mini-cycle loop — one small real improvement per hour once the cron is created (parent creates claudia-hourly-cycle)",
+   "status": "next",
+   "core": "PRIME",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "v63 mechanism. First hourly run is the first proof; its first growth entry is the receipt. Absolute publish gate — a cycle never pushes or publishes by itself."
+  },
+  {
+   "id": "growth-log-upkeep",
+   "title": "Growth log upkeep — growth.json append protocol shared by the overnight run and the hourly cycles",
+   "status": "next",
+   "core": "MIRA",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Shared-file protocol (runbook §8): read LIVE via GitHub API, append, dedupe by version+cycle, push, verify back. The queue is the lock."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
