@@ -153,9 +153,9 @@
   {
    "cycle": "hourly",
    "date_utc": "2026-12-02T06:19:00Z",
-   "link": null,
-   "link_label": null,
-   "status": "in build",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/a1d913917fc76a3de269063c7799191bd4aebb35",
+   "link_label": "commit",
+   "status": "live",
    "title": "SHE NEVER STOPS",
    "version": "v63",
    "what": "She works every hour — one small real improvement per hour, verified, gated, filed — and this growth log shows it happening."
@@ -173,13 +173,23 @@
   {
    "cycle": "build",
    "date_utc": "2026-12-02T06:24:00Z",
-   "link": null,
-   "link_label": null,
-   "status": "in build",
+   "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/e32aa141-7383-4e98-9b71-c8ea2b4284af",
+   "link_label": "EAS update",
+   "status": "live",
    "title": "REAL-VOICE HOTFIX",
    "version": "v60.5",
    "what": "The save that broke her real voice — the audio save moves to the new FileSystem API, and every FileSystem use in the app is audited."
+  },
+  {
+   "cycle": "build",
+   "date_utc": "2026-12-02T06:39:35Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/d48ecb07b16b2002d7cd5b5ba24af19de9f63d43",
+   "link_label": "commit",
+   "status": "live",
+   "title": "SHE EARNS",
+   "version": "v64",
+   "what": "She earns — the bounty path (Shopify, first target, $500 floor), the money map (Stripe/Plaid, both not connected yet), and Claudia's Shop: 3 dream products, honest checkout, no fake payment."
   }
  ],
- "updated_utc": "2026-12-02T06:28:14Z"
+ "updated_utc": "2026-12-02T07:03:57Z"
 }
