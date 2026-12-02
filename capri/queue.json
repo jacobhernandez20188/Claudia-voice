@@ -567,7 +567,7 @@
   {
    "id": "bounty-customer-tokens",
    "title": "Mint customer A/B access tokens via Storefront customerCreate (password) on his own test stores, file into config.json only",
-   "status": "next",
+   "status": "in build",
    "core": "FORGE",
    "value": 6,
    "ease": 4,
@@ -589,13 +589,13 @@
   {
    "id": "bounty-read-themes-scope",
    "title": "Widen the custom app with read_themes scope (browser) so Run 1 Step 4 Liquid enumeration can fire",
-   "status": "next",
+   "status": "done",
    "core": "FORGE",
    "value": 5,
    "ease": 4,
    "revenue": 0,
    "score": 20,
-   "note": "Step 4 blocked 403 read_themes. Parent decision: widening the app scopes is authorized hunt scope (his own store, his own app)."
+   "note": "DONE Dec 2, 2026, 2:56 AM EST (cloud browser): read_themes added to Claudia Audit App on Store A; scopes now read_orders, read_products, read_themes. No reinstall, no new token (existing token still valid). Step 4 Liquid enumeration unblocked."
   },
   {
    "id": "bounty-staff-matrix-ui",
