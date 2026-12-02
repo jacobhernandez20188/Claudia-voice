@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
-  "version": "v2 \u2014 24/7",
-  "updated_utc": "2026-12-02T04:24:58.315423Z",
+  "version": "v3 \u2014 24/7",
+  "updated_utc": "2026-12-02T04:48:26.633727Z",
   "alive": true,
   "all_up": true,
   "checks": [
@@ -11,7 +11,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 171,
+      "response_ms": 196,
       "retries": 0
     },
     {
@@ -20,7 +20,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 88,
+      "response_ms": 109,
       "retries": 0
     },
     {
@@ -29,21 +29,12 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 148,
+      "response_ms": 51,
       "retries": 0
     },
     {
-      "name": "/reaction-time/",
-      "url": "https://jacobhernandez20188.github.io/Claudia-voice/reaction-time/",
-      "status": 200,
-      "ok": true,
-      "content_ok": true,
-      "response_ms": 106,
-      "retries": 0
-    },
-    {
-      "name": "/typing-speed-test/",
-      "url": "https://jacobhernandez20188.github.io/Claudia-voice/typing-speed-test/",
+      "name": "/alien/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/alien/",
       "status": 200,
       "ok": true,
       "content_ok": true,
@@ -51,21 +42,21 @@
       "retries": 0
     },
     {
-      "name": "/aim-trainer/",
-      "url": "https://jacobhernandez20188.github.io/Claudia-voice/aim-trainer/",
+      "name": "/os-deck/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/os-deck/",
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 96,
+      "response_ms": 106,
       "retries": 0
     },
     {
-      "name": "/memory-sequence/",
-      "url": "https://jacobhernandez20188.github.io/Claudia-voice/memory-sequence/",
+      "name": "/capri-central/",
+      "url": "https://jacobhernandez20188.github.io/Claudia-voice/capri-central/",
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 85,
+      "response_ms": 108,
       "retries": 0
     }
   ],
@@ -104,19 +95,15 @@
       "ok": true
     },
     {
-      "path": "reaction-time/index.html",
+      "path": "alien/index.html",
       "ok": true
     },
     {
-      "path": "typing-speed-test/index.html",
+      "path": "claudia-worker/worker.js",
       "ok": true
     },
     {
-      "path": "aim-trainer/index.html",
-      "ok": true
-    },
-    {
-      "path": "memory-sequence/index.html",
+      "path": "capri/lessons.json",
       "ok": true
     },
     {
@@ -130,7 +117,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 20,
+  "beats": 21,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -138,7 +125,7 @@
       "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
       "score": 75,
       "status": "next",
-      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him."
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push)."
     }
   ],
   "queue_error": null,
