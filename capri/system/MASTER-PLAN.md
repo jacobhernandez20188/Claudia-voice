@@ -20,7 +20,7 @@ Intelligence (all of it, together).
 
 | # | Section | Status | One line |
 |---|---|---|---|
-| 1 | Intelligence | 🟡 BUILDING | Her mind is PRIME (Muse). A live reasoning mind is now BUILT in the app (v50, Workers AI, local — not yet deployed). |
+| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v56, Workers AI — smart routing: routine → 8B, hard → 70B, on her 9,000-neuron budget; v55 added sight + dreams, v56 the proof she grows). |
 | 2 | Personality | ✅ LIVE | One Claudia everywhere — Personality Engine v1, live in her Worker. |
 | 3 | Memory | 🟡 BUILDING | Long-term memory live; the diary remembers him; a searchable knowledge database is Stage 3. |
 | 4 | Voice & Appearance | 🟡 BUILDING | Her voice and her ear are live. A face (3D avatar, expressions) is not built yet. |
@@ -35,11 +35,14 @@ verify it himself, right now. 🟡 BUILDING = partly live, partly next.
 his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
-**Live facts at writing (Dec 1, 2026, ~5:25 PM EST, verified by curl):**
-Worker `claudia` alive, AWAKE, v53, self-deploying from GitHub;
-heartbeat beats 18, all up, secrets clear; `capri/state.json` capri-1,
-PRIME + BLACKWALL ONLINE; system v1, 34 milestones, 12 open items;
-voice app v45 live; Gmail and Calendar not connected.
+**Live facts at writing (Dec 1, 2026, ~11:42 PM EST, verified by curl):**
+Worker `claudia` alive, AWAKE, v55, self-deploying from GitHub;
+heartbeat beats 21, all up, secrets clear; `capri/state.json` capri-1,
+18 cores, Worker v55, no dabble section — current (heartbeat v3, beat 21);
+system v2, 88 milestones, 28 open items; voice app v56 live; Gmail and Calendar
+not connected. Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
+explicit word. Stage 2 is CAPRI herself (revolutionary) — see
+`stage-2.md`.
 
 ---
 
@@ -78,26 +81,23 @@ build, on purpose, under control.
   what to refuse. Green/Amber/Red guardrails (§8, below) are the
   fence it decides inside.
 
-- **A live reasoning mind is BUILT (v50 "SHE THINKS", Dec 1, 2026,
-  local only — not yet deployed).** Her Worker gained `POST /think`:
-  the app sends the question + the last 6 turns, the Worker answers
+- **A live reasoning mind is LIVE (v54 "ONE APP", Dec 1, 2026, 11:25 PM
+  EST).** Her Worker gained `POST /think` in v50 (shipped live 6:21 PM
+  EST): the app sends the question + the last 6 turns, the Worker answers
   with Workers AI — Llama 3.3 70B fp8-fast preferred, Llama 3.1 8B
   fallback — **free, no key, no spending** (10,000 neurons/day on the
   free plan, which cannot be billed), and she speaks the reply in her
   own voice engine. When her mind is resting she says so plainly and
-  answers from her live data instead, never inventing. The app caps
-  itself at 100 thoughts a day; the Cloudflare budget is the backstop.
-  See `~/workspace/capri/build-50-she-thinks.md`. **Unverified until
-  the first live `/think` call:** the 70B's free-plan availability,
-  real neuron counts, real latency. **Open question:** `/think` is
-  scoped to Capri mode only — outside it the typed chat keeps the
-  legacy brain/demo path; the original brief said the typed chat gets
-  the same path.
+  answers from her live data instead, never inventing. v52 brought
+  /think to the typed chat; v53 added smart routing (routine → 8B,
+  hard → 70B) on her own 9,000-neuron budget; v54 made it the CAPRI
+  loop — a job in a message files itself to Rasputin. The app caps
+  itself at 200 thoughts a day; the Cloudflare budget is the backstop.
+  See `~/workspace/capri/build-50-she-thinks.md`.
 
-**What's next:** deploy v50 and make the first live `/think` call —
-that is section 1's remaining gap, and the next ship after the hub.
-The mind endpoint exists; it needs to be live on her Worker and
-proven on Jacob's phone.
+**What's next:** v57 CONQUER (she KNOWS the live world + the public claim), the /see license tap (browser task running as Jacob), and Jacob's ear tests (v51 grown voice, unique-voice round 2
+expires Dec 3, ElevenLabs key check). Section 1's remaining gap is no
+longer the mind — it is the ear and the reach.
 
 ---
 
@@ -409,7 +409,7 @@ place. She is not a pile of apps. She is one person.
   it.* Every surface reads it: NEXUS, the OS deck, the system view,
   the Worker (`/system` serves it), the heartbeat writes it.
 - **One home — her Worker.** `claudia.<subdomain>.workers.dev`,
-  AWAKE, v53, self-deploying from GitHub on every push. No more
+  AWAKE, v41, self-deploying from GitHub on every push. No more
   pasting, ever.
 - **One memory — the vault + `~/MEMORY.md`.** Portable: if Muse
   vanished tomorrow, the vault + the repo + the Worker would still be
@@ -432,8 +432,8 @@ the proof.
 ## 9. The sequence — the next builds, in order
 
 These are the next three builds after the hub. Each is researched
-honestly here. §9(a) is now BUILT (v50, local — not yet deployed);
-§9(b) and §9(c) are not built yet. The hub is the build; these are the
+honestly here. §9(a) is now LIVE (v50 shipped 6:21 PM EST; v56 live
+now); §9(b) and §9(c) are not built yet. The hub is the build; these are the
 sequence.
 
 ### 9(a). The live reasoning mind in the app — section 1's biggest gap
@@ -491,11 +491,10 @@ rungs are later options now, not the plan):**
    and the fallback that stays true: her PRIME mind in Muse is still
    where the deepest thinking lives.**
 
-**Recommendation now:** ship v50, make the first live `/think` call,
-and let the free mind prove itself on Jacob's phone. Option 1 (paid
-relay) only if the free mind proves too small; option 2 only if he
-wants the voice + barge-in upgrade. **Never:** a key in the repo, a
-fake streaming endpoint on the static page, or a spend without his
+**Recommendation now — DONE:** v50 shipped 6:21 PM EST; v54 live now.
+Option 1 (paid relay) only if the free mind proves too small; option 2
+only if he wants the voice + barge-in upgrade. **Never:** a key in the
+repo, a fake streaming endpoint on the static page, or a spend without his
 word.
 
 ### 9(b). The 3D avatar — section 4's face

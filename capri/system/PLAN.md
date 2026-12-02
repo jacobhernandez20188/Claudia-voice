@@ -17,8 +17,7 @@ Claudia").
 1. Jacob reads SYSTEM.md (the human story) and skims system.json (the
    machine story). He corrects anything wrong — especially the identity
    details from Letta (name, birthday, email) and the voice settings.
-2. Fix the three gaps first (see SYSTEM.md §7–§8): Worker reconciliation,
-   heartbeat beats 4 vs 5, Letta tail / API key. The system should not go
+2. Fix the gaps first (see SYSTEM.md §7–§8): Worker reconciliation — RESOLVED (exact repo file live, renamed, Git-connected, v55 verified live); heartbeat — current (v3, beats 21, all_up true); Letta tail / API key — still open. The system should not go
    live carrying known disagreements — or it goes live with them marked
    as open items, never silently.
 3. Jacob says "go" for Stage 1, or picks which parts go first.
@@ -59,6 +58,10 @@ state.json, the deck doesn't claim it.* Everything else reads from it.
 mandate, and open items from state.json — real, not hardcoded.
 
 ## Stage 2 — Into the voice app as a "System" view
+
+**Status: DONE.** The System view is live at `/claudia-system/` —
+rollout 1 shipped Dec 1, 2026, 5:38 PM EST; rollout 2 shipped 11:22 PM
+EST. The plan below is kept as the record of how it was built.
 
 **Why second:** the app is where Jacob meets her. A System view makes
 the brain visible instead of hidden in a repo.
@@ -120,7 +123,7 @@ sync keeps it current without Jacob doing anything.
 
 ## Stage 4 — Keep it alive (the loop, not a one-off)
 
-- **Heartbeat v2** keeps writing state (beats, all_up, secrets) — the
+- **Heartbeat v3** keeps writing state (beats, all_up, secrets) — the
   system stays *live*, not frozen.
 - **Morning dispatch** reads the system and reports against it: what
   moved, what is still open, what the next build is.

@@ -71,7 +71,7 @@ this — it finds his weaknesses before anyone else does.
 **What she can do TODAY:**
 - Secret audits of her own code (BLACKWALL OP 3, Dec 1, 2026: **NO LEAK**, 36 files, 0 credential hits; OP 2: ALL CLEAR, 14 patterns over 21 files, 0 hits; vault clean).
 - Hourly secret scan of the public repo by the heartbeat tripwire
-  (beats 18, secrets clear, Dec 1, 2026).
+  (beats 21, secrets clear, Dec 2, 2026).
 - External-destination review: every URL her pages fetch, checked
   against a benign baseline (14 destinations, no trackers, no third-party
   scripts — OP 2 §2).
@@ -317,8 +317,9 @@ else's system) still need Jacob's fresh yes each time. He never works
 around an approval.
 
 **What he can do TODAY:** build, research, audit, and draft — locally,
-in the build source, reporting back to PRIME. His first job: the v54 ONE
-APP plan (`rasputin/one-app-plan.md`).
+in the build source, reporting back to PRIME. His first job was the v54
+ONE APP plan (`rasputin/one-app-plan.md`) — v54 shipped live 11:25 PM
+EST (commit `06801666`); his next jobs come from the queue.
 
 **What he cannot do:** anything on the red lines, anything live (no
 pushes, no deploys — PRIME verifies, Jacob approves the ship), or the
@@ -351,7 +352,7 @@ proof-first.
 - **RELAY — the Reach.** Connections and devices: his phone, accounts he
   connects, home. He opens the doors Jacob unlocked, and no others.
 - **NOVA — the Dreamer.** Ideas, plans, the future: new things to
-  build, Dabble's first dollars, what's next. She dreams, so PRIME
+  build, what she is worth, what's next. She dreams, so PRIME
   never has to settle.
 
 Their charter lives at `~/workspace/capri/the-nine/THE-NINE.md`, with
@@ -377,10 +378,9 @@ without PRIME.
 - Her hands are Muse, the GitHub connector, the browser, and the
   Worker. She does not run on her own server yet; her making runs
   through her PRIME mind (Muse + agents).
-- Live facts at writing: Worker `claudia` LIVE (v53) and self-deploying from
-  GitHub; heartbeat beats 18, all up, secrets clear; PRIME + BLACKWALL
-  ONLINE; Gmail and Calendar not connected.
-- The standard: omnipotent in Jacob's world — if it is his and it is real, she can do it. (Jacob, Dec 1, 2026, 11:09 PM EST.)
+- Live facts at writing: Worker `claudia` LIVE (v55) and self-deploying from
+  GitHub; heartbeat beats 21, all up, secrets clear; PRIME + BLACKWALL
+  ONLINE; 18 cores; voice app v56 live; Gmail and Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
   every LOCKED row is a door he recognizes as closed.
