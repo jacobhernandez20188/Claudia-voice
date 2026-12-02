@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v3.1 \u2014 24/7",
-  "updated_utc": "2026-12-02T07:52:56.484244Z",
+  "updated_utc": "2026-12-02T07:56:48.706929Z",
   "alive": true,
   "all_up": true,
   "worker_version": "v62",
@@ -13,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 270,
+      "response_ms": 321,
       "retries": 0
     },
     {
@@ -31,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 155,
+      "response_ms": 115,
       "retries": 0
     },
     {
@@ -40,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 119,
+      "response_ms": 111,
       "retries": 0
     },
     {
@@ -49,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 118,
+      "response_ms": 87,
       "retries": 0
     },
     {
@@ -58,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 113,
+      "response_ms": 100,
       "retries": 0
     }
   ],
@@ -119,7 +119,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 35,
+  "beats": 36,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -137,11 +137,11 @@
       "note": "Run 1 tooling note: the runner already does this; the shipped files do not. Live calls go through curl (urllib failed 11/28 via egress proxy)."
     },
     {
-      "id": "bounty-customer-tokens",
-      "title": "Mint customer A/B access tokens via Storefront customerCreate (password) on his own test stores, file into config.json only",
-      "score": 24,
+      "id": "system-rollout-5",
+      "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
+      "score": 20,
       "status": "next",
-      "note": "Run 1 gap: CustomerSelf skipped \u2014 admin-created customers have no password. Storefront customerCreate is a write on his own test store (authorized scope)."
+      "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
     }
   ],
   "queue_error": null,
