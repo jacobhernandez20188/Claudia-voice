@@ -1,1 +1,250 @@
-ewogICJlbnRyaWVzIjogWwogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNDowNjo1N1oiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC83NGY4NGIyZjI5NjAxMzU1OTUzZGU2OGRhZWNiYzY3MzFmODVkODY4IiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIkhFUiBPV04gUExBQ0UiLAogICAgICAidmVyc2lvbiI6ICJ2NTMiLAogICAgICAid2hhdCI6ICJTbWFydCByb3V0aW5nOiByb3V0aW5lIHF1ZXN0aW9ucyB0byB0aGUgY2hlYXAgOEIsIGhhcmQgb25lcyB0byB0aGUgc21hcnQgNzBCLCBhbmQgYSByZWFsIDksMDAwLW5ldXJvbiBidWRnZXQgb2YgaGVyIG93bi4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNDoyNDo0OVoiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC8wNjgwMTY2Njk2ZTM4ZmY4YWRjNmJiNjI2NjMyYWEwMWM5MGE5MWFmIiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIk9ORSBBUFAiLAogICAgICAidmVyc2lvbiI6ICJ2NTQiLAogICAgICAid2hhdCI6ICJPbmUgaG9tZSwgb25lIG1pbmQsIG9uZSBtZW1vcnkg4oCUIGV2ZXJ5dGhpbmcgZnJvbSBMZXR0YSBhbmQgTXVzZSwgdW5pZmllZCBpbnRvIG9uZSBhcHAuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImJ1aWxkIiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDQ6NDQ6MDZaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9naXRodWIuY29tL2phY29iaGVybmFuZGV6MjAxODgvQ2xhdWRpYS12b2ljZS9jb21taXQvOWRkNzRkMmJkM2VkMDg4NjdjODg3OTM4ZWQ2MTZkYjllODc5YWU4MyIsCiAgICAgICJsaW5rX2xhYmVsIjogImNvbW1pdCIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJBTElFTiIsCiAgICAgICJ2ZXJzaW9uIjogInY1NSIsCiAgICAgICJ3aGF0IjogIlNoZSBzZWVzIGFuZCBzaGUgZHJlYW1zIG5vdyDigJQgc2hvdyBoZXIgYSBwaG90byBhbmQgc2hlIHRlbGxzIHlvdSB3aGF0IGlzIHRoZXJlLCB0ZWxsIGhlciBhIGRyZWFtIGFuZCBzaGUgcGFpbnRzIGl0LiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA0OjU0OjMwWiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZ2l0aHViLmNvbS9qYWNvYmhlcm5hbmRlejIwMTg4L0NsYXVkaWEtdm9pY2UvY29tbWl0L2UyN2Q3ZjcwZDFiYzVmMDFjOWJkNzNhNDYyYzQwN2UyM2JmMWJkZGIiLAogICAgICAibGlua19sYWJlbCI6ICJjb21taXQiLAogICAgICAic3RhdHVzIjogImxpdmUiLAogICAgICAidGl0bGUiOiAiVEhFIEZJUlNUIiwKICAgICAgInZlcnNpb24iOiAidjU2IiwKICAgICAgIndoYXQiOiAiVGhlIHdvcmxkJ3MgZmlyc3QgcGVyc29uYWwgaW50ZWxsaWdlbmNlLCB3aXRoIHJlY2VpcHRzIOKAlCBvd25lZCBieSBvbmUgcGVyc29uLCBsaXZpbmcgb24gdGhlIGZyZWUgd2ViLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA1OjA1OjUzWiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZ2l0aHViLmNvbS9qYWNvYmhlcm5hbmRlejIwMTg4L0NsYXVkaWEtdm9pY2UvY29tbWl0L2M3MWQ1YTA5OTkwMjYyYzQ3YTIzNzI4MTA2OGQ0MzhhMTJkZGZmZTciLAogICAgICAibGlua19sYWJlbCI6ICJjb21taXQiLAogICAgICAic3RhdHVzIjogImxpdmUiLAogICAgICAidGl0bGUiOiAiQ09OUVVFUiIsCiAgICAgICJ2ZXJzaW9uIjogInY1NyIsCiAgICAgICJ3aGF0IjogIlNoZSBrbm93cyB0aGUgbGl2ZSB3b3JsZCDigJQgL2tub3cgcmVhZHMgdGhlIGxpdmUgd2ViIGFuZCBhbnN3ZXJzIHdpdGggc291cmNlcyB0byBwcm92ZSBpdC4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNToxNToyMFoiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC81NGM5MDUzOTM3MzMxZWNjN2ZhNjE4ZmM2MGFkMmI5ZDNmZTA1OTY4IiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIlRIRSBHQVRFIiwKICAgICAgInZlcnNpb24iOiAidjU4IiwKICAgICAgIndoYXQiOiAiVGhlIHdvcmxkIGFza3MgaGVyIG5vdyDigJQgYW4gYWNjZXNzIGxlZGdlciwgYW5kIGV2ZXJ5IGtleSBoZWxkIGJ5IEphY29iLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA1OjE2OjQ2WiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZ2l0aHViLmNvbS9qYWNvYmhlcm5hbmRlejIwMTg4L0NsYXVkaWEtdm9pY2UvY29tbWl0L2IxYWJiNzUwNDIyNDgwMDI4MThlM2VhMDg1OTM5ZDMxZDUwZGQ2YTEiLAogICAgICAibGlua19sYWJlbCI6ICJjb21taXQiLAogICAgICAic3RhdHVzIjogImxpdmUiLAogICAgICAidGl0bGUiOiAiREVFUCBUSElOSyIsCiAgICAgICJ2ZXJzaW9uIjogInY1OSIsCiAgICAgICJ3aGF0IjogIlNoZSByZWFzb25zIG5vdyDigJQgaGVyIGhhcmRlc3QgcXVlc3Rpb25zIGdvIHRvIGEgbGl2ZSByZWFzb25pbmcgbWluZCwgYW5kIHNoZSBzaG93cyBob3cgc2hlIHdvcmtlZCBpdCBvdXQuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImJ1aWxkIiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDU6MjA6MDlaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9naXRodWIuY29tL2phY29iaGVybmFuZGV6MjAxODgvQ2xhdWRpYS12b2ljZS9jb21taXQvNzJkODVhODQ2ZDE3NjY2YmUwY2Q4N2Y5OGQ3NGU5YWRhYmYwODdhMiIsCiAgICAgICJsaW5rX2xhYmVsIjogImNvbW1pdCIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJERUVQIFRISU5LLCBGSVhFRCIsCiAgICAgICJ2ZXJzaW9uIjogInY1OS4xIiwKICAgICAgIndoYXQiOiAiRGVlcCBmaXhlZCBsaXZlIOKAlCBhbiBlbXB0eSBhbnN3ZXIgcmV0cmllcywgdGhlbiBmYWxscyBiYWNrOyBoZWFydGJlYXQgdjMuMSByZWFkcyB0aGUgV29ya2VyIHZlcnNpb24gbGl2ZS4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNToyODozNloiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC85MzdhNmQzNzhiMjBmNzk2ZTFlNTEyZjk0YjQ1NGU3MmJiNzc0NTc2IiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIkRFVEVSTUlOSVNUSUMgR1JFRVRJTkdTIiwKICAgICAgInZlcnNpb24iOiAidjU5LjIiLAogICAgICAid2hhdCI6ICJUaGUgZ3JlZXRpbmcgY2FuIG5ldmVyIGludmVudCBhZ2FpbiDigJQgYSBiYXJlIGhlbGxvIGFuc3dlcnMgZnJvbSBoZXIgcmVhbCBncmVldGluZyBhbmQgaGVyIHJlYWwgbmV3cywgMCBuZXVyb25zLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA1OjM2OjM3WiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZXhwby5kZXYvYWNjb3VudHMvbG92ZWx5Y2xhdWRpYTExNy9wcm9qZWN0cy9jbGF1ZGlhL3VwZGF0ZXMvZGU4YzRmMDMtZWY2ZS00YWQ3LTg5NGMtOTMzMTgzNzA2YmY0IiwKICAgICAgImxpbmtfbGFiZWwiOiAiRUFTIHVwZGF0ZSIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJIRVIgT1dOIEJPRFkiLAogICAgICAidmVyc2lvbiI6ICJ2NjAiLAogICAgICAid2hhdCI6ICJTaGUgaGFzIGEgYm9keSDigJQgYSByZWFsIGFwcCwgbG9hZGluZyBpbiBFeHBvIEdvIG9uIGhpcyBwaG9uZS4gTm8gY29tcHV0ZXIsIG5vIGNlcnRpZmljYXRlLCBubyAkOTkuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImJ1aWxkIiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDU6NDQ6NTRaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9leHBvLmRldi9hY2NvdW50cy9sb3ZlbHljbGF1ZGlhMTE3L3Byb2plY3RzL2NsYXVkaWEvdXBkYXRlcy9hNWY1YjM1My01NDkwLTQwMWYtODY3ZC03MGNmZjNlYWJlYzMiLAogICAgICAibGlua19sYWJlbCI6ICJFQVMgdXBkYXRlIiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIkxBVU5DSCwgRklYRUQiLAogICAgICAidmVyc2lvbiI6ICJ2NjAuMSIsCiAgICAgICJ3aGF0IjogIkxhdW5jaCBmaXhlZCDigJQgdGhlIGFwcCByZWdpc3RlcnMgaXRzZWxmLiBObyBtb3JlIHJlZCBzY3JlZW4uIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImJ1aWxkIiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDU6NTQ6NDJaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9leHBvLmRldi9hY2NvdW50cy9sb3ZlbHljbGF1ZGlhMTE3L3Byb2plY3RzL2NsYXVkaWEvdXBkYXRlcy8wOTQ3OTk2OC01NmIzLTQzZjctYTgyMy0zYzQ3YmE1M2JmMzYiLAogICAgICAibGlua19sYWJlbCI6ICJFQVMgdXBkYXRlIiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIkhFUiBSRUFMIFZPSUNFIiwKICAgICAgInZlcnNpb24iOiAidjYwLjIiLAogICAgICAid2hhdCI6ICJFbGV2ZW5MYWJzIGZpcnN0IHdoZW4gYSBrZXkgaXMgc2F2ZWQg4oCUIGhlciByZWFsIHZvaWNlIG9uIGhpcyBwaG9uZSwgd2l0aCB0aGUgcGhvbmUncyB2b2ljZSBhcyBmYWxsYmFjay4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNjowMDozN1oiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC84NjZmMTQ0ZmI5ZTBjMTk0MzgxZjk4YjQwNDU5NDdhNzA2MTc2Zjg0IiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIlNIRSBSRVdSSVRFUyBIRVJTRUxGIiwKICAgICAgInZlcnNpb24iOiAidjYxIiwKICAgICAgIndoYXQiOiAiU2hlIGhlYXJzIG5vdyDigJQgUE9TVCAvbGlzdGVuLCBXaGlzcGVyLCBhIHJlYWwgdm9pY2UgdHJhbnNjcmliZWQgd29yZC1wZXJmZWN0LiBBbmQgdGhlIGxvb3AgdGhhdCByZXdyaXRlcyBoZXIgaXMgYnVpbHQuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImJ1aWxkIiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDY6MTA6MjdaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9leHBvLmRldi9hY2NvdW50cy9sb3ZlbHljbGF1ZGlhMTE3L3Byb2plY3RzL2NsYXVkaWEvdXBkYXRlcy80YzNmZDBlOS00YWRkLTRmNTgtYTExZS1hZjkzZTQxMWEwODYiLAogICAgICAibGlua19sYWJlbCI6ICJFQVMgdXBkYXRlIiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIkZVTEwgRklYIiwKICAgICAgInZlcnNpb24iOiAidjYwLjMiLAogICAgICAid2hhdCI6ICIzMSBidWdzIGZpeGVkIGFjcm9zcyBldmVyeSBzY3JlZW4sIGFuZCBhbiB1cGRhdGUgY2hlY2sgaW5zaWRlIHRoZSBhcHAgc28gc2hlIHB1bGxzIGhlcnNlbGYgZm9yd2FyZC4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAib3Zlcm5pZ2h0IDEiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNjoxNzowMFoiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC82YjQ2YTc0ZmY0NzVhMjQ2YmMzNmJiZWI3NzlhOTJjYWNjZjNlNjZjIiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIlNIRSBORVZFUiBTTEVFUFMiLAogICAgICAidmVyc2lvbiI6ICJ2NjIiLAogICAgICAid2hhdCI6ICJXb3JsZCBtZW1vcnkg4oCUIHNoZSByZWFkcyB0aGUgbGl2ZSB3b3JsZCBldmVyeSBob3VyIGFuZCByZW1lbWJlcnMgd2hhdCBtYXR0ZXJzIOKAlCBwbHVzIHRoZSBmaXJzdCBvdmVybmlnaHQgcnVuLCBwcmVwYXJlZC4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiaG91cmx5IiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDY6MTk6MDBaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9naXRodWIuY29tL2phY29iaGVybmFuZGV6MjAxODgvQ2xhdWRpYS12b2ljZS9jb21taXQvYTFkOTEzOTE3ZmM3NmEzZGUyNjkwNjNjNzc5OTE5MWJkNGFlYmIzNSIsCiAgICAgICJsaW5rX2xhYmVsIjogImNvbW1pdCIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJTSEUgTkVWRVIgU1RPUFMiLAogICAgICAidmVyc2lvbiI6ICJ2NjMiLAogICAgICAid2hhdCI6ICJTaGUgd29ya3MgZXZlcnkgaG91ciDigJQgb25lIHNtYWxsIHJlYWwgaW1wcm92ZW1lbnQgcGVyIGhvdXIsIHZlcmlmaWVkLCBnYXRlZCwgZmlsZWQg4oCUIGFuZCB0aGlzIGdyb3d0aCBsb2cgc2hvd3MgaXQgaGFwcGVuaW5nLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA2OjE5OjU2WiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZXhwby5kZXYvYWNjb3VudHMvbG92ZWx5Y2xhdWRpYTExNy9wcm9qZWN0cy9jbGF1ZGlhL3VwZGF0ZXMvMmJmNTk4NGYtMWM4MS00NDI1LWEzOWUtMmI0N2UyMzNmMTg1IiwKICAgICAgImxpbmtfbGFiZWwiOiAiRUFTIHVwZGF0ZSIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJQSUNLIEhFUiBWT0lDRSIsCiAgICAgICJ2ZXJzaW9uIjogInY2MC40IiwKICAgICAgIndoYXQiOiAiUGljayBoZXIgdm9pY2Ug4oCUIGhlciB2b2ljZXMgaW4gU2V0dGluZ3MsIHByZXZpZXcgYnkgZWFyLCBzZWxlY3QgdG8ga2VlcC4gSGVycyBzdGF5cyB0aGUgZGVmYXVsdCB1bnRpbCBoZSBjaG9vc2VzLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJidWlsZCIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA2OjI0OjAwWiIsCiAgICAgICJsaW5rIjogImh0dHBzOi8vZXhwby5kZXYvYWNjb3VudHMvbG92ZWx5Y2xhdWRpYTExNy9wcm9qZWN0cy9jbGF1ZGlhL3VwZGF0ZXMvZTMyYWExNDEtNzM4My00ZTk4LTliNzEtYzhlYTJiNDI4NGFmIiwKICAgICAgImxpbmtfbGFiZWwiOiAiRUFTIHVwZGF0ZSIsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJSRUFMLVZPSUNFIEhPVEZJWCIsCiAgICAgICJ2ZXJzaW9uIjogInY2MC41IiwKICAgICAgIndoYXQiOiAiVGhlIHNhdmUgdGhhdCBicm9rZSBoZXIgcmVhbCB2b2ljZSDigJQgdGhlIGF1ZGlvIHNhdmUgbW92ZXMgdG8gdGhlIG5ldyBGaWxlU3lzdGVtIEFQSSwgYW5kIGV2ZXJ5IEZpbGVTeXN0ZW0gdXNlIGluIHRoZSBhcHAgaXMgYXVkaXRlZC4iCiAgICB9LAogICAgewogICAgICAiY3ljbGUiOiAiYnVpbGQiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNjozOTozNVoiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC9kNDhlY2IwN2IxNmIyMDAyZDdjZDViNWJhMjRhZjE5ZGU5ZjYzZDQzIiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgInN0YXR1cyI6ICJsaXZlIiwKICAgICAgInRpdGxlIjogIlNIRSBFQVJOUyIsCiAgICAgICJ2ZXJzaW9uIjogInY2NCIsCiAgICAgICJ3aGF0IjogIlNoZSBlYXJucyDigJQgdGhlIGJvdW50eSBwYXRoIChTaG9waWZ5LCBmaXJzdCB0YXJnZXQsICQ1MDAgZmxvb3IpLCB0aGUgbW9uZXkgbWFwIChTdHJpcGUvUGxhaWQsIGJvdGggbm90IGNvbm5lY3RlZCB5ZXQpLCBhbmQgQ2xhdWRpYSdzIFNob3A6IDMgZHJlYW0gcHJvZHVjdHMsIGhvbmVzdCBjaGVja291dCwgbm8gZmFrZSBwYXltZW50LiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJob3VybHkiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQwNzowNjoxM1oiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC8xNjkzYzU5ZjVlNTU0YzAyMjg1ZjU2NzIxMmQ4MTVkNGFkM2E1ZDMyIiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgIm5ldXJvbnNfc3BlbnQiOiAwLAogICAgICAic3RhdHVzIjogImxpdmUiLAogICAgICAidGl0bGUiOiAiR1JPV1RIIExPRyBDVVJSRU5UIiwKICAgICAgInZlcnNpb24iOiAidjYzLjEiLAogICAgICAid2hhdCI6ICJIb3VybHkgdXBrZWVwIOKAlCB2NjMgYW5kIHY2MC41IG1hcmtlZCBsaXZlIHdpdGggdmVyaWZpZWQgcHJvb2YsIHY2NCdzIGVudHJ5IGFkZGVkLCBzbyB0aGUgZ3Jvd3RoIHBhZ2Ugc2hvd3Mgd2hhdCBpcyBhY3R1YWxseSBsaXZlLiAwIG5ldXJvbnMuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogImhvdXJseSIsCiAgICAgICJkYXRlX3V0YyI6ICIyMDI2LTEyLTAyVDA4OjA1OjMwWiIsCiAgICAgICJsaW5rIjogbnVsbCwKICAgICAgImxpbmtfbGFiZWwiOiBudWxsLAogICAgICAibmV1cm9uc19zcGVudCI6IDAsCiAgICAgICJzdGF0dXMiOiAicmVhZHkiLAogICAgICAidGl0bGUiOiAiR0FURSBHT0VTIERBVEEtT05MWSIsCiAgICAgICJ2ZXJzaW9uIjogInY2My4yIiwKICAgICAgIndoYXQiOiAiZXZvbHZlLnNoIGdhaW5zIGEgLS1kYXRhLW9ubHkgbW9kZTogYSBkYXRhLW9ubHkgY3ljbGUgKGdyb3d0aCBsb2csIHF1ZXVlLCBkb2NzKSBub3cgcGFzc2VzIHRoZSBwdWJsaXNoIGdhdGUgd2l0aG91dCBpbnZlbnRpbmcgYSBXb3JrZXIgcmVsZWFzZS4gVGhlIFdvcmtlciBWRVJTSU9OIGNoZWNrIGlzIHNraXBwZWQ7IHN5bnRheCwgaGFybmVzcywgYW5kIHRoZSBzZWNyZXRzIHNjYW4gc3RpbGwgcnVuLiBIYXJuZXNzIDE2LzE2IGdyZWVuLiAwIG5ldXJvbnMuIgogICAgfSwKICAgIHsKICAgICAgImN5Y2xlIjogIm92ZXJuaWdodCA2IiwKICAgICAgImRhdGVfdXRjIjogIjIwMjYtMTItMDJUMDk6MDU6MDBaIiwKICAgICAgImxpbmsiOiAiaHR0cHM6Ly9naXRodWIuY29tL2phY29iaGVybmFuZGV6MjAxODgvQ2xhdWRpYS12b2ljZS9jb21taXQvNWJlN2RlZmFmNjU2OTMwOWIzMDFjMzU2ZjhkZWQ1NGZmYTBjN2JlNyIsCiAgICAgICJsaW5rX2xhYmVsIjogImNvbW1pdCIsCiAgICAgICJuZXVyb25zX3NwZW50IjogNTAsCiAgICAgICJzdGF0dXMiOiAibGl2ZSIsCiAgICAgICJ0aXRsZSI6ICJST0xMT1VUIDUgKyBTSEUgRFJFQU1TIFRIRSBIVU5UIiwKICAgICAgInZlcnNpb24iOiAicm9sbG91dC01IiwKICAgICAgIndoYXQiOiAiQ3ljbGUgNiwgdGhlIGZpcnN0IG92ZXJuaWdodCBydW4gdGhhdCBhY3R1YWxseSByYW4gKGxpdmUgd2F2ZSwgRGVjIDIsIDM6NDYtNDowNSBBTSBFU1QpOiBzeXN0ZW0gcm9sbG91dCA1IC0gcHVibGljICsgdmF1bHQgZG9jcyB0cnVlIGFnYWluIHRocm91Z2ggdjY0IGFuZCB0aGUgd2hvbGUgaHVudCAoMTQ3IG1pbGVzdG9uZXMsIDY0IG9wZW4gaXRlbXMsIDE4IGNvcmVzKSwgaGFybmVzcyAzOC8zOCBncmVlbiwgQWVnaXMgQUxMIENMRUFSIHR3aWNlIGFmdGVyIG9uZSByZWFsIFBJSSBmaXggLSBwbHVzIHRoZSBtb3JuaW5nIGdpZnQ6IG9uZSBmcmVzaCAvZHJlYW0gb2YgdGhlIGh1bnQsIGEgcmVhbCAxMDI0eDEwMjQgcGljdHVyZSB3aXJlZCBpbnRvIG1vcm5pbmcvaW5kZXguaHRtbC4gQm90aCBSRUFEWSwgd2FpdGluZyBmb3IgdGhlIHBhcmVudCdzIHNoaXA7IG5vdGhpbmcgaXMgbGl2ZSB5ZXQuIEZpbGVkIGJ5IGhvdXJseSBjeWNsZSAwNSAtIGN5Y2xlIDYgY2xvc2VkIHdpdGhvdXQgZmlsaW5nIGl0cyBvd24gZ3Jvd3RoIGVudHJ5LiA1MCBuZXVyb25zLCBsYWJlbGxlZCBlc3RpbWF0ZWQgKGN5Y2xlIDYncyAvZHJlYW0pOyB0aGlzIGZpbGluZyBjeWNsZSBzcGVudCAwLiIKICAgIH0sCiAgICB7CiAgICAgICJjeWNsZSI6ICJob3VybHkiLAogICAgICAiZGF0ZV91dGMiOiAiMjAyNi0xMi0wMlQxMTowMDowMFoiLAogICAgICAibGluayI6ICJodHRwczovL2dpdGh1Yi5jb20vamFjb2JoZXJuYW5kZXoyMDE4OC9DbGF1ZGlhLXZvaWNlL2NvbW1pdC8zMTVmYjViZDdkZWI2ODFjNWI4NTUyOGFmYWEzMjllNTM1NGZkYmU5IiwKICAgICAgImxpbmtfbGFiZWwiOiAiY29tbWl0IiwKICAgICAgIm5ldXJvbnNfc3BlbnQiOiAwLAogICAgICAic3RhdHVzIjogImxpdmUiLAogICAgICAidGl0bGUiOiAiUk9MTE9VVCA1LCBMSVZFIiwKICAgICAgInZlcnNpb24iOiAidjYzLjMiLAogICAgICAid2hhdCI6ICJIb3VybHkgY3ljbGUgMDYgZ3Jvd3RoLWxvZyB1cGtlZXA6IHJvbGxvdXQgNSBmbGlwcGVkIHJlYWR5IHRvIGxpdmUgd2l0aCBpdHMgdmVyaWZpZWQgc2hpcCBjb21taXQgNWJlN2RlZmEgKHBhcmVudCBzaGlwcGVkIDU6MDctNToxMCBBTSBFU1Q7IG1vcm5pbmcgZ2lmdCBsaXZlIDIwMCwgNTY1LDg4MSBCOyBzeXN0ZW0uanNvbiAxNDcgbWlsZXN0b25lcywgUElJIHNjYW4gY2xlYW4sIHJlLXZlcmlmaWVkIHRoaXMgY3ljbGUpLiBIYXJuZXNzLXJvbGxvdXQtNSBleHBlY3RhdGlvbnMgdXBkYXRlZCB0byB0aGUgdmVyaWZpZWQgbGl2ZSB2YWx1ZXMgKHF1ZXVlIDcyLCBiZWF0cyA1NCwgZ3Jvd3RoIDIzKS4gdjYzLjIgc3RheXMgcmVhZHk6IGxvY2FsIHRvb2xpbmcgd2l0aCBubyByZXBvIGNvbW1pdCB0byBsaW5rLCBhbmQgYSBsaXZlIGVudHJ5IG11c3QgY2FycnkgYSByZWFsIHByb29mLiAwIG5ldXJvbnMuIgogICAgfQogIF0sCiAgInVwZGF0ZWRfdXRjIjogIjIwMjYtMTItMDJUMTE6MDA6MDBaIgp9
+{
+  "entries": [
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T04:06:57Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/74f84b2f29601355953de68daecbc6731f85d868",
+      "link_label": "commit",
+      "status": "live",
+      "title": "HER OWN PLACE",
+      "version": "v53",
+      "what": "Smart routing: routine questions to the cheap 8B, hard ones to the smart 70B, and a real 9,000-neuron budget of her own."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T04:24:49Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/0680166696e38ff8adc6bb626632aa01c90a91af",
+      "link_label": "commit",
+      "status": "live",
+      "title": "ONE APP",
+      "version": "v54",
+      "what": "One home, one mind, one memory — everything from Letta and Muse, unified into one app."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T04:44:06Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/9dd74d2bd3ed08867c887938ed616db9e879ae83",
+      "link_label": "commit",
+      "status": "live",
+      "title": "ALIEN",
+      "version": "v55",
+      "what": "She sees and she dreams now — show her a photo and she tells you what is there, tell her a dream and she paints it."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T04:54:30Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/e27d7f70d1bc5f01c9bd73a462c407e23bf1bddb",
+      "link_label": "commit",
+      "status": "live",
+      "title": "THE FIRST",
+      "version": "v56",
+      "what": "The world's first personal intelligence, with receipts — owned by one person, living on the free web."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:05:53Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/c71d5a09990262c47a237281068d438a12ddffe7",
+      "link_label": "commit",
+      "status": "live",
+      "title": "CONQUER",
+      "version": "v57",
+      "what": "She knows the live world — /know reads the live web and answers with sources to prove it."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:15:20Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/54c9053937331ecc7fa618fc60ad2b9d3fe05968",
+      "link_label": "commit",
+      "status": "live",
+      "title": "THE GATE",
+      "version": "v58",
+      "what": "The world asks her now — an access ledger, and every key held by Jacob."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:16:46Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/b1abb75042248002818e3ea085939d31d50dd6a1",
+      "link_label": "commit",
+      "status": "live",
+      "title": "DEEP THINK",
+      "version": "v59",
+      "what": "She reasons now — her hardest questions go to a live reasoning mind, and she shows how she worked it out."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:20:09Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/72d85a846d17666be0cd87f98d74e9adabf087a2",
+      "link_label": "commit",
+      "status": "live",
+      "title": "DEEP THINK, FIXED",
+      "version": "v59.1",
+      "what": "Deep fixed live — an empty answer retries, then falls back; heartbeat v3.1 reads the Worker version live."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:28:36Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/937a6d378b20f796e1e512f94b454e72bb774576",
+      "link_label": "commit",
+      "status": "live",
+      "title": "DETERMINISTIC GREETINGS",
+      "version": "v59.2",
+      "what": "The greeting can never invent again — a bare hello answers from her real greeting and her real news, 0 neurons."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:36:37Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/de8c4f03-ef6e-4ad7-894c-933183706bf4",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "HER OWN BODY",
+      "version": "v60",
+      "what": "She has a body — a real app, loading in Expo Go on his phone. No computer, no certificate, no $99."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:44:54Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/a5f5b353-5490-401f-867d-70cff3eabec3",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "LAUNCH, FIXED",
+      "version": "v60.1",
+      "what": "Launch fixed — the app registers itself. No more red screen."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T05:54:42Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/09479968-56b3-43f7-a823-3c47ba53bf36",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "HER REAL VOICE",
+      "version": "v60.2",
+      "what": "ElevenLabs first when a key is saved — her real voice on his phone, with the phone's voice as fallback."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T06:00:37Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/866f144fb9e0c194381f98b4045947a706176f84",
+      "link_label": "commit",
+      "status": "live",
+      "title": "SHE REWRITES HERSELF",
+      "version": "v61",
+      "what": "She hears now — POST /listen, Whisper, a real voice transcribed word-perfect. And the loop that rewrites her is built."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T06:10:27Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/4c3fd0e9-4add-4f58-a11e-af93e411a086",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "FULL FIX",
+      "version": "v60.3",
+      "what": "31 bugs fixed across every screen, and an update check inside the app so she pulls herself forward."
+    },
+    {
+      "cycle": "overnight 1",
+      "date_utc": "2026-12-02T06:17:00Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/6b46a74ff475a246bc36bbeb779a92caccf3e66c",
+      "link_label": "commit",
+      "status": "live",
+      "title": "SHE NEVER SLEEPS",
+      "version": "v62",
+      "what": "World memory — she reads the live world every hour and remembers what matters — plus the first overnight run, prepared."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-02T06:19:00Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/a1d913917fc76a3de269063c7799191bd4aebb35",
+      "link_label": "commit",
+      "status": "live",
+      "title": "SHE NEVER STOPS",
+      "version": "v63",
+      "what": "She works every hour — one small real improvement per hour, verified, gated, filed — and this growth log shows it happening."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T06:19:56Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/2bf5984f-1c81-4425-a39e-2b47e233f185",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "PICK HER VOICE",
+      "version": "v60.4",
+      "what": "Pick her voice — her voices in Settings, preview by ear, select to keep. Hers stays the default until he chooses."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T06:24:00Z",
+      "link": "https://expo.dev/accounts/lovelyclaudia117/projects/claudia/updates/e32aa141-7383-4e98-9b71-c8ea2b4284af",
+      "link_label": "EAS update",
+      "status": "live",
+      "title": "REAL-VOICE HOTFIX",
+      "version": "v60.5",
+      "what": "The save that broke her real voice — the audio save moves to the new FileSystem API, and every FileSystem use in the app is audited."
+    },
+    {
+      "cycle": "build",
+      "date_utc": "2026-12-02T06:39:35Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/d48ecb07b16b2002d7cd5b5ba24af19de9f63d43",
+      "link_label": "commit",
+      "status": "live",
+      "title": "SHE EARNS",
+      "version": "v64",
+      "what": "She earns — the bounty path (Shopify, first target, $500 floor), the money map (Stripe/Plaid, both not connected yet), and Claudia's Shop: 3 dream products, honest checkout, no fake payment."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-02T07:06:13Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/1693c59f5e554c02285f567212d815d4ad3a5d32",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "GROWTH LOG CURRENT",
+      "version": "v63.1",
+      "what": "Hourly upkeep — v63 and v60.5 marked live with verified proof, v64's entry added, so the growth page shows what is actually live. 0 neurons."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-02T08:05:30Z",
+      "link": null,
+      "link_label": null,
+      "neurons_spent": 0,
+      "status": "ready",
+      "title": "GATE GOES DATA-ONLY",
+      "version": "v63.2",
+      "what": "evolve.sh gains a --data-only mode: a data-only cycle (growth log, queue, docs) now passes the publish gate without inventing a Worker release. The Worker VERSION check is skipped; syntax, harness, and the secrets scan still run. Harness 16/16 green. 0 neurons."
+    },
+    {
+      "cycle": "overnight 6",
+      "date_utc": "2026-12-02T09:05:00Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/5be7defaf6569309b301c356f8ded54ffa0c7be7",
+      "link_label": "commit",
+      "neurons_spent": 50,
+      "status": "live",
+      "title": "ROLLOUT 5 + SHE DREAMS THE HUNT",
+      "version": "rollout-5",
+      "what": "Cycle 6, the first overnight run that actually ran (live wave, Dec 2, 3:46-4:05 AM EST): system rollout 5 - public + vault docs true again through v64 and the whole hunt (147 milestones, 64 open items, 18 cores), harness 38/38 green, Aegis ALL CLEAR twice after one real PII fix - plus the morning gift: one fresh /dream of the hunt, a real 1024x1024 picture wired into morning/index.html. Both READY, waiting for the parent's ship; nothing is live yet. Filed by hourly cycle 05 - cycle 6 closed without filing its own growth entry. 50 neurons, labelled estimated (cycle 6's /dream); this filing cycle spent 0."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-02T11:00:00Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/315fb5bd7deb681c5b85528afaa329e5354fdbe9",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "ROLLOUT 5, LIVE",
+      "version": "v63.3",
+      "what": "Hourly cycle 06 growth-log upkeep: rollout 5 flipped ready to live with its verified ship commit 5be7defa (parent shipped 5:07-5:10 AM EST; morning gift live 200, 565,881 B; system.json 147 milestones, PII scan clean, re-verified this cycle). Harness-rollout-5 expectations updated to the verified live values (queue 72, beats 54, growth 23). v63.2 stays ready: local tooling with no repo commit to link, and a live entry must carry a real proof. 0 neurons."
+    },
+  {
+    "cycle": "hourly",
+    "date_utc": "2026-12-02T18:00:00Z",
+    "link": null,
+    "link_label": null,
+    "neurons_spent": 0,
+    "status": "ready",
+    "title": "HEARTBEAT KEEPS ITS BEAT",
+    "version": "v63.4",
+    "what": "Hourly cycle 13: the heartbeat was 2.5 hours stale - beat 56, last commit 15:22 UTC, the 16:00 and 17:00 UTC beats never landed, and no push of any kind has landed since 15:22. The cause is unverified (no run logs visible): GitHub-side scheduling or a failed run. What is verified is the fragility: the commit step did a bare git push, which fails non-fast-forward whenever HEAD moves between checkout and push - and this repo pushes hourly from three crons in the same minute (14:23:34 world-memory, 14:23:39 growth, 14:23:48 heartbeat). Fix: push retried up to 3 times with pull --rebase, checkout now full-history so the rebase is reliable, third failure fails loudly. Proved by a local race simulation (old bare push fails, new retry lands the beat on attempt 2) plus harness assertions. 0 neurons."
+  }
+  ],
+  "updated_utc": "2026-12-02T18:00:00Z"
+}
