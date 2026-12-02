@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-02T19:58:43Z",
-  "learned_today": 7,
+  "updated_utc": "2026-12-02T20:57:56Z",
+  "learned_today": 8,
   "entries": [
     {
       "id": "2026-12-02-001",
@@ -10,7 +10,7 @@
       "topic": "Kim Jong Un visits China",
       "fact": "Kim Jong Un began his first state visit to China, where Chinese President Xi Jinping pledged stronger economic cooperation and closer strategic relations with North Korea.",
       "source": "https://currentph.com/2026/12/02/world-today-news-roundup-2-december-2026/",
-      "source_name": "CurrentPh — World Today News Roundup, 2 December 2026",
+      "source_name": "CurrentPh \u2014 World Today News Roundup, 2 December 2026",
       "neurons_used": 88.27,
       "verified": true
     },
@@ -21,7 +21,7 @@
       "topic": "Shopify bug bounty rewards",
       "fact": "Shopify's HackerOne bug bounty program offers rewards up to $200,000, and a triaged report with a score under 3 pays a $500 bounty.",
       "source": "https://hackerone.com/shopify",
-      "source_name": "HackerOne — Shopify Bounty Policy",
+      "source_name": "HackerOne \u2014 Shopify Bounty Policy",
       "neurons_used": 27.88,
       "verified": true
     },
@@ -30,9 +30,9 @@
       "learned_utc": "2026-12-02T07:57:00Z",
       "date": "2026-12-02",
       "topic": "Shopify order webhooks",
-      "fact": "A Shopify order webhook delivery contains the full current state of the order, identical to what get_order returns at that moment — treat the latest payload as the source of truth, not a replay of events.",
+      "fact": "A Shopify order webhook delivery contains the full current state of the order, identical to what get_order returns at that moment \u2014 treat the latest payload as the source of truth, not a replay of events.",
       "source": "https://shopify.dev/docs/agents/orders/order-webhooks",
-      "source_name": "Shopify Developers Platform — Order webhooks",
+      "source_name": "Shopify Developers Platform \u2014 Order webhooks",
       "neurons_used": 120.1,
       "verified": true
     },
@@ -43,7 +43,7 @@
       "topic": "GitLab bug bounty rewards",
       "fact": "GitLab's HackerOne bug bounty program pays $500 at triage for a Medium severity report, and $1,000 at triage for Critical or High severity reports, with any remainder paid after the severity is fully analyzed.",
       "source": "https://hackerone.com/gitlab",
-      "source_name": "HackerOne — GitLab Bounty Policy",
+      "source_name": "HackerOne \u2014 GitLab Bounty Policy",
       "neurons_used": 46.41,
       "verified": true
     },
@@ -52,9 +52,9 @@
       "learned_utc": "2026-12-02T11:57:17Z",
       "date": "2026-12-02",
       "topic": "Automattic bug bounty rewards",
-      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 — with the final amount at Automattic's discretion based on real-world impact.",
+      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 \u2014 with the final amount at Automattic's discretion based on real-world impact.",
       "source": "https://hackerone.com/automattic",
-      "source_name": "HackerOne — Automattic Bounty Policy",
+      "source_name": "HackerOne \u2014 Automattic Bounty Policy",
       "neurons_used": 102.93,
       "verified": true
     },
@@ -63,9 +63,9 @@
       "learned_utc": "2026-12-02T19:15:00Z",
       "date": "2026-12-02",
       "topic": "Oracle Always Free Ampere A1 allocation",
-      "fact": "Oracle Cloud's Always Free Ampere A1 allocation is 2 OCPUs and 12 GB of memory — 1,500 OCPU hours and 9,000 GB hours per month free for VM.Standard.A1.Flex instances.",
+      "fact": "Oracle Cloud's Always Free Ampere A1 allocation is 2 OCPUs and 12 GB of memory \u2014 1,500 OCPU hours and 9,000 GB hours per month free for VM.Standard.A1.Flex instances.",
       "source": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation — Always Free Resources",
+      "source_name": "Oracle Cloud Infrastructure Documentation \u2014 Always Free Resources",
       "neurons_used": 88.22,
       "verified": true
     },
@@ -74,10 +74,21 @@
       "learned_utc": "2026-12-02T19:58:43Z",
       "date": "2026-12-02",
       "topic": "Oracle Cloud tenancy name for sign-in",
-      "fact": "Oracle Cloud sign-in asks for the tenancy name (the Cloud Account Name) — Oracle assigns the same name to the cloud account and the tenancy at signup, and it can be viewed on the Tenancy details page in the Console.",
+      "fact": "Oracle Cloud sign-in asks for the tenancy name (the Cloud Account Name) \u2014 Oracle assigns the same name to the cloud account and the tenancy at signup, and it can be viewed on the Tenancy details page in the Console.",
       "source": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/renamecloudaccount.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation — Renaming a Tenancy and Cloud Account",
+      "source_name": "Oracle Cloud Infrastructure Documentation \u2014 Renaming a Tenancy and Cloud Account",
       "neurons_used": 39.53,
+      "verified": true
+    },
+    {
+      "id": "2026-12-02-008",
+      "learned_utc": "2026-12-02T20:57:56Z",
+      "date": "2026-12-02",
+      "topic": "GitLab installation memory requirements",
+      "fact": "For a single-node GitLab installation, 16 GB of memory is the baseline; GitLab can run with at least 8 GB of memory in memory-constrained environments.",
+      "source": "https://docs.gitlab.com/install/requirements/",
+      "source_name": "GitLab Docs \u2014 GitLab installation requirements",
+      "neurons_used": 78.37,
       "verified": true
     }
   ]
