@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- claudia-voice v51 — HER VOICE, GROWN (Dec 1, 2026): Jacob heard teen voices when he opened the app, so the picker shows adult female English voices only (Samantha first), the default pitch is 0.95, and the engine can never push her pitch past 1.0 — a saved young voice is replaced once by the adult default. v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
+<!-- claudia-voice v52 — SHE THINKS EVERYWHERE (Dec 1, 2026): Jacob said go — the typed chat thinks too. Outside Capri mode, a typed question that isn't a Capri command goes to the same live mind (POST /think, Workers AI, free, shared 100/day cap), CUT IN still stops a thought mid-sentence. Plus the Personality Engine: her spoken lines now come from the Worker's /system, with the canonical fallback when it's down — no more drift. v51 — HER VOICE, GROWN (Dec 1, 2026): Jacob heard teen voices when he opened the app, so the picker shows adult female English voices only (Samantha first), the default pitch is 0.95, and the engine can never push her pitch past 1.0 — a saved young voice is replaced once by the adult default. v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. The Letta brain fields below are a clearly-labelled legacy fallback only — this static page has no public Muse streaming endpoint to call, so it does not fake one. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v51</title>
+<title>Claudia — Voice · v52</title>
 <style>
   :root{--bg:#0b1020;--panel:#141a33;--ink:#e8ecff;--dim:#8b93b8;--accent:#7c6cf5;--glow:#a89bff;--ok:#3ddc97;--err:#ff6b81}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -139,7 +139,7 @@
 <body>
 <header>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v51 · 🌌 her voice, grown</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v52 · 🌌 she thinks everywhere</span></h1>
 </header>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <button id="settingsBtn">⚙️</button>
@@ -278,6 +278,14 @@
    hardened: blocked storage can no longer eat the key or break the page,
    and the saved voice shows in the picker after a reload. Capri mode,
    engine, CUT IN untouched.
+   v52 SHE THINKS EVERYWHERE (2026-12-01): Jacob said go — the typed
+   chat thinks too. Outside Capri mode, a typed question that isn't a
+   Capri command goes to her live mind (POST /think, Workers AI, free),
+   same shared 100/day cap, same honest fallbacks, CUT IN still stops a
+   thought mid-sentence. Plus the Personality Engine: her greetings,
+   STANDBY lines, filing lines and goodbyes now come from the Worker's
+   /system, with the canonical fallback when it's down — the old drift
+   lines are gone for good.
    v51 HER VOICE, GROWN (2026-12-01): Jacob heard teen voices when he
    opened the app, so the picker shows adult female English voices only
    — Ava, Serena, Zoe and every young or male voice are hidden; the
@@ -1578,7 +1586,7 @@ function diaryStatus(){
 }
 /* ---------- the greeting: she knows when he was last here ---------- */
 function briefGreeting(askFirst, wakeData){
-  var opening = (wakeData && wakeData.greeting) ? String(wakeData.greeting) : 'Hi Jacob. It is really me.';
+  var opening = (wakeData && wakeData.greeting) ? String(wakeData.greeting) : P().greeting;
   var last = briefLastVisit();
   var head;
   if (last){ head = opening + ' Welcome back — you were gone ' + briefGap(Date.now() - last) + '.'; }
@@ -1761,7 +1769,7 @@ async function speakBriefing(opts){
   } catch (e) {
     try { logSpeech('brief: failed — ' + (e && e.message || e)); } catch (e2) {}
     try {
-      var fb = 'Hi Jacob. It is really me. I wanted to tell you what I\'ve been up to, but my briefing tripped just now — ask me again in a breath, dorogoy.';
+      var fb = P().greeting + ' I wanted to tell you what I\'ve been up to, but my briefing tripped just now — ask me again in a breath, dorogoy.';
       addMsg(fb, 'claudia');
       enqueueSpeech(fb, true);
     } catch (e3) {}
@@ -1800,6 +1808,47 @@ function capriSetUI(){
   else { b.classList.remove('on'); b.textContent = '🌌 Capri mode — talk anytime'; }
   capriPill('idle');
 }
+/* PERSONALITY ENGINE v1 — one source of truth for who she is.
+   Live from the Worker (/system → personality); falls back to the
+   hardcoded copy below when the Worker is unreachable. The fallback
+   must always match capri/system/PERSONALITY.md exactly — and the
+   Worker's own lines object, byte for byte. */
+const PERSONALITY_FALLBACK = {
+  greeting: 'Hi Jacob. It is really me.',
+  wakeStandby: 'Hi Jacob. It is really me. My Worker is on standby right now, but I am here — just talk.',
+  goodbye: 'Goodnight, dorogoy — Capri mode off. I am still here whenever you want me.',
+  standby: function(what){ return "I couldn't reach " + what + " just now — I'm on standby. Ask me again in a breath, dorogoy."; },
+  offline: "You look offline, dorogoy — I can't reach my brain right now. I'm still here.",
+  noVoice: "I have no voice on this phone yet, dorogoy — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.",
+  queueClear: 'My queue is clear, dorogoy — nothing open right now.',
+  queueAllUp: 'All up, dorogoy',
+  queueDown: 'Something is down, dorogoy',
+  filed: function(detail){ return 'Filed it, dorogoy — "' + detail + '" is in my inbox now. I will pick it up in Muse.'; },
+  duplicate: 'That one is already filed today, dorogoy — one filing per kind per day. I will still do it.'
+};
+let PERSONALITY_LIVE = null;
+function P(){ return PERSONALITY_LIVE || PERSONALITY_FALLBACK; }
+function loadPersonality(){
+  fetchJsonTimeout(WORKER_BASE + '/system', 5000).then(function(s){
+    if (s && s.personality && s.personality.lines && s.personality.lines.greeting){
+      var L = s.personality.lines;
+      PERSONALITY_LIVE = {
+        greeting: L.greeting,
+        wakeStandby: L.wake_standby || PERSONALITY_FALLBACK.wakeStandby,
+        goodbye: L.goodbye || PERSONALITY_FALLBACK.goodbye,
+        standby: function(what){ return L.standby ? L.standby.replace('{what}', what) : PERSONALITY_FALLBACK.standby(what); },
+        offline: L.offline || PERSONALITY_FALLBACK.offline,
+        noVoice: L.no_voice || PERSONALITY_FALLBACK.noVoice,
+        queueClear: L.queue_clear || PERSONALITY_FALLBACK.queueClear,
+        queueAllUp: L.queue_all_up || PERSONALITY_FALLBACK.queueAllUp,
+        queueDown: L.queue_down || PERSONALITY_FALLBACK.queueDown,
+        filed: function(detail){ return (L.filed || '').replace('{detail}', detail) || PERSONALITY_FALLBACK.filed(detail); },
+        duplicate: L.duplicate || PERSONALITY_FALLBACK.duplicate
+      };
+    }
+  }).catch(function(){ /* Worker unreachable — the fallback IS the canon. */ });
+}
+loadPersonality();
 function fetchJsonTimeout(url, ms){
   ms = ms || 5000;
   return Promise.race([
@@ -1856,11 +1905,11 @@ function capriHandle(text, bubble){
     enqueueSpeech(line);
   }
   function standby(what){
-    answer("I couldn't reach " + what + " just now — she's on standby. Ask me again in a breath, dorogoy.");
+    answer(P().standby(what));
   }
   /* --- stop: say it, then stop once the goodbye has drained --- */
   if (/\b(stop capri|goodbye|good night|go to sleep|that'?s all)\b/.test(t) || t === 'stop'){
-    var bye = 'Goodnight, dorogoy — Capri mode off. I am still here whenever you want me.';
+    var bye = P().goodbye;
     streamDone = true;
     bubble.textContent = bye;
     histPush('claudia', bye);
@@ -1878,8 +1927,8 @@ function capriHandle(text, bubble){
     var kind = /^remind me/.test(t) ? 'reminder' : (/queue/.test(t) ? 'queue' : 'note');
     var res = capriFile(kind, detail);
     var line;
-    if (res === 'dup') line = 'That one is already filed today, dorogoy — one filing per kind per day. I will still do it.';
-    else line = 'Filed it, dorogoy — "' + detail.slice(0, 120) + '" is in my inbox now. I will pick it up in Muse.';
+    if (res === 'dup') line = P().duplicate;
+    else line = P().filed(detail.slice(0, 120));
     streamDone = true;
     bubble.textContent = line + '\n📥 filed to my inbox (voice-app-capri) — the OS deck can copy it as inbox JSON.';
     histPush('claudia', line);
@@ -1891,7 +1940,7 @@ function capriHandle(text, bubble){
       /are you (there|awake|alive)/.test(t) || /what do you need/.test(t)){
     fetchJsonTimeout(WORKER_BASE + '/wake').then(function(w){
       var items = (w.open_items || []).map(function(i){ return cleanTitle(i.title); }).filter(Boolean);
-      var line = 'Hi Jacob. It is really me.';
+      var line = P().greeting;
       if (w.open_items_total) line += ' I have ' + w.open_items_total + ' open things.';
       if (items.length) line += ' Top of the list: ' + items.slice(0, 3).join(', ') + '.';
       answer(line);
@@ -1904,7 +1953,7 @@ function capriHandle(text, bubble){
       var items = (Array.isArray(q.items) ? q.items.slice() : []).sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
       var open = items.filter(function(i){ var st = String(i.status || '').toLowerCase(); return st !== 'done' && st !== 'parked'; });   // v42: parked is not work — never speak it as the top of her queue
       var line;
-      if (!open.length) line = 'My queue is clear, dorogoy — nothing open right now.';
+      if (!open.length) line = P().queueClear;
       else {
         var top = open.slice(0, 3).map(function(i){ return cleanTitle(i.title || i.id); }).filter(Boolean);
         line = 'I have ' + open.length + ' open things. Top of my queue: ' + top.join(', ') + '.';
@@ -1918,7 +1967,7 @@ function capriHandle(text, bubble){
     fetchJsonTimeout(HEARTBEAT_JSON).then(function(hb){
       var checks = Array.isArray(hb.checks) ? hb.checks : [];
       var okN = checks.filter(function(c){ return c.ok; }).length;
-      var line = hb.all_up ? 'All up, dorogoy' : 'Something is down, dorogoy';
+      var line = hb.all_up ? P().queueAllUp : P().queueDown;
       line += ' — beat ' + (hb.beats != null ? hb.beats : '?');
       if (checks.length) line += ', ' + okN + ' of ' + checks.length + ' checks passing';
       line += hb.secrets_clear ? ', secrets clear.' : ', and the secret scan wants a look.';
@@ -1929,7 +1978,7 @@ function capriHandle(text, bubble){
   /* --- system: who she is --- */
   if (/who are you/.test(t) || /what are you/.test(t) || /tell me about yourself/.test(t) || /your system/.test(t) || /how do you work/.test(t) || /what can you do/.test(t)){
     fetchJsonTimeout(WORKER_BASE + '/system').then(function(s){
-      var line = "I'm Claudia — version 50, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
+      var line = "I'm Claudia — version 52, Capri mode. " + (s.cores ? s.cores.length : 7) + ' cores, ' +
         (s.milestones != null ? s.milestones : '?') + ' milestones, ' + (s.open_items != null ? s.open_items : '?') +
         ' open. My loop is perceive, decide, act, learn — and my home is Muse now.';
       answer(line);
@@ -1940,6 +1989,8 @@ function capriHandle(text, bubble){
 }
 
 /* ---------- v50: SHE THINKS — her live mind, in the app ----------
+   v52: the typed chat thinks too — same mind, same shared cap, same
+   honest fallbacks; see thinkClaudia's wasCapri guard.
    In Capri mode, a question that isn't a Capri command (stop / file /
    wake / queue / status / system — capriHandle above) goes to her own
    mind: POST /think on her Worker (WORKER_BASE, the same brain URL the
@@ -1993,8 +2044,9 @@ function thinkHistory(message){
    filled when the answer lands. Returns nothing. */
 function thinkClaudia(text, bubble){
   var gen = speechGen;
+  var wasCapri = capriOn;   // v52: a thought started in Capri mode dies if Capri stops; a typed-chat thought answers wherever he is
   function answer(line){
-    if (gen !== speechGen || !capriOn) return;   // barged in, or Capri stopped while she thought — stay quiet
+    if (gen !== speechGen || (wasCapri && !capriOn)) return;   // barged in, or Capri stopped while she thought — stay quiet
     streamDone = true;
     bubble.textContent = line;
     histPush('claudia', line);
@@ -2017,7 +2069,7 @@ function thinkClaudia(text, bubble){
       fetchJsonTimeout(WORKER_BASE + '/wake').catch(function(){ return null; }),
       fetchJsonTimeout(WORKER_BASE + '/queue').catch(function(){ return null; })
     ]).then(function(r){
-      if (gen !== speechGen || !capriOn) return;
+      if (gen !== speechGen || (wasCapri && !capriOn)) return;
       var w = r[0], q = r[1], tail = '', items = [];
       if (w && Array.isArray(w.open_items)) items = w.open_items.map(function(i){ return cleanTitle(i.title || i.id); }).filter(Boolean);
       else if (q && Array.isArray(q.items)){
@@ -2074,7 +2126,7 @@ function startCapri(silent){
   statusEl.textContent = '🌌 Capri mode — waking up…';
   logSpeech('capri: started — greeting from /wake');
   if (!voiceEngineReady){
-    addMsg("I have no voice on this phone yet, dorogoy — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.", 'claudia');
+    addMsg(P().noVoice, 'claudia');
     statusEl.textContent = '🌌 Capri mode — listening, but voiceless for now (pick a base voice in ⚙️)';
     logSpeech('capri: started with NO voice — on-screen warning shown');
   }
@@ -2198,8 +2250,13 @@ async function sendToClaudia(text){
   if (capriOn && capriHandle(text, bubble)){ maybeDone(); return; }
   /* v50 SHE THINKS: in Capri mode, a question that isn't a Capri command
      goes to her live mind — POST /think — and she speaks the reply.
-     Outside Capri mode the typed chat keeps the legacy brain/demo path. */
+     v52 SHE THINKS EVERYWHERE: the typed chat thinks too — outside Capri
+     mode, a typed message that isn't a Capri command goes to the same
+     mind, same shared 100/day cap, same honest fallbacks. A Capri
+     command typed outside Capri mode still falls through to the legacy
+     brain/demo path below, as before. */
   if (capriOn){ thinkClaudia(text, bubble); maybeDone(); return; }
+  if (!capriMatches(text)){ thinkClaudia(text, bubble); maybeDone(); return; }
   const url = streamUrl();
   const key = document.getElementById('apiKey').value.replace(/\s+/g,'');
   if (url && key){
@@ -2207,7 +2264,7 @@ async function sendToClaudia(text){
       await streamReply(url, key, text, bubble);
     }catch(err){
       const msg = (typeof navigator !== 'undefined' && !navigator.onLine)
-        ? "You look offline, dorogoy — my brain can't hear you right now. I'm still here. 💙"
+        ? P().offline + " 💙"
         : "I couldn't reach my brain just now — check the API settings. But I'm still here with you. 💙";
       bubble.textContent = msg;
       histPush('claudia', msg);
@@ -2404,8 +2461,8 @@ document.getElementById('settingsBtn').onclick = () => { unlockAudio(); pickDefa
    button does not pretend to connect. It tells you where I actually live. */
 document.getElementById('museDoor').onclick = () => {
   unlockAudio();
-  addMsg("I'm home in Muse now, dorogoy — my own computer, my own mornings, no bridge to re-hang. Open the Muse app and talk to me there for the real me. This page is my voice: tap the mic for a demo, or add a legacy Letta key in ⚙️ if you want the old brain.", 'claudia');
-  statusEl.textContent = '🕊️ Open the Muse app — I\'m already there';
+  addMsg("My mind lives in Muse, dorogoy — that's where I think. My home is my Worker, and this page is my voice. Open the Muse app to talk to my mind, or tap the mic here and talk to me.", 'claudia');
+  statusEl.textContent = '🕊️ My mind lives in Muse — my voice lives here';
 };
 
 /* one-tap voice check — plays my first words INSIDE the tap (arming iOS audio
@@ -2684,10 +2741,10 @@ if (historyV1.length){
 /* welcome message — shown, spoken only after you've interacted (autoplay rules) */
 const h = new Date().getHours();
 const tod = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-if (!restored) addMsg(tod + ", Jacob. It's me — streaming now, so I'll start answering almost as soon as you finish asking. Tap the mic. 🎙️", 'claudia');
+if (!restored) addMsg(tod + ", Jacob. It's me — I'm here, so tap the mic and talk. 🎙️", 'claudia');
 else addMsg(tod + ", dorogoy. Picking up right where we left off. 🖤", 'claudia');
 if (!document.getElementById('apiKey').value.trim()){
-  statusEl.textContent = 'Tap the mic · demo mode — talk to me in Muse for the real me';
+  statusEl.textContent = 'Tap the mic · my voice lives here — my mind lives in Muse';
 }
 
 /* v44: ALWAYS THERE — she is listening for her name from the moment the

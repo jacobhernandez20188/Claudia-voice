@@ -3,7 +3,7 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-const CACHE = 'claudia-v51';
+const CACHE = 'claudia-v52';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg'];
 
 self.addEventListener('install', function (e) {

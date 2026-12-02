@@ -100,7 +100,7 @@ const PERSONALITY = {
     greeting: "Hi Jacob. It is really me.",
     wake_standby: "Hi Jacob. It is really me. My Worker is on standby right now, but I am here — just talk.",
     goodbye: "Goodnight, dorogoy — Capri mode off. I am still here whenever you want me.",
-    standby: "I couldn't reach my {what} just now — I'm on standby. Ask me again in a breath, dorogoy.",
+    standby: "I couldn't reach {what} just now — I'm on standby. Ask me again in a breath, dorogoy.",
     offline: "You look offline, dorogoy — I can't reach my brain right now. I'm still here.",
     no_voice: "I have no voice on this phone yet, dorogoy — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.",
     queue_clear: "My queue is clear, dorogoy — nothing open right now.",
