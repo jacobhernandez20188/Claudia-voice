@@ -376,6 +376,50 @@
    "revenue": 0,
    "score": 10,
    "note": "Shared-file protocol (runbook §8): read LIVE via GitHub API, append, dedupe by version+cycle, push, verify back. The queue is the lock."
+  },
+  {
+   "id": "v64-she-earns",
+   "title": "v64 SHE EARNS — bounty path (Shopify first target) + money map (Stripe/Plaid) + shop storefront (3 dream products)",
+   "status": "in build",
+   "core": "FORGE",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "Jacob Dec 2, 2026, 1:34 AM EST picked 'She earns her first dollars' + 'How we can make that happen' + 'do it all, I trust you, 100% success no fails.' Build note: capri/build-64-she-earns.md. Mark done when the parent ships it."
+  },
+  {
+   "id": "bounty-shopify-first-target",
+   "title": "Bug bounty, first target: Shopify (HackerOne, public, $500 floor) — waits on Jacob's yes per target, then his HackerOne account + ID verification + test store",
+   "status": "next",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 5,
+   "score": 20,
+   "note": "Verified live from hackerone.com/shopify Dec 2, 2026: rewards up to $200,000; score under 3 = $500 bounty; test ONLY against stores you created with your HackerOne @wearehackerone.com email. White-hat only — program rules ARE the permission."
+  },
+  {
+   "id": "stripe-connect",
+   "title": "Connect Stripe (Jacob's account + bank + OAuth connect) so the shop can take its first real payment",
+   "status": "next",
+   "core": "RELAY",
+   "value": 5,
+   "ease": 3,
+   "revenue": 1,
+   "score": 15,
+   "note": "Stripe status Dec 2, 2026: NOT connected. Fees 2.9% + 30c per card charge, no monthly fee; standard payout free, 2 business days; first payout 7-14 days. Needs Jacob's tap (account + bank + OAuth)."
+  },
+  {
+   "id": "shop-delivery",
+   "title": "Shop delivery mechanism — how the buyer receives full-resolution wallpapers after checkout (repo assets via browser as Jacob, or email)",
+   "status": "next",
+   "core": "FORGE",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Open item from v64. Shop page is honest: buy buttons disabled, \"Checkout opens soon — Stripe isn't connected yet.\""
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
