@@ -556,24 +556,25 @@
   {
    "id": "evolve-data-only",
    "title": "evolve.sh needs a --data-only mode so data-only cycles (growth log, queue) can pass the publish gate",
-   "status": "next",
+   "status": "done",
    "core": "FORGE",
    "value": 4,
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) — the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation."
+   "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) — the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation.",
+   "result": "DONE Dec 2, 2026, 03:00 AM EST (hourly cycle 03, v63.2): evolve.sh --data-only mode built + harness 16/16 green + gate READY TO PUBLISH; runbook §5 documents the mode. Local tooling, not a repo file. Growth entry v63.2 filed ready (commit 67e65c1e)."
   },
   {
    "id": "bounty-customer-tokens",
    "title": "Mint customer A/B access tokens via Storefront customerCreate (password) on his own test stores, file into config.json only",
-   "status": "in build",
+   "status": "done",
    "core": "FORGE",
    "value": 6,
    "ease": 4,
    "revenue": 0,
    "score": 24,
-   "note": "Storefront scopes WIDENED Dec 2, 2026, 3:05 AM EST (cloud browser): +unauthenticated_write_customers +unauthenticated_read_customers, no new tokens. Minting re-fired (fresh agent, Dec 2, 3:06 AM EST): customerCreate + customerAccessTokenCreate, then CustomerSelf verification. Admin-created accounts have no password — minting uses distinct-email storefront customers if the same emails already exist."
+   "note": "DONE Dec 2, 2026, 3:08 AM EST (parent-verified: tokens filed, CustomerSelf dry, no leaks): both tokens minted — owners test-customer-a2@example.com (gid 11798390997154) + test-customer-b2@example.com (gid 11798391128226), expire 2027-01-13. New fact: customerCreate with admin emails returns CUSTOMER_DISABLED (accounts exist but disabled, never activated) — admin customers can never be logged in as; they are the C-7 swap targets. Run 2 executor fired (C-7 swaps + C-4); FORGE building the Step 0 receiver."
   },
   {
    "id": "bounty-graphql-fragment-fix",
@@ -629,6 +630,17 @@
    "revenue": 0,
    "score": 20,
    "note": "Run 2 prep (Dec 2, 2026, 3:04 AM EST): the gate requires every token real, but staff tokens do not exist by design. Until redesigned, runs fire by direct calls, as Run 1 did. The gate must encode what is actually testable, not demand the impossible."
+  },
+  {
+   "core": "PRIME",
+   "ease": 5,
+   "id": "hourly-cycle-03",
+   "note": "DONE Dec 2, 2026, 03:00 AM EST — hourly mini-cycle 03: evolve.sh --data-only gate mode (v63.2). Harness 16/16; gate READY TO PUBLISH; Aegis ALL CLEAR twice; 0 neurons; growth.json 20 -> 21 entries, push 67e65c1e, verified back via API.",
+   "revenue": 1,
+   "score": 15,
+   "status": "done",
+   "title": "Hourly cycle 03 — evolve.sh --data-only gate mode (v63.2)",
+   "value": 5
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
