@@ -479,13 +479,13 @@
   {
    "id": "bounty-c3b-replay",
    "title": "C-3b weak candidate: replay a genuine webhook from the attacker own store with a victim shop domain; duplicate check first; triage may call it by-design",
-   "status": "next",
+   "status": "done",
    "core": "AEGIS",
    "value": 4,
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "BLOCKED on Step 0 (bounty-step0-receiver + bounty-c3b-step0-browser): receiver needs a public URL, subscription must be repointed, signing secret filed, subscription browser-verified — ALL BEFORE any order creation on Store A (failure clock: admin-created webhooks auto-delete after repeated failed deliveries to dead example.com)."
+   "note": "DONE Dec 2, 2026, 3:24 AM EST — LEAD STANDS, proven twice (parent-verified: both captures HMAC True, both replays HMAC True, bodies SHA-identical, receiver UUIDs recorded). #1003 replay aff51443... no — #1003 replay acc21dd1 (3:20 AM), #1004 re-proof aff51443 (3:24 AM). Distinguisher named (order_status_url embeds shop domain + id). STILL OPEN: full 7-step duplicate check on disclosed reports (first attempt blocked; docs-only design-risk verdict done: APP-DEVELOPER RESPONSIBILITY) + sign-off. Filing is PRIME decision with Jacob — NOT filed."
   },
   {
    "id": "bounty-run6-nova",
@@ -612,13 +612,13 @@
   {
    "id": "bounty-webhook-payload-capture",
    "title": "Capture a genuine orders/create webhook payload + the store signing secret (Notifications page) before any order event fires, file the secret in config.json only",
-   "status": "in build",
+   "status": "done",
    "core": "OSMOLES",
    "value": 7,
    "ease": 3,
    "revenue": 0,
    "score": 21,
-   "note": "FIRST ORDER FIRED Dec 2, 2026, 3:17 AM EST: order #1003 (Customer A, $885.95, Paid, from draft #D13, confirmation #08IJ03CCH). Capture verification in flight (fresh agent, Dec 2, 3:18 AM EST): checking the receiver for the genuine delivery + HMAC verification against the filed secret. If captured, the C-3b replay unblocks."
+   "note": "DONE Dec 2, 2026, 3:24 AM EST — genuine payloads captured TWICE (#1003 3:19 AM, #1004 3:23 AM), both HMAC-valid, both replayed HMAC-valid. Receiver live (webhook.site, expires Dec 9, 2026)."
   },
   {
    "id": "bounty-gate-redesign",
