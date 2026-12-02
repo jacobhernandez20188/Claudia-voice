@@ -485,7 +485,7 @@
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "DONE Dec 2, 2026, 3:24 AM EST — LEAD STANDS, proven twice (parent-verified: both captures HMAC True, both replays HMAC True, bodies SHA-identical, receiver UUIDs recorded). #1003 replay aff51443... no — #1003 replay acc21dd1 (3:20 AM), #1004 re-proof aff51443 (3:24 AM). Distinguisher named (order_status_url embeds shop domain + id). STILL OPEN: full 7-step duplicate check on disclosed reports (first attempt blocked; docs-only design-risk verdict done: APP-DEVELOPER RESPONSIBILITY) + sign-off. Filing is PRIME decision with Jacob — NOT filed."
+   "note": "DONE Dec 2, 2026, 3:24 AM EST — LEAD STANDS, proven twice (parent-verified: both captures HMAC True, both replays HMAC True, bodies SHA-identical). #1003 replay (3:20 AM, receiver acc21dd1) + #1004 re-proof (3:24 AM, receiver aff51443). Distinguisher named (order_status_url embeds shop domain + id). STILL OPEN: full 7-step duplicate check on disclosed reports (first attempt blocked; docs-only design-risk verdict done: APP-DEVELOPER RESPONSIBILITY) + sign-off. Filing is PRIME decision with Jacob — NOT filed."
   },
   {
    "id": "bounty-run6-nova",
