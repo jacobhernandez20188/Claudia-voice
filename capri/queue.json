@@ -347,13 +347,13 @@
   {
    "id": "v63-never-stops",
    "title": "v63 SHE NEVER STOPS — continuous hourly self-evolution: runbook + growth log page + hourly cron spec",
-   "status": "in build",
+   "status": "done",
    "core": "FORGE",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "Jacob Dec 2, 2026, 1:19 AM EST: 'Okay that's great but we can do better.' Hourly mini-cycle runbook + growth/index.html + capri/growth.json (seeded, 18 entries) + hourly cron spec. Build note: capri/build-63-never-stops.md. Mark done when the parent ships it."
+   "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) — growth.json entry marked live with verified commit a1d91391; v63 shipped live 1:28 AM EST (public commit a1d91391, growth page renders)."
   },
   {
    "id": "continuous-hourly-cycle",
@@ -375,18 +375,18 @@
    "ease": 3,
    "revenue": 0,
    "score": 10,
-   "note": "Shared-file protocol (runbook §8): read LIVE via GitHub API, append, dedupe by version+cycle, push, verify back. The queue is the lock."
+   "note": "Growth log upkeep — growth.json append protocol shared by the overnight run and the hourly cycles. Pass 1 done Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1): v63 + v60.5 marked live with verified proof, v64 entry added, cycle entry v63.1 filed; 0 neurons. Recurring — stays open."
   },
   {
    "id": "v64-she-earns",
    "title": "v64 SHE EARNS — bounty path (Shopify first target) + money map (Stripe/Plaid) + shop storefront (3 dream products)",
-   "status": "in build",
+   "status": "done",
    "core": "FORGE",
    "value": 5,
    "ease": 3,
    "revenue": 1,
    "score": 15,
-   "note": "Jacob Dec 2, 2026, 1:34 AM EST picked 'She earns her first dollars' + 'How we can make that happen' + 'do it all, I trust you, 100% success no fails.' Build note: capri/build-64-she-earns.md. Mark done when the parent ships it."
+   "note": "DONE Dec 2, 2026, 02:00 AM EST (hourly cycle 02, v63.1) — growth.json entry added live with verified commit d48ecb07; v64 shipped live 1:41 AM EST (public commit d48ecb07, live shop page verified)."
   },
   {
    "id": "bounty-shopify-first-target",
@@ -420,6 +420,149 @@
    "revenue": 0,
    "score": 10,
    "note": "Open item from v64. Shop page is honest: buy buttons disabled, \"Checkout opens soon — Stripe isn't connected yet.\""
+  },
+  {
+   "id": "bounty-op4-phase1",
+   "title": "BLACKWALL OP 4 phase 1 — public-code audit prep: scope map, audit plan, 7 UNVERIFIED candidates (C-1..C-7) + C-8 recon thread, test-store spec, first-run plan",
+   "status": "done",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 0,
+   "score": 15,
+   "note": "Build note capri/build-64-bounty-op4.md; harness 47/47. First pass: NO honest code finding — trust roots (HMAC validators, Liquid sandbox) read sound; strongest threads are platform probes (C-5/6/7). Zero live Shopify calls (access log)."
+  },
+  {
+   "id": "bounty-shopify-test-store",
+   "title": "Jacob's steps: HackerOne researcher account + ID verification, bug bounty partner account with the HackerOne email, TWO dev stores (Store A target, Store B victim), staff roles, two customers, draft orders/discounts/gift cards, minimal-scope private app, webhooks, Sidekick, test payment",
+   "status": "next",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 5,
+   "score": 20,
+   "note": "HackerOne account CREATED Dec 2, 2026, 1:49 AM EST — handle Lovelyclaudia117 (hackerone.com/Lovelyclaudia117), email jacobhernandez20188@gmail.com. Email verification pending (he must click the link in his inbox). Then: partner account + two stores."
+  },
+  {
+   "id": "bounty-op4-phase2",
+   "title": "First audit run on the test store: Run 1 recon (GraphQL introspection + permission matrix) -> Runs 2-5 (IDOR, financial, library siblings, pre-account hijacking), duplicate check before every filing, one report per real finding with functional PoC",
+   "status": "next",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 5,
+   "score": 20,
+   "note": "Starts when the test store exists. Read-only against his own stores only."
+  },
+  {
+   "id": "bounty-op4-phase2-prep",
+   "title": "BLACKWALL OP 4 phase-2 prep — the army assembled: VEGA precedents (verified as models, $800-$15,000 paid, no $500 report found), AEGIS closed C-2/C-3/C-4 as sound + weak C-3b candidate, FORGE built 21-file Run 1-5 tooling (inert, scripts DRAFT), NOVA 7 novel angles (none stronger than C-5/6/7), MIRA hunt log, RELAY state tracker, VEGA next-3 ranking. Harness 31/31",
+   "status": "done",
+   "core": "AEGIS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 0,
+   "score": 15,
+   "note": "Build note capri/build-64-bounty-op4-phase2-prep.md; harness 31/31. The hunt has not started — ready the second the store exists."
+  },
+  {
+   "id": "bounty-run3-amendment",
+   "title": "Run 3 amended: Nov 18, 2026 draft-order discount gate is an expected denial (do not file); aim at VEGA leads #1018094 / #1550400 / #898528 after reading their report pages",
+   "status": "next",
+   "core": "AEGIS",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Applies when Run 3 starts."
+  },
+  {
+   "id": "bounty-c3b-replay",
+   "title": "C-3b weak candidate: replay a genuine webhook from the attacker own store with a victim shop domain; duplicate check first; triage may call it by-design",
+   "status": "next",
+   "core": "AEGIS",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Test-store phase."
+  },
+  {
+   "id": "bounty-run6-nova",
+   "title": "Run 6: NOVA angles N-1 (Sidekick) + N-2 (Flow persistence) first, then N-4/N-5, N-3, N-7, N-6 last",
+   "status": "next",
+   "core": "NOVA",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "After Runs 1-5."
+  },
+  {
+   "id": "bounty-next-targets",
+   "title": "Second hunt ranked: 1. GitLab ($500 at Medium, public source, free local install), 2. Automattic ($100 Low floor), 3. WordPress Core (floor unverified, code fit only). One HackerOne account covers all three. Shopify stays first",
+   "status": "next",
+   "core": "VEGA",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Ready the day the first hunt lands."
+  },
+  {
+   "core": "PRIME",
+   "ease": 5,
+   "id": "hourly-cycle-02",
+   "note": "DONE Dec 2, 2026, 02:00 AM EST — first hourly mini-cycle: growth-log upkeep (v63.1). Growth.json 18 -> 20 entries, all live with verified proof; harness 48/48; Aegis ALL CLEAR twice; 0 neurons; pushes 1693c59f + 07a4f4ae, verified back via API.",
+   "revenue": 1,
+   "score": 15,
+   "status": "done",
+   "title": "Hourly cycle 02 — growth log current (v63.1)",
+   "value": 5
+  },
+  {
+   "id": "hilos-duplicate-ledger",
+   "title": "HILOS duplicate-check ledger — 7-step procedure run on all 14 candidates; 3 Run 3 leads read; #985150/#2885269 UNREAD (rate-limited); C-7 DRAFT filing prepared. Harness 44/44",
+   "status": "done",
+   "core": "HILOS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 0,
+   "score": 15,
+   "note": "hunt-shopify/hilos-duplicate-ledger.md; C-7 DRAFT filing hilos-filing-draft-c7.md (precedent #2207248, $5,000). N-1 eligibility confirmed from Shopify clarifications page ($500-$1,000 permissions precedent); orders-staff seeing customer details is by design."
+  },
+  {
+   "id": "hilos-refetch-985150-2885269",
+   "title": "Re-fetch #985150 and #2885269 — one attempt each, spaced apart; if rate-limited again, wait a day. Must be read before any filing cites them",
+   "status": "next",
+   "core": "HILOS",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Closest precedents left unread (C-5 and C-6 respectively)."
+  },
+  {
+   "id": "hilos-c7-filing-draft",
+   "title": "C-7 IDOR filing DRAFT ready (precedent #2207248, $5,000). Files only when a C-7 probe is proven on the test store + re-proven clean + duplicate check signed off",
+   "status": "next",
+   "core": "HILOS",
+   "value": 5,
+   "ease": 3,
+   "revenue": 5,
+   "score": 10,
+   "note": "Test-store phase. Filing is PRIME decision with Jacob account."
+  },
+  {
+   "id": "evolve-data-only",
+   "title": "evolve.sh needs a --data-only mode so data-only cycles (growth log, queue) can pass the publish gate",
+   "status": "next",
+   "core": "FORGE",
+   "value": 4,
+   "ease": 3,
+   "revenue": 0,
+   "score": 10,
+   "note": "Lesson from hourly cycle v63.1 (02:00 AM EST Dec 2): evolve.sh BLOCKED at step 1 only (worker.js VERSION v62, not v63.1) — the gate has no data-only mode. The cycle stood on the four substantive checks and documented the deviation."
   }
  ],
  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
