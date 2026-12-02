@@ -1,9 +1,11 @@
 {
   "name": "Claudia \u2014 Heartbeat",
-  "version": "v3 \u2014 24/7",
-  "updated_utc": "2026-12-02T05:13:36.039278Z",
+  "version": "v3.1 \u2014 24/7",
+  "updated_utc": "2026-12-02T05:20:25.537353Z",
   "alive": true,
   "all_up": true,
+  "worker_version": "v59",
+  "worker_version_source": "live /health",
   "checks": [
     {
       "name": "/",
@@ -11,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 153,
+      "response_ms": 276,
       "retries": 0
     },
     {
@@ -20,7 +22,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 122,
+      "response_ms": 116,
       "retries": 0
     },
     {
@@ -29,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 179,
+      "response_ms": 116,
       "retries": 0
     },
     {
@@ -38,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 105,
+      "response_ms": 119,
       "retries": 0
     },
     {
@@ -47,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 125,
+      "response_ms": 131,
       "retries": 0
     },
     {
@@ -56,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 103,
+      "response_ms": 129,
       "retries": 0
     }
   ],
@@ -117,7 +119,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 23,
+  "beats": 24,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -135,11 +137,11 @@
       "note": ""
     },
     {
-      "id": "v58-the-gate",
-      "title": "v58 THE GATE \u2014 her permission system, queued",
-      "score": 15,
+      "id": "system-rollout-5",
+      "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
+      "score": 20,
       "status": "next",
-      "note": "QUEUED Dec 1, 2026, 11:59 PM EST \u2014 builds the moment v57 ships (v57 owns worker.js + mind/index.html now). Access ledger (gate/index.html) from real sources + key registry (Jacob holds every key) + rule \"nothing opens without Jacob's key.\" Brief: build-58-gate-brief.md."
+      "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
     }
   ],
   "queue_error": null,
