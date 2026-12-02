@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v3.1 \u2014 24/7",
-  "updated_utc": "2026-12-02T08:14:01.184387Z",
+  "updated_utc": "2026-12-02T08:15:00.033084Z",
   "alive": true,
   "all_up": true,
   "worker_version": "v62",
@@ -13,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 150,
+      "response_ms": 161,
       "retries": 0
     },
     {
@@ -22,7 +22,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 180,
+      "response_ms": 124,
       "retries": 0
     },
     {
@@ -31,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 98,
+      "response_ms": 115,
       "retries": 0
     },
     {
@@ -40,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 99,
+      "response_ms": 92,
       "retries": 0
     },
     {
@@ -49,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 96,
+      "response_ms": 117,
       "retries": 0
     },
     {
@@ -58,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 82,
+      "response_ms": 63,
       "retries": 0
     }
   ],
@@ -119,7 +119,7 @@
   ],
   "secrets_found": [],
   "secrets_clear": true,
-  "beats": 43,
+  "beats": 44,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -130,18 +130,18 @@
       "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push)."
     },
     {
-      "id": "bounty-webhook-payload-capture",
-      "title": "Capture a genuine orders/create webhook payload + the store signing secret (Notifications page) before any order event fires, file the secret in config.json only",
-      "score": 21,
+      "id": "bounty-run3-n15-staffmembers",
+      "title": "Run 3 probe N-15: staffMembers / staffMember(id:) / currentStaffMember with the existing app token \u2014 the staff surface was renamed, not removed",
+      "score": 35,
       "status": "next",
-      "note": "AEGIS risk (Dec 2, 2026, 3:05 AM EST): admin-created webhooks are auto-deleted after repeated failed deliveries and ours points at example.com (never answers). The first order creation starts the failure clock. C-3b replay needs a genuine captured payload + the HMAC signing secret. Admin-created webhooks are invisible to the API by design \u2014 capture via the admin UI / a listening endpoint the parent controls."
+      "note": "NOVA live angle N-15 (Dec 2, 2026, 3:14 AM EST, nova-live-angles.md): schema grep of Run 1 saved introspection \u2014 QueryRoot carries staffMembers, staffMember(id:), currentStaffMember; StaffMember exposes email, phone, name, isShopOwner. Run 1 never probed them. One cheap Admin GraphQL call with the existing app token; expected-denied ACCESS_DENIED, reportable staff PII if it returns data. ~10% odds \u2014 the single highest-value next probe in the whole wave. Honest frame: none of N-8..N-17 beats C-5/C-6/C-7."
     },
     {
-      "id": "system-rollout-5",
-      "title": "System rollout 5 \u2014 public docs + vault current through v58 + v59",
-      "score": 20,
+      "id": "bounty-c3b-step0-browser",
+      "title": "C-3b Step 0 browser steps: repoint the orders/create subscription to the receiver + retrieve the webhook signing secret + browser-verify the subscription still exists \u2014 BEFORE any order creation on Store A",
+      "score": 21,
       "status": "next",
-      "note": "Pick up after v58 + v59 ship. Carries: BREAK EVERYTHING + v58 THE GATE shipped + v59 DEEP THINK shipped + heartbeat v3.1 (self-healing Worker version) + the Overnight idea (Jacob: \"I'm not sleeping let's work\" \u2014 stands for when he does sleep) + Jacob Hernandez scope note (public identity block, parent decision)."
+      "note": "run2-prep.md \u00a72.1 Step 0. Subscription on Store A points at dead example.com; admin-created webhooks are auto-DELETED after repeated failed deliveries, and the first order creation starts the failure clock. Steps: (1) browser repoints the subscription URL to the receiver (Settings > Notifications > Webhooks, More actions > Edit, keep Format JSON); (2) browser retrieves the store signing secret from the same page and files it into forge/config.json as webhook_secret (never elsewhere); (3) browser verifies the subscription still exists (admin-created webhooks are invisible to the API by design \u2014 only the browser can confirm it). If the subscription is already gone, create a NEW orders/create subscription pointing at the receiver and file its secret; record the replacement, do not pretend it is the original. NO order creation on Store A until all three are done."
     }
   ],
   "queue_error": null,
