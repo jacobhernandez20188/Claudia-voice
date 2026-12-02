@@ -3,7 +3,7 @@
     {
       "ease": 4,
       "id": "rt-history",
-      "note": "CAPRI build 1 \u2014 shipped Dec 1, 2026 (commit 65192d11).",
+      "note": "CAPRI build 1 — shipped Dec 1, 2026 (commit 65192d11).",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -13,7 +13,7 @@
     {
       "ease": 4,
       "id": "aim-levels",
-      "note": "CAPRI build 2 \u2014 SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 \u2014 no further game builds.",
+      "note": "CAPRI build 2 — SHIPPED live Dec 1, 2026 (commit 9ffb0512). Game work stopped Dec 1, 2026 — no further game builds.",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -23,7 +23,7 @@
     {
       "ease": 4,
       "id": "share-score",
-      "note": "CAPRI build 3 \u2014 built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked \u2014 stays local, do not push.",
+      "note": "CAPRI build 3 — built locally Dec 1, 2026, 65/65 tests passed, NOT pushed. Jacob said Dec 1, 2026, 1:33 PM EST: no more working on the game thing. Parked — stays local, do not push.",
       "revenue": 5,
       "score": 100,
       "status": "parked",
@@ -33,7 +33,7 @@
     {
       "ease": 3,
       "id": "heartbeat-v2",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (heartbeat.py 2382452b, workflow 6c18ba42).",
       "revenue": 2,
       "score": 24,
       "status": "done",
@@ -43,7 +43,7 @@
     {
       "ease": 4,
       "id": "nexus-live",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (nexus/index.html 280cbc69).",
       "revenue": 2,
       "score": 32,
       "status": "done",
@@ -53,7 +53,7 @@
     {
       "ease": 4,
       "id": "morning-report",
-      "note": "CAPRI build 4 (Stage 1) \u2014 SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
+      "note": "CAPRI build 4 (Stage 1) — SHIPPED live Dec 1, 2026, 1:37 PM EST (morning-report.md f12f2022).",
       "revenue": 1,
       "score": 16,
       "status": "done",
@@ -63,24 +63,80 @@
     {
       "ease": 2,
       "id": "new-game",
-      "note": "PARKED Dec 1, 2026 \u2014 Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
+      "note": "PARKED Dec 1, 2026 — Jacob said no more game work. Not cancelled forever, but out of the queue until he says otherwise.",
       "revenue": 5,
       "score": 50,
       "status": "parked",
-      "title": "New Dabble game \u2014 a quick puzzle or word game, mobile-first, share-to-challenge",
+      "title": "New Dabble game — a quick puzzle or word game, mobile-first, share-to-challenge",
       "value": 5
     },
     {
       "ease": 5,
       "id": "capri-control",
-      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him.",
+      "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 — her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push).",
       "revenue": 3,
       "score": 75,
       "status": "next",
-      "title": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
-      "value": 5
+      "title": "CAPRI control system — Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
+      "value": 5,
+      "core": "PRIME"
+    },
+    {
+      "ease": 5,
+      "id": "system-rollout-2",
+      "note": "SHIPPED live + verified Dec 1, 2026, 11:22 PM EST (public commit 4f11fb5e; vault commit 541bfd2e). Aegis ALL CLEAR twice. Marked done by autonomous cycle 2.",
+      "revenue": 1,
+      "score": 25,
+      "status": "done",
+      "title": "System rollout 2 — public + vault system docs reconciled to v53 / 18 cores / beats 18",
+      "value": 5,
+      "core": "MIRA"
+    },
+    {
+      "ease": 4,
+      "id": "system-sources-reconcile",
+      "note": "Reconciled by autonomous cycle 2 (MIRA), Dec 1, 2026, 11:40 PM EST - Dec 2, 12:00 AM EST: system.json 79 milestones / 23 open items / 18 cores, SYSTEM.md v2, MASTER-PLAN/ABILITIES/PERSONALITY/WHITEHAT/PLAN targeted fixes. Local only — ships with rollout 3 (parent verifies + pushes).",
+      "revenue": 1,
+      "score": 12,
+      "status": "done",
+      "title": "Reconcile local system sources with the rollout outputs (+ heartbeat state template: 18 cores, current Worker)",
+      "value": 3,
+      "core": "MIRA"
+    },
+    {
+      "id": "heartbeat-template-fix",
+      "title": "Heartbeat template fix: remove game checks + dabble section; 18 cores + current Worker version",
+      "status": "done",
+      "core": "PULSE",
+      "value": 5,
+      "ease": 4,
+      "revenue": 1,
+      "score": 20,
+      "note": "DONE Dec 2, 2026 — heartbeat v3 shipped: game URL/file checks removed, alien page + decks checked, 18 cores + Worker v55 in the state template, dabble section gone. Shipped before the ~12:24 AM EST beat, so no false DEGRADED incident."
+    },
+    {
+      "id": "v55-alien",
+      "title": "v55 ALIEN: she SEES + she DREAMS + REACH (phone access, beautiful)",
+      "status": "done",
+      "core": "FORGE",
+      "value": 5,
+      "ease": 3,
+      "revenue": 1,
+      "score": 15,
+      "note": "DONE Dec 1, 2026, 11:43 PM EST — v55 shipped live (commit 9dd74d2b), 97/97 tests. /dream proven live (real image + her line, 50 neurons). /see built and honest, resting on one free tap: Meta's license for the vision model in the Cloudflare dashboard (browser task running as Jacob)."
+    },
+    {
+      "id": "autonomous-cycle-2",
+      "title": "Autonomous cycle 2 — runbook + sources reconcile + queue filing",
+      "status": "done",
+      "core": "MIRA",
+      "value": 4,
+      "ease": 4,
+      "revenue": 1,
+      "score": 16,
+      "note": "Closed Dec 2, 2026, 12:00 AM EST. Runbook written; pick was system-sources-reconcile; queue filed. Log: autonomous-cycle-2.md."
     }
   ],
-  "note": "CAPRI Stage 1 idea queue \u2014 the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v2 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing \u2014 focus is Project Capri / Claudia 2.0, her own control system. Scores are PRIME's judgement, not measurements \u2014 Jacob can re-rank by editing this file. No secrets in this file.",
+  "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v2 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
   "version": "capri-queue-1"
 }
