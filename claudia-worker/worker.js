@@ -27,7 +27,13 @@
 // CORES is now the whole family: PRIME, the thinking cores, RASPUTIN,
 // and THE NINE, under one mind — CAPRI.
 
-const VERSION = "v59.2 — DEEP THINK, deterministic greetings, capri-1";
+// v61 — SHE REWRITES HERSELF: she hears (POST /listen, Whisper
+// large-v3-turbo — the app already speaks the contract, so hold-to-talk
+// starts working with no app change), and the overnight self-evolution
+// loop is built (runbook + pipeline: one real improvement + one morning
+// gift every night, verified before anything ships, briefing names the
+// gift first). See ~/workspace/capri/self-evolution-runbook.md.
+const VERSION = "v61 — SHE REWRITES HERSELF, she hears, capri-1";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -75,6 +81,7 @@ const SYSTEM = {
     worker_see: "/see",
     worker_dream: "/dream",
     worker_know: "/know",
+    worker_listen: "/listen",
   },
 };
 
@@ -280,11 +287,12 @@ const NEURON_RATE_SEE = { input: 4410 / 1000000, output: 61493 / 1000000 };
 // Daily alien counts — per isolate, best-effort, same honest limit as
 // the neuron counter (see the v53 note above). A failed call charges
 // the budget estimate (like /think) but never the cap — the cap counts
-// only what she actually saw or dreamed.
-let alienBudget = { date: "", sees: 0, dreams: 0 };
+// only what she actually saw, dreamed, or heard. Listens ride the same
+// counter: hearing is a sense, not a separate budget.
+let alienBudget = { date: "", sees: 0, dreams: 0, listens: 0 };
 function alienBudgetToday() {
   const d = new Date().toISOString().slice(0, 10);
-  if (alienBudget.date !== d) alienBudget = { date: d, sees: 0, dreams: 0 };
+  if (alienBudget.date !== d) alienBudget = { date: d, sees: 0, dreams: 0, listens: 0 };
   return alienBudget;
 }
 function alienCaps() {
@@ -292,6 +300,7 @@ function alienCaps() {
   return {
     sees_today: a.sees, sees_cap: SEE_MAX_PER_DAY,
     dreams_today: a.dreams, dreams_cap: DREAM_MAX_PER_DAY,
+    listens_today: a.listens, listens_cap: LISTEN_MAX_PER_DAY,
     neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
   };
 }
@@ -523,6 +532,173 @@ async function handleDream(request, env) {
     daily_budget: DAILY_BUDGET_NEURONS,
     dreams_today: a.dreams,
     dreams_cap: DREAM_MAX_PER_DAY,
+    mind: "live",
+    reason: null,
+  });
+}
+
+// ---- v61 — SHE REWRITES HERSELF: she hears ---------------------------
+// Her ears. The app records what Jacob says (expo-audio, hold to talk)
+// and POSTs the recording here; Whisper transcribes it, and the words
+// come back. The app already speaks this contract (src/listen.js) —
+// POST /listen { audio: base64 } -> { text } — so hold-to-talk starts
+// working the moment this ships, with no app change at all. A 404 used
+// to be the honest signal that listening was not live yet; now the
+// route exists, and the app's 404 branch simply never fires.
+//
+// STATELESS BY DESIGN, same rule as /see and /dream: the audio lives
+// only inside one request — the app sends it, Whisper reads it, the
+// words come back, and nothing is written anywhere. No KV, no R2, no
+// Durable Object, no log line carries the audio or the transcript.
+// The Worker holds no binding that could store them. The /listen reply
+// never echoes the audio back, only the words she heard. The harness
+// proves it: two different recordings, and the second answer contains
+// nothing of the first; and the source has no write call at all.
+//
+// Costs (Cloudflare Workers AI pricing page, checked Dec 2, 2026):
+// whisper-large-v3-turbo — 46.63 neurons per audio minute. A listen
+// is charged from the REAL duration when Whisper reports it (the
+// segments' end times), pro-rata at that rate — and from a size
+// estimate only when it does not (AAC ~96 kbps assumed, ~12,000
+// bytes per second of audio). The charge is always labelled: estimated
+// false when the duration came from the model's own segments, true
+// when it came from the size fallback. The parent's live test measures
+// the endpoint working; the neuron number stays an honest computation
+// from the published rate, never a made-up figure. Cap 10 listens/day
+// so one long night can never eat the whole mind. whisper-tiny-en was
+// retired Nov 20, 2026 — it is never used here.
+const LISTEN_MODEL = "@cf/openai/whisper-large-v3-turbo";
+const LISTEN_MAX_PER_DAY = 10;
+const LISTEN_MAX_AUDIO_CHARS = 2000000; // ~1.5 MB of audio — a hold-to-talk is seconds, never minutes
+const LISTEN_MIN_AUDIO_CHARS = 100; // less than this is not a recording, it is noise
+const NEURON_RATE_LISTEN_PER_MINUTE = 46.63;
+const LISTEN_BYTES_PER_SECOND_EST = 12000; // AAC ~96 kbps — size-fallback assumption, stated plainly
+
+// Seconds of audio, estimated from the base64 size alone. Used for the
+// pre-call budget check and as the fallback charge when Whisper does
+// not report segment times. An estimate — always labelled so.
+function estimateListenSeconds(base64Chars) {
+  const bytes = Math.floor(base64Chars * 3 / 4); // base64 -> bytes, padding ignored
+  return bytes / LISTEN_BYTES_PER_SECOND_EST;
+}
+
+// Neurons for a listen of this many seconds, pro-rata at the published
+// Whisper rate. At least 1 — even a breath costs the mind something.
+function listenNeurons(seconds) {
+  return Math.max(1, Math.round(seconds / 60 * NEURON_RATE_LISTEN_PER_MINUTE * 100) / 100);
+}
+
+// Honest resting reply for hearing, in her voice.
+function listenResting(reason, spent) {
+  return {
+    reply: spent
+      ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and I can hear you again tomorrow."
+      : "I couldn't hear that just now, dorogoy — I'm on standby. Try again, or type it.",
+    model: null,
+    neurons_used: null,
+    neurons_estimated: false,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    listens_today: alienBudgetToday().listens,
+    listens_cap: LISTEN_MAX_PER_DAY,
+    mind: "resting",
+    reason: reason,
+  };
+}
+
+// POST /listen — the contract the app builds against.
+//   Request:  { "audio": "<base64 m4a>" }
+//   Response: { "text": "string", "model": "string",
+//               "neurons_used": number|null, "neurons_estimated": bool,
+//               "neurons_today": number, "daily_budget": 9000,
+//               "listens_today": number, "listens_cap": 10,
+//               "mind": "live"|"resting", "reason": "string|null" }
+// The audio is never stored, never logged, never echoed back — it lives
+// only inside this one request. GET returns a short JSON hint + the caps.
+async function handleListen(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"audio\": \"<base64 m4a>\" } and I will tell you the words I heard.",
+      method: "POST",
+      route: "/listen",
+      model: LISTEN_MODEL,
+      mind: "live",
+      ...alienCaps(),
+    });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "bad_json", hint: "Send a JSON body: { \"audio\": \"<base64 m4a>\" }" }, 400);
+  }
+  let audio = body && typeof body.audio === "string" ? body.audio.trim() : "";
+  if (!audio) {
+    return json({ error: "audio_required", hint: "Send a JSON body: { \"audio\": \"<base64 m4a>\" }" }, 400);
+  }
+  // Tolerate a data: URI prefix, like /see does — the app sends raw
+  // base64, but a client that sends data:audio/...;base64,... works too.
+  const dataPrefix = audio.match(/^data:audio\/[a-z0-9.+-]+;base64,/i);
+  if (dataPrefix) audio = audio.slice(dataPrefix[0].length);
+  if (audio.length < LISTEN_MIN_AUDIO_CHARS) {
+    return json({ error: "audio_required", hint: "That recording is too short to hear — hold the orb a breath longer." }, 400);
+  }
+  if (audio.length > LISTEN_MAX_AUDIO_CHARS) {
+    return json({ error: "audio_too_large", hint: "That recording is too long to hear in one go — keep it under about two minutes." }, 413);
+  }
+  if (!/^[A-Za-z0-9+/=\r\n]+$/.test(audio.slice(0, 64))) {
+    return json({ error: "audio_invalid", hint: "Send the recording as base64 audio." }, 400);
+  }
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    return json({ ...listenResting("Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+  }
+  const a = alienBudgetToday();
+  if (a.listens >= LISTEN_MAX_PER_DAY) {
+    return json({ ...listenResting("daily listen cap reached (" + LISTEN_MAX_PER_DAY + ")", false), ...alienCaps() });
+  }
+  const budget = thinkBudgetToday();
+  const est = listenNeurons(estimateListenSeconds(audio.length));
+  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...listenResting("daily neuron budget spent", true), ...alienCaps() });
+  }
+  let out;
+  try {
+    // Cloudflare's own Whisper tutorial shape: { audio: base64 } —
+    // https://developers.cloudflare.com/workers-ai/guides/tutorials/build-a-workers-ai-whisper-with-chunking/
+    out = await env.AI.run(LISTEN_MODEL, { audio: audio });
+  } catch (e) {
+    budget.spent += est; // attempted — count it, so a failing loop can never drain the budget silently
+    return json({ ...listenResting(shortError(e), isBudgetSpent(e)), ...alienCaps() });
+  }
+  const text = out && typeof out.text === "string" ? out.text.trim() : "";
+  if (!text) {
+    budget.spent += est;
+    return json({ ...listenResting("I heard nothing to repeat in that recording", false), ...alienCaps() });
+  }
+  // The real duration, when Whisper reports it: the last segment's end
+  // time. Otherwise the size estimate — labelled estimated, always.
+  let seconds = null;
+  if (out && Array.isArray(out.segments)) {
+    for (const seg of out.segments) {
+      if (seg && typeof seg.end === "number" && isFinite(seg.end) && seg.end > 0) {
+        seconds = seconds === null ? seg.end : Math.max(seconds, seg.end);
+      }
+    }
+  }
+  const estimated = seconds === null;
+  if (estimated) seconds = estimateListenSeconds(audio.length);
+  const neurons = listenNeurons(seconds);
+  budget.spent += neurons;
+  a.listens += 1;
+  return json({
+    text: text,
+    model: LISTEN_MODEL,
+    neurons_used: neurons,
+    neurons_estimated: estimated,
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    listens_today: a.listens,
+    listens_cap: LISTEN_MAX_PER_DAY,
     mind: "live",
     reason: null,
   });
@@ -1771,6 +1947,11 @@ export default {
     // v57 — CONQUER: she knows the live world (POST /know). Same budget.
     if (url.pathname === "/know") {
       return handleKnow(request, env);
+    }
+    // v61 — SHE REWRITES HERSELF: she hears (POST /listen). Same budget.
+    // The app already speaks this contract — no app change needed.
+    if (url.pathname === "/listen") {
+      return handleListen(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },
