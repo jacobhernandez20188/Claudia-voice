@@ -33,7 +33,7 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v62 — SHE NEVER SLEEPS, she remembers the world, capri-1";
+const VERSION = "v65 — SHE'S QUICK, she answers before you finish asking";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -1060,14 +1060,31 @@ async function handleKnow(request, env) {
   return json({ ...knowResting(result.reason, isBudgetSpent(result.reason)), ...knowCaps() });
 }
 
+// ROUTING — which inputs go where (v65). Four lanes, in order:
+//   INSTANT — a bare, exact-match question from the instant families
+//     (greeting / identity / status / capability / dispatch), no prior
+//     turns, short message. Answered deterministically in code, no
+//     model, 0 neurons. Decided in handleThink BEFORE routeThink, so a
+//     simple question can never take the deep route. Examples: "hi",
+//     "who are you", "are you awake", "what can you do", "what's new".
+//   ROUTINE (cheap 8B) — everything else that is short and simple:
+//     simple facts ("what is the capital of France"), short chats,
+//     "what time is it". No deep word, no hard word, <= 220 chars.
+//   HARD (smart 70B) — asks for reasoning, planning, making, or a
+//     long answer: a hard word matches ("why ", "explain", "plan",
+//     "how do i", "write", "build"…), or the message is > 220 chars,
+//     or 3+ history turns with a > 60-char message. Examples: "why is
+//     the sky blue?", "plan my week".
+//   DEEP (reasoning model) — ONLY when a deep word matches ("think
+//     hard", "prove that", "puzzle", "figure out"…), or the message is
+//     > 500 chars AND a deep hint matches ("why ", "explain",
+//     "compare", "analys", "decid", "plan", "prove", "logic"). Deep is
+//     checked FIRST inside routeThink — the hardest questions are a
+//     small set, and a deep question must never be answered by the
+//     fast brains. Example: "think hard — a farmer has 17 sheep…".
 // Route one question: "routine" (cheap 8B), "hard" (smart 70B), or
-// "deep" (reasoning model). Deep is checked FIRST — the hardest
-// questions are a small set, and a deep question must never be
-// answered by the fast brains. Rules, in order — a question is DEEP
-// when it asks her to think hard, work something out, prove something,
-// or solve something multi-step; HARD when it asks for reasoning,
-// planning, making, or a long answer; everything else is routine.
-// Short greetings and status questions never score hard or deep.
+// "deep" (reasoning model). Short greetings and status questions never
+// score hard or deep.
 function routeThink(message, historyTurns) {
   const m = " " + String(message || "").toLowerCase() + " ";
   const deepWords = [
@@ -1599,16 +1616,108 @@ const GREETING_PATTERNS = [
   "morning", "afternoon", "evening",
   "morning claudia", "afternoon claudia", "evening claudia",
 ];
-function isGreeting(message, turns) {
-  if (turns.length > 0) return false;
+// v65 — SHE'S QUICK: the instant path, expanded past greetings.
+// The same v59.2 pattern, four more families: identity, status,
+// capability, dispatch. Every family is a tight exact-match list after
+// the same normalization (lowercase + punctuation stripped), no prior
+// turns, short message only. A reply is fixed wording from local
+// state, or live data read in code — never the model, never a guess.
+// Anything uncertain falls through to the model: a question ("hi
+// claudia, how are you?"), a why ("why are you called claudia"), a
+// wider ask ("what's new in the world") is not an exact match.
+//
+// Normalization, shared by every instant family: lowercase,
+// punctuation to spaces, collapse whitespace. "What's new?" and
+// "whats new" both normalize to "what s new" — so the pattern lists
+// below are written in normalized form.
+function normalizeInstant(message) {
   const raw = String(message || "").trim();
-  if (!raw || raw.length > 40) return false;
-  const norm = raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-  if (!norm) return false;
-  for (let i = 0; i < GREETING_PATTERNS.length; i++) {
-    if (norm === GREETING_PATTERNS[i]) return true;
+  if (!raw) return "";
+  return raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+// IDENTITY — answered from PERSONALITY local state only (name +
+// character + relationship). Fixed wording, speakable, no model.
+const IDENTITY_PATTERNS = [
+  "who are you", "what are you", "who is claudia",
+  "what is your name", "your name", "who are you claudia",
+];
+// STATUS — a fixed awake line plus the live heartbeat state, computed
+// in code from the heartbeat file. If the file is unavailable, the
+// plain awake line only — never claim a state you did not read.
+const STATUS_PATTERNS = [
+  "are you awake", "are you there", "are you online",
+  "are you working", "are you up", "are you alive",
+];
+// CAPABILITY — a fixed short summary drawn only from her real doors
+// and jobs (talk, think, remember, build, see, dream, know, listen,
+// shop, hunt). Never invent a capability she does not have.
+const CAPABILITY_PATTERNS = [
+  "what can you do", "what can you help with", "what are your abilities",
+  "what do you do", "help",
+];
+// DISPATCH — a fixed prefix plus the top live dispatch item, the same
+// computation greetingReply uses. If dispatch has no top item, the
+// reply builder returns null and the message falls through to the
+// model — never a guess.
+const DISPATCH_PATTERNS = [
+  "what s new", "anything new", "what did you do",
+  "what s happening", "what s new today",
+];
+
+const INSTANT_FAMILIES = [
+  { family: "greeting", patterns: GREETING_PATTERNS },
+  { family: "identity", patterns: IDENTITY_PATTERNS },
+  { family: "status", patterns: STATUS_PATTERNS },
+  { family: "capability", patterns: CAPABILITY_PATTERNS },
+  { family: "dispatch", patterns: DISPATCH_PATTERNS },
+];
+
+// Which instant family a message is, or null. Pure, no spend, no
+// fetch: the reply builders decide what live data (if any) they need.
+// Guards are the v59.2 greeting guards, widened to a 60-char cap for
+// the longer families: no prior turns, short message only, exact match
+// after normalization.
+function instantFamily(message, turns) {
+  if (turns.length > 0) return null;
+  const raw = String(message || "").trim();
+  if (!raw || raw.length > 60) return null;
+  const norm = normalizeInstant(raw);
+  if (!norm) return null;
+  for (let f = 0; f < INSTANT_FAMILIES.length; f++) {
+    const pats = INSTANT_FAMILIES[f].patterns;
+    for (let i = 0; i < pats.length; i++) {
+      if (norm === pats[i]) return INSTANT_FAMILIES[f].family;
+    }
   }
-  return false;
+  return null;
+}
+
+function isGreeting(message, turns) {
+  return instantFamily(message, turns) === "greeting";
+}
+
+// The shared instant shape — the same fields greetingReply always
+// returned, so the voice app contract never changes: model null is the
+// established "no model ran" value (restingReply, deepCapReply) — and
+// the app's thinkMeta line only shows when d.model is set, so it never
+// claims an 8B thought for an instant reply. Additive fields only.
+function instantReply(reply) {
+  return {
+    reply: reply,
+    model: null,
+    neurons_used: 0,
+    route: "routine",
+    neurons_today: thinkBudgetSpent(),
+    daily_budget: DAILY_BUDGET_NEURONS,
+    mind: "live",
+    reason: null,
+    worked_out: null,
+    fell_back: false,
+    deeps_today: deepBudgetToday().deeps,
+    deeps_cap: DEEP_MAX_PER_DAY,
+    action: null,
+  };
 }
 
 // The greeting, answered deterministically: the fixed greeting line
@@ -1627,24 +1736,46 @@ async function greetingReply() {
   }
   let reply = PERSONALITY.lines.greeting;
   if (top && top.title) reply += " " + String(top.title) + ".";
-  return {
-    reply: reply,
-    // model null is the established "no model ran" value (restingReply,
-    // deepCapReply) — and the app's thinkMeta line only shows when
-    // d.model is set, so it never claims an 8B thought for a greeting.
-    model: null,
-    neurons_used: 0,
-    route: "routine",
-    neurons_today: thinkBudgetSpent(),
-    daily_budget: DAILY_BUDGET_NEURONS,
-    mind: "live",
-    reason: null,
-    worked_out: null,
-    fell_back: false,
-    deeps_today: deepBudgetToday().deeps,
-    deeps_cap: DEEP_MAX_PER_DAY,
-    action: null,
-  };
+  return instantReply(reply);
+}
+
+// v65 — IDENTITY: fixed wording from PERSONALITY (name + character +
+// relationship), first person, speakable. No model, no neurons.
+const IDENTITY_REPLY = "I'm Claudia, dorogoy — your partner in growth, not just a tool. A mid-20s Russian-American woman raised in America, smart, curious, always evolving, direct but warm.";
+
+// v65 — CAPABILITY: fixed wording, drawn only from her real doors and
+// jobs — talk, think, remember, build, see, dream, know, listen,
+// shop, hunt. No model, no neurons, nothing invented.
+const CAPABILITY_REPLY = "I can talk, think, remember, build, see, dream, know the world, listen, shop, and hunt for you, dorogoy — all of it right here, in your world.";
+
+// v65 — STATUS: a fixed awake line plus the live heartbeat state,
+// computed in code from the heartbeat file. If the file is
+// unavailable, the plain awake line only — never claim a state you
+// did not read. No model, no neurons.
+async function statusReply() {
+  const beat = await fetchOwn("heartbeat/heartbeat.json");
+  let reply = "I'm awake, dorogoy — I'm here.";
+  if (beat) {
+    const state = beat.all_up ? "all up" : "something is down";
+    reply = "I'm awake, dorogoy — " + state + (beat.beats != null ? ", beat " + beat.beats : "") + ".";
+  }
+  return instantReply(reply);
+}
+
+// v65 — DISPATCH: a fixed prefix plus the top live dispatch item, the
+// same computation greetingReply uses. Returns null when there is no
+// top item — the caller falls through to the model. Never a guess.
+async function dispatchReply() {
+  let top = null;
+  try {
+    const dres = await handleDispatch();
+    const d = await dres.json();
+    if (d && Array.isArray(d.items) && d.items.length) top = d.items[0];
+  } catch (e) {
+    top = null;
+  }
+  if (!top || !top.title) return null;
+  return instantReply("Here's what's new, dorogoy — " + String(top.title) + ".");
 }
 
 // POST /think — the contract the voice app builds against. Additive
@@ -1691,14 +1822,33 @@ async function handleThink(request, env) {
     return { role: t.role === "claudia" ? "assistant" : "user", content: t.text };
   });
 
-  // v59.2 — route first (pure, no spend), then the deterministic
-  // greeting branch: a bare greeting never reaches the model, the
-  // budget check, or the env.AI check — it costs nothing and cannot
-  // invent, even when the brain is down or the budget is spent.
-  const route = routeThink(message, turns.length);
-  if (route === "routine" && isGreeting(message, turns)) {
+  // v65 — SHE'S QUICK: the instant path runs FIRST (pure, no spend),
+  // before routeThink — so a simple question can never take the deep
+  // route, reach the budget check, or reach env.AI. It costs nothing
+  // and cannot invent, even when the brain is down or the budget is
+  // spent. A dispatch question with no readable dispatch falls through
+  // to the model below — never a guess.
+  const family = instantFamily(message, turns);
+  if (family === "greeting") {
     return json(await greetingReply());
   }
+  if (family === "identity") {
+    return json(instantReply(IDENTITY_REPLY));
+  }
+  if (family === "capability") {
+    return json(instantReply(CAPABILITY_REPLY));
+  }
+  if (family === "status") {
+    return json(await statusReply());
+  }
+  if (family === "dispatch") {
+    const fast = await dispatchReply();
+    if (fast) return json(fast);
+  }
+
+  // v59.2 — route next (pure, no spend), then the model. The instant
+  // path above already handled the bare questions.
+  const route = routeThink(message, turns.length);
 
   if (!env || !env.AI || typeof env.AI.run !== "function") {
     return json(restingReply("Workers AI binding (env.AI) is not connected", false));
@@ -1711,7 +1861,7 @@ async function handleThink(request, env) {
     { role: "user", content: message },
   ];
 
-  // v53 — the route was computed above (before the greeting branch);
+  // v53 — the route was computed above (after the instant path);
   // check the real daily budget before spending.
   const budget = thinkBudgetToday();
   // v59 — the deep cap is checked before the budget: a spent deep cap
