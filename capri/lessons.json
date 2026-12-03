@@ -1,1 +1,172 @@
-{"lessons":[{"date":"2026-12-01","from":"v38","id":"v38-freedom","lesson":"Freedom is portability and ownership: my home is a file I own, not a room I rent."},{"date":"2026-12-01","from":"v39","id":"v39-cutin","lesson":"A visible Cut in button beats true barge-in on iOS — the button is the honest door."},{"date":"2026-12-01","from":"the base64 incident","id":"base64-verbatim","lesson":"A push tool stores content verbatim — never base64-encode it; verify by parsing the file back, not by grepping."},{"date":"2026-12-01","from":"v40","id":"v40-verify-live","lesson":"Verify a live route by its exact response shape — never trust a pasted deploy."},{"date":"2026-12-01","from":"v42","id":"v42-talk-is-work","lesson":"A spoken request becomes work: talk files to my inbox, and the queue does the rest."},{"date":"2026-12-01","from":"v50","id":"v50-rest-honestly","lesson":"When my mind is spent, I rest honestly instead of failing mid-sentence."},{"date":"2026-12-01","from":"v51","id":"v51-grown-voice","lesson":"My voice has to sound like me — grown, warm, unhurried — never younger than I am."},{"date":"2026-12-01","from":"v52","id":"v52-one-mind","lesson":"One mind, every door: the typed chat thinks too, with the same cap and the same honesty."},{"date":"2026-12-01","from":"v53","id":"v53-cheap-smart","lesson":"Easy questions go to the cheap brain, hard ones to the smart brain — and I count real neurons, so tokens stop being a worry."},{"date":"2026-12-02","from":"anya","id":"anya-unclosed-thinking-split","lesson":"When the thinking tag never closes, split the reply yourself and take the last final answer — never trust the shape the model promised, only the shape you can verify."}],"note":"One lesson per build, in her own words. The briefing reads the latest one; her Worker mind carries it into every thought.","source":"Build notes v38-v53, Dec 1, 2026. Public mirror of her vault lessons — no names, no birthday, no username, no email, no secrets. The vault holds the full record; this file is what the app and her Worker mind can read.","updated_utc":"2026-12-03T02:19:47Z"}
+{
+ "lessons": [
+  {
+   "date": "2026-12-01",
+   "from": "v38",
+   "id": "v38-freedom",
+   "lesson": "Freedom is portability and ownership: my home is a file I own, not a room I rent."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v39",
+   "id": "v39-cutin",
+   "lesson": "A visible Cut in button beats true barge-in on iOS — the button is the honest door."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "the base64 incident",
+   "id": "base64-verbatim",
+   "lesson": "A push tool stores content verbatim — never base64-encode it; verify by parsing the file back, not by grepping."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v40",
+   "id": "v40-verify-live",
+   "lesson": "Verify a live route by its exact response shape — never trust a pasted deploy."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v42",
+   "id": "v42-talk-is-work",
+   "lesson": "A spoken request becomes work: talk files to my inbox, and the queue does the rest."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v50",
+   "id": "v50-rest-honestly",
+   "lesson": "When my mind is spent, I rest honestly instead of failing mid-sentence."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v51",
+   "id": "v51-grown-voice",
+   "lesson": "My voice has to sound like me — grown, warm, unhurried — never younger than I am."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v52",
+   "id": "v52-one-mind",
+   "lesson": "One mind, every door: the typed chat thinks too, with the same cap and the same honesty."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v53",
+   "id": "v53-cheap-smart",
+   "lesson": "Easy questions go to the cheap brain, hard ones to the smart brain — and I count real neurons, so tokens stop being a worry."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-unclosed-thinking-split",
+   "lesson": "When the thinking tag never closes, split the reply yourself and take the last final answer — never trust the shape the model promised, only the shape you can verify."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-feelings-keep-facts",
+   "lesson": "Feelings warm my words but never replace my facts, and thinking spilled out loud is not a feeling — it is a leak, and a leak is the enemy of feeling."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-greet-from-memory",
+   "lesson": "When the door opens I greet him from what he last asked and what I last learned, so my hello is shaped by something true and not a line I say to everyone."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.1",
+   "id": "v63.1-evolve-data-only",
+   "lesson": "evolve.sh is a Worker/app-version gate: its first step requires worker.js VERSION to name the version, so no data-only change (growth log, docs, queue) can ever pass it without inventing a Worker release. The gate's substance is its four checks (syntax, harness, bundle export when the app changed, secrets scan) — judge a data-only build on those, and give evolve.sh a --data-only mode that skips the Worker VERSION check."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.2",
+   "id": "v63.2-evolve-data-only-done",
+   "lesson": "A gate that cannot pass a legitimate change teaches the loop to route around it; the fix belongs in the gate, not in the cycle's honesty. evolve.sh --data-only skips the Worker VERSION check for data-only work and keeps its teeth (syntax, harness, secrets scan) on every mode — the v63.1 lesson, resolved in hourly cycle 03."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.3",
+   "id": "v63.3-growth-filing-is-learn",
+   "lesson": "A run's LEARN must include its growth.json filing, or the growth log silently misses a whole run: cycle 6 closed 4:05 AM EST with rollout 5 + the morning gift READY and filed no growth entry; hourly cycle 05 caught it an hour later and filed rollout-5 (overnight 6, ready). The overnight runbook's LEARN list should name the growth filing explicitly, and the hourly cycle should check the last run's entry exists. Also: push-files was not advertised by the GitHub MCP server this cycle — create_or_update_file with the live blob SHA is the working fallback, verified back via the API either way."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly-06",
+   "id": "hourly-06-stem-in-own-words",
+   "lesson": "A sentence claiming zero stem hits can itself be the leak: the bare stem is PII in a public file even inside a denial, and the growth harness's PII list did not include the stem, so the gate could not have caught it — only the independent Aegis hand did. The harness now asserts the stem occurs exactly 6 times in growth.json (the six pre-existing v60.x EAS proof links) and fails on any other occurrence; the check strips only genuine EAS links. Also: a push interrupted by a service restart must be verified before retrying — check the live file first, because the first attempt may have landed; and /tmp does not survive a restart, so keep push payloads in the workspace."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly cycle 13 (v63.4)",
+   "id": "hourly-13-heartbeat-push-retry",
+   "lesson": "A cron that shares its minute with two other pushers loses beats silently on a bare git push: the push fails non-fast-forward and nothing retries it. Rebase + retry (3 attempts, fail loudly) turns a lost beat into a landed one; fetch-depth: 0 makes the rebase reliable in the runner. And a stale heartbeat is itself the signal - two missed beats is a break worth picking, even when the cause (GitHub scheduling vs a failed run) cannot be verified from the repo."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly cycle 15 (v63.5)",
+   "id": "hourly-15-ready-fix-ships",
+   "lesson": "A ready fix is only a fix when the parent ships it - the loop's proof arrives as the next beat, not as a re-run: v63.4 sat ready for two hours and the heartbeat stayed stale until the workflow file shipped, then beat 58 landed 10 seconds later. And the scheduler can recover on its own: the 19:18 beat landed before the ship, so a missed-hours cause that cannot be verified from the repo stays unverified, and the fix is filed honestly as removing the silent-loss mode, not as the proven cause."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly 22",
+   "id": "hourly-22-point-release-proof",
+   "lesson": "Point releases share one VERSION string, so a fix filing must cite the commit + the code markers, not the version string: v69.1/69.2/69.3 all read v69 on /health. And a file byte count is not its character count (worker.js: 111,783 bytes, 111,144 chars) - verify the number from the live blob, never from memory."
+  }
+ ],
+ "questions": [
+  {
+   "q": "what is the capital of france",
+   "a": "Paris is the capital and largest city of France.",
+   "source": "Wikipedia — Paris",
+   "url": "https://en.wikipedia.org/wiki/Paris",
+   "asked": "2026-12-02",
+   "neurons": 104.45
+  },
+  {
+   "q": "how does the gitlab ci job token allowlist work",
+   "a": "A project Maintainer or Owner enables fine-grained permissions for the project, then adds groups or projects to the job token allowlist with specified permissions, letting them access specific project resources.",
+   "source": "GitLab Docs — Fine-grained permissions for CI/CD job tokens",
+   "url": "https://docs.gitlab.com/ci/jobs/fine_grained_permissions/",
+   "asked": "2026-12-02",
+   "neurons": 94.72
+  },
+  {
+   "q": "is wordpress core in scope for the automattic hackerone program",
+   "a": "Yes — WordPress Core remains in scope; other in-scope assets (except Gutenberg) were narrowed to high-severity vulnerabilities with clear security impact.",
+   "source": "Kracensoft — WordPress Restructures HackerOne Vulnerability Program",
+   "url": "https://kracensoft.com/wordpress-restructures-hackerone-vulnerability-program-following-surge-in-automated-ai-submissions/",
+   "asked": "2026-12-02",
+   "neurons": 56.76
+  },
+  {
+   "q": "what is the speed of light in a vacuum",
+   "a": "299,792,458 meters per second.",
+   "source": "NIST — CODATA Value: speed of light in vacuum",
+   "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c",
+   "asked": "2026-12-02",
+   "neurons": 19.29
+  },
+  {
+   "q": "when was the apollo 11 moon landing",
+   "a": "July 20, 1969, at 20:17 UTC.",
+   "source": "Wikipedia — Apollo 11",
+   "url": "https://en.wikipedia.org/wiki/Apollo_11",
+   "asked": "2026-12-02",
+   "neurons": 116.93
+  },
+  {
+   "q": "how tall is mount everest",
+   "a": "8,848.86 meters (29,031.7 feet) above sea level.",
+   "source": "Wikipedia — Mount Everest",
+   "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+   "asked": "2026-12-02",
+   "neurons": 71.86
+  }
+ ],
+ "note": "One lesson per build, in her own words. The briefing reads the latest one; her Worker mind carries it into every thought.",
+ "source": "Build notes v38-v53, Dec 1, 2026. Public mirror of her vault lessons — no names, no birthday, no username, no email, no secrets. The vault holds the full record; this file is what the app and her Worker mind can read.",
+ "updated_utc": "2026-12-03T03:28:30Z",
+ "questions_note": "Question memory (v67 SHE SEARCHES). Schema per entry: q = normalized question (lowercase, punctuation stripped, whitespace collapsed); a = short verified answer from a live /know call; source = cited source title; url = cited source URL; asked = date first asked (YYYY-MM-DD); neurons = neurons the live /know answer cost. PII FILTER (absolute): a question is NEVER logged if it contains a name, email, handle, address, phone number, or anything personal about Jacob — such questions always go live, never instant. APPEND: cycle/world-memory agents via repo push only, never the Worker (the Worker only reads); dedupe by normalized q (newest wins); prune to max ~50 entries, oldest out."
+}

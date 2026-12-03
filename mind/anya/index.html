@@ -11,8 +11,12 @@
      innerHTML. Her voice is the mirrored minimal pipeline from the First
      page: adult female English voices only, Samantha first, pitch 0.95
      and never past 1.0 — and the Speak button reads ONLY her answer,
-     never the trace, never an error. Over budget (HTTP 429) she says so
-     plainly; a failed call says so plainly; nothing is ever invented.
+     never the trace, never an error. On open she greets Jake from his
+     last question and her latest lesson (client-side, no model call)
+     and speaks the greeting once when Voice on open is on; the answer
+     still waits for the Speak tap unless the question arrived by voice.
+     Over budget (HTTP 429) she says so plainly; a failed call says so
+     plainly; nothing is ever invented.
      No game, no extra features — this door is for meeting Anya. -->
 <html lang="en">
 <head>
@@ -48,6 +52,13 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 .anya .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
 .anya .speakrow{margin-top:12px}
 .anya .speakrow button{background:var(--panel);color:var(--ink)}
+/* the greeting — her hello on open, shaped by what he last asked and
+   what she last learned; text always, voice when the toggle is on */
+.greet{margin-top:16px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.greet .greetline{font-size:1rem;line-height:1.6}
+.greet .greetrow{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.greet .greetrow button{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#0b1020;color:var(--ink);font-size:.82rem;font-weight:700;cursor:pointer}
+.greet .greetrow button[hidden]{display:none}
 .trace{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .trace h2{font-size:1.05rem;margin-bottom:4px}
 .trace h2 span{font-size:1.3rem;margin-right:6px}
@@ -67,6 +78,14 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
   <a class="back" href="../../">← Back to Claudia</a>
   <a class="back" href="../">🥇 First</a>
 </header>
+
+<div class="card greet" id="anyaGreetCard">
+  <div class="greetline" id="anyaGreet"></div>
+  <div class="greetrow">
+    <button id="anyaGreetStop" type="button" hidden>✋ Cut in — stop her speaking</button>
+    <button id="anyaVoiceToggle" type="button">🔊 Voice on open: on</button>
+  </div>
+</div>
 
 <div class="card anya">
   <h2><span>🌸</span>Ask Anya</h2>
@@ -147,6 +166,13 @@ function pickVoice(){
     if (idx < 0) idx = 0;
   }
   selectedVoice = voices[idx] || null;
+  /* A greeting was waiting on a voice: the voices just arrived, so
+     speak the one greeting line now — once, and only if not cut in. */
+  if (greetingVoicePending && !greetingStopped && voiceOnOpen && greetingText && selectedVoice){
+    greetingVoicePending = false;
+    setGreetSpeaking(true);
+    speak(greetingText, true, function(){ setGreetSpeaking(false); });
+  }
 }
 if ('speechSynthesis' in window){
   pickVoice();
@@ -161,15 +187,18 @@ function chunkSentence(t, warm){
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }
 var speechQueue = [];
-function speak(text, warm){
-  if (!('speechSynthesis' in window) || !selectedVoice) return;
+var speechDone = null;
+function speak(text, warm, onDone){
+  if (!('speechSynthesis' in window) || !selectedVoice){ if (onDone) onDone(); return; }
   var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
-  if (!clean) return;
+  if (!clean){ if (onDone) onDone(); return; }
   clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  if (onDone) speechDone = onDone;
   pumpSpeech();
 }
 function pumpSpeech(){
-  if (speaking || !speechQueue.length) return;
+  if (speaking) return;
+  if (!speechQueue.length){ var cb = speechDone; speechDone = null; if (cb) cb(); return; }
   var c = speechQueue.shift();
   speaking = true;
   var u = new SpeechSynthesisUtterance(c.text);
@@ -179,6 +208,196 @@ function pumpSpeech(){
   u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
   try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
 }
+/* Stop her mid-sentence, immediately — the Cut-in button (v39 pattern).
+   Returns nothing; clears the queue and cancels the live utterance. */
+function stopSpeaking(){
+  speechQueue.length = 0;
+  speaking = false;
+  speechDone = null;
+  greetingStopped = true;
+  greetingVoicePending = false;
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+  setGreetSpeaking(false);
+}
+
+/* ---------- GREETING ON OPEN (Sirena CLEAR, Dec 2) ----------
+   She greets Jake when the door opens — one line, shown as text and
+   spoken once through the normal pipeline when "Voice on open" is on
+   (default ON, persisted). Client-side composition only: no new Worker
+   endpoint, no model call, no neurons. Inputs are the last question
+   he asked (this door's own storage) and the latest lesson from live
+   capri/lessons.json on GitHub Pages (the same file the Worker reads).
+   Pick, in order — never invent a topic or a lesson:
+     last question about pyramids -> her pyramids line;
+     last question about the orchestration engine / one mind / the most
+       important thing to build next -> her big-idea line;
+     last question about succeeding -> her succeeding line;
+     any other last question -> template 2, filled with his words;
+     no last question but a NEW lesson since his last visit -> template 3,
+       filled with the lesson's own words;
+     nothing to shape it with -> template 1, the plain warm hello.
+   The four fixed lines are Sirena's verbatim wording — she never
+   claims a feeling she cannot mean. Auto-speak is the GREETING only,
+   once per open: the answer still waits for the Speak tap, except
+   voice-in-voice-out (see askAnya). Typing, tapping Speak, or the
+   Cut-in button stops her immediately. If the voice is not ready, the
+   greeting waits for the voices to arrive (pickVoice retries it once);
+   if it never arrives, the text stands alone. Nothing here blocks
+   the door: a failed lessons fetch falls back to template 1. */
+var LESSONS_URL = 'https://jacobhernandez20188.github.io/Claudia-voice/capri/lessons.json';
+var GREET_T1 = 'Hi Jake. Good to see you. What are we thinking through today?';
+var GREET_SUCCESS = "Hi Jake. I've been thinking about what makes you succeed. What do you want to start with?";
+var GREET_BUILD = "You're back, Jake. I've been thinking about that big idea — one mind, thinking as one. Want to build it?";
+var GREET_PYRAMIDS = 'Hey Jake. I learned the pyramids were raised by paid workers, not slaves — and I saved that one to tell you first.';
+
+var greetingText = GREET_T1;
+var greetingSpoken = false, greetingStopped = false, greetingVoicePending = false;
+var askedByVoice = false;
+
+function storeGet(key){
+  try { var v = localStorage.getItem(key); return (typeof v === 'string') ? v : null; } catch(e){ return null; }
+}
+function storeSet(key, value){
+  try { localStorage.setItem(key, value); } catch(e){}
+}
+function readStoredQuestion(){
+  var raw = storeGet('anya_last_question');
+  if (!raw) return null;
+  try { var parsed = JSON.parse(raw); if (typeof parsed === 'string') return parsed; } catch(e){}
+  if (raw.charAt(0) === '{' || raw.charAt(0) === '[') return null;
+  return raw;
+}
+function readStoredSeenLesson(){
+  var raw = storeGet('anya_last_lesson');
+  if (!raw || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(raw)) return null;
+  return raw;
+}
+function readVoiceOnOpen(){
+  return storeGet('anya_voice_on_open') !== '0';
+}
+var voiceOnOpen = readVoiceOnOpen();
+
+function cleanTopic(q){
+  if (!q) return null;
+  var t = String(q).replace(/\s+/g, ' ').trim().replace(/[?.!]+$/, '').trim();
+  if (!t) return null;
+  if (t.length > 80){
+    t = t.slice(0, 80);
+    var cut = t.lastIndexOf(' ');
+    if (cut > 40) t = t.slice(0, cut);
+    t = t.replace(/[?.!,;:]+$/, '').trim();
+  }
+  return t || null;
+}
+function cleanLessonText(s){
+  if (!s) return null;
+  var t = String(s).replace(/\s+/g, ' ').trim().replace(/\.+$/, '').trim();
+  return t || null;
+}
+function pickGreeting(lastQuestion, latestLesson, seenLessonId){
+  var topic = cleanTopic(lastQuestion);
+  if (topic){
+    var low = topic.toLowerCase();
+    if (low.indexOf('pyramid') !== -1) return GREET_PYRAMIDS;
+    if (low.indexOf('orchestrat') !== -1 || low.indexOf('one mind') !== -1 || low.indexOf('build next') !== -1 || low.indexOf('most important') !== -1) return GREET_BUILD;
+    if (low.indexOf('succeed') !== -1 || low.indexOf('success') !== -1) return GREET_SUCCESS;
+    return 'Hi Jake. Last time you asked me about ' + topic + ' — I have been turning it over. Want to pick it back up, or is there something new?';
+  }
+  if (latestLesson && latestLesson.lesson){
+    var lesson = cleanLessonText(latestLesson.lesson);
+    var isNew = !seenLessonId || (latestLesson.id && latestLesson.id !== seenLessonId);
+    if (lesson && isNew) return 'Hi Jake. I learned something since we last talked — ' + lesson + '. I am proud of that one. What is on your mind?';
+  }
+  return GREET_T1;
+}
+function fetchLatestLesson(){
+  var ctrl = null, timer = null;
+  try {
+    ctrl = new AbortController();
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 5000);
+  } catch(e){ ctrl = null; }
+  var opts = {};
+  if (ctrl) opts.signal = ctrl.signal;
+  return fetch(LESSONS_URL, opts).then(function(r){
+    if (timer) clearTimeout(timer);
+    if (!r.ok) return null;
+    return r.json();
+  }).then(function(j){
+    if (!j || !Array.isArray(j.lessons) || !j.lessons.length) return null;
+    var last = j.lessons[j.lessons.length - 1];
+    if (!last || typeof last.lesson !== 'string' || !last.lesson.trim()) return null;
+    return { id: (typeof last.id === 'string' ? last.id : null), lesson: last.lesson };
+  }).catch(function(){
+    if (timer) clearTimeout(timer);
+    return null;
+  });
+}
+function setGreetSpeaking(on){
+  var b = el('anyaGreetStop');
+  if (b) b.hidden = !on;
+}
+function speakGreeting(){
+  if (greetingSpoken || greetingStopped) return;
+  greetingSpoken = true;
+  if (!voiceOnOpen || !greetingText) return;
+  if (!('speechSynthesis' in window)) return;
+  if (selectedVoice){
+    setGreetSpeaking(true);
+    speak(greetingText, true, function(){ setGreetSpeaking(false); });
+  } else {
+    /* No voice loaded yet — pickVoice retries this once when the
+       voices arrive; a 1.5s timer covers a voiceschanged that
+       never fires. Text stands alone either way. */
+    greetingVoicePending = true;
+    setTimeout(function(){
+      if (greetingVoicePending && !greetingStopped && voiceOnOpen && selectedVoice){
+        greetingVoicePending = false;
+        setGreetSpeaking(true);
+        speak(greetingText, true, function(){ setGreetSpeaking(false); });
+      } else {
+        greetingVoicePending = false;
+      }
+    }, 1500);
+  }
+}
+function composeGreeting(){
+  var lastQ = readStoredQuestion();
+  var seenId = readStoredSeenLesson();
+  fetchLatestLesson().then(function(latest){
+    greetingText = pickGreeting(lastQ, latest, seenId);
+    var g = el('anyaGreet');
+    if (g) txt(g, greetingText);
+    if (latest && latest.id) storeSet('anya_last_lesson', latest.id);
+    speakGreeting();
+  });
+}
+function setVoiceOnOpen(on){
+  voiceOnOpen = !!on;
+  storeSet('anya_voice_on_open', voiceOnOpen ? '1' : '0');
+  var t = el('anyaVoiceToggle');
+  if (t) txt(t, voiceOnOpen ? '🔊 Voice on open: on' : '🔊 Voice on open: off');
+  if (!voiceOnOpen) stopSpeaking();
+}
+/* Speak ONLY her answer — the Speak tap, or voice-in-voice-out. */
+function speakAnswer(){
+  if (lastAnswer) speak(lastAnswer, true);
+}
+function setVoiceAsked(v){ askedByVoice = !!v; }
+
+/* Greeting wiring: text shows the honest fallback at once, then the
+   composed line replaces it when the live lesson arrives. */
+(function initGreeting(){
+  var g = el('anyaGreet');
+  if (g) txt(g, GREET_T1);
+  var t = el('anyaVoiceToggle');
+  if (t) txt(t, voiceOnOpen ? '🔊 Voice on open: on' : '🔊 Voice on open: off');
+  var stop = el('anyaGreetStop');
+  if (stop) stop.addEventListener('click', function(){ stopSpeaking(); });
+  if (t) t.addEventListener('click', function(){ setVoiceOnOpen(!voiceOnOpen); });
+  var q = el('anyaQ');
+  if (q) q.addEventListener('input', function(){ stopSpeaking(); });
+  composeGreeting();
+})();
 
 /* ---------- ASK ANYA ---------- */
 function setThinking(on){
@@ -209,6 +428,12 @@ function askAnya(){
   if (!qEl || !box || !meta) return;
   var q = qEl.value.trim();
   if (!q){ txt(box, 'Ask me something hard, and I will think it through — and show you how.'); return; }
+  /* The last question is the greeting's memory: saved now, read
+     when the door opens next. One-shot voice flag: only a question
+     that arrived by voice earns a spoken answer. */
+  storeSet('anya_last_question', JSON.stringify(q));
+  var byVoice = askedByVoice;
+  askedByVoice = false;
   lastAnswer = '';
   if (speakBtn) speakBtn.disabled = true;
   txt(box, 'Anya is thinking deeply… this can take up to a minute.');
@@ -258,11 +483,16 @@ function askAnya(){
         metaParts.push('free, $0');
         txt(meta, metaParts.join(' · '));
         if (speakBtn) speakBtn.disabled = false;
+        /* Voice in, voice out: only a question that arrived by voice
+           is answered aloud on arrival. A typed question waits for
+           the Speak tap. */
+        if (byVoice){ stopSpeaking(); speakAnswer(); }
       } else if (j && j.answer){
         lastAnswer = String(j.answer);
         txt(box, lastAnswer);
         showTrace(j.worked_out != null ? j.worked_out : null);
         if (speakBtn) speakBtn.disabled = false;
+        if (byVoice){ stopSpeaking(); speakAnswer(); }
       } else {
         txt(box, 'Anya could not think that one through just now — try again in a breath.');
       }
@@ -283,8 +513,10 @@ var anyaQ = el('anyaQ');
 if (anyaQ) anyaQ.addEventListener('keydown', function(e){ if (e && e.key === 'Enter' && !e.shiftKey){ if (e.preventDefault) e.preventDefault(); askAnya(); } });
 var anyaSpeak = el('anyaSpeak');
 if (anyaSpeak) anyaSpeak.addEventListener('click', function(){
-  /* Speak ONLY her answer — never the trace, never an error. */
-  if (lastAnswer) speak(lastAnswer, true);
+  /* Speak ONLY her answer — never the trace, never an error.
+     Stops the greeting first if she is still saying hello. */
+  stopSpeaking();
+  speakAnswer();
 });
 
 /* ---------- test hooks (harmless in the app): the harness drives these ---------- */
@@ -292,6 +524,11 @@ window.__anya = {
   askAnya: askAnya,
   speak: speak,
   showTrace: showTrace,
+  pickGreeting: pickGreeting,
+  setVoiceAsked: setVoiceAsked,
+  stopSpeaking: stopSpeaking,
+  getGreeting: function(){ return greetingText; },
+  GREET_T1: GREET_T1,
   WORKER_BASE: WORKER_BASE,
   ANYA_TIMEOUT_MS: ANYA_TIMEOUT_MS
 };
