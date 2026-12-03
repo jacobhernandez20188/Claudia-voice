@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-03T04:34:14.091126Z",
+  "updated_utc": "2026-12-03T04:45:35.992188Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 77,
+    "beats": 78,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v3.1 beat 77 \u2014 all up"
+      "last_action": "Heartbeat v3.1 beat 78 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -106,7 +106,7 @@
   ],
   "worker": {
     "name": "claudia",
-    "version": "v73",
+    "version": "v74",
     "version_source": "live /health",
     "url": "https://claudia.jacobhernandez20188.workers.dev"
   },
