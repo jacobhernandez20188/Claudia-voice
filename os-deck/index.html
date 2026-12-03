@@ -307,9 +307,9 @@ var REACH = [
   { id: 'calendar', icon: '📅', name: 'Google Calendar', kind: 'locked',
     can: 'Not connected — she cannot see his schedule yet.',
     unlock: 'Connect Google Calendar in Muse and the morning dispatch knows his day.' },
-  { id: 'home', icon: '🏠', name: 'Home cameras & devices', kind: 'locked',
+  { id: 'home', icon: '🏠', name: 'Home cameras & devices', kind: 'locked', door: '../mind/cameras/',
     can: 'No devices connected — she cannot see his home yet.',
-    unlock: 'Future — connect his cameras and devices and she can watch his home and control them.' }
+    unlock: 'Future — connect his cameras and devices and she can show recorded events from them and file controls for them.' }
 ];
 function reachStatus(sys){
   if (sys.kind === 'locked') return { label: 'LOCKED', cls: ' locked' };
@@ -327,7 +327,8 @@ function renderReachPanel(){
   var html = '';
   REACH.forEach(function(sys){
     var st = reachStatus(sys);
-    html += '<div class="qrow"><div style="flex:1;min-width:0"><div class="qt"><span class="reach-ic">' + sys.icon + '</span> ' + esc(sys.name) + '</div>' +
+    var nameHtml = sys.door ? '<a href="' + sys.door + '" style="color:var(--ink);text-decoration:none">' + esc(sys.name) + ' →</a>' : esc(sys.name);
+    html += '<div class="qrow"><div style="flex:1;min-width:0"><div class="qt"><span class="reach-ic">' + sys.icon + '</span> ' + nameHtml + '</div>' +
       '<div class="qn">' + esc(sys.can) + '</div>' +
       (sys.note ? '<div class="qn">' + esc(sys.note) + '</div>' : '') +
       (sys.unlock ? '<div class="reach-unlock">🔓 ' + esc(sys.unlock) + '</div>' : '') + '</div>' +

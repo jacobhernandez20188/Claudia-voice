@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<!-- CAMERAS (Dec 3, 2026) — the Cameras door. Discovery-first and honest.
+     Reads ../capri/home.json (same origin, cache: 'no-store') and renders by
+     state. Files requests into the OS Deck outbox (localStorage
+     'capri_os_outbox', capri/inbox.json format) — PRIME reads the inbox in
+     Muse. This page never invents a device, an event, or a view.
+     There is NO real-time view on this door: recorded events are labelled
+     RECORDED and are never presented as live monitoring or proof the home
+     is safe now. The manufacturer's own app owns live view.
+     Speak pipeline mirrors the Control door: adult female English voices
+     only, Samantha first, pitch 0.95 and never past 1.0 — and it reads
+     ONLY the status line built from what this page actually fetched. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="robots" content="noindex,nofollow">
+<title>Claudia — 📷 Cameras · home cameras &amp; devices</title>
+<style>
+:root{--bg:#0b1020;--panel:#111832;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--line:#232b52}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 50% -200px,#1a1f4d 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto}
+header{padding:max(28px,env(safe-area-inset-top)) 0 14px;text-align:center}
+h1{font-size:26px;font-weight:800;letter-spacing:.5px}
+.sub{margin-top:6px;font-size:.8rem;color:var(--dim)}
+h2{font-size:.95rem;color:var(--glow);margin:24px 0 10px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:.83rem;line-height:1.55;color:var(--dim)}
+.note b{color:var(--ink)}
+.pill{display:inline-block;font-size:.66rem;letter-spacing:.6px;text-transform:uppercase;color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-weight:800}
+.pill.warn{color:var(--warn)}
+.pill.ok{color:var(--ok)}
+.pill.err{color:var(--err)}
+.statecard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.statecard .big{font-size:1.05rem;font-weight:800}
+.statecard .what{font-size:.85rem;line-height:1.6;color:var(--dim);margin-top:8px}
+.statecard .what b{color:var(--ink)}
+.dev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.dev .t{font-weight:700;font-size:.9rem}
+.dev .m{font-size:.75rem;color:var(--dim);margin-top:3px;line-height:1.5}
+.dev .src{font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;color:var(--teal);margin-top:6px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ctrls button{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:.8rem;cursor:pointer}
+.ctrls button:active{background:#1a2350}
+.ctrls button:disabled{opacity:.55;cursor:default}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;font-size:.83rem;line-height:1.5}
+.ev .tag{display:inline-block;font-size:.62rem;letter-spacing:.6px;text-transform:uppercase;color:#0b1020;background:var(--teal);border-radius:999px;padding:3px 8px;font-weight:800}
+.ev .when{font-size:.72rem;color:var(--dim);margin-top:4px}
+.row{display:flex;gap:10px;margin-top:6px}
+input[type=text]{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--ink);font-size:.95rem}
+input::placeholder{color:var(--dim)}
+.bigbtn{width:100%;padding:14px 10px;border:none;border-radius:14px;background:var(--accent);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:10px}
+.bigbtn:active{background:#6a5be0}
+.bigbtn:disabled{opacity:.55;cursor:default}
+.speakbtn{padding:11px 22px;border:1px solid var(--line);border-radius:12px;background:var(--accent);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer}
+.speakbtn:disabled{opacity:.45;cursor:default}
+.qitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;font-size:.83rem;line-height:1.5}
+.qitem .qh{display:flex;align-items:center;gap:8px}
+.qitem .qt{font-weight:700}
+.qitem .qs{margin-left:auto;font-size:.66rem;letter-spacing:.6px;text-transform:uppercase;color:var(--teal)}
+.qitem .qd{color:var(--dim);margin-top:6px;word-break:break-word}
+.qitem .qa{display:flex;gap:8px;margin-top:10px}
+.qitem button,.qactions button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:.75rem;cursor:pointer}
+.qitem button:active,.qactions button:active{background:#1a2350}
+.qactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.reply{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;font-size:.9rem;line-height:1.55;white-space:pre-wrap;min-height:20px}
+.reply .who{font-size:.7rem;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px}
+footer{margin-top:30px;text-align:center;font-size:.7rem;color:var(--dim);line-height:1.6}
+footer b{color:var(--glow)}
+a{color:var(--teal);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="padding-top:14px;text-align:left"><a href="../../" style="font-size:.82rem">← Back to Claudia</a> &nbsp;·&nbsp; <a href="../../os-deck/" style="font-size:.82rem">OS Deck</a></div>
+  <header>
+    <h1>📷 Cameras</h1>
+    <div class="sub">home cameras &amp; devices — discovery first, honest always</div>
+  </header>
+
+  <div class="statecard" id="stateCard">
+    <span class="pill warn" id="statePill">READING…</span>
+    <div class="big" id="stateTitle" style="margin-top:10px">Reading capri/home.json…</div>
+    <div class="what" id="stateWhat">The door reads its single source of truth, <b>capri/home.json</b>, fresh every time — no cached copy, no invented device.</div>
+    <div class="what" id="stateUpdated" style="margin-top:6px"></div>
+  </div>
+
+  <h2>🎙️ Hear the state of my home</h2>
+  <div class="note">One paragraph, spoken aloud — built only from what this page actually read in <b>capri/home.json</b>. Never a guessed device, never a guessed event.</div>
+  <div style="margin-top:10px"><button class="speakbtn" id="speakBtn" type="button" disabled>🔊 Hear the state of my home</button></div>
+  <p class="note" style="margin-top:10px" id="speakNote">Listening to home.json first — the summary speaks only what was read.</p>
+
+  <h2>🏠 Devices</h2>
+  <div id="deviceList"><div class="note">Reading <b>capri/home.json</b>…</div></div>
+
+  <h2>🕰️ Recorded events</h2>
+  <div id="eventList"><div class="note">Reading <b>capri/home.json</b>…</div></div>
+  <p class="note" style="margin-top:10px">Every event here is <b>RECORDED</b> — something that already happened and was saved. Recorded events are not live monitoring and are not proof the home is safe now. To see a camera as it is right now, open the manufacturer's own app — that is the only place live view exists.</p>
+
+  <h2>🔍 Find my cameras</h2>
+  <div class="note">Discovery runs on the home network through Muse Home Link. It finds what is actually there — it never guesses a brand, a model, or a device that was not found.</div>
+  <button class="bigbtn" id="discoverBtn" type="button">🔍 Run discovery</button>
+
+  <h2>🏷️ My camera brand</h2>
+  <div class="note">The door does not guess your brand. Tell it, and the next discovery knows exactly what to look for.</div>
+  <div class="row">
+    <input type="text" id="brandBox" placeholder="e.g. the brand on the box or the app you open to see it">
+    <button id="brandBtn" aria-label="file camera brand" style="padding:0 20px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer">➤</button>
+  </div>
+
+  <h2>📥 Queued requests (<span id="queueCount">0</span>)</h2>
+  <div id="queueList"></div>
+  <div class="qactions">
+    <button id="copyQueueBtn">Copy queue as inbox JSON</button>
+    <button id="downloadBtn">Download capri-inbox.json</button>
+    <button id="clearBtn">Clear filed requests</button>
+  </div>
+  <div class="reply" id="reply"><div class="who">claudia</div><span id="replyBody">The door files requests — it doesn't run them. Tap "Run discovery" and PRIME picks it up in Muse and answers in the morning dispatch.</span></div>
+  <p class="note" style="margin-top:10px"><b>How this works, honestly:</b> this is a static page — it can't write to the repo by itself, and it doesn't pretend to. Each tap files a request in this door's outbox (on this device) in the exact <b>capri/inbox.json</b> format. PRIME reads the inbox on her next run in Muse and answers in the morning dispatch. To file a request now, copy the queue and paste it to her in Muse, or send it as a chat message — talking to her <i>is</i> the connection. No key, no tunnel, no fake streaming.</p>
+
+  <footer><b>Claudia &amp; Jacob</b> — 📷 CAMERAS · discovery first, honest always<br>capri/home.json is the single source of truth — if it isn't in home.json, the door doesn't claim it.<br>No real-time view here. Recorded events are RECORDED, never live.</footer>
+</div>
+<script>
+/* ---------- CAMERAS (Dec 3, 2026) ----------
+   Reads ../capri/home.json (same origin, cache: 'no-store') and renders
+   by state. Files requests into the OS Deck outbox (localStorage
+   'capri_os_outbox', capri/inbox.json format). PRIME reads the inbox in
+   Muse. No device, event, or view is ever invented here. */
+var OUTBOX_KEY = 'capri_os_outbox';
+var HOME_URL = '../capri/home.json';
+
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function todayET(){ try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+
+/* ---------- the state machine: five honest states ----------
+   NO_LINK       — no Muse Home Link paired: discovery has never run.
+   NO_DEVICES    — Link paired, no devices in home.json. The COPY
+                   distinguishes whether discovery has run: discovery.ran
+                   false means no discovery has run yet (nothing recorded),
+                   true means discovery ran and found nothing.
+   DEVICES_FOUND — at least one device found, no events, no controls.
+   EVENT_FEED    — recorded events exist (RECORDED, never live).
+   CONTROLS      — at least one device advertises a control.
+   Precedence is deliberate: a missing Link outranks everything; controls
+   outrank events because a controllable device is the actionable state.
+   A fetch failure is not a state — it renders the honest fallback. */
+function deriveState(home){
+  if (!home || typeof home !== 'object') return 'FETCH_FAILED';
+  if (!home.link || home.link.paired !== true) return 'NO_LINK';
+  var devices = Array.isArray(home.devices) ? home.devices : [];
+  var events = Array.isArray(home.events) ? home.events : [];
+  if (devices.length === 0) return 'NO_DEVICES';
+  var hasControls = devices.some(function(d){ return d && Array.isArray(d.controls) && d.controls.length > 0; });
+  if (hasControls) return 'CONTROLS';
+  if (events.length > 0) return 'EVENT_FEED';
+  return 'DEVICES_FOUND';
+}
+var STATE_COPY = {
+  NO_LINK: { pill: 'NO LINK', cls: 'warn', title: 'No Home Link paired yet',
+    what: 'She cannot see his home yet — no Muse Home Link is claimed, so no home-network discovery has ever run. <b>Claim a Link</b> from Settings &gt; Devices (iPhone) or the web claim screen, pair it, then tap <b>Run discovery</b> below. Until then this door has nothing to show, and it will not pretend otherwise. Whether the plan can claim one is for the claim screen itself to say — nothing is promised here.' },
+  NO_DEVICES: { pill: 'NO DEVICES', cls: 'warn', title: 'Link paired — no devices found yet',
+    what: 'The Link is paired and discovery has run, but it found no cameras or devices. If a camera is on the network and still missing, check it is powered and on the same Wi-Fi, then tap <b>Run discovery</b> again — or tell the door your camera brand below so the next run knows what to look for.' },
+  DEVICES_FOUND: { pill: 'DEVICES FOUND', cls: 'ok', title: 'Devices found',
+    what: 'Discovery found devices on the home network. They are listed below with exactly what discovery returned — name, maker, model, and the services each one advertises. No event has been recorded yet, and no control is advertised yet.' },
+  EVENT_FEED: { pill: 'RECORDED EVENTS', cls: 'ok', title: 'Recorded events',
+    what: 'Recorded events exist — things that already happened and were saved. They are listed below, each labelled <b>RECORDED</b>. They are not live monitoring and not proof the home is safe now.' },
+  CONTROLS: { pill: 'CONTROLS READY', cls: 'ok', title: 'Devices with controls',
+    what: 'At least one device advertises a control this door can file — an explicit state, never a toggle. Tap a control to file the request; PRIME runs it through the documented path and reads the state back before saying it took effect.' },
+  FETCH_FAILED: { pill: 'UNAVAILABLE', cls: 'err', title: 'home.json could not be read',
+    what: 'The door could not read <b>capri/home.json</b> just now — the file may not have shipped yet, or the network dropped. Nothing is shown instead of the truth: no devices, no events, no state. The door still files requests below; PRIME still answers in Muse.' }
+};
+
+/* ---------- discovery flag: the copy must not claim a run that never happened ----------
+   home.json v1 schema carries discovery: { ran, last_utc }. ran is false
+   until a discovery attempt actually completes (runbook step 6 writes it),
+   even when the Link is paired. NO_DEVICES is still one state — paired +
+   empty — but the copy splits on the flag: not-ran says nothing was
+   recorded yet and discovery hasn't run; ran says discovery ran and
+   found nothing. */
+function discoveryRan(home){
+  return !!(home && home.discovery && home.discovery.ran === true);
+}
+function noDevicesCopy(home){
+  if (discoveryRan(home)) return STATE_COPY.NO_DEVICES;
+  return { pill: 'NO DEVICES', cls: 'warn', title: 'Link paired — no devices recorded yet',
+    what: 'The Link is paired, but no devices have been recorded yet. <b>Discovery hasn\'t run</b> — tap <b>Run discovery</b> below so the door can find what is actually on the home network.' };
+}
+
+/* ---------- state: what was actually fetched, nothing else ---------- */
+var home = null; /* the parsed home.json, or null when unread */
+
+function renderState(){
+  var st = deriveState(home);
+  var copy = (st === 'NO_DEVICES') ? noDevicesCopy(home) : STATE_COPY[st];
+  var pill = el('statePill');
+  pill.textContent = copy.pill;
+  pill.className = 'pill ' + copy.cls;
+  el('stateTitle').textContent = copy.title;
+  el('stateWhat').innerHTML = copy.what;
+  el('stateUpdated').textContent = (home && home.updated_utc)
+    ? 'Source: capri/home.json — updated ' + home.updated_utc + '.'
+    : 'Source: capri/home.json — no updated time was read.';
+  renderDevices();
+  renderEvents();
+  var btn = el('speakBtn');
+  if (btn) btn.disabled = false;
+  var note = el('speakNote');
+  if (note) note.textContent = 'Read just now — the summary speaks only what was fetched above.';
+}
+
+function renderDevices(){
+  var box = el('deviceList');
+  var devices = (home && Array.isArray(home.devices)) ? home.devices : [];
+  if (!home){
+    box.innerHTML = '<div class="note">home.json could not be read — no devices to show, and none are invented.</div>';
+    return;
+  }
+  if (!devices.length){
+    box.innerHTML = '<div class="note">No devices in <b>capri/home.json</b>. ' +
+      (home.link && home.link.paired ? (discoveryRan(home) ? 'Discovery ran and found nothing yet.' : 'Link paired — no devices recorded yet. Discovery hasn\'t run; tap Run discovery.') : 'No discovery has run — there is no Home Link paired.') + '</div>';
+    return;
+  }
+  var html = '';
+  devices.forEach(function(d){
+    var name = d.name || 'Unnamed device';
+    var meta = [d.manufacturer, d.model, d.type].filter(function(s){ return s; }).join(' · ') || 'no maker or model recorded';
+    var services = (Array.isArray(d.services) && d.services.length) ? d.services.join(', ') : 'no services advertised';
+    var source = d.source === 'home-assistant' ? 'via Home Assistant — read and controlled only through Home Assistant, never directly' : 'via discovery';
+    html += '<div class="dev"><div class="t">' + esc(name) + '</div>' +
+      '<div class="m">' + esc(meta) + '<br>services: ' + esc(services) + '</div>' +
+      '<div class="src">' + esc(source) + '</div>';
+    var ctrls = Array.isArray(d.controls) ? d.controls : [];
+    if (ctrls.length){
+      html += '<div class="ctrls">';
+      ctrls.forEach(function(c){
+        var stateTxt = (c.state != null && c.state !== '') ? ' — now ' + c.state : '';
+        html += '<button type="button" data-device="' + esc(d.id || '') + '" data-action="' + esc(c.action || '') + '" data-label="' + esc(c.label || c.action || '') + '">' + esc(c.label || c.action || '') + esc(stateTxt) + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  var btns = box.querySelectorAll('[data-action]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].onclick = (function(b){ return function(){
+      var dev = b.getAttribute('data-device'), act = b.getAttribute('data-action'), lab = b.getAttribute('data-label');
+      queueRequest('camera-control', lab + ' on ' + dev,
+        'Camera control request — device "' + dev + '", action "' + act + '" (' + lab + '). Set the explicit state the button names, never a toggle; read the state back through the same path before saying it took effect.');
+    }; })(btns[i]);
+  }
+}
+
+function renderEvents(){
+  var box = el('eventList');
+  var events = (home && Array.isArray(home.events)) ? home.events : [];
+  if (!home){
+    box.innerHTML = '<div class="note">home.json could not be read — no events to show, and none are invented.</div>';
+    return;
+  }
+  if (!events.length){
+    box.innerHTML = '<div class="note">No recorded events in <b>capri/home.json</b> yet. When a camera records something, it appears here — labelled RECORDED, never live.</div>';
+    return;
+  }
+  var html = '';
+  events.forEach(function(ev){
+    html += '<div class="ev"><span class="tag">RECORDED</span> <b>' + esc(ev.what || 'event') + '</b>' +
+      '<div class="when">' + esc(ev.time_utc || 'time unknown') + (ev.device_id ? ' · device: ' + esc(ev.device_id) : '') + (ev.source ? ' · source: ' + esc(ev.source) : '') + '</div></div>';
+  });
+  box.innerHTML = html;
+}
+
+function loadHome(){
+  var btn = el('speakBtn');
+  if (btn) btn.disabled = true;
+  fetch(HOME_URL, { cache: 'no-store' }).then(function(res){
+    if (!res.ok) throw new Error('home ' + res.status);
+    return res.json();
+  }).then(function(data){
+    home = data;
+    renderState();
+  }).catch(function(){
+    /* Fallback is honest: FETCH_FAILED, nothing invented, requests still file. */
+    home = null;
+    renderState();
+  });
+}
+
+/* ---------- the spoken summary: ONLY fetched values + static file text ----------
+   Link state, device count, recorded-event count, the note's own words.
+   Every sentence is always present — a failed read says so in plain words,
+   never silence that sounds like zero. No device or event is ever named
+   that was not actually read. */
+function buildSummary(){
+  var parts = [];
+  if (!home){
+    parts.push('I could not read my home file just now, so I do not know the state of your home.');
+  } else if (!home.link || home.link.paired !== true){
+    parts.push('No Home Link is paired yet, so I cannot see your home. Claim a Link and pair it, then I can run discovery. The claim screen itself says whether the plan can claim one; nothing is promised here.');
+  } else {
+    var devices = Array.isArray(home.devices) ? home.devices : [];
+    var events = Array.isArray(home.events) ? home.events : [];
+    if (devices.length === 0){
+      parts.push(discoveryRan(home) ? 'Your Home Link is paired, and discovery has run, but it found no cameras or devices.' : 'Your Home Link is paired, but no devices have been recorded yet. Discovery hasn\'t run; tap Run discovery.');
+    } else {
+      parts.push('I found ' + devices.length + ' device' + (devices.length === 1 ? '' : 's') + ' on your home network.');
+      var withControls = devices.filter(function(d){ return d && Array.isArray(d.controls) && d.controls.length > 0; }).length;
+      if (withControls > 0) parts.push(withControls + ' of them ' + (withControls === 1 ? 'has' : 'have') + ' a control you can file from this door.');
+    }
+    if (events.length > 0){
+      parts.push('There ' + (events.length === 1 ? 'is' : 'are') + ' ' + events.length + ' recorded event' + (events.length === 1 ? '' : 's') + '. They are recordings of things that already happened, not a live view of your home now.');
+    } else {
+      parts.push('No events have been recorded yet.');
+    }
+  }
+  parts.push('To see a camera as it is right now, open its own app — that is the only place live view exists.');
+  return parts.join(' ');
+}
+
+/* ---------- request queue: filed, not executed ----------
+   Entry format = capri/inbox.json format (see the OS Deck):
+   { "date": "YYYY-MM-DD" (ET), "type": "request:<kind>",
+     "detail": "<the request>", "source": "cameras-door",
+     "created_utc": "<ISO>", "status": "queued" }
+   Same date+type+detail files once per day — a second identical tap the
+   same day is a duplicate, not a new request. */
+function readOutbox(){
+  try { var v = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function writeOutbox(list){
+  try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(list.slice(-20))); } catch (e) {}
+}
+function queueRequest(kind, label, detail){
+  if (!detail) return;
+  var list = readOutbox();
+  var entry = {
+    date: todayET(),
+    type: 'request:' + kind,
+    detail: detail,
+    source: 'cameras-door',
+    created_utc: new Date().toISOString(),
+    status: 'queued'
+  };
+  var dup = list.some(function(e){ return e.date === entry.date && e.type === entry.type && e.detail === entry.detail; });
+  if (dup){
+    el('replyBody').textContent = 'Already queued today: "' + label + '". One filing per kind per day — PRIME will answer it in the morning dispatch. Tap a different request, or clear the queue to re-file.';
+    return;
+  }
+  list.push(entry);
+  writeOutbox(list);
+  renderQueue();
+  el('replyBody').textContent = 'Filed: "' + label + '". It is queued in capri/inbox.json format — PRIME reads the inbox in Muse and answers in the morning dispatch. Copy the queue below to file it now, or just tell her in chat.';
+}
+function renderQueue(){
+  var list = readOutbox();
+  el('queueCount').textContent = String(list.length);
+  var box = el('queueList');
+  if (!list.length){
+    box.innerHTML = '<div class="qitem"><div class="qd">No requests queued yet. Tap "Run discovery" above — the door files it, Muse drives it.</div></div>';
+    return;
+  }
+  var html = '';
+  list.slice().reverse().forEach(function(e, i){
+    var idx = list.length - 1 - i;
+    html += '<div class="qitem"><div class="qh"><span class="qt">' + esc(e.type.replace('request:', '')) + '</span>' +
+      '<span class="qs">' + esc(e.status || 'queued') + ' · ' + esc(e.date) + '</span></div>' +
+      '<div class="qd">' + esc(e.detail) + '</div>' +
+      '<div class="qa"><button data-copy="' + idx + '">Copy this entry</button></div></div>';
+  });
+  box.innerHTML = html;
+  var btns = box.querySelectorAll('[data-copy]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].onclick = (function(b){ return function(){
+      copyText(JSON.stringify(readOutbox()[Number(b.getAttribute('data-copy'))], null, 2), 'Entry copied — paste it to her in Muse to file it now.');
+    }; })(btns[i]);
+  }
+}
+function copyText(text, okMsg){
+  function done(){
+    el('replyBody').textContent = okMsg || 'Copied.';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  } catch (e) {}
+}
+
+/* ---------- HER VOICE: the mirrored minimal pipeline (Control door, v70) ----------
+   Adult female English voices only, Samantha first, pitch 0.95 and
+   never past 1.0. Same rules as the main app. Speaks ONLY the summary. */
+var YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+var MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+var ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+var CLAUDIA_PITCH = 0.95, CLAUDIA_PITCH_MAX = 1.0;
+var voices = [], selectedVoice = null, speaking = false;
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ var t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(function(y){ return t.indexOf(y) >= 0; }); }
+function isMaleVoice(v){ var t = voiceTokens(v); return MALE_VOICE_TOKENS.some(function(m){ return t.indexOf(m) >= 0; }); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v) && !isMaleVoice(v); }
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
+function pickVoice(){
+  try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; }
+  var curated = voices.filter(isAdultFemaleVoice);
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v); });
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0; });
+  if (!curated.length) curated = voices.slice();
+  var idx = -1, prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); } catch(e){ prefs = {}; }
+  if (prefs.voiceIdx != null && voices[prefs.voiceIdx] && curated.indexOf(voices[prefs.voiceIdx]) !== -1) idx = prefs.voiceIdx;
+  if (idx < 0){
+    for (var i = 0; i < ADULT_VOICE_PREFER.length; i++){
+      var hit = null;
+      for (var j = 0; j < curated.length; j++){ if (curated[j].name.indexOf(ADULT_VOICE_PREFER[i]) !== -1){ hit = curated[j]; break; } }
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0 && curated.length) idx = voices.indexOf(curated[0]);
+    if (idx < 0) idx = 0;
+  }
+  selectedVoice = voices[idx] || null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function chunkSentence(t, warm){
+  var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
+  var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
+  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (t.length > 90) rate = rate * 0.95;
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
+var speechQueue = [];
+function speak(text, warm){
+  if (!('speechSynthesis' in window) || !selectedVoice) return;
+  var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
+  if (!clean) return;
+  clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if (speaking || !speechQueue.length) return;
+  var c = speechQueue.shift();
+  speaking = true;
+  var u = new SpeechSynthesisUtterance(c.text);
+  u.voice = selectedVoice;
+  u.rate = c.rate;
+  u.pitch = clampPitch(c.pitch);
+  u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
+  try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
+}
+
+/* ---------- wiring ---------- */
+el('speakBtn').onclick = function(){ speak(buildSummary(), true); };
+el('discoverBtn').onclick = function(){
+  queueRequest('camera-discovery', 'Run discovery',
+    'Run home-network discovery for cameras and devices (capri/home/discovery-runbook.md): check Home Assistant status first, then check the Link is online and run device.discover. Update capri/home.json with exactly what discovery returned — no invented devices. If no Home Link is paired, say so and stop; do not guess.');
+};
+function queueBrand(){
+  var b = el('brandBox'), t = b.value.trim();
+  if (!t) return;
+  queueRequest('camera-brand', 'Camera brand: ' + t.slice(0, 60),
+    'My camera brand is "' + t + '". Record it as the brand to look for in the next discovery run — do not guess a model or a device from the brand alone.');
+  b.value = '';
+}
+el('brandBtn').onclick = queueBrand;
+el('brandBox').addEventListener('keydown', function(e){ if (e.key === 'Enter') queueBrand(); });
+el('copyQueueBtn').onclick = function(){
+  var list = readOutbox();
+  if (!list.length){ el('replyBody').textContent = 'Nothing queued to copy yet.'; return; }
+  copyText(JSON.stringify(list, null, 2), 'Queue copied as inbox JSON (' + list.length + ' request' + (list.length === 1 ? '' : 's') + ') — paste it to her in Muse, or into capri/inbox.json.');
+};
+el('downloadBtn').onclick = function(){
+  var list = readOutbox();
+  if (!list.length){ el('replyBody').textContent = 'Nothing queued to download yet.'; return; }
+  try {
+    var blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'capri-inbox.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    el('replyBody').textContent = 'Downloaded capri-inbox.json (' + list.length + ' request' + (list.length === 1 ? '' : 's') + ') — that file is what PRIME reads in Muse.';
+  } catch (e) {
+    el('replyBody').textContent = 'Download failed in this browser — use "Copy queue as inbox JSON" instead.';
+  }
+};
+el('clearBtn').onclick = function(){
+  writeOutbox([]);
+  renderQueue();
+  el('replyBody').textContent = 'Queue cleared. Filed requests are gone from this device — anything already pasted to Muse still stands.';
+};
+
+/* ---------- test hooks (harmless in the app): the harness drives these ---------- */
+window.__cameras = {
+  deriveState: deriveState,
+  buildSummary: buildSummary,
+  discoveryRan: discoveryRan,
+  noDevicesCopy: noDevicesCopy,
+  STATE_COPY: STATE_COPY,
+  HOME_URL: HOME_URL,
+  OUTBOX_KEY: OUTBOX_KEY,
+  loadHome: loadHome,
+  speak: speak
+};
+
+loadHome();
+renderQueue();
+</script>
+</body>
+</html>
