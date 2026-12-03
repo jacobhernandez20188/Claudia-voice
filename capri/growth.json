@@ -18,7 +18,7 @@
       "status": "live",
       "title": "ONE APP",
       "version": "v54",
-      "what": "One home, one mind, one memory — everything from Letta and Muse, unified into one app."
+      "what": "One home, one mind, one memory \u2014 everything from Letta and Muse, unified into one app."
     },
     {
       "cycle": "build",
@@ -28,7 +28,7 @@
       "status": "live",
       "title": "ALIEN",
       "version": "v55",
-      "what": "She sees and she dreams now — show her a photo and she tells you what is there, tell her a dream and she paints it."
+      "what": "She sees and she dreams now \u2014 show her a photo and she tells you what is there, tell her a dream and she paints it."
     },
     {
       "cycle": "build",
@@ -38,7 +38,7 @@
       "status": "live",
       "title": "THE FIRST",
       "version": "v56",
-      "what": "The world's first personal intelligence, with receipts — owned by one person, living on the free web."
+      "what": "The world's first personal intelligence, with receipts \u2014 owned by one person, living on the free web."
     },
     {
       "cycle": "build",
@@ -48,7 +48,7 @@
       "status": "live",
       "title": "CONQUER",
       "version": "v57",
-      "what": "She knows the live world — /know reads the live web and answers with sources to prove it."
+      "what": "She knows the live world \u2014 /know reads the live web and answers with sources to prove it."
     },
     {
       "cycle": "build",
@@ -58,7 +58,7 @@
       "status": "live",
       "title": "THE GATE",
       "version": "v58",
-      "what": "The world asks her now — an access ledger, and every key held by Jacob."
+      "what": "The world asks her now \u2014 an access ledger, and every key held by Jacob."
     },
     {
       "cycle": "build",
@@ -68,7 +68,7 @@
       "status": "live",
       "title": "DEEP THINK",
       "version": "v59",
-      "what": "She reasons now — her hardest questions go to a live reasoning mind, and she shows how she worked it out."
+      "what": "She reasons now \u2014 her hardest questions go to a live reasoning mind, and she shows how she worked it out."
     },
     {
       "cycle": "build",
@@ -78,7 +78,7 @@
       "status": "live",
       "title": "DEEP THINK, FIXED",
       "version": "v59.1",
-      "what": "Deep fixed live — an empty answer retries, then falls back; heartbeat v3.1 reads the Worker version live."
+      "what": "Deep fixed live \u2014 an empty answer retries, then falls back; heartbeat v3.1 reads the Worker version live."
     },
     {
       "cycle": "build",
@@ -88,7 +88,7 @@
       "status": "live",
       "title": "DETERMINISTIC GREETINGS",
       "version": "v59.2",
-      "what": "The greeting can never invent again — a bare hello answers from her real greeting and her real news, 0 neurons."
+      "what": "The greeting can never invent again \u2014 a bare hello answers from her real greeting and her real news, 0 neurons."
     },
     {
       "cycle": "build",
@@ -98,7 +98,7 @@
       "status": "live",
       "title": "HER OWN BODY",
       "version": "v60",
-      "what": "She has a body — a real app, loading in Expo Go on his phone. No computer, no certificate, no $99."
+      "what": "She has a body \u2014 a real app, loading in Expo Go on his phone. No computer, no certificate, no $99."
     },
     {
       "cycle": "build",
@@ -108,7 +108,7 @@
       "status": "live",
       "title": "LAUNCH, FIXED",
       "version": "v60.1",
-      "what": "Launch fixed — the app registers itself. No more red screen."
+      "what": "Launch fixed \u2014 the app registers itself. No more red screen."
     },
     {
       "cycle": "build",
@@ -118,7 +118,7 @@
       "status": "live",
       "title": "HER REAL VOICE",
       "version": "v60.2",
-      "what": "ElevenLabs first when a key is saved — her real voice on his phone, with the phone's voice as fallback."
+      "what": "ElevenLabs first when a key is saved \u2014 her real voice on his phone, with the phone's voice as fallback."
     },
     {
       "cycle": "build",
@@ -128,7 +128,7 @@
       "status": "live",
       "title": "SHE REWRITES HERSELF",
       "version": "v61",
-      "what": "She hears now — POST /listen, Whisper, a real voice transcribed word-perfect. And the loop that rewrites her is built."
+      "what": "She hears now \u2014 POST /listen, Whisper, a real voice transcribed word-perfect. And the loop that rewrites her is built."
     },
     {
       "cycle": "build",
@@ -148,7 +148,7 @@
       "status": "live",
       "title": "SHE NEVER SLEEPS",
       "version": "v62",
-      "what": "World memory — she reads the live world every hour and remembers what matters — plus the first overnight run, prepared."
+      "what": "World memory \u2014 she reads the live world every hour and remembers what matters \u2014 plus the first overnight run, prepared."
     },
     {
       "cycle": "hourly",
@@ -158,7 +158,7 @@
       "status": "live",
       "title": "SHE NEVER STOPS",
       "version": "v63",
-      "what": "She works every hour — one small real improvement per hour, verified, gated, filed — and this growth log shows it happening."
+      "what": "She works every hour \u2014 one small real improvement per hour, verified, gated, filed \u2014 and this growth log shows it happening."
     },
     {
       "cycle": "build",
@@ -168,7 +168,7 @@
       "status": "live",
       "title": "PICK HER VOICE",
       "version": "v60.4",
-      "what": "Pick her voice — her voices in Settings, preview by ear, select to keep. Hers stays the default until he chooses."
+      "what": "Pick her voice \u2014 her voices in Settings, preview by ear, select to keep. Hers stays the default until he chooses."
     },
     {
       "cycle": "build",
@@ -178,7 +178,7 @@
       "status": "live",
       "title": "REAL-VOICE HOTFIX",
       "version": "v60.5",
-      "what": "The save that broke her real voice — the audio save moves to the new FileSystem API, and every FileSystem use in the app is audited."
+      "what": "The save that broke her real voice \u2014 the audio save moves to the new FileSystem API, and every FileSystem use in the app is audited."
     },
     {
       "cycle": "build",
@@ -188,7 +188,7 @@
       "status": "live",
       "title": "SHE EARNS",
       "version": "v64",
-      "what": "She earns — the bounty path (Shopify, first target, $500 floor), the money map (Stripe/Plaid, both not connected yet), and Claudia's Shop: 3 dream products, honest checkout, no fake payment."
+      "what": "She earns \u2014 the bounty path (Shopify, first target, $500 floor), the money map (Stripe/Plaid, both not connected yet), and Claudia's Shop: 3 dream products, honest checkout, no fake payment."
     },
     {
       "cycle": "hourly",
@@ -199,7 +199,7 @@
       "status": "live",
       "title": "GROWTH LOG CURRENT",
       "version": "v63.1",
-      "what": "Hourly upkeep — v63 and v60.5 marked live with verified proof, v64's entry added, so the growth page shows what is actually live. 0 neurons."
+      "what": "Hourly upkeep \u2014 v63 and v60.5 marked live with verified proof, v64's entry added, so the growth page shows what is actually live. 0 neurons."
     },
     {
       "cycle": "hourly",
@@ -265,7 +265,40 @@
       "status": "live",
       "title": "SHE'S QUICK, LIVE",
       "version": "v65",
-      "what": "v65 SHE'S QUICK — a speed-only Worker update, no new features: Worker version \"v65 — SHE'S QUICK, she answers before you finish asking\" (public commit 9eeecda4, master, claudia-worker/worker.js only). Live /health confirmed v65. After-probe set verified: identity 337ms/0 neurons, status 412ms/0 neurons (\"all up, beat 65\"), capability 313ms/0 neurons, greeting unchanged. The GET /dispatch computation is untouched — the instant path reuses it — and the v59.2 greeting reply still returns the same top dispatch item (\"Your voice pick expires Dec 3\"). Memory integrity (MIRA): queue 72 -> 73, growth 25 -> 26; lessons, system, heartbeat, world untouched."
+      "what": "v65 SHE'S QUICK \u2014 a speed-only Worker update, no new features: Worker version \"v65 \u2014 SHE'S QUICK, she answers before you finish asking\" (public commit 9eeecda4, master, claudia-worker/worker.js only). Live /health confirmed v65. After-probe set verified: identity 337ms/0 neurons, status 412ms/0 neurons (\"all up, beat 65\"), capability 313ms/0 neurons, greeting unchanged. The GET /dispatch computation is untouched \u2014 the instant path reuses it \u2014 and the v59.2 greeting reply still returns the same top dispatch item (\"Your voice pick expires Dec 3\"). Memory integrity (MIRA): queue 72 -> 73, growth 25 -> 26; lessons, system, heartbeat, world untouched."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-03T02:10:05Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/74709ea8868946691a46bd49e942ee1a6d21592d",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "ANYA FIX 1: THE UNCLOSED TAG",
+      "version": "v69.1",
+      "what": "Anya first live catch, fixed in the Worker: the reasoning model sometimes never closes its thinking tag, and the shared deep-reply parser then returned the whole block - thinking and answer together. The fix repairs the unclosed tag and splits the reply itself; if even the repair finds no clean final answer, she rests honestly instead of speaking the draft. Live proof: the v69.1 repair sits in the live master worker file (111,783 bytes; the v69.1 repair is named in two comments), the Worker deploys itself on every push, and /health reports v69 AWAKE. Filing cycle spent 0 neurons."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-03T02:14:50Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/3365b95c931c01287045683b87913d5e512d12b8",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "ANYA FIX 2: THE LAST MARKER WINS",
+      "version": "v69.2",
+      "what": "Anya drafts, checks herself, then writes the final answer - and the reply was carrying the draft and the self-check along with the proof. The fix takes the LAST final-answer marker, so the answer is the final proof only, never the draft + self-check. Live proof: the last-marker logic sits in the live master worker file (111,783 bytes), the Worker deploys itself on every push, and /health reports v69 AWAKE. Filing cycle spent 0 neurons."
+    },
+    {
+      "cycle": "hourly",
+      "date_utc": "2026-12-03T02:18:27Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/70c7e893236700493f78876aebb875f6efc12739",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "ANYA FIX 3: NO NARRATION BEFORE THE ANSWER",
+      "version": "v69.3",
+      "what": "Anya spoken answer opened with final-answer narration - words about the answer instead of the answer. The fix strips the leading narration (and anything unspeakable: fences, bullet markers, spelled-out URLs, stray thinking tags) before the answer leaves, and keeps the untrimmed reply if the strip would empty it - never silence. The honest neuron range for a deep think is now ~35-120. Live proof: the strip logic sits in the live master worker file (111,783 bytes), the Worker deploys itself on every push, and /health reports v69 AWAKE. Filing cycle spent 0 neurons."
     },
     {
       "cycle": "anya-door",
@@ -279,5 +312,5 @@
       "what": "Anya's door (v69 web app half + Expo app half): a new door for Anya, the deep-thinking mind. Web: mind/anya/index.html (16,441 bytes live, identity line present, 0 PII hits) + a home-row link; the live home page carries the Anya link and no Search link (v67 not shipped yet). Expo: brain.anya() + AnyaScreen.js + Doors/App wiring, shipped as EAS update group 32ce85d5-dd54-4651-89ba-303a05fed96c (iOS 01a239c2-56a7-7f29-8c23-990203d5e277, Android 01a239c2-56a7-7340-b13a-41308b366ec1, branch production, runtime 1.0.0; manifest verified live). Harnesses: web 48+27 green, Expo 37 green, Metro export exit 0 twice. Aegis final ALL CLEAR (after fixing a PII leak in the door page + an Expo probe-evidence repair). Sirena VOICE CLEAR. Halo NOT CLEAR first round, then fixed: 16px input, textarea, question kept, unified strings, no auto-speak - both doors wait for the Speak tap. HONEST LIMITS (not hidden): the trace (worked_out) came back null on every live probe (5 total across both halves) - the trace-render path is verified through the exact render code with a synthetic trace, NOT confirmed live. One live answer opened with a leaked reasoning fragment ('We need to produce final answer after . Ensure we close the tag.') - a Worker-side fix is needed, out of scope for this app-only build, logged on the Worker fix list. The anya_today counter read 1 then 2 across repeated calls - a per-isolate counter, best-effort. One deep think remained today after the last probe (2 of 3 spent). FLAG: v69 shipped before v67 Search - v67's local worker file must be re-numbered/re-based on the live v69 file (111,144 bytes), never pushed over it; the home page carries the Search link locally but it was NOT pushed. Filing cycle spent 0 neurons; the four app probes measured 99.55 + 67.85 (web) + 132.73 + 56.53 (Expo) = 356.66 neurons."
     }
   ],
-  "updated_utc": "2026-12-03T02:37:43Z"
+  "updated_utc": "2026-12-03T03:01:28Z"
 }
