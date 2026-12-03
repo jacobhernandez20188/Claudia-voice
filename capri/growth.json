@@ -310,7 +310,18 @@
       "title": "ANYA'S DOOR",
       "version": "v69-anya-door",
       "what": "Anya's door (v69 web app half + Expo app half): a new door for Anya, the deep-thinking mind. Web: mind/anya/index.html (16,441 bytes live, identity line present, 0 PII hits) + a home-row link; the live home page carries the Anya link and no Search link (v67 not shipped yet). Expo: brain.anya() + AnyaScreen.js + Doors/App wiring, shipped as EAS update group 32ce85d5-dd54-4651-89ba-303a05fed96c (iOS 01a239c2-56a7-7f29-8c23-990203d5e277, Android 01a239c2-56a7-7340-b13a-41308b366ec1, branch production, runtime 1.0.0; manifest verified live). Harnesses: web 48+27 green, Expo 37 green, Metro export exit 0 twice. Aegis final ALL CLEAR (after fixing a PII leak in the door page + an Expo probe-evidence repair). Sirena VOICE CLEAR. Halo NOT CLEAR first round, then fixed: 16px input, textarea, question kept, unified strings, no auto-speak - both doors wait for the Speak tap. HONEST LIMITS (not hidden): the trace (worked_out) came back null on every live probe (5 total across both halves) - the trace-render path is verified through the exact render code with a synthetic trace, NOT confirmed live. One live answer opened with a leaked reasoning fragment ('We need to produce final answer after . Ensure we close the tag.') - a Worker-side fix is needed, out of scope for this app-only build, logged on the Worker fix list. The anya_today counter read 1 then 2 across repeated calls - a per-isolate counter, best-effort. One deep think remained today after the last probe (2 of 3 spent). FLAG: v69 shipped before v67 Search - v67's local worker file must be re-numbered/re-based on the live v69 file (111,144 bytes), never pushed over it; the home page carries the Search link locally but it was NOT pushed. Filing cycle spent 0 neurons; the four app probes measured 99.55 + 67.85 (web) + 132.73 + 56.53 (Expo) = 356.66 neurons."
+    },
+    {
+      "cycle": "control",
+      "date_utc": "2026-12-03T03:14:44Z",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/574a01ca633b676e2ec1e03a3286d50d121c6b6d",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "CONTROL \u2014 live status of everything she controls",
+      "version": "control",
+      "what": "CONTROL \u2014 the Control door (v71 web half): mind/control/index.html (29,570 bytes live) + a home-row link \u2014 live status of everything she controls: her systems, doors, hunts, crons, daughter, and predictions, all read live with STANDBY honesty and never-stale clearing on every source. Harnesses 101/101 + 77/77 green. Aegis ALL CLEAR (three passes incl. final). Sirena VOICE CLEAR. Worker /control endpoints are prepare-only \u2014 the plan is filed locally at capri/control/control-endpoints-plan.md (1,214 lines, PLAN ONLY, nothing built or pushed) and lands after v67 ships. Filing cycle spent 0 neurons."
     }
   ],
-  "updated_utc": "2026-12-03T03:01:28Z"
+  "updated_utc": "2026-12-03T03:14:44Z"
 }
