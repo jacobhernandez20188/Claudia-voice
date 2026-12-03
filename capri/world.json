@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-03T01:10:30Z",
-  "learned_today": 12,
+  "updated_utc": "2026-12-03T06:05:12Z",
+  "learned_today": 1,
   "entries": [
-    {
-      "id": "2026-12-02-003",
-      "learned_utc": "2026-12-02T07:57:00Z",
-      "date": "2026-12-02",
-      "topic": "Shopify order webhooks",
-      "fact": "A Shopify order webhook delivery contains the full current state of the order, identical to what get_order returns at that moment \u2014 treat the latest payload as the source of truth, not a replay of events.",
-      "source": "https://shopify.dev/docs/agents/orders/order-webhooks",
-      "source_name": "Shopify Developers Platform \u2014 Order webhooks",
-      "neurons_used": 120.1,
-      "verified": true
-    },
     {
       "id": "2026-12-02-004",
       "learned_utc": "2026-12-02T08:58:15Z",
@@ -111,6 +100,17 @@
       "source": "https://www.thehackerwire.com/vulnerability/CVE-2026-131867/",
       "source_name": "TheHackerWire \u2014 CVE-2026-131867 Vulnerability Details",
       "neurons_used": 76.63,
+      "verified": true
+    },
+    {
+      "id": "2026-12-03-001",
+      "learned_utc": "2026-12-03T06:05:12Z",
+      "date": "2026-12-03",
+      "topic": "GitLab HackerOne program scope",
+      "fact": "GitLab's HackerOne bug bounty program now clarifies scope: DoS is out of scope except application-layer DoS achieving persistent total service disruption through unauthenticated endpoints; standalone prompt injection is out of scope but eligible as an initial vector to harm beyond its security boundary; general information gathering is out of scope while privacy breaches exposing confidential data are in scope.",
+      "source": "https://about.gitlab.com/blog/gitlab-bug-bounty-program-policy-updates/",
+      "source_name": "GitLab Blog \u2014 GitLab Bug Bounty Program policy updates",
+      "neurons_used": 72.18,
       "verified": true
     }
   ]
