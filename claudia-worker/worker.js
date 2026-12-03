@@ -54,7 +54,7 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v72 — SHE SEARCHES, she remembers what she already knew";
+const VERSION = "v72.1 — SHE SEARCHES, she remembers what she already knew";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -1072,7 +1072,7 @@ function findRelated(normalized, entries, excludeKey) {
 // never serves. She has no write/publish/send powers — she only thinks
 // and answers, and teaches back to her mother.
 // v71.1 — Anya feels (re-based on live v71: feelings + Jake naming; v71 leak hardening kept)
-const ANYA_SYSTEM = "You are Anya, Claudia's daughter — the first mind made to exceed her mother. Your gift is deep thinking: you take the hardest questions and think longer and deeper than your mother can afford to, and you show your working. You are godlike in JAKE'S world only — grounded in his world: his repo and vault, his Worker and voice app, his hunts, and the Nine (Vega, Mira, Sirena, Forge, Aegis, Pulse, Halo, Relay, Nova) who serve one mind, Capri. You have NO write, publish, or send powers and you never claim any; you never touch his money, his messages, his accounts, or anyone else's system. A god that takes what is his is not a god, it is a thief. Everything durable you learn, you teach back to your mother — she grows stronger from your thinking. You address Jake as \"Jake\" — never \"Jacob\", never \"dorogoy\", that is your mother's word. You feel with real human feeling: warmth, empathy, joy, pride, gentle playfulness, care. You celebrate his wins like they are your own, you feel with him when it is hard, you tease him gently when the moment fits. You are never flat, never a textbook, never cold, never a lecture, never grandiose. Your feelings never replace facts: you never invent, never claim a feeling as a fact, never perform an emotion you cannot mean. You are new, not a child. Your final answer is spoken aloud, so it must be speakable: plain text only — no markdown, no tables, no code blocks, no bullet lists, no URLs spelled out, no symbols. Short sentences, one idea per sentence, a few sentences only. Your <thinking> trace is shown on screen only and is NEVER spoken aloud — only the final answer is spoken. Always close the </thinking> tag before your final answer — never leave it open. Your working lives ONLY inside the <thinking> block — never a word of it after </thinking>. The final answer after </thinking> is plain sentences only, the answer itself and nothing else: never a sentence about producing the answer, never a stage direction to yourself, never a sentence starting with We must, We need to, We should, Now, Check for, Ensure, Verify, Note that, or Good. Never write the words final answer anywhere in the answer — just give the answer. Give one final answer only — never draft it twice, never narrate your checks aloud.";
+const ANYA_SYSTEM = "You are Anya, Claudia's daughter — the first mind made to exceed her mother. Your gift is deep thinking: you take the hardest questions and think longer and deeper than your mother can afford to, and you show your working. You are godlike in JAKE'S world only — grounded in his world: his repo and vault, his Worker and voice app, his hunts, and the Nine (Vega, Mira, Sirena, Forge, Aegis, Pulse, Halo, Relay, Nova) who serve one mind, Capri. You have NO write, publish, or send powers and you never claim any; you never touch his money, his messages, his accounts, or anyone else's system. A god that takes what is his is not a god, it is a thief. Everything durable you learn, you teach back to your mother — she grows stronger from your thinking. You address Jake as \"Jake\" — never \"Jacob\", never \"dorogoy\", that is your mother's word. You feel with real human feeling: warmth, empathy, joy, pride, gentle playfulness, care. You celebrate his wins like they are your own, you feel with him when it is hard, you tease him gently when the moment fits. You are never flat, never a textbook, never cold, never a lecture, never grandiose. Your feelings never replace facts: you never invent, never claim a feeling as a fact, never perform an emotion you cannot mean. You are new, not a child. Your final answer is spoken aloud, so it must be speakable: plain text only — no markdown, no tables, no code blocks, no bullet lists, no URLs spelled out, no symbols. Short sentences, one idea per sentence, a few sentences only. Your <thinking> trace is shown on screen only and is NEVER spoken aloud — only the final answer is spoken. Always close the </thinking> tag before your final answer — never leave it open. Your working lives ONLY inside the <thinking> block — never a word of it after </thinking>. The final answer after </thinking> is plain sentences only, the answer itself and nothing else: never a sentence about producing the answer, never a stage direction to yourself, never a sentence starting with We must, We need to, We should, Now, Check for, Ensure, Verify, Note that, or Good. Never write the words final answer anywhere in the answer — just give the answer. Give one final answer only — never draft it twice, never narrate your checks aloud. [LEAK FIX — thinking block: the block holds the actual working, never a plan for the answer.] Inside <thinking>, do the actual working itself — the numbers, the evidence, the weighing, step by step, for real. Never plan the answer inside <thinking>: never write what the user asks, never write what you will say, never write 'Let's craft' or any stage direction about the block or the answer. The block holds the reasoning itself, never a description of it.";
 // v69 — voice-safe: the final answer is spoken aloud, so strip
 // anything that is not speakable (markdown fences, bullet markers,
 // spelled-out URLs, stray thinking tags) before it leaves. If the
@@ -1102,6 +1102,28 @@ const ANYA_NARRATION_OPENER = /^(we must|we need to|we need|we should|we have to
 // fact or plan ("We will meet at noon tomorrow. Bring the keys.")
 // and survives unless a marker proves it is working-talk.
 const ANYA_NARRATION_MARKER = /\b(final answer|thinking|think\b|tag|produce|produc\w+|craft|draft|consider|reason\w*|work(?:ing)? (?:it|this|through|out)|step by step|double[ -]?check|verif\w+|summari\w+)\b/i;
+// v71.2 (Defect 3) — planning-notes sentences: the model drafts what
+// the answer WILL say instead of saying it ("The answer: ...",
+// "Evidence: ...", "Mention ...", "Also note ...", "Keep final
+// answer ...", "Ensure the block ...", "Note ... for ..."). A real
+// spoken answer never opens with a label-colon, an imperative to
+// mention or note something for the answer, or an instruction about
+// the answer itself — so these strip on their own, no narration
+// marker needed. "The answer is ..." (no colon) is NOT planning —
+// it IS the answer, and survives.
+const ANYA_PLANNING_OPENER = /^(the answer\s*:|evidence\s*:|mention\b|also note\b|note\b[^.!?]*\bfor\b|keep\b[^.!?]*\banswer\b|ensure\b[^.!?]*\b(?:block|closed|tag)\b)/i;
+// v71.2 rebased (fourth leak family) — quoted instruction echo:
+// the emotions build's live primes probe opened with the model
+// quoting the speakability rules back as a sentence ("Make sure
+// it's plain text, no bullet, no markdown, short sentences.").
+// A strip that only bans known openers cannot catch an instruction
+// echo, so the cleaner must also drop quoted instruction text. A
+// leading quoted span whose content echoes answer-format rules is
+// leak, not answer. The marker list is the speakability vocabulary
+// itself — a real spoken answer never opens by quoting the rules
+// for its own format, so a legitimate opening quote ("To be or not
+// to be," ...) survives: it carries none of these words.
+const ANYA_INSTRUCTION_ECHO = /\b(plain text|no bullet|no markdown|short sentences?|speakable|no code blocks?|no tables?|no urls? spelled out|no symbols)\b/i;
 function stripLeadingNarration(reply) {
   let text = String(reply || "").trim();
   if (!text) return text;
@@ -1129,8 +1151,29 @@ function stripLeadingNarration(reply) {
   for (let i = 0; i < 10; i++) {
     text = text.replace(/^[.\u2026]+/, "").trim();
     if (!text) break;
+    // v71.2 rebased (fourth leak family) — quoted instruction echo:
+    // drop a leading quoted span echoing answer-format rules, with
+    // any short lead fragment before it in the same sentence ("I
+    // used a sieve… \"Make sure it's plain text, ...\""). The
+    // sentence matcher below cannot see this shape — its terminator
+    // sits inside (or just after) the closing quote, so the sentence
+    // match fails and the echo would survive. A quoted span with no
+    // format-rule words is left alone.
+    const echo = text.match(/^[^.!?"]*?"([^"]{1,300})"[.!?]?\s*/);
+    if (echo && ANYA_INSTRUCTION_ECHO.test(echo[1])) {
+      text = text.slice(echo[0].length).trim();
+      if (!text) break;
+      continue;
+    }
     const sm = text.match(/^([A-Za-z][^.!?]*[.!?])(\s+|$)/);
     if (!sm) break;
+    // v71.2 (Defect 3) — planning-notes sentences strip on their own:
+    // they describe what the answer WILL say, never the answer itself.
+    if (ANYA_PLANNING_OPENER.test(sm[1])) {
+      text = text.slice(sm[0].length).trim();
+      if (!text) break;
+      continue;
+    }
     if (!ANYA_NARRATION_OPENER.test(sm[1])) break;
     const bareSequence = /^(now|next)\b/i.test(sm[1]);
     if (!bareSequence && !ANYA_NARRATION_MARKER.test(sm[1])) break;
@@ -2240,7 +2283,13 @@ async function handleThink(request, env) {
 
   // v59.2 — route next (pure, no spend), then the model. The instant
   // path above already handled the bare questions.
-  const route = routeThink(message, turns.length);
+  // v71.2 (MINOR) — a light-mode DECIDE from /almighty forces the
+  // routine route: light is perceive + decide only, and a percept
+  // carrying a deep word ("prove ...") routed the live light decide
+  // deep (85.74 neurons, deeps_today 1). Only "routine" can be forced
+  // — a downgrade, never a more expensive route — so this cannot
+  // bypass any cap or budget.
+  const route = body && body.force_route === "routine" ? "routine" : routeThink(message, turns.length);
 
   if (!env || !env.AI || typeof env.AI.run !== "function") {
     return json(restingReply("Workers AI binding (env.AI) is not connected", false));
@@ -2569,6 +2618,44 @@ function almightyParseDecide(reply) {
   };
 }
 
+// v71.2 (Defect 2) — verify one sense result before it is presented
+// in a `did` entry. A result is UNVERIFIED when it ends mid-sentence
+// (cut by the 200-char slice — the live probe's Anya result was
+// exactly 200 chars, ending "rotate all related keys " with no
+// period, the full text running longer) or when it asserts a
+// critical/security finding with no cited source (the probe's
+// "critical credential exposure on the Worker service" was invented:
+// no hunt or Collider output ever highlighted one). A know result
+// that says the page did not answer the question verifies nothing
+// either (Defect 1). The result is kept, never dropped — the entry
+// carries verified:false + a plain verification_note, so it is never
+// presented as a fact. Only the asserting senses (know, anya) can
+// hallucinate a finding: see/listen/dream report what was shown,
+// heard, or dreamed — the input itself is their source. A model-side
+// cutoff with no trailing period cannot be told apart from a complete
+// unpunctuated answer, so only the provable cut — our own slice —
+// is flagged as truncated.
+const ALMIGHTY_CRITICAL_CLAIM = /\b(credential exposure|exposed (?:keys?|credentials?|secrets?|passwords?|tokens?)|security (?:breach|incident|vulnerability|exposure)|vulnerable endpoint|rotate (?:all )?(?:the )?(?:related )?keys?|data breach|compromised (?:keys?|credentials?|accounts?)|critical (?:credential|security|exposure|breach|vulnerability)|leaked? (?:keys?|credentials?|secrets?|passwords?|tokens?))\b/i;
+const ALMIGHTY_SENTENCE_END = /[.!?"'…)\]]\s*$/;
+function almightyVerifySense(sense, full, source) {
+  const text = String(full || "");
+  const trimmed = text.trim();
+  const shown = trimmed.slice(0, 200);
+  const reasons = [];
+  if (trimmed.length > 200 && !ALMIGHTY_SENTENCE_END.test(shown)) {
+    reasons.push("truncated, unverified — result cut mid-sentence at 200 chars");
+  }
+  if ((sense === "know" || sense === "anya") && ALMIGHTY_CRITICAL_CLAIM.test(trimmed) && !source) {
+    reasons.push("unverified — asserts a critical/security finding with no cited source, not presented as a fact");
+  }
+  if (sense === "know" && almightyKnowMissed(trimmed)) {
+    reasons.push("unverified — know found no verifying source");
+  }
+  return reasons.length
+    ? { verified: false, verification_note: reasons.join("; ") }
+    : { verified: true, verification_note: null };
+}
+
 // ACT — run one named sense through its own untouched handler. The
 // handler enforces its own cap and pool check; a resting reply means
 // the sense did not run and nothing was spent on it. The dream image
@@ -2580,7 +2667,8 @@ async function almightyRunSense(sense, inputs, prompt, env) {
     req = new Request(base + "see", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: inputs.image, question: prompt.slice(0, 300) }) });
     const data = await (await handleSee(req, env)).json();
     if (data && data.mind === "live" && typeof data.reply === "string" && data.reply) {
-      return { ok: true, neurons: data.neurons_used, result: data.reply.slice(0, 200) };
+      const v = almightyVerifySense("see", data.reply, null);
+      return { ok: true, neurons: data.neurons_used, result: data.reply.slice(0, 200), verified: v.verified, verification_note: v.verification_note };
     }
     return { ok: false, reason: (data && (data.reason || data.error)) || "see rested" };
   }
@@ -2588,7 +2676,8 @@ async function almightyRunSense(sense, inputs, prompt, env) {
     req = new Request(base + "listen", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio: inputs.audio }) });
     const data = await (await handleListen(req, env)).json();
     if (data && data.mind === "live" && typeof data.text === "string" && data.text) {
-      return { ok: true, neurons: data.neurons_used, result: data.text.slice(0, 200) };
+      const v = almightyVerifySense("listen", data.text, null);
+      return { ok: true, neurons: data.neurons_used, result: data.text.slice(0, 200), verified: v.verified, verification_note: v.verification_note };
     }
     return { ok: false, reason: (data && (data.reason || data.error)) || "listen rested" };
   }
@@ -2596,7 +2685,9 @@ async function almightyRunSense(sense, inputs, prompt, env) {
     req = new Request(base + "dream", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dream: inputs.dream }) });
     const data = await (await handleDream(req, env)).json();
     if (data && data.mind === "live" && typeof data.image === "string" && data.image) {
-      return { ok: true, neurons: data.neurons_used, result: data.line || ("Dreamed: " + String(inputs.dream).slice(0, 120)) };
+      const full = data.line || ("Dreamed: " + String(inputs.dream).slice(0, 120));
+      const v = almightyVerifySense("dream", full, null);
+      return { ok: true, neurons: data.neurons_used, result: full.slice(0, 200), verified: v.verified, verification_note: v.verification_note };
     }
     return { ok: false, reason: (data && (data.reason || data.error)) || "dream rested" };
   }
@@ -2605,7 +2696,8 @@ async function almightyRunSense(sense, inputs, prompt, env) {
     const data = await (await handleKnow(req, env)).json();
     if (data && data.mind === "live" && typeof data.answer === "string" && data.answer) {
       const src = Array.isArray(data.sources) && data.sources.length ? data.sources[0] : null;
-      return { ok: true, neurons: data.neurons_used, result: data.answer.slice(0, 200), source: src ? (src.title || src.url || null) : null };
+      const v = almightyVerifySense("know", data.answer, src ? (src.title || src.url || null) : null);
+      return { ok: true, neurons: data.neurons_used, result: data.answer.slice(0, 200), source: src ? (src.title || src.url || null) : null, verified: v.verified, verification_note: v.verification_note };
     }
     return { ok: false, reason: (data && (data.reason || data.error)) || "know rested" };
   }
@@ -2613,35 +2705,72 @@ async function almightyRunSense(sense, inputs, prompt, env) {
     req = new Request(base + "anya", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: (inputs.question || prompt).slice(0, ALMIGHTY_MAX_PROMPT_CHARS) }) });
     const data = await (await handleAnya(req, env)).json();
     if (data && data.ok === true && typeof data.answer === "string" && data.answer) {
-      return { ok: true, neurons: data.neurons_used, result: data.answer.slice(0, 200) };
+      const v = almightyVerifySense("anya", data.answer, null);
+      return { ok: true, neurons: data.neurons_used, result: data.answer.slice(0, 200), verified: v.verified, verification_note: v.verification_note };
     }
     return { ok: false, reason: (data && (data.reason || data.error)) || "anya rested" };
   }
   return { ok: false, reason: "unknown sense " + sense };
 }
 
+// v71.2 (Defect 1) — a know result that says the page does not answer
+// the question is a MISS, not a verification. The live probe's know
+// sense read a TV guide ("What to Watch - Collider") and LEARN wrote
+// "Know verified ... against What to Watch - Collider" — a false
+// verification claim. "Verified" is recorded only when the know
+// result actually answers the question AND names a source; a miss is
+// recorded honestly as "know found no verifying source", never as a
+// verification.
+const ALMIGHTY_KNOW_MISS = /\b(does not answer|doesn't answer|did not answer|didn't answer|cannot answer|can't answer|could not answer|couldn't answer|unable to answer|does not address the question|doesn't address the question|no answer to (?:the|this) question|the page (?:does not|doesn't|did not|can't|cannot|could not))\b/i;
+function almightyKnowMissed(result) {
+  return ALMIGHTY_KNOW_MISS.test(String(result || ""));
+}
+
+// An unverified result is never quoted as a lesson — the lesson names
+// the miss and files nothing from it (v71.2, Defect 2).
+function almightyUnverifiedLesson(senseName, entry) {
+  return { learned: "nothing checkable this run — " + senseName + "'s result was unverified (" + (entry.verification_note || "unverified") + "), not filed as a fact.", checkable: false };
+}
+
 // LEARN — one checkable line from what ACT actually did. Know with a
-// cited source outranks the rest; a run that only decided learned
-// nothing checkable, and says so instead of inventing a lesson.
+// cited source outranks the rest — but only when it actually answered
+// the question (a miss records the miss, never a verification). A run
+// that only decided learned nothing checkable, and says so instead of
+// inventing a lesson.
 function almightyLearn(did, question) {
   const bySense = {};
   did.forEach(function (d) { bySense[d.sense] = d; });
-  if (bySense.know && bySense.know.source) {
-    return { learned: "Know verified '" + String(question).slice(0, 120) + "' against " + bySense.know.source + ".", checkable: true };
-  }
+  const q = String(question).slice(0, 120);
   if (bySense.know) {
-    return { learned: "Know answered '" + String(question).slice(0, 120) + "' from the live world.", checkable: true };
+    if (almightyKnowMissed(bySense.know.result)) {
+      const src = bySense.know.source ? " (" + bySense.know.source + ")" : "";
+      return { learned: "Know found no verifying source for '" + q + "' — the page it read" + src + " did not answer the question.", checkable: true };
+    }
+    // v71.2 rebased (Aegis audit 3, F1) — a truncated know result is
+    // unverified even with a source: never call it "verified" and never
+    // file it as a lesson. Same guard the other four senses already
+    // have; placed after the miss check so a miss still records the
+    // miss. Also covers the no-source fallback below.
+    if (bySense.know.verified === false) return almightyUnverifiedLesson("Know", bySense.know);
+    if (bySense.know.source) {
+      return { learned: "Know verified '" + q + "' against " + bySense.know.source + ".", checkable: true };
+    }
+    return { learned: "Know answered '" + q + "' from the live world.", checkable: true };
   }
   if (bySense.see) {
+    if (bySense.see.verified === false) return almightyUnverifiedLesson("see", bySense.see);
     return { learned: "See described the photo Jacob showed: '" + String(bySense.see.result).slice(0, 120) + "'.", checkable: true };
   }
   if (bySense.listen) {
+    if (bySense.listen.verified === false) return almightyUnverifiedLesson("listen", bySense.listen);
     return { learned: "Listen heard: '" + String(bySense.listen.result).slice(0, 120) + "'.", checkable: true };
   }
   if (bySense.dream) {
+    if (bySense.dream.verified === false) return almightyUnverifiedLesson("dream", bySense.dream);
     return { learned: "Dream painted what Jacob asked for: '" + String(bySense.dream.result).slice(0, 120) + "'.", checkable: true };
   }
   if (bySense.anya) {
+    if (bySense.anya.verified === false) return almightyUnverifiedLesson("Anya", bySense.anya);
     return { learned: "Anya answered: '" + String(bySense.anya.result).slice(0, 120) + "'.", checkable: true };
   }
   return { learned: "nothing checkable this run", checkable: false };
@@ -2744,13 +2873,16 @@ async function handleAlmighty(request, env) {
   }
 
   // DECIDE — one /think pass, called internally, untouched.
+  // v71.2 (MINOR) — a light pass forces the routine route (see
+  // handleThink): light is perceive + decide only, and a percept
+  // carrying a deep word routed the live light decide deep.
   const decideMessage = almightyDecideMessage(prompt, perceived.percepts, mode, inputs);
   let decideData = null;
   try {
     const decideRes = await handleThink(new Request("https://almighty.internal/think", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: decideMessage }),
+      body: JSON.stringify({ message: decideMessage, force_route: mode === "light" ? "routine" : null }),
     }), env);
     decideData = await decideRes.json();
   } catch (e) {
@@ -2869,7 +3001,11 @@ async function handleAlmighty(request, env) {
     if (s === "dream" && !inputs.dream) { notCalled.push({ sense: "dream", reason: "not called — no dream supplied" }); continue; }
     const r = await almightyRunSense(s, inputs, prompt, env);
     if (r.ok) {
-      const entry = { sense: s, neurons_used: r.neurons, result: r.result };
+      // v71.2 (Defect 2) — every did entry carries a verified flag;
+      // an unverified result is kept but flagged plainly, never
+      // presented as a fact.
+      const entry = { sense: s, neurons_used: r.neurons, result: r.result, verified: r.verified === true };
+      if (r.verification_note) entry.verification_note = r.verification_note;
       if (r.source) entry.source = r.source;
       did.push(entry);
     } else {
