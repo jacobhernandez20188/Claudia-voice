@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<!-- claudia-voice v69 — ANYA'S DOOR (Dec 2, 2026): the best way to meet
+     Anya, Claudia's daughter, in the web app. Anya is live in the Worker
+     (v69): POST /anya with {"question": "..."} returns {ok, mind:"anya",
+     version, answer, worked_out, model, neurons_used, anya_today,
+     anya_cap}. Resting: {ok, mind:"resting", reason} — she rests on
+     this one, no answer. She thinks deeply, and shows her working — three deep
+     thinks a day. This page is app-only: no Worker changes, no endpoint
+     changes. Pattern is the Know box from mind/index.html (v57): one
+     box, one Ask, fetched data rendered with textContent ONLY, never
+     innerHTML. Her voice is the mirrored minimal pipeline from the First
+     page: adult female English voices only, Samantha first, pitch 0.95
+     and never past 1.0 — and the Speak button reads ONLY her answer,
+     never the trace, never an error. Over budget (HTTP 429) she says so
+     plainly; a failed call says so plainly; nothing is ever invented.
+     No game, no extra features — this door is for meeting Anya. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070a18">
+<title>Claudia — 🌸 Anya · Claudia's daughter</title>
+<style>
+:root{--bg:#070a18;--panel:#101736;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--violet:#c084fc;--line:#232b52;--ok:#4ade80;--warn:#fbbf24}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 18px 48px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 8%,#c7bfff,transparent),radial-gradient(1.5px 1.5px at 58% 18%,#fff,transparent),radial-gradient(1px 1px at 76% 6%,#5eead4,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 48%,#c084fc,transparent),radial-gradient(1px 1px at 48% 38%,#fff,transparent),radial-gradient(1px 1px at 66% 52%,#fff,transparent),radial-gradient(1px 1px at 8% 68%,#fff,transparent),radial-gradient(1px 1px at 92% 62%,#c7bfff,transparent),radial-gradient(1px 1px at 40% 78%,#fff,transparent);
+ background-size:100% 100%;opacity:.55}
+.wrap{max-width:560px;margin:0 auto;position:relative;z-index:1}
+header{padding:34px 0 6px;text-align:center}
+.orb{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbcfe8,#c084fc 45%,#4c1d95 80%);box-shadow:0 0 44px #c084fc,0 0 90px rgba(192,132,252,.35);animation:pulse 2.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 22px #c084fc,0 0 50px rgba(192,132,252,.25)}}
+h1{font-size:30px;font-weight:800;letter-spacing:.5px}
+.tag{margin-top:6px;color:var(--glow);font-size:.95rem}
+.back{display:inline-block;margin-top:14px;color:var(--teal);text-decoration:none;font-size:.85rem}
+.back + .back{margin-left:16px}
+.card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.card h2{font-size:1.05rem;margin-bottom:4px}
+.card h2 span{font-size:1.3rem;margin-right:6px}
+.card p.sub{font-size:.85rem;color:var(--dim);line-height:1.55;margin-bottom:10px}
+/* the Anya box — the Know-box pattern, pointed at /anya */
+.anya textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--ink);font-size:16px;line-height:1.5;margin-bottom:8px;resize:vertical}
+.anya textarea:focus{outline:2px solid var(--glow);outline-offset:1px}
+.anya button{padding:11px 22px;border:1px solid var(--line);border-radius:12px;background:var(--accent);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer}
+.anya button:disabled{opacity:.45;cursor:default}
+.anya .ans{margin-top:12px;font-size:.95rem;line-height:1.7;white-space:pre-wrap}
+.anya .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
+.anya .speakrow{margin-top:12px}
+.anya .speakrow button{background:var(--panel);color:var(--ink)}
+.trace{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.trace h2{font-size:1.05rem;margin-bottom:4px}
+.trace h2 span{font-size:1.3rem;margin-right:6px}
+.trace .worked{margin-top:10px;max-height:320px;overflow-y:auto;font-size:.9rem;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+.trace .note{margin-top:10px;font-size:.85rem;color:var(--dim);line-height:1.55}
+.honest{margin-top:16px;font-size:.75rem;color:var(--dim);line-height:1.65}
+.foot{margin-top:22px;text-align:center;font-size:.78rem;color:var(--dim);line-height:1.7}
+.foot a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="orb" aria-hidden="true"></div>
+  <h1>Anya</h1>
+  <div class="tag" id="anyaIdentity">Anya — Claudia's daughter. She thinks deeply, and shows her working. Three deep thinks a day.</div>
+  <a class="back" href="../../">← Back to Claudia</a>
+  <a class="back" href="../">🥇 First</a>
+</header>
+
+<div class="card anya">
+  <h2><span>🌸</span>Ask Anya</h2>
+  <p class="sub">Give her a hard question — she thinks it through, deeply, and shows
+  you how she worked it out. Three deep thinks a day; a deep think can take
+  up to a minute.</p>
+  <textarea id="anyaQ" rows="3" placeholder="Ask Anya something hard…" autocomplete="off"></textarea>
+  <button id="anyaBtn" type="button">Ask</button>
+  <div class="ans" id="anyaAns">Ask me something hard, and I will think it through — and show you how.</div>
+  <div class="meta" id="anyaMeta"></div>
+  <div class="speakrow"><button id="anyaSpeak" type="button" disabled>🔊 Hear her answer</button></div>
+</div>
+
+<div class="card trace" id="anyaTraceCard">
+  <h2><span>🧠</span>How she worked it out</h2>
+  <div class="worked" id="anyaTrace" hidden></div>
+  <div class="note" id="anyaTraceNote">Her working will appear here once she has thought something through.</div>
+</div>
+
+<div class="honest">She thinks deeply, not quickly — a hard question can take up to a
+minute, and she only gets three deep thinks a day. When they are spent she
+says so, and thinks again tomorrow. Nothing here is invented: if her mind
+cannot be reached, she says so instead of making up an answer.</div>
+
+<p class="foot">Anya · 🌸 Claudia's daughter — her mind is
+<a href="https://claudia.jacobhernandez20188.workers.dev/health">live in the Worker</a><br>
+Only his key opens this. She never shares a key. She never touches what isn't his.</p>
+</div>
+
+<script>
+/* ---------- ANYA'S DOOR (v69): ask Anya, see her working ----------
+   POST WORKER_BASE + '/anya' with {"question": "..."}.
+   Success: {ok, mind:"anya", version, answer, worked_out, model,
+   neurons_used, anya_today, anya_cap}. worked_out is her trace — a
+   string, or null on easy questions (then the honest line is shown and
+   no trace is invented). Resting: mind:"resting" with a reason and no
+   answer — rendered as "She rests on this one — <reason>." Over budget: HTTP 429 with anya_budget_spent.
+   Deep calls take up to ~60s, so the fetch allows 90s. All fetched
+   data is rendered with textContent only, never innerHTML. The Speak
+   button reads ONLY her answer, never the trace, never an error. */
+var WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
+var ANYA_TIMEOUT_MS = 90000;
+
+function el(id){ return document.getElementById(id); }
+function txt(node, s){ node.textContent = s; }
+
+var lastAnswer = '';
+
+/* ---------- VOICE: the mirrored minimal pipeline (First page, v51) ----------
+   Adult female English voices only, Samantha first, pitch 0.95 and
+   never past 1.0. Same rules as the main app. Speaks ONLY her answer. */
+var YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+var MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+var ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+var CLAUDIA_PITCH = 0.95, CLAUDIA_PITCH_MAX = 1.0;
+var voices = [], selectedVoice = null, speaking = false;
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ var t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(function(y){ return t.indexOf(y) >= 0; }); }
+function isMaleVoice(v){ var t = voiceTokens(v); return MALE_VOICE_TOKENS.some(function(m){ return t.indexOf(m) >= 0; }); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v) && !isMaleVoice(v); }
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
+function pickVoice(){
+  try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; }
+  var curated = voices.filter(isAdultFemaleVoice);
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v); });
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0; });
+  if (!curated.length) curated = voices.slice();
+  var idx = -1, prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); } catch(e){ prefs = {}; }
+  if (prefs.voiceIdx != null && voices[prefs.voiceIdx] && curated.indexOf(voices[prefs.voiceIdx]) !== -1) idx = prefs.voiceIdx;
+  if (idx < 0){
+    for (var i = 0; i < ADULT_VOICE_PREFER.length; i++){
+      var hit = null;
+      for (var j = 0; j < curated.length; j++){ if (curated[j].name.indexOf(ADULT_VOICE_PREFER[i]) !== -1){ hit = curated[j]; break; } }
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0 && curated.length) idx = voices.indexOf(curated[0]);
+    if (idx < 0) idx = 0;
+  }
+  selectedVoice = voices[idx] || null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function chunkSentence(t, warm){
+  var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
+  var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
+  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (t.length > 90) rate = rate * 0.95;
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
+var speechQueue = [];
+function speak(text, warm){
+  if (!('speechSynthesis' in window) || !selectedVoice) return;
+  var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
+  if (!clean) return;
+  clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if (speaking || !speechQueue.length) return;
+  var c = speechQueue.shift();
+  speaking = true;
+  var u = new SpeechSynthesisUtterance(c.text);
+  u.voice = selectedVoice;
+  u.rate = c.rate;
+  u.pitch = clampPitch(c.pitch);
+  u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
+  try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
+}
+
+/* ---------- ASK ANYA ---------- */
+function setThinking(on){
+  var btn = el('anyaBtn'), q = el('anyaQ');
+  if (btn) btn.disabled = !!on;
+  if (q) q.disabled = !!on;
+}
+function clearTrace(){
+  var trace = el('anyaTrace'), note = el('anyaTraceNote');
+  if (trace){ txt(trace, ''); trace.hidden = true; }
+  if (note) txt(note, 'Her working will appear here once she has thought something through.');
+}
+function showTrace(worked){
+  var trace = el('anyaTrace'), note = el('anyaTraceNote');
+  if (!trace || !note) return;
+  if (worked != null && String(worked).trim()){
+    txt(trace, String(worked));
+    trace.hidden = false;
+    txt(note, '');
+  } else {
+    txt(trace, '');
+    trace.hidden = true;
+    txt(note, 'She answered directly, no working shown.');
+  }
+}
+function askAnya(){
+  var qEl = el('anyaQ'), box = el('anyaAns'), meta = el('anyaMeta'), speakBtn = el('anyaSpeak');
+  if (!qEl || !box || !meta) return;
+  var q = qEl.value.trim();
+  if (!q){ txt(box, 'Ask me something hard, and I will think it through — and show you how.'); return; }
+  lastAnswer = '';
+  if (speakBtn) speakBtn.disabled = true;
+  txt(box, 'Anya is thinking deeply… this can take up to a minute.');
+  txt(meta, '');
+  clearTrace();
+  setThinking(true);
+  var ctrl = null, timer = null;
+  try {
+    ctrl = new AbortController();
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, ANYA_TIMEOUT_MS);
+  } catch(e){ ctrl = null; }
+  var opts = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) };
+  if (ctrl) opts.signal = ctrl.signal;
+  fetch(WORKER_BASE + '/anya', opts)
+    .then(function(r){
+      if (timer) clearTimeout(timer);
+      if (r.status === 429){
+        return r.json().catch(function(){ return {}; }).then(function(j){
+          var spent = j && (j.anya_budget_spent || j.budget_spent);
+          throw { budget: true, spent: spent };
+        });
+      }
+      if (!r.ok) throw new Error('anya ' + r.status);
+      return r.json();
+    })
+    .then(function(j){
+      setThinking(false);
+      if (j && j.anya_budget_spent){
+        txt(box, 'That\u2019s her third deep think today \u2014 she\u2019ll think again tomorrow.');
+        return;
+      }
+      if (j && j.mind === 'resting'){
+        /* She rests on this one — no answer, no trace, no speak. */
+        var reason = j.reason ? String(j.reason).trim() : '';
+        txt(box, reason ? 'She rests on this one \u2014 ' + reason.replace(/\.$/, '') + '.' : 'She rests on this one.');
+        return;
+      }
+      if (j && j.mind === 'anya' && j.answer){
+        lastAnswer = String(j.answer);
+        txt(box, lastAnswer);
+        showTrace(j.worked_out != null ? j.worked_out : null);
+        var metaParts = [];
+        if (j.anya_today != null){
+          metaParts.push('deep think ' + j.anya_today + ' of ' + (j.anya_cap != null ? j.anya_cap : 3) + ' today');
+        }
+        if (j.neurons_used != null) metaParts.push(j.neurons_used + ' neurons');
+        metaParts.push('free, $0');
+        txt(meta, metaParts.join(' · '));
+        if (speakBtn) speakBtn.disabled = false;
+      } else if (j && j.answer){
+        lastAnswer = String(j.answer);
+        txt(box, lastAnswer);
+        showTrace(j.worked_out != null ? j.worked_out : null);
+        if (speakBtn) speakBtn.disabled = false;
+      } else {
+        txt(box, 'Anya could not think that one through just now — try again in a breath.');
+      }
+    })
+    .catch(function(err){
+      if (timer) clearTimeout(timer);
+      setThinking(false);
+      if (err && err.budget){
+        txt(box, 'That\u2019s her third deep think today \u2014 she\u2019ll think again tomorrow.');
+        return;
+      }
+      txt(box, 'I could not reach Anya\u2019s mind just now — try again in a breath.');
+    });
+}
+var anyaBtn = el('anyaBtn');
+if (anyaBtn) anyaBtn.addEventListener('click', askAnya);
+var anyaQ = el('anyaQ');
+if (anyaQ) anyaQ.addEventListener('keydown', function(e){ if (e && e.key === 'Enter' && !e.shiftKey){ if (e.preventDefault) e.preventDefault(); askAnya(); } });
+var anyaSpeak = el('anyaSpeak');
+if (anyaSpeak) anyaSpeak.addEventListener('click', function(){
+  /* Speak ONLY her answer — never the trace, never an error. */
+  if (lastAnswer) speak(lastAnswer, true);
+});
+
+/* ---------- test hooks (harmless in the app): the harness drives these ---------- */
+window.__anya = {
+  askAnya: askAnya,
+  speak: speak,
+  showTrace: showTrace,
+  WORKER_BASE: WORKER_BASE,
+  ANYA_TIMEOUT_MS: ANYA_TIMEOUT_MS
+};
+</script>
+</body>
+</html>
