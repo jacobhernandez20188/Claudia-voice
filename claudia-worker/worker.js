@@ -59,7 +59,19 @@
 // an isolate recycle. Graceful fallback: without the binding the per-isolate counters run
 // exactly as v74, and /health + /control say so (budget_persistent: false, budget_store:
 // "isolate"). No new endpoints, no AI calls, no other route touched.
-const VERSION = "v74.1 — SHE REMEMBERS FOREVER, the budget that never forgets";
+// v75 — THE VAULT OPENS: the Worker reads her permanent memory now.
+// GET /vault/memory serves capri/vault-memory.json — a canonical,
+// PII-clean feed generated FROM the private vault (claudia-memory is
+// the source of truth; this file is the live wire into it, not another
+// copy). /think consults the vault before the model call (exact match
+// + keyword overlap, 0 neurons, cited by entry id + source file) and
+// the top matching entries ride into the model prompt as context, so
+// the model can cite vault facts when the budget is back. A vault miss
+// falls through silently — the vault is an enhancement, never a
+// dependency that can standby a whole answer. No api.github.com call
+// anywhere in this file: the Worker reads public Pages files only and
+// never carries a token or a secret.
+const VERSION = "v75 — THE VAULT OPENS";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -1421,6 +1433,136 @@ function findRelated(normalized, entries, excludeKey) {
   }
   scored.sort(function (a, b) { return b.overlap - a.overlap; });
   return scored.slice(0, 3).map(function (s) { return { q: s.e.q, url: s.e.url }; });
+}
+// ---- v75 — THE VAULT OPENS: she reads her permanent memory --------
+// The vault feed lives in capri/vault-memory.json — a canonical,
+// PII-clean feed generated FROM the private vault (claudia-memory is
+// the source of truth; this file is the live wire into it, not another
+// copy). Same fetchOwn(HOME + path) pattern as the lessons question
+// memory, cached per isolate for ~10 minutes. Unreadable or malformed
+// → null, and every caller falls through silently: the vault is an
+// enhancement, never a dependency that can standby a whole answer.
+// Stale = synced_at more than 7 days old; a stale feed is still read,
+// but every answer that cites it says so.
+const VAULT_MEMORY_TTL_MS = 10 * 60 * 1000;
+const VAULT_STALE_MS = 7 * 24 * 60 * 60 * 1000;
+let vaultMemory = { fetchedAt: 0, feed: null };
+async function loadVaultMemory() {
+  const now = Date.now();
+  if (vaultMemory.feed !== null && now - vaultMemory.fetchedAt < VAULT_MEMORY_TTL_MS) return vaultMemory.feed;
+  let feed = null;
+  try {
+    const j = await fetchOwn("capri/vault-memory.json");
+    if (j && Array.isArray(j.entries)) {
+      const entries = j.entries.filter(function (e) {
+        return e && typeof e.id === "string" && typeof e.fact === "string" && typeof e.topic === "string" && e.id.trim() && e.fact.trim();
+      }).map(function (e) {
+        return {
+          id: e.id.trim(),
+          date: typeof e.date === "string" ? e.date : "",
+          topic: e.topic.trim(),
+          fact: e.fact.trim(),
+          source: typeof e.source === "string" && e.source.trim() ? e.source.trim() : "vault/MEMORY.md",
+          source_name: typeof e.source_name === "string" ? e.source_name : "",
+          keywords: Array.isArray(e.keywords) ? e.keywords.filter(function (k) { return typeof k === "string" && k.trim(); }).map(function (k) { return k.trim(); }) : [],
+        };
+      }).filter(function (e) { return e.keywords.length > 0 || e.topic.length > 0; });
+      const syncedRaw = typeof j.synced_at === "string" ? j.synced_at : (typeof j.updated_utc === "string" ? j.updated_utc : "");
+      const syncedMs = Date.parse(syncedRaw);
+      feed = {
+        source: typeof j.source === "string" ? j.source : "claudia-memory (private vault)",
+        synced_at: syncedRaw,
+        stale: isFinite(syncedMs) ? (now - syncedMs > VAULT_STALE_MS) : true,
+        entries: entries,
+      };
+    }
+  } catch (e) {
+    feed = null;
+  }
+  vaultMemory = { fetchedAt: now, feed: feed };
+  return feed;
+}
+// Exact match: the normalized question equals a normalized topic, or
+// equals one of the entry's keyword phrases (keywords may hold the
+// natural phrasing of the question). Keyword overlap: content words of
+// the question found in the entry's keywords (single words) or topic —
+// needs >= 2 shared words covering at least half the question's
+// content words, so a 0-neuron answer is never a loose guess.
+function vaultMatchScore(normalized, entry) {
+  if (normalized === normalizeQuestion(entry.topic)) return { exact: true, overlap: 99, coverage: 1 };
+  for (const k of entry.keywords) {
+    if (normalizeQuestion(k).indexOf(" ") !== -1 && normalizeQuestion(k) === normalized) return { exact: true, overlap: 99, coverage: 1 };
+  }
+  const words = contentWords(normalized);
+  if (!words.length) return { exact: false, overlap: 0, coverage: 0 };
+  const kw = new Set();
+  for (const k of entry.keywords) for (const w of contentWords(normalizeQuestion(k))) kw.add(w);
+  for (const w of contentWords(normalizeQuestion(entry.topic))) kw.add(w);
+  let overlap = 0;
+  for (const w of words) if (kw.has(w)) overlap++;
+  return { exact: false, overlap: overlap, coverage: words.length ? overlap / words.length : 0 };
+}
+function findVaultEntry(normalized, feed) {
+  if (!feed || !feed.entries.length) return null;
+  let best = null, bestScore = null;
+  for (const e of feed.entries) {
+    const s = vaultMatchScore(normalized, e);
+    if (s.exact) return { entry: e, exact: true, overlap: s.overlap };
+    if (s.overlap >= 2 && s.coverage >= 0.5) {
+      if (!bestScore || s.overlap > bestScore.overlap) { best = e; bestScore = s; }
+    }
+  }
+  return best ? { entry: best, exact: false, overlap: bestScore.overlap } : null;
+}
+function findVaultRelated(normalized, feed, excludeId) {
+  if (!feed || !feed.entries.length) return [];
+  const words = new Set(contentWords(normalized));
+  if (!words.size) return [];
+  const scored = [];
+  for (const e of feed.entries) {
+    if (e.id === excludeId) continue;
+    const kw = new Set();
+    for (const k of e.keywords) for (const w of contentWords(normalizeQuestion(k))) kw.add(w);
+    for (const w of contentWords(normalizeQuestion(e.topic))) kw.add(w);
+    let overlap = 0;
+    for (const w of words) if (kw.has(w)) overlap++;
+    if (overlap >= 1) scored.push({ e: e, overlap: overlap });
+  }
+  scored.sort(function (a, b) { return b.overlap - a.overlap; });
+  return scored.slice(0, 3).map(function (s) { return { id: s.e.id, topic: s.e.topic }; });
+}
+// Compact vault context for the model-prompt path: the top matching
+// entries only, capped chars — so when the budget is back, the model
+// can cite vault facts instead of guessing past them. Empty string on
+// a miss or an unreadable feed: no context is better than invented
+// context.
+const VAULT_CONTEXT_MAX_ENTRIES = 2;
+const VAULT_CONTEXT_MAX_CHARS = 600;
+async function vaultContextFor(message) {
+  const feed = await loadVaultMemory();
+  if (!feed || !feed.entries.length) return "";
+  const normalized = normalizeQuestion(message);
+  const scored = [];
+  for (const e of feed.entries) {
+    const s = vaultMatchScore(normalized, e);
+    const score = s.exact ? 99 : (s.overlap >= 2 ? s.overlap : 0);
+    if (score > 0) scored.push({ e: e, score: score });
+  }
+  if (!scored.length) return "";
+  scored.sort(function (a, b) { return b.score - a.score; });
+  const parts = scored.slice(0, VAULT_CONTEXT_MAX_ENTRIES).map(function (s) {
+    return "[" + s.e.id + "] " + s.e.fact;
+  });
+  let text = "Vault memory (her permanent memory, synced " + (feed.synced_at || "unknown") + (feed.stale ? ", over a week old — treat as older memory, not fresh news" : "") + "): " + parts.join(" ");
+  if (text.length > VAULT_CONTEXT_MAX_CHARS + 120) text = text.slice(0, VAULT_CONTEXT_MAX_CHARS + 120);
+  return text;
+}
+// Citation line for a 0-neuron vault answer. A stale feed is named as
+// stale, never presented as fresh.
+function vaultCitation(feed, entry) {
+  const synced = feed.synced_at ? String(feed.synced_at).slice(0, 10) : "unknown date";
+  const staleNote = feed.stale ? ", over a week old" : "";
+  return "from her vault memory (" + entry.id + ", " + entry.source + ", synced " + synced + staleNote + ")";
 }
 // v69 — ANYA: POST /anya { "question": "..." } ("message" is an alias).
 // Claudia's daughter thinks the hardest questions through the deep
@@ -2906,6 +3048,46 @@ async function dispatchReply() {
   return await instantReply("Here's what's new, dorogoy — " + String(top.title) + ".");
 }
 
+// v75 — THE VAULT OPENS: GET /vault/memory, her permanent memory read
+// live. ?q= filters by keyword/topic text, ?limit= caps the entries
+// (1–50, default all). An unreadable feed answers a standby object
+// naming the file — never a crash, never invented entries.
+async function handleVaultMemory(request) {
+  const url = new URL(request.url);
+  const q = (url.searchParams.get("q") || "").trim();
+  const limitRaw = parseInt(url.searchParams.get("limit") || "", 10);
+  const limit = isFinite(limitRaw) ? Math.max(1, Math.min(50, limitRaw)) : null;
+  const feed = await loadVaultMemory();
+  if (!feed) {
+    return json({ ok: false, standby: true, source: "capri/vault-memory.json", hint: "The live vault feed could not be read — try again, or read capri/vault-memory.json in the repo." }, 502);
+  }
+  let entries = feed.entries;
+  if (q) {
+    const nq = normalizeQuestion(q);
+    const words = contentWords(nq);
+    entries = entries.filter(function (e) {
+      const hay = normalizeQuestion(e.topic + " " + e.fact + " " + e.keywords.join(" "));
+      if (nq && hay.indexOf(nq) !== -1) return true;
+      if (!words.length) return false;
+      for (const w of words) if (hay.indexOf(w) !== -1) return true;
+      return false;
+    });
+  }
+  const total = entries.length;
+  if (limit !== null) entries = entries.slice(0, limit);
+  return json({
+    ok: true,
+    source: feed.source,
+    synced_at: feed.synced_at,
+    stale: feed.stale,
+    count: total,
+    entries: entries.map(function (e) {
+      return { id: e.id, date: e.date, topic: e.topic, fact: e.fact, source: e.source, source_name: e.source_name, keywords: e.keywords };
+    }),
+    standby: false,
+  });
+}
+
 // POST /think — the contract the voice app builds against. Additive
 // fields only (route, neurons_today, daily_budget, action) — the app ignores
 // what it doesn't know, so old clients keep working.
@@ -2974,6 +3156,28 @@ async function handleThink(request, env) {
     if (fast) return json(fast);
   }
 
+  // v75 — THE VAULT OPENS: her permanent memory answers first, before
+  // the model — same pattern as the lessons question memory in /know:
+  // an exact match or a strong keyword overlap answers instantly, 0
+  // neurons, no cap charge, cited by vault entry id + source file.
+  // A vault miss falls through silently to the normal path — the vault
+  // is an enhancement, never a dependency that can standby the answer.
+  // An unreadable feed (loadVaultMemory null) falls through the same way.
+  const vaultFeed = await loadVaultMemory();
+  if (vaultFeed) {
+    const vaultHit = findVaultEntry(normalizeQuestion(message), vaultFeed);
+    if (vaultHit) {
+      const e = vaultHit.entry;
+      const reply = await instantReply(e.fact + " — " + vaultCitation(vaultFeed, e) + ".");
+      reply.vault = true;
+      reply.vault_entry = e.id;
+      reply.vault_source = e.source;
+      reply.vault_stale = vaultFeed.stale;
+      reply.related = findVaultRelated(normalizeQuestion(message), vaultFeed, e.id);
+      return json(reply);
+    }
+  }
+
   // v59.2 — route next (pure, no spend), then the model. The instant
   // path above already handled the bare questions.
   // v71.2 (MINOR) — a light-mode DECIDE from /almighty forces the
@@ -2989,8 +3193,13 @@ async function handleThink(request, env) {
   }
 
   const context = await thinkLiveContext();
+  // v75 — THE VAULT OPENS: the top matching vault entries ride into
+  // the model prompt as context, so when the budget is back the model
+  // can cite vault facts instead of guessing past them. Empty on a
+  // miss or an unreadable feed — no context beats invented context.
+  const vaultCtx = await vaultContextFor(message);
   const messages = [
-    { role: "system", content: thinkSystemPrompt() + " Live context, just now: " + context },
+    { role: "system", content: thinkSystemPrompt() + " Live context, just now: " + context + (vaultCtx ? " " + vaultCtx : "") },
     ...turns,
     { role: "user", content: message },
   ];
@@ -4007,6 +4216,10 @@ export default {
     // actions are refused in the handler, in code — see CONTROL_NEEDS_JAKE.
     if (url.pathname === "/control") {
       return handleControl(request, env);
+    }
+    // v75 — THE VAULT OPENS: GET /vault/memory, her permanent memory.
+    if (url.pathname === "/vault/memory") {
+      return handleVaultMemory(request);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },
