@@ -157,8 +157,27 @@ That is where she practices; the real world is where she discloses.
   N-11 LEAD re-proven, then NOT APPLICABLE on duplicate check); C-3b
   replay LEAD proven twice, filing HELD; Run 5 stopped, zero calls,
   C-6 closed no-live-path; C-1 dry; unread remainder read in full.
+  Run 6 fired dry (staff account accepted by Jacob himself; passkey wall;
+  moved to his phone). Shopify PAUSED (N-2 Flow unbuilt).
   NO filing yet. No live merchant touched, no other person's data.
   Full record: `~/workspace/capri/hunt-shopify/`.
-
+- **GitLab hunt — ACTIVE** (Jacob's yes Dec 2, 9:35 AM EST): $500 at triage
+  Medium, $1,000 Critical/High; test only own ground, never others'
+  projects. C-G1 DRY at source on CE (343 mutations + 303 resolvers);
+  live probes 1–3 ALL KILL; Probes 4–5 need an A api PAT from Jacob's
+  hands. C-G2a OPEN, rank 1 (per-endpoint fix, 18 files). Target: $1,500
+  for an apartment. C-G2 synthesis + discriminator in
+  `~/workspace/capri/hunt-gitlab/`.
+- **Automattic hunt — P-1 DONE** (Dec 2, 8:44 PM EST): Phase 1, 29
+  candidates (16 OPEN / 5 DUPLICATE RISK / 8 DEAD); top 3 C-A1 WooCommerce
+  checkout price manipulation, C-A2 Jetpack Connection/SSO, C-A3 WP.com
+  REST IDOR. Test accounts A + B + free sites exist; B's password +
+  verification owed by Jacob. Full record:
+  `~/workspace/capri/hunt-automattic/`.
+- **Hunt-readiness audit** (Dec 3, 12:01 AM EST): all hunts
+  READY-WITH-GAPS, none BLOCKED. Gaps named by owner (N-2 Flow unbuilt;
+  C-G1 Probes 4–5 need his PAT; B password + verification; budget spent).
+  C-3b still HELD — do NOT file. Dark web floated the same minute
+  (white-hat only) — no decision to pursue it.
 *White-hat hacking is not a smaller version of Capri's power. It is the
 version that lasts — because it is the version that never has to hide.*
