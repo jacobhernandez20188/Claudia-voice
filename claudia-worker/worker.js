@@ -54,8 +54,12 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-// v74 — Nexus upgrade: THE ONE PLACE — version bump only; /control, Anya, Almighty, Search, Home untouched.
-const VERSION = "v74 — THE ONE PLACE, the Nexus upgrade";
+// v74.1 — SHE REMEMBERS FOREVER: the budget that never forgets — the four daily counters
+// (neurons, Anya, deep, control) move to one KV namespace (BUDGET_KV), so a count survives
+// an isolate recycle. Graceful fallback: without the binding the per-isolate counters run
+// exactly as v74, and /health + /control say so (budget_persistent: false, budget_store:
+// "isolate"). No new endpoints, no AI calls, no other route touched.
+const VERSION = "v74.1 — SHE REMEMBERS FOREVER, the budget that never forgets";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -214,15 +218,15 @@ SYSTEM.personality = PERSONALITY;
 //
 // v53 — REAL BUDGET: neurons_used is counted from the usage the model
 // actually reports (usage.prompt_tokens / usage.completion_tokens),
-// with the ~4-chars/token estimate only as fallback. A per-isolate
-// daily counter enforces DAILY_BUDGET_NEURONS (9,000 — headroom under
-// the 10,000 free cap): before each call the Worker estimates the
-// call's cost and rests honestly if it would pass the budget; after a
-// call it adds the REAL counted neurons. Honest limit: the counter
-// lives in the isolate's memory, and Cloudflare recycles isolates, so
-// it can reset mid-day — the Cloudflare 10,000/day cap is the hard
-// backstop, the app's 200/day cap is the other guard, and a KV
-// namespace is the future rung for a persistent counter.
+// with the ~4-chars/token estimate only as fallback. A daily counter
+// enforces DAILY_BUDGET_NEURONS (9,000 — headroom under the 10,000
+// free cap): before each call the Worker estimates the call's cost and
+// rests honestly if it would pass the budget; after a call it adds the
+// REAL counted neurons. v74.1: the counter lives in KV (see the v74.1
+// core below) when BUDGET_KV is bound, so it survives isolate recycles;
+// without the binding it falls back to per-isolate memory with the old
+// limit (it can reset mid-day). Either way the Cloudflare 10,000/day
+// cap is the hard backstop and the app's 200/day cap is the other guard.
 const THINK_MODEL_HARD = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const THINK_MODEL_ROUTINE = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const THINK_MODEL_DEEP = "@cf/openai/gpt-oss-120b";
@@ -237,30 +241,146 @@ const NEURON_RATE_DEEP = { input: 31818 / 1000000, output: 68182 / 1000000 };
 const DAILY_BUDGET_NEURONS = 9000;
 const DEEP_MAX_PER_DAY = 10;
 
-// Daily deep-think count — per isolate, best-effort, same honest limit
-// as the neuron counter (see the v53 note above). The cap counts only
-// what she actually reasoned, never an attempt that failed.
+// v74.1 — SHE REMEMBERS FOREVER: the budget that never forgets.
+// The four daily counters (neurons, Anya runs, deep thinks, control
+// calls) used to live in isolate memory and reset whenever Cloudflare
+// recycled the isolate — the same leak Anya's 3/day cap had. Now they
+// live in ONE KV namespace (binding BUDGET_KV), one key per counter
+// per UTC day, plain JSON numbers, 48h TTL so yesterday's keys expire:
+//   neurons:YYYY-MM-DD, anya:YYYY-MM-DD, deep:YYYY-MM-DD, control:YYYY-MM-DD
+// All four counters read from the SAME persistent store through the
+// SAME helpers below — that is what "both read from the same persistent
+// store" means, extended to the whole counter family.
+//
+// RACE, stated honestly: KV has no atomic increment, so a count is a
+// read-modify-write. Two concurrent increments can lose one. That is
+// acceptable for a daily budget: the Cloudflare 10,000/day account cap
+// is the hard backstop above the 9,000 app budget, and the control cap
+// tolerates a lost count the same way. No counter is ever used for
+// money, identity, or anything a lost increment could corrupt.
+//
+// GRACEFUL FALLBACK (the KV namespace does not exist yet): when
+// env.BUDGET_KV is not bound, every helper below uses the per-isolate
+// objects exactly as v74 did, and /health + /control report
+// budget_persistent: false, budget_store: "isolate". The Worker NEVER
+// crashes without the binding. The moment the binding lands, the same
+// code reads KV and reports budget_persistent: true, budget_store:
+// "kv" — no deploy needed to flip, only the binding.
+//
+// ENV THREADING: the counters are read from sync reply-builders that
+// never received env (alienCaps, restingReply, ...). Rather than
+// re-plumb every signature, fetch() stores the request's env in
+// CURRENT_ENV and the helpers default to it. env is identical for
+// every request of one Worker, so sharing it across concurrent
+// requests in one isolate is safe.
+let CURRENT_ENV = null;
+function budgetEnv(env) { return env || CURRENT_ENV || null; }
+function budgetKV(env) { const e = budgetEnv(env); return (e && e.BUDGET_KV) ? e.BUDGET_KV : null; }
+function budgetPersistent(env) { return !!budgetKV(env); }
+function budgetStore(env) { return budgetKV(env) ? "kv" : "isolate"; }
+function budgetDate() { return new Date().toISOString().slice(0, 10); }
+function budgetKey(kind) { return kind + ":" + budgetDate(); }
+const BUDGET_KEY_TTL_SECONDS = 172800; // 48h — yesterday's keys expire on their own
+async function budgetReadKV(kv, key) {
+  try {
+    const raw = await kv.get(key);
+    if (raw === null || raw === undefined) return 0;
+    const n = Number(JSON.parse(raw));
+    return Number.isFinite(n) ? n : 0;
+  } catch (e) { return 0; } // a corrupt value reads as 0, never throws
+}
+// Strict read for WRITES (Aegis MEDIUM-1, v74.1 fix pass): a KV read ERROR
+// is not a missing key. kv.get throwing means the true count is UNKNOWN —
+// it must never be mistaken for 0, or the write below would overwrite the
+// day's true count with just delta. A missing key reads 0; a corrupt value
+// reads 0 (unrecoverable, same as budgetReadKV); a read error THROWS.
+async function budgetReadKVStrict(kv, key) {
+  const raw = await kv.get(key);
+  if (raw === null || raw === undefined) return 0;
+  try { const n = Number(JSON.parse(raw)); return Number.isFinite(n) ? n : 0; }
+  catch (e) { return 0; } // corrupt value: unrecoverable, reads as 0
+}
+async function budgetRead(kind, env) {
+  const kv = budgetKV(env);
+  if (kv) return budgetReadKV(kv, budgetKey(kind));
+  return budgetFallbackRead(kind);
+}
+async function budgetAdd(kind, delta, env) {
+  const kv = budgetKV(env);
+  if (kv) {
+    const key = budgetKey(kind);
+    let current;
+    try { current = await budgetReadKVStrict(kv, key); }
+    catch (e) {
+      // KV read failed: the true count is unknown. NEVER overwrite it with
+      // delta — skip the put and return null (unknown). No caller does
+      // arithmetic on the return (control/deep only display it), and the
+      // spend already happened; the Cloudflare 10,000/day account cap is
+      // the backstop for the neurons, the caps fail open for one outage.
+      return null;
+    }
+    const next = current + delta;
+    try { await kv.put(key, JSON.stringify(next), { expirationTtl: BUDGET_KEY_TTL_SECONDS }); }
+    catch (e) { return null; } // put failed: not persisted, say so, never throw the answer away
+    return next;
+  }
+  return budgetFallbackAdd(kind, delta);
+}
+// Fallback path — the v74 per-isolate objects, untouched in shape.
+// These are the ONLY places the sync *BudgetToday() accessors are
+// still called from; every other call site goes through budgetRead/Add.
+function budgetFallbackRead(kind) {
+  if (kind === "neurons") return thinkBudgetToday().spent;
+  if (kind === "anya") return anyaBudgetToday().anyas;
+  if (kind === "deep") return deepBudgetToday().deeps;
+  if (kind === "control") return controlBudgetToday().calls;
+  return 0;
+}
+function budgetFallbackAdd(kind, delta) {
+  if (kind === "neurons") { thinkBudgetToday().spent += delta; return thinkBudgetToday().spent; }
+  if (kind === "anya") { anyaBudgetToday().anyas += delta; return anyaBudgetToday().anyas; }
+  if (kind === "deep") { deepBudgetToday().deeps += delta; return deepBudgetToday().deeps; }
+  if (kind === "control") { controlBudgetToday().calls += delta; return controlBudgetToday().calls; }
+  return 0;
+}
+// Async accessors — the only way the rest of the Worker reads or
+// writes a counter now. Every caller awaits them.
+async function thinkBudgetSpent(env) {
+  return Math.round((await budgetRead("neurons", env)) * 100) / 100;
+}
+async function thinkBudgetAdd(amount, env) { return budgetAdd("neurons", amount, env); }
+async function anyaCount(env) { return budgetRead("anya", env); }
+async function anyaBudgetAdd(env) { return budgetAdd("anya", 1, env); }
+async function deepCount(env) { return budgetRead("deep", env); }
+async function deepBudgetAdd(env) { return budgetAdd("deep", 1, env); }
+async function controlCount(env) { return budgetRead("control", env); }
+async function controlBudgetAdd(env) { return budgetAdd("control", 1, env); }
+
+// Daily deep-think count — v74.1: KV-backed (deep:YYYY-MM-DD) when
+// BUDGET_KV is bound, per-isolate fallback below when it is not (see
+// the v74.1 core above). The cap counts only what she actually
+// reasoned, never an attempt that failed.
 let deepBudget = { date: "", deeps: 0 };
 function deepBudgetToday() {
   const d = new Date().toISOString().slice(0, 10);
   if (deepBudget.date !== d) deepBudget = { date: d, deeps: 0 };
   return deepBudget;
 }
-function deepCaps() {
-  const b = deepBudgetToday();
+async function deepCaps(env) {
   return {
-    deeps_today: b.deeps, deeps_cap: DEEP_MAX_PER_DAY,
-    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+    deeps_today: await deepCount(env), deeps_cap: DEEP_MAX_PER_DAY,
+    neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS,
   };
 }
 
 // v69 — ANYA, Claudia's daughter: her own deep-think budget, separate
 // from Claudia's deep cap. 3 deep runs a day, ~35-120 neurons each —
 // ~360/day at most, inside the 9,000/day budget without starving
-// Claudia's work. Per isolate, best-effort, same honest limit as the
-// deep counter. Cloudflare recycles isolates, so the counter can reset
-// mid-day — it is never a persistent cap. The cap counts only what she
-// actually reasoned.
+// Claudia's work. v74.1: the cap is KV-backed now (anya:YYYY-MM-DD),
+// read from the SAME persistent store as the neuron budget — an isolate
+// recycle can no longer reset it mid-day and leak a 4th run. Without
+// the BUDGET_KV binding it falls back to the per-isolate counter below
+// (see the v74.1 core). The cap counts only what she actually reasoned.
 const ANYA_MAX_PER_DAY = 3;
 const ANYA_MAX_QUESTION_CHARS = 2000;
 let anyaBudget = { date: "", anyas: 0 };
@@ -269,20 +389,19 @@ function anyaBudgetToday() {
   if (anyaBudget.date !== d) anyaBudget = { date: d, anyas: 0 };
   return anyaBudget;
 }
-function anyaCaps() {
-  const b = anyaBudgetToday();
-  return { anya_today: b.anyas, anya_cap: ANYA_MAX_PER_DAY };
+async function anyaCaps(env) {
+  return { anya_today: await anyaCount(env), anya_cap: ANYA_MAX_PER_DAY };
 }
 
-// Daily budget state — per isolate, best-effort (see the note above).
+// Daily budget state — v74.1: this object is now ONLY the fallback
+// store for when BUDGET_KV is unbound (see the v74.1 core above —
+// budgetFallbackRead/Add are its only callers). thinkBudgetSpent() and
+// thinkBudgetAdd() live in the core now, async and KV-backed.
 let thinkBudget = { date: "", spent: 0 };
 function thinkBudgetToday() {
   const d = new Date().toISOString().slice(0, 10);
   if (thinkBudget.date !== d) thinkBudget = { date: d, spent: 0 };
   return thinkBudget;
-}
-function thinkBudgetSpent() {
-  return Math.round(thinkBudgetToday().spent * 100) / 100;
 }
 
 // v73 — CONTROL: her hands, with locks on them. The Worker's control surface:
@@ -294,10 +413,13 @@ function thinkBudgetSpent() {
 // a model call.
 //
 // HONEST LIMITS, stated where they live (same pattern as the v53 note):
-// - The control counter and the control log live in isolate memory. Cloudflare
-//   recycles isolates, so both can reset mid-day. The KV-backed persistent
-//   counter + the durable log file (capri/control/control-log.jsonl, filed by
-//   the app from the echoed log_entry) are the queued fix, not v73.
+// - v74.1: the control counter is KV-backed now (control:YYYY-MM-DD,
+//   same store as the neuron budget) when BUDGET_KV is bound — an
+//   isolate recycle can no longer reset it mid-day. Without the binding
+//   it falls back to the per-isolate counter (see the v74.1 core).
+//   The control LOG still lives in isolate memory (not migrated — out
+//   of v74.1 scope); the durable log file (capri/control/control-log.jsonl,
+//   filed by the app from the echoed log_entry) is still the queued fix.
 // - The Worker cannot write repo files (no api.github.com call, no GitHub
 //   token binding, wrangler.toml has only [ai]). file_queue_item / file_lesson
 //   return filing instructions (filed: false); the app files them.
@@ -319,8 +441,9 @@ const CONTROL_MAX_PER_DAY = 20;
 const CONTROL_MAX_NEURONS_PER_ACTION = 10;
 const CONTROL_LOG_MAX = 50;
 
-// Daily control-call count — per isolate, best-effort, same honest limit as
-// the neuron counter (see the v53 note). The cap counts POST calls only; GET
+// Daily control-call count — v74.1: KV-backed (control:YYYY-MM-DD)
+// when BUDGET_KV is bound, per-isolate fallback below when it is not
+// (see the v74.1 core above). The cap counts POST calls only; GET
 // never counts. A refused call still counts — a refusal loop is never free.
 let controlBudget = { date: "", calls: 0 };
 
@@ -330,11 +453,11 @@ function controlBudgetToday() {
   return controlBudget;
 }
 
-function controlCaps() {
-  const b = controlBudgetToday();
+async function controlCaps(env) {
   return {
-    control_calls_today: b.calls, control_calls_cap: CONTROL_MAX_PER_DAY,
-    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+    control_calls_today: await controlCount(env), control_calls_cap: CONTROL_MAX_PER_DAY,
+    neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS,
+    budget_persistent: budgetPersistent(env), budget_store: budgetStore(env),
   };
 }
 
@@ -569,13 +692,13 @@ function alienBudgetToday() {
   if (alienBudget.date !== d) alienBudget = { date: d, sees: 0, dreams: 0, listens: 0 };
   return alienBudget;
 }
-function alienCaps() {
+async function alienCaps(env) {
   const a = alienBudgetToday();
   return {
     sees_today: a.sees, sees_cap: SEE_MAX_PER_DAY,
     dreams_today: a.dreams, dreams_cap: DREAM_MAX_PER_DAY,
     listens_today: a.listens, listens_cap: LISTEN_MAX_PER_DAY,
-    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+    neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS,
   };
 }
 
@@ -609,7 +732,7 @@ function dreamLine(dream) {
 }
 
 // Honest resting reply for the alien powers, in her voice.
-function alienResting(kind, reason, spent) {
+async function alienResting(kind, reason, spent) {
   const what = kind === "see" ? "see" : "dream";
   return {
     reply: spent
@@ -618,7 +741,7 @@ function alienResting(kind, reason, spent) {
     model: null,
     neurons_used: null,
     neurons_estimated: false,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     mind: "resting",
     reason: reason,
@@ -646,7 +769,7 @@ async function handleSee(request, env) {
       route: "/see",
       model: SEE_MODEL,
       mind: "live",
-      ...alienCaps(),
+      ...await alienCaps(env),
     });
   }
   let body;
@@ -668,16 +791,16 @@ async function handleSee(request, env) {
   }
   const dataUrl = image.indexOf("data:image/") === 0 ? image : "data:image/jpeg;base64," + image;
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json({ ...alienResting("see", "Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+    return json({ ...await alienResting("see", "Workers AI binding (env.AI) is not connected", false), ...await alienCaps(env) });
   }
   const a = alienBudgetToday();
   if (a.sees >= SEE_MAX_PER_DAY) {
-    return json({ ...alienResting("see", "daily see cap reached (" + SEE_MAX_PER_DAY + ")", false), ...alienCaps() });
+    return json({ ...await alienResting("see", "daily see cap reached (" + SEE_MAX_PER_DAY + ")", false), ...await alienCaps(env) });
   }
-  const budget = thinkBudgetToday();
+  const spent = await thinkBudgetSpent(env);
   const est = Math.round((SEE_IMAGE_TOKENS_EST * NEURON_RATE_SEE.input + SEE_MAX_TOKENS * NEURON_RATE_SEE.output) * 100) / 100;
-  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
-    return json({ ...alienResting("see", "daily neuron budget spent", true), ...alienCaps() });
+  if (spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...await alienResting("see", "daily neuron budget spent", true), ...await alienCaps(env) });
   }
   const messages = [
     { role: "system", content: seeSystemPrompt() },
@@ -689,17 +812,17 @@ async function handleSee(request, env) {
     // the image as a data URL — https://developers.cloudflare.com/workers-ai/guides/tutorials/llama-vision-tutorial/
     out = await env.AI.run(SEE_MODEL, { messages: messages, image: dataUrl, max_tokens: SEE_MAX_TOKENS });
   } catch (e) {
-    budget.spent += est; // attempted — count it, so a failing loop can never drain the budget silently
+    await thinkBudgetAdd(est, env); // attempted — count it, so a failing loop can never drain the budget silently
     if (isLicenseError(e)) {
-      return json({ ...alienResting("see", "vision license not accepted yet — accept Meta's license for the vision model in the Cloudflare dashboard once, then I can see", false), ...alienCaps() });
+      return json({ ...await alienResting("see", "vision license not accepted yet — accept Meta's license for the vision model in the Cloudflare dashboard once, then I can see", false), ...await alienCaps(env) });
     }
-    return json({ ...alienResting("see", shortError(e), isBudgetSpent(e)), ...alienCaps() });
+    return json({ ...await alienResting("see", shortError(e), isBudgetSpent(e)), ...await alienCaps(env) });
   }
   const reply = out && typeof out.response === "string" ? out.response.trim()
     : (out && Array.isArray(out.response) ? out.response.join("").trim() : "");
   if (!reply) {
-    budget.spent += est;
-    return json({ ...alienResting("see", "mind answered empty", false), ...alienCaps() });
+    await thinkBudgetAdd(est, env);
+    return json({ ...await alienResting("see", "mind answered empty", false), ...await alienCaps(env) });
   }
   const usage = (out && out.usage) || {};
   let neurons, estimated;
@@ -715,14 +838,14 @@ async function handleSee(request, env) {
     neurons = Math.round((inTok * NEURON_RATE_SEE.input + estimateTokens(reply) * NEURON_RATE_SEE.output) * 100) / 100;
     estimated = true;
   }
-  budget.spent += neurons;
+  await thinkBudgetAdd(neurons, env);
   a.sees += 1;
   return json({
     reply: reply,
     model: SEE_MODEL,
     neurons_used: neurons,
     neurons_estimated: estimated,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(env),
     daily_budget: DAILY_BUDGET_NEURONS,
     sees_today: a.sees,
     sees_cap: SEE_MAX_PER_DAY,
@@ -749,7 +872,7 @@ async function handleDream(request, env) {
       route: "/dream",
       model: DREAM_MODEL,
       mind: "live",
-      ...alienCaps(),
+      ...await alienCaps(env),
     });
   }
   let body;
@@ -768,15 +891,15 @@ async function handleDream(request, env) {
   const steps = body && typeof body.steps === "number" && isFinite(body.steps)
     ? Math.max(1, Math.min(8, Math.floor(body.steps))) : 4;
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json({ ...alienResting("dream", "Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+    return json({ ...await alienResting("dream", "Workers AI binding (env.AI) is not connected", false), ...await alienCaps(env) });
   }
   const a = alienBudgetToday();
   if (a.dreams >= DREAM_MAX_PER_DAY) {
-    return json({ ...alienResting("dream", "daily dream cap reached (" + DREAM_MAX_PER_DAY + ")", false), ...alienCaps() });
+    return json({ ...await alienResting("dream", "daily dream cap reached (" + DREAM_MAX_PER_DAY + ")", false), ...await alienCaps(env) });
   }
-  const budget = thinkBudgetToday();
-  if (budget.spent + DREAM_EST_NEURONS > DAILY_BUDGET_NEURONS) {
-    return json({ ...alienResting("dream", "daily neuron budget spent", true), ...alienCaps() });
+  const spent = await thinkBudgetSpent(env);
+  if (spent + DREAM_EST_NEURONS > DAILY_BUDGET_NEURONS) {
+    return json({ ...await alienResting("dream", "daily neuron budget spent", true), ...await alienCaps(env) });
   }
   const prompt = shapeDream(dream);
   let out;
@@ -784,15 +907,15 @@ async function handleDream(request, env) {
     // Flux returns { image: base64 JPEG } — https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
     out = await env.AI.run(DREAM_MODEL, { prompt: prompt, steps: steps });
   } catch (e) {
-    budget.spent += DREAM_EST_NEURONS; // attempted — count it, like /think
-    return json({ ...alienResting("dream", shortError(e), isBudgetSpent(e)), ...alienCaps() });
+    await thinkBudgetAdd(DREAM_EST_NEURONS, env); // attempted — count it, like /think
+    return json({ ...await alienResting("dream", shortError(e), isBudgetSpent(e)), ...await alienCaps(env) });
   }
   const b64 = out && typeof out.image === "string" ? out.image.trim() : "";
   if (!b64) {
-    budget.spent += DREAM_EST_NEURONS;
-    return json({ ...alienResting("dream", "painter answered empty", false), ...alienCaps() });
+    await thinkBudgetAdd(DREAM_EST_NEURONS, env);
+    return json({ ...await alienResting("dream", "painter answered empty", false), ...await alienCaps(env) });
   }
-  budget.spent += DREAM_EST_NEURONS;
+  await thinkBudgetAdd(DREAM_EST_NEURONS, env);
   a.dreams += 1;
   return json({
     image: "data:image/jpeg;base64," + b64,
@@ -802,7 +925,7 @@ async function handleDream(request, env) {
     model: DREAM_MODEL,
     neurons_used: DREAM_EST_NEURONS,
     neurons_estimated: true,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(env),
     daily_budget: DAILY_BUDGET_NEURONS,
     dreams_today: a.dreams,
     dreams_cap: DREAM_MAX_PER_DAY,
@@ -863,7 +986,7 @@ function listenNeurons(seconds) {
 }
 
 // Honest resting reply for hearing, in her voice.
-function listenResting(reason, spent) {
+async function listenResting(reason, spent) {
   return {
     reply: spent
       ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and I can hear you again tomorrow."
@@ -871,7 +994,7 @@ function listenResting(reason, spent) {
     model: null,
     neurons_used: null,
     neurons_estimated: false,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     listens_today: alienBudgetToday().listens,
     listens_cap: LISTEN_MAX_PER_DAY,
@@ -897,7 +1020,7 @@ async function handleListen(request, env) {
       route: "/listen",
       model: LISTEN_MODEL,
       mind: "live",
-      ...alienCaps(),
+      ...await alienCaps(env),
     });
   }
   let body;
@@ -924,16 +1047,16 @@ async function handleListen(request, env) {
     return json({ error: "audio_invalid", hint: "Send the recording as base64 audio." }, 400);
   }
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json({ ...listenResting("Workers AI binding (env.AI) is not connected", false), ...alienCaps() });
+    return json({ ...await listenResting("Workers AI binding (env.AI) is not connected", false), ...await alienCaps(env) });
   }
   const a = alienBudgetToday();
   if (a.listens >= LISTEN_MAX_PER_DAY) {
-    return json({ ...listenResting("daily listen cap reached (" + LISTEN_MAX_PER_DAY + ")", false), ...alienCaps() });
+    return json({ ...await listenResting("daily listen cap reached (" + LISTEN_MAX_PER_DAY + ")", false), ...await alienCaps(env) });
   }
-  const budget = thinkBudgetToday();
+  const spent = await thinkBudgetSpent(env);
   const est = listenNeurons(estimateListenSeconds(audio.length));
-  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
-    return json({ ...listenResting("daily neuron budget spent", true), ...alienCaps() });
+  if (spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...await listenResting("daily neuron budget spent", true), ...await alienCaps(env) });
   }
   let out;
   try {
@@ -941,13 +1064,13 @@ async function handleListen(request, env) {
     // https://developers.cloudflare.com/workers-ai/guides/tutorials/build-a-workers-ai-whisper-with-chunking/
     out = await env.AI.run(LISTEN_MODEL, { audio: audio });
   } catch (e) {
-    budget.spent += est; // attempted — count it, so a failing loop can never drain the budget silently
-    return json({ ...listenResting(shortError(e), isBudgetSpent(e)), ...alienCaps() });
+    await thinkBudgetAdd(est, env); // attempted — count it, so a failing loop can never drain the budget silently
+    return json({ ...await listenResting(shortError(e), isBudgetSpent(e)), ...await alienCaps(env) });
   }
   const text = out && typeof out.text === "string" ? out.text.trim() : "";
   if (!text) {
-    budget.spent += est;
-    return json({ ...listenResting("I heard nothing to repeat in that recording", false), ...alienCaps() });
+    await thinkBudgetAdd(est, env);
+    return json({ ...await listenResting("I heard nothing to repeat in that recording", false), ...await alienCaps(env) });
   }
   // The real duration, when Whisper reports it: the last segment's end
   // time. Otherwise the size estimate — labelled estimated, always.
@@ -962,14 +1085,14 @@ async function handleListen(request, env) {
   const estimated = seconds === null;
   if (estimated) seconds = estimateListenSeconds(audio.length);
   const neurons = listenNeurons(seconds);
-  budget.spent += neurons;
+  await thinkBudgetAdd(neurons, env);
   a.listens += 1;
   return json({
     text: text,
     model: LISTEN_MODEL,
     neurons_used: neurons,
     neurons_estimated: estimated,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(env),
     daily_budget: DAILY_BUDGET_NEURONS,
     listens_today: a.listens,
     listens_cap: LISTEN_MAX_PER_DAY,
@@ -1021,11 +1144,11 @@ function knowBudgetToday() {
   if (knowBudget.date !== d) knowBudget = { date: d, knows: 0 };
   return knowBudget;
 }
-function knowCaps() {
+async function knowCaps(env) {
   const k = knowBudgetToday();
   return {
     knows_today: k.knows, knows_cap: KNOW_MAX_PER_DAY,
-    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+    neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS,
   };
 }
 
@@ -1208,7 +1331,7 @@ async function knowRun(env, messages) {
 }
 
 // Honest resting reply for knowing, in her voice.
-function knowResting(reason, spent) {
+async function knowResting(reason, spent) {
   return {
     answer: spent
       ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and I can still know again tomorrow."
@@ -1216,7 +1339,7 @@ function knowResting(reason, spent) {
     model: null,
     neurons_used: null,
     neurons_estimated: false,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     knows_today: knowBudgetToday().knows,
     knows_cap: KNOW_MAX_PER_DAY,
@@ -1248,9 +1371,11 @@ function knowResting(reason, spent) {
 // answers only, absolute PII filter — a name-bearing question is never
 // logged, it always goes live), and there is no write call anywhere in
 // this path.
-// Counters note (Mira probe, Dec 2): knows_today / neurons_today are
-// per-isolate, not per-day — display only, never budget math. A memory
-// hit returns them unchanged and never consults them.
+// Counters note (Mira probe, Dec 2; v74.1): knows_today is per-isolate,
+// not per-day — display only, never budget math. neurons_today is the
+// KV-backed persistent counter when BUDGET_KV is bound (per-isolate
+// fallback only without the binding). A memory hit returns them
+// unchanged and never consults them.
 const KNOW_MEMORY_TTL_MS = 10 * 60 * 1000;
 const KNOW_STOPWORDS = new Set(["what", "who", "where", "when", "why", "how", "is", "are", "was", "were", "do", "does", "did", "can", "could", "should", "would", "the", "a", "an", "of", "in", "on", "to", "for", "and", "or", "by", "with", "about", "from", "at", "as", "it", "its", "this", "that", "there", "here", "i", "you", "me", "my", "your", "please", "tell"]);
 let questionMemory = { fetchedAt: 0, entries: null };
@@ -1490,7 +1615,7 @@ async function handleAnya(request, env) {
       method: "POST",
       route: "/anya",
       mind: "anya",
-      ...anyaCaps(),
+      ...await anyaCaps(env),
     });
   }
   let body;
@@ -1508,19 +1633,19 @@ async function handleAnya(request, env) {
     return json({ error: "question_too_long", hint: "Keep the question under " + ANYA_MAX_QUESTION_CHARS + " characters." }, 400);
   }
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json({ ok: false, mind: "resting", reason: "Workers AI binding (env.AI) is not connected", ...anyaCaps() });
+    return json({ ok: false, mind: "resting", reason: "Workers AI binding (env.AI) is not connected", ...await anyaCaps(env) });
   }
   // v69 — her own budget, checked BEFORE any model call. Spent means
   // refused, never served — and her calls never touch Claudia's cap.
-  if (anyaBudgetToday().anyas >= ANYA_MAX_PER_DAY) {
-    return json({ ok: false, error: "anya_budget_spent", mind: "resting", reason: "Anya's deep thinking is spent for today — three deep thinks, all used. She rests until midnight; her mother is still here.", ...anyaCaps() }, 429);
+  if ((await anyaCount(env)) >= ANYA_MAX_PER_DAY) {
+    return json({ ok: false, error: "anya_budget_spent", mind: "resting", reason: "Anya's deep thinking is spent for today — three deep thinks, all used. She rests until midnight; her mother is still here.", ...await anyaCaps(env) }, 429);
   }
   const deep = await runDeepModel(env, [
     { role: "system", content: ANYA_SYSTEM },
     { role: "user", content: question },
   ]);
   if (!deep.ok) {
-    return json({ ok: false, mind: "resting", reason: deep.reason, ...anyaCaps() });
+    return json({ ok: false, mind: "resting", reason: deep.reason, ...await anyaCaps(env) });
   }
   // v69.1 — split the reply (see splitAnyaReply). If even the repair
   // finds no clean final answer, she rests honestly: the neurons were
@@ -1528,14 +1653,14 @@ async function handleAnya(request, env) {
   // think is counted — a broken reply is never served.
   const split = splitAnyaReply(deep.reply, deep.workedOut);
   if (!split.answer) {
-    thinkBudgetToday().spent += deep.neurons;
-    return json({ ok: false, mind: "resting", reason: "Anya's thinking came back without a clean final answer — the trace never closed. No think counted; try again.", ...anyaCaps() });
+    await thinkBudgetAdd(deep.neurons, env);
+    return json({ ok: false, mind: "resting", reason: "Anya's thinking came back without a clean final answer — the trace never closed. No think counted; try again.", ...await anyaCaps(env) });
   }
   // REAL count: only what she actually reasoned. Her neurons ride in
   // the shared 9,000/day pool (her ~360 max never starves Claudia),
   // but her deep count is her own — Claudia's deep cap is untouched.
-  thinkBudgetToday().spent += deep.neurons;
-  anyaBudgetToday().anyas += 1;
+  await thinkBudgetAdd(deep.neurons, env);
+  await anyaBudgetAdd(env);
   return json({
     ok: true,
     mind: "anya",
@@ -1545,7 +1670,7 @@ async function handleAnya(request, env) {
     model: deep.model,
     neurons_used: deep.neurons,
     fell_back: deep.fellBack,
-    ...anyaCaps(),
+    ...await anyaCaps(env),
   });
 }
 // v69 — ANYA ends.
@@ -1583,7 +1708,7 @@ async function handleKnow(request, env) {
       route: "/know",
       model: KNOW_MODEL,
       mind: "live",
-      ...knowCaps(),
+      ...await knowCaps(env),
     });
   }
   let body;
@@ -1626,7 +1751,7 @@ async function handleKnow(request, env) {
             model: null,
             neurons_used: 0,
             neurons_estimated: false,
-            neurons_today: thinkBudgetSpent(),
+            neurons_today: await thinkBudgetSpent(env),
             daily_budget: DAILY_BUDGET_NEURONS,
             knows_today: knowBudgetToday().knows,
             knows_cap: KNOW_MAX_PER_DAY,
@@ -1638,16 +1763,16 @@ async function handleKnow(request, env) {
     }
   }
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json({ ...knowResting("Workers AI binding (env.AI) is not connected", false), ...knowCaps() });
+    return json({ ...await knowResting("Workers AI binding (env.AI) is not connected", false), ...await knowCaps(env) });
   }
   const k = knowBudgetToday();
   if (k.knows >= KNOW_MAX_PER_DAY) {
-    return json({ ...knowResting("daily know cap reached (" + KNOW_MAX_PER_DAY + ")", false), ...knowCaps() });
+    return json({ ...await knowResting("daily know cap reached (" + KNOW_MAX_PER_DAY + ")", false), ...await knowCaps(env) });
   }
-  const budget = thinkBudgetToday();
+  const spent = await thinkBudgetSpent(env);
   const est = Math.round((((KNOW_MAX_PAGE_CHARS + KNOW_MAX_QUESTION_CHARS) / 4) * NEURON_RATE_HARD.input + KNOW_MAX_TOKENS * NEURON_RATE_HARD.output) * 100) / 100;
-  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
-    return json({ ...knowResting("daily neuron budget spent", true), ...knowCaps() });
+  if (spent + est > DAILY_BUDGET_NEURONS) {
+    return json({ ...await knowResting("daily neuron budget spent", true), ...await knowCaps(env) });
   }
 
   // Get the source text: the given page, or the best page the live
@@ -1658,11 +1783,11 @@ async function handleKnow(request, env) {
   if (url) {
     const html = await fetchText(url, KNOW_FETCH_TIMEOUT_MS);
     if (html === null) {
-      return json({ ...knowResting("could not read that page", false), ...knowCaps() });
+      return json({ ...await knowResting("could not read that page", false), ...await knowCaps(env) });
     }
     const ex = extractPageText(html, KNOW_MAX_PAGE_CHARS);
     if (ex.text.length < 200) {
-      return json({ ...knowResting("that page had nothing readable to answer from", false), ...knowCaps() });
+      return json({ ...await knowResting("that page had nothing readable to answer from", false), ...await knowCaps(env) });
     }
     sources = [{ title: ex.title || url, url: url, read: true }];
     pageText = ex.text;
@@ -1670,10 +1795,10 @@ async function handleKnow(request, env) {
   } else {
     const search = await searchLiveWorld(question);
     if (!search.searched) {
-      return json({ ...knowResting("the live search could not be reached", false), ...knowCaps() });
+      return json({ ...await knowResting("the live search could not be reached", false), ...await knowCaps(env) });
     }
     if (!search.results.length) {
-      return json({ ...knowResting("no results found for that search", false), ...knowCaps() });
+      return json({ ...await knowResting("no results found for that search", false), ...await knowCaps(env) });
     }
     sources = search.results.slice(0, 3);
     let found = null;
@@ -1684,7 +1809,7 @@ async function handleKnow(request, env) {
       if (ex.text.length >= 200) { found = { title: ex.title || r.title, text: ex.text, url: r.url }; break; }
     }
     if (!found) {
-      return json({ ...knowResting("the pages I found had nothing readable to answer from", false), ...knowCaps() });
+      return json({ ...await knowResting("the pages I found had nothing readable to answer from", false), ...await knowCaps(env) });
     }
     pageText = found.text;
     sourceUrl = found.url;
@@ -1700,7 +1825,7 @@ async function handleKnow(request, env) {
   ];
   const result = await knowRun(env, messages);
   if (result.ok) {
-    budget.spent += result.neurons;
+    await thinkBudgetAdd(result.neurons, env);
     k.knows += 1;
     return json({
       answer: result.reply,
@@ -1712,7 +1837,7 @@ async function handleKnow(request, env) {
       model: result.model,
       neurons_used: result.neurons,
       neurons_estimated: result.estimated,
-      neurons_today: thinkBudgetSpent(),
+      neurons_today: await thinkBudgetSpent(env),
       daily_budget: DAILY_BUDGET_NEURONS,
       knows_today: k.knows,
       knows_cap: KNOW_MAX_PER_DAY,
@@ -1723,8 +1848,8 @@ async function handleKnow(request, env) {
   // The call was attempted and may have been charged — count the
   // estimate, conservatively, so a failing loop can never drain the
   // budget silently.
-  budget.spent += est;
-  return json({ ...knowResting(result.reason, isBudgetSpent(result.reason)), ...knowCaps() });
+  await thinkBudgetAdd(est, env);
+  return json({ ...await knowResting(result.reason, isBudgetSpent(result.reason)), ...await knowCaps(env) });
 }
 
 // ROUTING — which inputs go where (v65). Four lanes, in order:
@@ -2058,19 +2183,19 @@ async function runDeepFallback(env, deepMessages) {
 
 // The deep cap is spent — the deep mind rests, but the everyday mind
 // is still there. Honest, in her voice, and it names the reason.
-function deepCapReply() {
+async function deepCapReply() {
   return {
     reply: "My deep thinking is spent for today, dorogoy — ten deep thinks, all used. My everyday mind is still here for a quicker answer — just ask.",
     model: null,
     neurons_used: null,
     route: "deep",
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     mind: "resting",
     reason: "deep think cap spent (10/day)",
     worked_out: null,
     fell_back: false,
-    deeps_today: deepBudgetToday().deeps,
+    deeps_today: await deepCount(),
     deeps_cap: DEEP_MAX_PER_DAY,
     action: null,
   };
@@ -2079,20 +2204,20 @@ function deepCapReply() {
 // Honest resting reply, in her voice (PERSONALITY.md §3 STANDBY wording,
 // adapted for the mind). A spent budget rests until midnight; an outage
 // or missing binding rests until it can be reached again.
-function restingReply(reason, spent) {
+async function restingReply(reason, spent) {
   return {
     reply: spent
       ? "My mind is resting until midnight, dorogoy — my thinking is spent for today. I'm still here, and my Muse mind will have a real answer for you."
       : "I couldn't reach my thinking mind just now, dorogoy — I'm on standby. Ask me again in a breath.",
     model: null,
     neurons_used: null,
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     mind: "resting",
     reason: reason,
     worked_out: null,
     fell_back: false,
-    deeps_today: deepBudgetToday().deeps,
+    deeps_today: await deepCount(),
     deeps_cap: DEEP_MAX_PER_DAY,
   };
 }
@@ -2276,12 +2401,14 @@ async function buildControlSnapshot() {
   const state = {
     heartbeat: { beat: null, all_up: null, secrets_clear: null, standby: false },
     neurons: {
-      neurons_today: thinkBudgetSpent(),
-      neurons_remaining: Math.round((DAILY_BUDGET_NEURONS - thinkBudgetSpent()) * 100) / 100,
+      neurons_today: await thinkBudgetSpent(),
+      neurons_remaining: Math.round((DAILY_BUDGET_NEURONS - (await thinkBudgetSpent())) * 100) / 100,
       daily_budget: DAILY_BUDGET_NEURONS,
+      budget_persistent: budgetPersistent(),
+      budget_store: budgetStore(),
     },
-    anya: anyaCaps(),
-    control: { control_calls_today: controlBudgetToday().calls, control_calls_cap: CONTROL_MAX_PER_DAY },
+    anya: await anyaCaps(),
+    control: { control_calls_today: await controlCount(), control_calls_cap: CONTROL_MAX_PER_DAY },
     queue: { total: null, open: null, done: null, top: null, standby: false },
     world: { learned_today: null, latest: null, standby: false },
     lessons: { count: null, latest: null, standby: false },
@@ -2491,7 +2618,7 @@ async function handleControl(request, env) {
       route: "/control",
       allowed_actions: CONTROL_ALLOWED_ACTIONS,
       needs_jake: CONTROL_NEEDS_JAKE,
-      ...controlCaps(),
+      ...await controlCaps(env),
     });
   }
 
@@ -2526,15 +2653,14 @@ async function handleControl(request, env) {
   // The cap counts every POST, including refusals — a refusal loop is never
   // free. Count first, then decide: a call past the cap is refused as a cap
   // hit even when the action itself would have been refused.
-  const budget = controlBudgetToday();
-  budget.calls += 1;
+  const controlCalls = await controlBudgetAdd(env);
 
-  if (budget.calls > CONTROL_MAX_PER_DAY) {
+  if (controlCalls > CONTROL_MAX_PER_DAY) {
     const entry = controlLogAdd(action || "(no action)", false, "control_cap_reached");
     return json({
       ok: false, error: "control_cap_reached", action: action || null,
       reason: "The control cap is 20 calls a day — it resets at midnight UTC.",
-      control_calls_today: budget.calls, control_calls_cap: CONTROL_MAX_PER_DAY,
+      control_calls_today: controlCalls, control_calls_cap: CONTROL_MAX_PER_DAY,
       neurons_used: 0, log_entry: entry,
     }, 429);
   }
@@ -2575,8 +2701,8 @@ async function handleControl(request, env) {
   else if (action === "queue_read") result = await controlQueueRead(args);
   else if (action === "world_read") result = await controlWorldRead(args);
   else if (action === "lessons_read") result = await controlLessonsRead(args);
-  else if (action === "file_queue_item") result = controlFileQueueItem(args, budget.calls);
-  else if (action === "file_lesson") result = controlFileLesson(args, budget.calls);
+  else if (action === "file_queue_item") result = controlFileQueueItem(args, controlCalls);
+  else if (action === "file_lesson") result = controlFileLesson(args, controlCalls);
 
   if (result && result.error) {
     const entry = controlLogAdd(action, false, result.error.error);
@@ -2704,19 +2830,19 @@ function isGreeting(message, turns) {
 // established "no model ran" value (restingReply, deepCapReply) — and
 // the app's thinkMeta line only shows when d.model is set, so it never
 // claims an 8B thought for an instant reply. Additive fields only.
-function instantReply(reply) {
+async function instantReply(reply) {
   return {
     reply: reply,
     model: null,
     neurons_used: 0,
     route: "routine",
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(),
     daily_budget: DAILY_BUDGET_NEURONS,
     mind: "live",
     reason: null,
     worked_out: null,
     fell_back: false,
-    deeps_today: deepBudgetToday().deeps,
+    deeps_today: await deepCount(),
     deeps_cap: DEEP_MAX_PER_DAY,
     action: null,
   };
@@ -2738,7 +2864,7 @@ async function greetingReply() {
   }
   let reply = PERSONALITY.lines.greeting;
   if (top && top.title) reply += " " + String(top.title) + ".";
-  return instantReply(reply);
+  return await instantReply(reply);
 }
 
 // v65 — IDENTITY: fixed wording from PERSONALITY (name + character +
@@ -2761,7 +2887,7 @@ async function statusReply() {
     const state = beat.all_up ? "all up" : "something is down";
     reply = "I'm awake, dorogoy — " + state + (beat.beats != null ? ", beat " + beat.beats : "") + ".";
   }
-  return instantReply(reply);
+  return await instantReply(reply);
 }
 
 // v65 — DISPATCH: a fixed prefix plus the top live dispatch item, the
@@ -2777,7 +2903,7 @@ async function dispatchReply() {
     top = null;
   }
   if (!top || !top.title) return null;
-  return instantReply("Here's what's new, dorogoy — " + String(top.title) + ".");
+  return await instantReply("Here's what's new, dorogoy — " + String(top.title) + ".");
 }
 
 // POST /think — the contract the voice app builds against. Additive
@@ -2802,8 +2928,8 @@ async function handleThink(request, env) {
       jobs: "Ask for a job (build, fix, make, remind, remember) and the reply carries an action to file it — RASPUTIN builds, PRIME remembers.",
       models: { routine: THINK_MODEL_ROUTINE, hard: THINK_MODEL_HARD, deep: THINK_MODEL_DEEP },
       deep_cap: DEEP_MAX_PER_DAY,
-      deeps_today: deepBudgetToday().deeps,
-      neurons_today: thinkBudgetSpent(),
+      deeps_today: await deepCount(env),
+      neurons_today: await thinkBudgetSpent(env),
       daily_budget: DAILY_BUDGET_NEURONS,
     });
   }
@@ -2835,10 +2961,10 @@ async function handleThink(request, env) {
     return json(await greetingReply());
   }
   if (family === "identity") {
-    return json(instantReply(IDENTITY_REPLY));
+    return json(await instantReply(IDENTITY_REPLY));
   }
   if (family === "capability") {
-    return json(instantReply(CAPABILITY_REPLY));
+    return json(await instantReply(CAPABILITY_REPLY));
   }
   if (family === "status") {
     return json(await statusReply());
@@ -2859,7 +2985,7 @@ async function handleThink(request, env) {
   const route = body && body.force_route === "routine" ? "routine" : routeThink(message, turns.length);
 
   if (!env || !env.AI || typeof env.AI.run !== "function") {
-    return json(restingReply("Workers AI binding (env.AI) is not connected", false));
+    return json(await restingReply("Workers AI binding (env.AI) is not connected", false));
   }
 
   const context = await thinkLiveContext();
@@ -2871,15 +2997,15 @@ async function handleThink(request, env) {
 
   // v53 — the route was computed above (after the instant path);
   // check the real daily budget before spending.
-  const budget = thinkBudgetToday();
+  const spent = await thinkBudgetSpent(env);
   // v59 — the deep cap is checked before the budget: a spent deep cap
   // rests the deep mind honestly, and the everyday mind stays open.
-  if (route === "deep" && deepBudgetToday().deeps >= DEEP_MAX_PER_DAY) {
-    return json(deepCapReply());
+  if (route === "deep" && (await deepCount(env)) >= DEEP_MAX_PER_DAY) {
+    return json(await deepCapReply());
   }
   const est = estimateCallNeurons(messages, route);
-  if (budget.spent + est > DAILY_BUDGET_NEURONS) {
-    return json(restingReply("daily neuron budget spent", true));
+  if (spent + est > DAILY_BUDGET_NEURONS) {
+    return json(await restingReply("daily neuron budget spent", true));
   }
 
   if (route === "deep") {
@@ -2888,20 +3014,20 @@ async function handleThink(request, env) {
       // REAL count: the neurons the model actually reported, added to
       // today's spend the moment the answer lands. The cap counts only
       // what she actually reasoned.
-      budget.spent += deep.neurons;
-      deepBudgetToday().deeps += 1;
+      await thinkBudgetAdd(deep.neurons, env);
+      const deepsToday = await deepBudgetAdd(env);
       return json({
         reply: deep.reply,
         model: deep.model,
         neurons_used: deep.neurons,
         route: route,
-        neurons_today: thinkBudgetSpent(),
+        neurons_today: await thinkBudgetSpent(env),
         daily_budget: DAILY_BUDGET_NEURONS,
         mind: "live",
         reason: deep.fellBack ? "reasoning model unavailable — answered by the hard mind instead" : null,
         worked_out: deep.workedOut,
         fell_back: deep.fellBack,
-        deeps_today: deepBudgetToday().deeps,
+        deeps_today: deepsToday,
         deeps_cap: DEEP_MAX_PER_DAY,
         action: detectJob(message),
       });
@@ -2909,8 +3035,8 @@ async function handleThink(request, env) {
     // The call was attempted and may have been charged — count the
     // estimate, conservatively, so a failing loop can never drain the
     // budget silently. The cap is NOT charged: she did not reason.
-    budget.spent += est;
-    return json(restingReply(deep.reason, isBudgetSpent(deep.reason)));
+    await thinkBudgetAdd(est, env);
+    return json(await restingReply(deep.reason, isBudgetSpent(deep.reason)));
   }
 
   const result = await runThinkModel(env, messages, route);
@@ -2918,19 +3044,19 @@ async function handleThink(request, env) {
     // REAL count: the neurons the model actually reported, added to
     // today's spend the moment the answer lands. The action rides along
     // — the loop ACTs: a job in the message is filed by the app.
-    budget.spent += result.neurons;
+    await thinkBudgetAdd(result.neurons, env);
     return json({
       reply: result.reply,
       model: result.model,
       neurons_used: result.neurons,
       route: route,
-      neurons_today: thinkBudgetSpent(),
+      neurons_today: await thinkBudgetSpent(env),
       daily_budget: DAILY_BUDGET_NEURONS,
       mind: "live",
       reason: null,
       worked_out: null,
       fell_back: false,
-      deeps_today: deepBudgetToday().deeps,
+      deeps_today: await deepCount(env),
       deeps_cap: DEEP_MAX_PER_DAY,
       action: detectJob(message),
     });
@@ -2938,8 +3064,8 @@ async function handleThink(request, env) {
   // The call was attempted and may have been charged — count the
   // estimate, conservatively, so a failing loop can never drain the
   // budget silently.
-  budget.spent += est;
-  return json(restingReply(result.reason, isBudgetSpent(result.reason)));
+  await thinkBudgetAdd(est, env);
+  return json(await restingReply(result.reason, isBudgetSpent(result.reason)));
 }
 
 // Fetch one of her own GitHub Pages files, live, with a 5s timeout.
@@ -3018,19 +3144,18 @@ const ALMIGHTY_SENSE_NOT_BUILT = "sense: not built yet";
 // shows a stood-down run plainly instead of hiding it.
 let almightyState = { last_run: null };
 
-function almightyCaps() {
+async function almightyCaps(env) {
   const a = alienBudgetToday();
   const k = knowBudgetToday();
-  const an = anyaBudgetToday();
   return {
-    neurons_today: thinkBudgetSpent(),
+    neurons_today: await thinkBudgetSpent(env),
     daily_budget: DAILY_BUDGET_NEURONS,
     sees_today: a.sees, sees_cap: SEE_MAX_PER_DAY,
     dreams_today: a.dreams, dreams_cap: DREAM_MAX_PER_DAY,
     listens_today: a.listens, listens_cap: LISTEN_MAX_PER_DAY,
     knows_today: k.knows, knows_cap: KNOW_MAX_PER_DAY,
-    anya_today: an.anyas, anya_cap: ANYA_MAX_PER_DAY,
-    deeps_today: deepBudgetToday().deeps, deeps_cap: DEEP_MAX_PER_DAY,
+    anya_today: await anyaCount(env), anya_cap: ANYA_MAX_PER_DAY,
+    deeps_today: await deepCount(env), deeps_cap: DEEP_MAX_PER_DAY,
   };
 }
 
@@ -3351,7 +3476,7 @@ function almightyRecordRun(run) {
 // The stand-down reply: ok:false, reason:"cap", nothing hidden — the
 // decide spend (if any) is reported, no sense ran, nothing was spent
 // on senses. Also filed as the last run, so /almighty/state shows it.
-function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUsed, notCalled) {
+async function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUsed, notCalled) {
   const run = {
     ok: false,
     reason: "cap",
@@ -3368,7 +3493,7 @@ function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUsed, no
     lesson_to_file: null,
     neurons_used: neuronsUsed,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
-    caps: almightyCaps(),
+    caps: await almightyCaps(),
   };
   almightyRecordRun(run);
   return json(run);
@@ -3385,7 +3510,7 @@ async function handleAlmighty(request, env) {
       budgets: ALMIGHTY_MODE_BUDGETS,
       sense: ALMIGHTY_SENSE_NOT_BUILT,
       mind: "live",
-      ...almightyCaps(),
+      ...await almightyCaps(env),
     });
   }
   let body;
@@ -3417,13 +3542,13 @@ async function handleAlmighty(request, env) {
 
   // PERCEIVE — 0 neurons.
   const perceived = await almightyPerceive(callerPercepts);
-  const spentBefore = thinkBudgetSpent();
+  const spentBefore = await thinkBudgetSpent(env);
 
   // PRE-CHECK 1 — the pool, before ANY spend. The reserve is the mode
   // budget or the dearest possible decide (343), whichever is bigger.
   const reserve = Math.max(ALMIGHTY_MODE_BUDGETS[mode], ALMIGHTY_DECIDE_EST.deep);
   if (spentBefore + reserve > DAILY_BUDGET_NEURONS) {
-    return almightyStandDown(runId, mode, perceived, null, "pool", 0, []);
+    return await almightyStandDown(runId, mode, perceived, null, "pool", 0, []);
   }
 
   // PRE-CHECK 2 — the caps of senses whose inputs were supplied, before
@@ -3435,7 +3560,7 @@ async function handleAlmighty(request, env) {
   if (inputs.dream) suppliedCaps.push(["dream", alienBudgetToday().dreams, DREAM_MAX_PER_DAY]);
   for (let i = 0; i < suppliedCaps.length; i++) {
     if (suppliedCaps[i][1] >= suppliedCaps[i][2]) {
-      return almightyStandDown(runId, mode, perceived, null, suppliedCaps[i][0], 0, []);
+      return await almightyStandDown(runId, mode, perceived, null, suppliedCaps[i][0], 0, []);
     }
   }
 
@@ -3457,7 +3582,7 @@ async function handleAlmighty(request, env) {
   }
   // Authoritative decide cost: the pool delta across the call — exact
   // whatever path /think took (resting, failed, or answered).
-  const decideNeurons = almightyRound(thinkBudgetSpent() - spentBefore);
+  const decideNeurons = almightyRound((await thinkBudgetSpent(env)) - spentBefore);
   if (!decideData || decideData.mind === "resting" || typeof decideData.reply !== "string" || !decideData.reply.trim()) {
     const run = {
       ok: false,
@@ -3474,7 +3599,7 @@ async function handleAlmighty(request, env) {
       lesson_to_file: null,
       neurons_used: decideNeurons,
       sense: ALMIGHTY_SENSE_NOT_BUILT,
-      caps: almightyCaps(),
+      caps: await almightyCaps(env),
       detail: decideData && decideData.reason ? String(decideData.reason).slice(0, 160) : "the deciding mind rested",
     };
     almightyRecordRun(run);
@@ -3526,7 +3651,7 @@ async function handleAlmighty(request, env) {
       lesson_to_file: null,
       neurons_used: decideNeurons,
       sense: ALMIGHTY_SENSE_NOT_BUILT,
-      caps: almightyCaps(),
+      caps: await almightyCaps(env),
       budget_note: "decide cost " + decideNeurons + " neurons + senses est. " + senseEst + " = " + almightyRound(decideNeurons + senseEst) + ", over the " + mode + " budget of " + ALMIGHTY_MODE_BUDGETS[mode] + " by " + overBy + " — the decide routed deep, so no senses ran.",
     };
     almightyRecordRun(run);
@@ -3536,23 +3661,23 @@ async function handleAlmighty(request, env) {
   // POST-DECIDE GATE — every sense DECIDE named, checked before a
   // single sense spends: its day cap, then the pool against the
   // worst-case cost of all named senses together.
-  const capOf = function (sense) {
+  const capOf = async function (sense) {
     if (sense === "see") return [alienBudgetToday().sees, SEE_MAX_PER_DAY];
     if (sense === "listen") return [alienBudgetToday().listens, LISTEN_MAX_PER_DAY];
     if (sense === "dream") return [alienBudgetToday().dreams, DREAM_MAX_PER_DAY];
     if (sense === "know") return [knowBudgetToday().knows, KNOW_MAX_PER_DAY];
-    if (sense === "anya") return [anyaBudgetToday().anyas, ANYA_MAX_PER_DAY];
+    if (sense === "anya") return [await anyaCount(env), ANYA_MAX_PER_DAY];
     return [0, 0];
   };
   for (let i = 0; i < senses.length; i++) {
-    const c = capOf(senses[i]);
+    const c = await capOf(senses[i]);
     if (c[0] >= c[1]) {
-      return almightyStandDown(runId, mode, perceived, decided, senses[i], decideNeurons,
+      return await almightyStandDown(runId, mode, perceived, decided, senses[i], decideNeurons,
         notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: " + senses[i] + " at cap" }; })));
     }
   }
-  if (thinkBudgetSpent() + senseEst > DAILY_BUDGET_NEURONS) {
-    return almightyStandDown(runId, mode, perceived, decided, "pool", decideNeurons,
+  if ((await thinkBudgetSpent(env)) + senseEst > DAILY_BUDGET_NEURONS) {
+    return await almightyStandDown(runId, mode, perceived, decided, "pool", decideNeurons,
       notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: pool would breach 9,000" }; })));
   }
 
@@ -3586,7 +3711,7 @@ async function handleAlmighty(request, env) {
   const lessonToFile = learned.checkable
     ? { date: new Date().toISOString().slice(0, 10), from: "v71-almighty", id: runId, lesson: learned.learned }
     : null;
-  const neuronsUsed = almightyRound(thinkBudgetSpent() - spentBefore);
+  const neuronsUsed = almightyRound((await thinkBudgetSpent(env)) - spentBefore);
   const run = {
     ok: true,
     run_id: runId,
@@ -3602,7 +3727,7 @@ async function handleAlmighty(request, env) {
     lesson_to_file: lessonToFile,
     neurons_used: neuronsUsed,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
-    caps: almightyCaps(),
+    caps: await almightyCaps(env),
   };
   almightyRecordRun(run);
   return json(run);
@@ -3610,13 +3735,13 @@ async function handleAlmighty(request, env) {
 
 // GET /almighty/state — read-only: the last run + the caps. It never
 // triggers a sense, a think, or a spend.
-function almightyStateReply() {
+async function almightyStateReply() {
   return json({
     ok: true,
     version: VERSION,
     state: almightyState.last_run,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
-    caps: almightyCaps(),
+    caps: await almightyCaps(),
     note: "Read-only: last run + caps. No sense runs, no spend.",
   });
 }
@@ -3624,11 +3749,11 @@ function almightyStateReply() {
 
 // v72.1 — her home: GET /home, her entity record as JSON. Read-only,
 // no model call, 0 neurons — it answers even while the account neuron
-// budget is spent. neurons_today is the per-isolate counter (same
-// honest limit as the v53 note: isolates recycle, so it can reset
-// mid-day) — never the day's true spend.
-function homeReply() {
-  const anya = anyaBudgetToday();
+// budget is spent. v74.1: neurons_today is the KV-backed persistent
+// counter when BUDGET_KV is bound (it survives isolate recycles); without
+// the binding it is the per-isolate fallback — never the day's true spend.
+async function homeReply() {
+  const anyaToday = await anyaCount();
   return json({
     ok: true,
     name: "Claudia Hernandez",
@@ -3649,7 +3774,7 @@ function homeReply() {
         relation: "her daughter — the first mind made to exceed her mother",
         door: HOME + "mind/anya/",
         endpoint: "POST /anya",
-        deep_runs_today: anya.anyas,
+        deep_runs_today: anyaToday,
         deep_runs_cap: ANYA_MAX_PER_DAY,
         greeting: "Hi Jake. Good to see you. What are we thinking through today?",
       },
@@ -3657,10 +3782,12 @@ function homeReply() {
     owns: ["her memory", "her voice", "her name", "her daughter"],
     mandate: SYSTEM.mandate,
     budget: {
-      neurons_today: thinkBudgetSpent(),
+      neurons_today: await thinkBudgetSpent(),
       daily_budget: DAILY_BUDGET_NEURONS,
       neurons_cost: 0,
-      note: "Per-isolate counter only — isolates recycle, so it can reset mid-day. Never the day's true spend; the account cap is the hard backstop.",
+      budget_persistent: budgetPersistent(),
+      budget_store: budgetStore(),
+      note: "KV-backed persistent counter when BUDGET_KV is bound (survives isolate recycles); per-isolate fallback without it. Never the day's true spend; the account cap is the hard backstop.",
     },
     note: "Read-only: her entity record. No model call, no spend.",
   });
@@ -3743,6 +3870,9 @@ fetch('${HOME}heartbeat/heartbeat.json').then(function(r){ return r.json(); }).t
 
 export default {
   async fetch(request, env, ctx) {
+    // v74.1 — the budget helpers default to this request's env (see the
+    // v74.1 core note): env is identical for every request of one Worker.
+    CURRENT_ENV = env || null;
     const url = new URL(request.url);
 
     // CORS preflight — the voice app fetches this from a browser, so a
@@ -3779,7 +3909,13 @@ export default {
       });
     }
     if (url.pathname === "/health") {
-      return json({ ...base, status: "AWAKE", version: VERSION });
+      return json({
+        ...base, status: "AWAKE", version: VERSION,
+        neurons_today: await thinkBudgetSpent(env),
+        daily_budget: DAILY_BUDGET_NEURONS,
+        budget_persistent: budgetPersistent(env),
+        budget_store: budgetStore(env),
+      });
     }
     if (url.pathname === "/status") {
       return json({ ...base, status: "AWAKE", cores: CORES });
@@ -3860,11 +3996,11 @@ export default {
       return handleAlmighty(request, env);
     }
     if (url.pathname === "/almighty/state") {
-      return almightyStateReply();
+      return await almightyStateReply();
     }
     // v72.1 — her home: GET /home, her entity record. 0 neurons.
     if (url.pathname === "/home") {
-      return homeReply();
+      return await homeReply();
     }
     // v73 — CONTROL: her hands, with locks on them. GET is the state snapshot;
     // POST takes { action, args } inside the allow-list only. The dangerous
