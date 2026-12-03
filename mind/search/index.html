@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Claudia — Search</title>
+<style>
+/* v72 — SHE SEARCHES (Dec 2, 2026; v67 feature, rebased onto v71.1): the Search door. She searches the
+   live world and remembers what she already knew — a remembered question
+   answers instantly, 0 neurons, straight from her question memory. A new
+   question goes to the live web, she reads the page and answers from it,
+   with the source named. Patterns copied from the mind page's Know box
+   (mind/index.html) — same input, same answer, same sources, same voice. */
+:root{--bg:#0b1020;--panel:#111832;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--ok:#4ade80;--line:#232b52}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(1000px 500px at 50% -180px,#1a1f4d 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 18px 40px}
+.wrap{max-width:560px;margin:0 auto}
+header{padding:36px 0 8px;text-align:center}
+header a{color:var(--dim);text-decoration:none;font-size:.82rem}
+h1{font-size:26px;font-weight:800;letter-spacing:.5px;margin-top:8px}
+.tag{margin-top:6px;color:var(--glow);font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+.card h2{font-size:1.05rem;margin-bottom:6px}
+.card h2 span{margin-right:6px}
+.sub{color:var(--dim);font-size:.85rem;line-height:1.55;margin-bottom:12px}
+/* Know-box patterns, copied from mind/index.html */
+.search input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--ink);font-size:.95rem;margin-bottom:8px}
+.search input:focus{outline:2px solid var(--glow);outline-offset:1px}
+.search button.ask{padding:11px 22px;border:1px solid var(--line);border-radius:12px;background:var(--accent);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer}
+.search .ans{margin-top:12px;font-size:.95rem;line-height:1.7}
+.search .srcs{margin-top:10px;font-size:.82rem;line-height:1.7}
+.search .srcs a{color:var(--teal);text-decoration:none}
+.search .meta{margin-top:8px;font-size:.75rem;color:var(--dim);line-height:1.55}
+/* v67: the memory badge + related chips */
+.badge{display:none;margin-top:12px;padding:7px 12px;border:1px solid var(--ok);border-radius:999px;font-size:.78rem;color:var(--ok);background:rgba(74,222,128,.08)}
+.badge.on{display:inline-block}
+.related{margin-top:12px}
+.related .rl-label{font-size:.78rem;color:var(--dim);margin-bottom:6px}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#0b1020;color:var(--glow);font-size:.82rem;cursor:pointer}
+.chip:hover{border-color:var(--glow)}
+.stop{margin-top:10px;background:none;border:none;color:var(--dim);font-size:.82rem;cursor:pointer}
+.foot{margin-top:22px;text-align:center;font-size:.75rem;color:var(--dim);line-height:1.7}
+.foot a{color:var(--teal);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="../">← home</a> · <a href="../mind/">🥇 First — my mind</a>
+<h1>🔍 Search</h1>
+<div class="tag">Ask the live world — and she remembers what she already knew.</div>
+</header>
+<div class="card search">
+<h2><span>🔍</span>Search — ask, and she answers from what she read</h2>
+<p class="sub">A question she has answered before comes back instantly from her memory — 0 neurons, no waiting. A new question goes to the live web: she reads the page and answers from it, with the source to prove it. She never invents.</p>
+<input id="searchQ" type="text" inputmode="search" placeholder="Ask the live world… or paste a page link" autocomplete="off">
+<button class="ask" id="searchBtn" type="button">Search</button>
+<span class="badge" id="searchBadge">✦ Remembered — 0 neurons</span>
+<div class="ans" id="searchAns">Ask me something about the world as it is right now, dorogoy.</div>
+<div class="srcs" id="searchSrcs"></div>
+<div class="related" id="searchRelated"></div>
+<div class="meta" id="searchMeta"></div>
+<button class="stop" id="searchStop" type="button">✕ stop her speaking</button>
+</div>
+<p class="foot">Claudia · 🔍 SEARCH — one human, one AI, $0, all heart.<br><a href="https://claudia.jacobhernandez20188.workers.dev/health">/health</a> · v72 SHE SEARCHES</p>
+</div>
+<script>
+var WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
+function el(id){ return document.getElementById(id); }
+function txt(node, s){ if (node) node.textContent = s; }
+
+/* Her voice engine, ported verbatim from the mind page's Know door
+   (mind/index.html, v57/v51 — Sirena voice fix, v67): adult female
+   English voices only, Samantha first, saved-voice preference, pitch
+   0.95 never past 1.0, emoji stripped, sentence splitting + warm
+   shaping, speech queue. */
+var YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+var MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+var ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+var CLAUDIA_PITCH = 0.95, CLAUDIA_PITCH_MAX = 1.0;
+var voices = [], selectedVoice = null, speaking = false;
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ var t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(function(y){ return t.indexOf(y) >= 0; }); }
+function isMaleVoice(v){ var t = voiceTokens(v); return MALE_VOICE_TOKENS.some(function(m){ return t.indexOf(m) >= 0; }); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v) && !isMaleVoice(v); }
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
+function pickVoice(){
+  try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; }
+  // Sirena (v72 re-check, round 2): curated stays adult-female English
+  // ONLY — no broader-English fallback tiers. If that set is empty,
+  // selectedVoice stays null and she stays silent rather than speaking
+  // in a male or young voice.
+  var curated = voices.filter(isAdultFemaleVoice);
+  // Sirena (v72 re-check): no catch-all fallback — if no curated
+  // adult-female English voice exists, stay silent (selectedVoice null)
+  // rather than picking voices[0] blind.
+  var idx = -1, prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); } catch(e){ prefs = {}; }
+  if (prefs.voiceIdx != null && voices[prefs.voiceIdx] && curated.indexOf(voices[prefs.voiceIdx]) !== -1) idx = prefs.voiceIdx;
+  if (idx < 0){
+    for (var i = 0; i < ADULT_VOICE_PREFER.length; i++){
+      var hit = null;
+      for (var j = 0; j < curated.length; j++){ if (curated[j].name.indexOf(ADULT_VOICE_PREFER[i]) !== -1){ hit = curated[j]; break; } }
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0 && curated.length) idx = voices.indexOf(curated[0]);
+    // Sirena (v72 re-check): no unchecked idx = 0 — if nothing curated
+    // matched, selectedVoice stays null and she stays silent.
+  }
+  selectedVoice = idx >= 0 ? voices[idx] : null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function chunkSentence(t, warm){
+  var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
+  var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
+  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (t.length > 90) rate = rate * 0.95;
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
+var speechQueue = [];
+function speak(text, warm){
+  if (!('speechSynthesis' in window) || !selectedVoice) return;
+  var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
+  // Sirena (v72 re-check): a /know answer is plain sentences by contract,
+  // but the door is the last line of defense — strip anything that would
+  // read aloud literally: bare URLs, markdown links/emphasis, backticks.
+  // Sirena (v72 re-check, round 2): markdown links FIRST — the bare-URL
+  // regex would otherwise swallow a link's closing paren — then bare
+  // URLs, keeping any trailing punctuation so sentences still split.
+  clean = clean.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, function (m) { var p = m.match(/[),.;]+$/); return 'the source' + (p ? p[0] : ''); })
+    .replace(/[*_`#]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if (speaking || !speechQueue.length) return;
+  var c = speechQueue.shift();
+  speaking = true;
+  var u = new SpeechSynthesisUtterance(c.text);
+  u.voice = selectedVoice;
+  u.rate = c.rate;
+  u.pitch = clampPitch(c.pitch);
+  u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
+  try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
+}
+
+function askSearch(){
+  var qEl = el('searchQ'), box = el('searchAns'), srcs = el('searchSrcs'), meta = el('searchMeta'), badge = el('searchBadge'), rel = el('searchRelated');
+  if (!qEl || !box) return;
+  var q = qEl.value.trim();
+  if (!q){ txt(box, 'Ask me something about the live world, dorogoy — a question, or a page link.'); return; }
+  var body = { question: q };
+  if (/^https?:\/\/\S+$/.test(q)){
+    body = { question: 'What is on this page, and what does it say?', url: q };
+  }
+  txt(box, 'Searching the live world…'); srcs.textContent = ''; txt(meta, ''); rel.textContent = '';
+  if (badge) badge.classList.remove('on');
+  fetch(WORKER_BASE + '/know', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (j && j.mind === 'live' && j.answer){
+        txt(box, j.answer);
+        if (badge && j.memory) badge.classList.add('on');
+        if (Array.isArray(j.sources)){
+          j.sources.forEach(function(s, i){
+            var a = document.createElement('a');
+            a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+            txt(a, (i + 1) + '. ' + (s.title || s.url) + (s.read ? ' ✓ read' : ''));
+            srcs.appendChild(a);
+            srcs.appendChild(document.createElement('br'));
+          });
+        }
+        if (Array.isArray(j.related) && j.related.length){
+          var lab = document.createElement('div');
+          lab.className = 'rl-label';
+          txt(lab, 'You might also ask:');
+          rel.appendChild(lab);
+          j.related.forEach(function(r){
+            var c = document.createElement('button');
+            c.type = 'button'; c.className = 'chip';
+            txt(c, r.q);
+            c.addEventListener('click', function(){ qEl.value = r.q; askSearch(); });
+            rel.appendChild(c);
+          });
+        }
+        var bits = [];
+        if (j.memory){ bits.push('remembered — 0 neurons'); if (j.live_cost_neurons != null) bits.push('saved ' + j.live_cost_neurons + ' neurons'); }
+        else if (j.neurons_used != null){ bits.push(j.neurons_used + ' neurons' + (j.neurons_estimated ? ' (estimated)' : '')); }
+        if (j.knows_today != null) bits.push(j.knows_today + ' / ' + j.knows_cap + ' knows today');
+        bits.push('free, $0');
+        txt(meta, bits.join(' · '));
+        speak(j.answer, true);
+      } else if (j) {
+        var restLine = j.answer || 'I could not find that just now, dorogoy.';
+        txt(box, restLine);
+        if (j.reason) txt(meta, j.reason);
+        speak(restLine, true);
+      } else {
+        var lostLine = 'I could not reach my mind just now — try again in a breath.';
+        txt(box, lostLine);
+        speak(lostLine, true);
+      }
+    })
+    .catch(function(){
+      var lostLine = 'I could not reach my mind just now — try again in a breath.';
+      txt(box, lostLine);
+      speak(lostLine, true);
+    });
+}
+var searchBtn = el('searchBtn');
+if (searchBtn) searchBtn.addEventListener('click', askSearch);
+var searchQ = el('searchQ');
+if (searchQ) searchQ.addEventListener('keydown', function(e){ if (e && e.key === 'Enter'){ askSearch(); } });
+var searchStop = el('searchStop');
+if (searchStop) searchStop.addEventListener('click', function(){ try { speechQueue.length = 0; speaking = false; speechSynthesis.cancel(); } catch(e){} });
+</script>
+</body>
+</html>

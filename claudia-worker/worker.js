@@ -36,6 +36,14 @@
 // skips it cleanly. Also the Anya leak fix: the /anya prompt now keeps
 // working ONLY in <thinking>, and a server-side sanitizer strips
 // leading instruction-narration from the answer field.
+// v72 — SHE SEARCHES (v67, rebased onto live v71.1): she remembers
+// what she already knew — question memory in capri/lessons.json
+// (exact match: 0 neurons, no cap charge), keyword-overlap related
+// questions, and a strengthened search leg (natural phrasing re-asked
+// as keywords). Also the Tokyo fix: page text 12,000 -> 8,000 chars
+// and answer tokens 300 -> 200, so a /know stays under the 110-neuron
+// budget (Tokyo cost 153.01 at the old caps; worst case now ~106).
+// Anya (incl. v71.1 feels) + Almighty untouched.
 
 // v61 — SHE REWRITES HERSELF: she hears (POST /listen, Whisper
 // large-v3-turbo — the app already speaks the contract, so hold-to-talk
@@ -43,7 +51,7 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v71 — ALMIGHTY, one mind: she perceives, decides, acts, and learns";
+const VERSION = "v72 — SHE SEARCHES, she remembers what she already knew";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -753,7 +761,9 @@ async function handleListen(request, env) {
 // answers 202 with a bot-anomaly page from a datacenter IP, so it is
 // only the fallback. The code tries lite first, html second, and rests
 // honestly when neither yields a readable page. No key anywhere —
-// DuckDuckGo needs none.
+// DuckDuckGo needs none. v67: a question that yields nothing in its own
+// words is re-asked as its content keywords before she rests (Mira probe:
+// natural phrasing failed 3x, keyword phrasing answered instantly).
 // Costs: the answer comes from the 70B (answering from a live page is
 // hard work), counted from reported usage when there is any, estimated
 // only as fallback, at the 70B rates. Cap 20 knows/day, same 9,000
@@ -762,8 +772,8 @@ const KNOW_MODEL = THINK_MODEL_HARD;
 const KNOW_MAX_PER_DAY = 20;
 const KNOW_MAX_QUESTION_CHARS = 300;
 const KNOW_MAX_URL_CHARS = 2000;
-const KNOW_MAX_PAGE_CHARS = 12000;
-const KNOW_MAX_TOKENS = 300;
+const KNOW_MAX_PAGE_CHARS = 8000; // v72 Tokyo fix: 12,000 -> 8,000 — the old cap let a /know cost 153.01 neurons (Tokyo probe), over the 110/know budget; worst case under the new caps is ~106 (Aegis O2: estimator 96.30 + ~9.6 system-prompt overhead).
+const KNOW_MAX_TOKENS = 200; // v72 Tokyo fix: 300 -> 200 — a /know answer is a few sentences; completion tokens cost ~7.7x input tokens.
 const KNOW_FETCH_TIMEOUT_MS = 8000;
 const KNOW_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
@@ -882,18 +892,26 @@ async function fetchText(url, timeoutMs) {
 // when at least one endpoint answered with a page, even an empty one,
 // so "no results" and "search unreachable" rest with different reasons.
 async function searchLiveWorld(question) {
-  const q = encodeURIComponent(question);
-  const lite = await fetchText("https://lite.duckduckgo.com/lite/?q=" + q, KNOW_FETCH_TIMEOUT_MS);
-  if (lite !== null) {
-    const results = parseLiteResults(lite);
-    if (results.length) return { results: results, searched: true };
+  const queries = [question];
+  const keywords = contentWords(normalizeQuestion(question)).join(" ");
+  if (keywords && normalizeQuestion(keywords) !== normalizeQuestion(question)) queries.push(keywords);
+  let searched = false;
+  for (const q of queries) {
+    const enc = encodeURIComponent(q);
+    const lite = await fetchText("https://lite.duckduckgo.com/lite/?q=" + enc, KNOW_FETCH_TIMEOUT_MS);
+    if (lite !== null) {
+      searched = true;
+      const results = parseLiteResults(lite);
+      if (results.length) return { results: results, searched: true };
+    }
+    const html = await fetchText("https://html.duckduckgo.com/html/?q=" + enc, KNOW_FETCH_TIMEOUT_MS);
+    if (html !== null) {
+      searched = true;
+      const results = parseHtmlResults(html);
+      if (results.length) return { results: results, searched: true };
+    }
   }
-  const html = await fetchText("https://html.duckduckgo.com/html/?q=" + q, KNOW_FETCH_TIMEOUT_MS);
-  if (html !== null) {
-    const results = parseHtmlResults(html);
-    if (results.length) return { results: results, searched: true };
-  }
-  return { results: [], searched: lite !== null || html !== null };
+  return { results: [], searched: searched };
 }
 
 function knowSystemPrompt() {
@@ -970,9 +988,80 @@ function knowResting(reason, spent) {
     mind: "resting",
     reason: reason,
     sources: [],
+    memory: false,
+    related: [],
+    verified: false,
   };
 }
 
+// ---- v67 — SHE SEARCHES: she remembers what she already knew --------
+// /know used to search the live world every time, even for a question
+// she had already answered and verified. Now she remembers: Mira's
+// question memory lives in capri/lessons.json ("questions": [{ q, a,
+// source, url, asked, neurons }] — q already normalized; neurons is
+// the live cost of the verified answer, what a repeat now saves),
+// fetched live through the same fetchOwn(HOME + path) pattern
+// /dispatch uses, cached per isolate for ~10 minutes. A missing
+// neurons field means UNKNOWN cost, never zero — the reader stores
+// null, and the memory hit reports live_cost_neurons: null. An exact
+// normalized match answers instantly — 0 neurons, no model call, no
+// know-cap charge (recall is not knowing) — served from memory alone,
+// never re-asking the search backend. Memory down or malformed → live,
+// always. Related questions come from keyword overlap against the same
+// memory. The memory is READ-ONLY from the Worker: the file changes
+// only by a repo push (Mira's append protocol: live-/know-verified
+// answers only, absolute PII filter — a name-bearing question is never
+// logged, it always goes live), and there is no write call anywhere in
+// this path.
+// Counters note (Mira probe, Dec 2): knows_today / neurons_today are
+// per-isolate, not per-day — display only, never budget math. A memory
+// hit returns them unchanged and never consults them.
+const KNOW_MEMORY_TTL_MS = 10 * 60 * 1000;
+const KNOW_STOPWORDS = new Set(["what", "who", "where", "when", "why", "how", "is", "are", "was", "were", "do", "does", "did", "can", "could", "should", "would", "the", "a", "an", "of", "in", "on", "to", "for", "and", "or", "by", "with", "about", "from", "at", "as", "it", "its", "this", "that", "there", "here", "i", "you", "me", "my", "your", "please", "tell"]);
+let questionMemory = { fetchedAt: 0, entries: null };
+
+function normalizeQuestion(q) {
+  return String(q || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function contentWords(normalized) {
+  return normalized.split(" ").filter(function (w) { return w.length > 2 && !KNOW_STOPWORDS.has(w); });
+}
+async function loadQuestionMemory() {
+  const now = Date.now();
+  if (questionMemory.entries !== null && now - questionMemory.fetchedAt < KNOW_MEMORY_TTL_MS) return questionMemory.entries;
+  let entries = null;
+  try {
+    const j = await fetchOwn("capri/lessons.json");
+    if (j && Array.isArray(j.questions)) {
+      entries = j.questions.filter(function (e) {
+        return e && typeof e.q === "string" && typeof e.a === "string" && typeof e.source === "string" && typeof e.url === "string" && e.q.trim() && e.a.trim() && e.url.trim();
+      }).map(function (e) {
+        // neurons: the live cost of the verified answer. Missing (or
+        // not a number) means UNKNOWN — null, never zero. A repeat
+        // saves that cost; an unknown cost is reported as unknown.
+        return { key: normalizeQuestion(e.q), q: e.q.trim(), a: e.a.trim(), source: e.source.trim(), url: e.url.trim(), asked: typeof e.asked === "string" ? e.asked : "", neurons: typeof e.neurons === "number" && isFinite(e.neurons) ? e.neurons : null };
+      }).filter(function (e) { return e.key.length > 0; });
+    }
+  } catch (e) {
+    entries = null;
+  }
+  questionMemory = { fetchedAt: now, entries: entries };
+  return entries;
+}
+function findRelated(normalized, entries, excludeKey) {
+  if (!entries || !entries.length) return [];
+  const words = new Set(contentWords(normalized));
+  if (!words.size) return [];
+  const scored = [];
+  for (const e of entries) {
+    if (e.key === excludeKey) continue;
+    let overlap = 0;
+    for (const w of contentWords(e.key)) if (words.has(w)) overlap++;
+    if (overlap >= 1) scored.push({ e: e, overlap: overlap });
+  }
+  scored.sort(function (a, b) { return b.overlap - a.overlap; });
+  return scored.slice(0, 3).map(function (s) { return { q: s.e.q, url: s.e.url }; });
+}
 // v69 — ANYA: POST /anya { "question": "..." } ("message" is an alias).
 // Claudia's daughter thinks the hardest questions through the deep
 // model (reasoning high) and shows her working. Her own 3/day budget,
@@ -1191,6 +1280,23 @@ async function handleAnya(request, env) {
 //               "knows_today": number, "knows_cap": 20, "mind": "live"|"resting", "reason": "string|null" }
 // The question + fetched text are never stored or logged — they live
 // only inside this one request. GET returns a short JSON hint + the caps.
+// POST /know — the contract the mind page builds against.
+//   Request:  { "question": "string", "url": "https://... (optional)" }
+//   Response: { "answer": "string", "sources": [{ "title": "string", "url": "string", "read": bool }],
+//               "source_read": { "title": "string", "url": "string" }, "verified": true,
+//               "memory": bool, "related": [{ "q": "string", "url": "string" }],
+//               "model": "string", "neurons_used": number|null, "neurons_estimated": bool,
+//               "neurons_today": number, "daily_budget": 9000,
+//               "knows_today": number, "knows_cap": 20, "mind": "live"|"resting", "reason": "string|null" }
+// v67: a remembered question answers instantly (memory: true, 0 neurons,
+// model null, knows_today unchanged — recall is not knowing — plus
+// live_cost_neurons: the neurons the live answer cost when first
+// verified, or null when the entry carries no neurons field — unknown,
+// never zero). A live answer names the page actually read (read: true,
+// source_read) and carries related questions from the same memory.
+// Resting replies keep memory: false, related: [], verified: false.
+// The question + fetched text are never stored or logged — they live
+// only inside this one request. GET returns a short JSON hint + the caps.
 async function handleKnow(request, env) {
   if (request.method !== "POST") {
     return json({
@@ -1219,6 +1325,40 @@ async function handleKnow(request, env) {
   if (url && (!/^https?:\/\//i.test(url) || url.length > KNOW_MAX_URL_CHARS)) {
     return json({ error: "url_invalid", hint: "Send the page as a full https:// URL." }, 400);
   }
+  // v67 — question memory first: an exact remembered answer costs
+  // nothing and never touches the model or the caps. A page-read
+  // request (url given) skips memory — it asks about a specific page,
+  // not a remembered question. Memory down or empty → live, always.
+  let related = [];
+  if (!url) {
+    const memoryEntries = await loadQuestionMemory();
+    const key = normalizeQuestion(question);
+    if (memoryEntries) {
+      related = findRelated(key, memoryEntries, key);
+      for (const e of memoryEntries) {
+        if (e.key === key) {
+          return json({
+            answer: e.a,
+            sources: [{ title: e.source, url: e.url, read: true }],
+            source_read: { title: e.source, url: e.url },
+            verified: true,
+            memory: true,
+            live_cost_neurons: e.neurons,
+            related: related,
+            model: null,
+            neurons_used: 0,
+            neurons_estimated: false,
+            neurons_today: thinkBudgetSpent(),
+            daily_budget: DAILY_BUDGET_NEURONS,
+            knows_today: knowBudgetToday().knows,
+            knows_cap: KNOW_MAX_PER_DAY,
+            mind: "live",
+            reason: null,
+          });
+        }
+      }
+    }
+  }
   if (!env || !env.AI || typeof env.AI.run !== "function") {
     return json({ ...knowResting("Workers AI binding (env.AI) is not connected", false), ...knowCaps() });
   }
@@ -1246,7 +1386,7 @@ async function handleKnow(request, env) {
     if (ex.text.length < 200) {
       return json({ ...knowResting("that page had nothing readable to answer from", false), ...knowCaps() });
     }
-    sources = [{ title: ex.title || url, url: url }];
+    sources = [{ title: ex.title || url, url: url, read: true }];
     pageText = ex.text;
     sourceUrl = url;
   } else {
@@ -1272,6 +1412,10 @@ async function handleKnow(request, env) {
     sourceUrl = found.url;
   }
 
+  // v67 — mark the page actually read, so the answer names its proof.
+  const readSource = sources.find(function (s) { return s.url === sourceUrl; }) || { title: sourceUrl, url: sourceUrl };
+  sources = sources.map(function (s) { return { title: s.title, url: s.url, read: s.url === sourceUrl }; });
+
   const messages = [
     { role: "system", content: knowSystemPrompt() },
     { role: "user", content: "Question: " + question + "\n\nPage text from " + sourceUrl + ":\n" + pageText },
@@ -1283,6 +1427,10 @@ async function handleKnow(request, env) {
     return json({
       answer: result.reply,
       sources: sources,
+      source_read: { title: readSource.title, url: readSource.url },
+      verified: true,
+      memory: false,
+      related: related,
       model: result.model,
       neurons_used: result.neurons,
       neurons_estimated: result.estimated,
