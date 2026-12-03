@@ -772,6 +772,16 @@
       "status": "done",
       "title": "Hourly mini-cycle 05 — growth-log upkeep (cycle 6 filing)",
       "value": 3
+    },
+    {
+      "ease": 5,
+      "id": "v65-shes-quick",
+      "note": "DONE Dec 2, 2026 — v65 SHE'S QUICK (speed-only Worker update, no new features). Worker version \"v65 — SHE'S QUICK, she answers before you finish asking\", public commit 9eeecda4 (master, claudia-worker/worker.js only). Live /health confirmed v65. After-probes verified: identity 337ms/0 neurons, status 412ms/0 neurons (\"all up, beat 65\"), capability 313ms/0 neurons, greeting unchanged. GET /dispatch + v59.2 greeting reply verified unchanged post-ship (top item still \"Your voice pick expires Dec 3\"). 0 neurons this build.",
+      "revenue": 1,
+      "score": 10,
+      "status": "done",
+      "title": "v65 — SHE'S QUICK (speed-only Worker update)",
+      "value": 3
     }
   ],
   "note": "CAPRI Stage 1 idea queue — the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing — focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted — the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements — Jacob can re-rank by editing this file. No secrets in this file.",
