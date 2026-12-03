@@ -1,16 +1,16 @@
 {
   "version": "capri-1",
-  "updated_utc": "2026-12-03T06:21:18.116574Z",
+  "updated_utc": "2026-12-03T17:01:12.466472Z",
   "alive": true,
   "heartbeat": {
     "all_up": true,
-    "beats": 79,
+    "beats": 80,
     "secrets_clear": true
   },
   "cores": {
     "PRIME": {
       "status": "ONLINE",
-      "last_action": "Heartbeat v3.1 beat 79 \u2014 all up"
+      "last_action": "Heartbeat v3.1 beat 80 \u2014 all up"
     },
     "ATHENA": {
       "status": "STANDBY",
@@ -90,18 +90,18 @@
       "note": "The focus now. Jacob, Dec 1, 2026: make Claudia the most powerful AI, Claudia 2.0 \u2014 her own control system, not games. Stage 1 LIVE: state/inbox/queue, Heartbeat v2, live NEXUS deck, morning dispatch, OS deck rebuild (6236099b), BLACKWALL OP 2 ALL CLEAR, v40 THE GUARDIAN live. Next rungs: Cloudflare Worker deploy (needs Jacob), Gmail/Calendar/phone connections (needs Jacob). Standing approval: never stop, even without him. Autonomous cycle 1 (Dec 1, 11:12 PM EST) picked the system rollout and prepared it locally (system-rollout-2, awaiting parent push)."
     },
     {
-      "id": "persistent-neuron-budget",
-      "title": "Persistent neuron budget (KV-backed) \u2014 the count survives isolate recycles",
+      "id": "stripe-connect",
+      "title": "Connect Stripe (Jacob's account + bank + OAuth connect) so the shop can take its first real payment",
       "score": 15,
       "status": "next",
-      "note": "From the BREAK EVERYTHING break-list. The per-isolate budget counter is the known honest limit (resets if Cloudflare recycles the isolate; Cloudflare's 10,000/day cap is the hard backstop). Needs a KV namespace created via the Cloudflare dashboard (parent/browser task) + a wrangler.toml binding + Worker counter code. $0 (KV free tier)."
+      "note": "Stripe status Dec 2, 2026: NOT connected. Fees 2.9% + 30c per card charge, no monthly fee; standard payout free, 2 business days; first payout 7-14 days. Needs Jacob's tap (account + bank + OAuth)."
     },
     {
-      "id": "continuous-hourly-cycle",
-      "title": "The hourly mini-cycle loop \u2014 one small real improvement per hour once the cron is created (parent creates claudia-hourly-cycle)",
-      "score": 15,
+      "id": "bounty-hilos-unread-remainder",
+      "title": "Read the remaining unread precedent reports before any filing cites them: #884159 (C-7), #1091303 + #848625 (C-5), #273099 (N-2)",
+      "score": 12,
       "status": "next",
-      "note": "v63 mechanism. First hourly run is the first proof; its first growth entry is the receipt. Absolute publish gate \u2014 a cycle never pushes or publishes by itself."
+      "note": "hilos-duplicate-ledger.md \u00a76: these four rest on search text or secondary indexes only \u2014 #884159 body never rendered (C-7 cross-store IDOR, shipping labels); #1091303 (POS PIN read via GraphQL) and #848625 (no-permission staff enumerates apps, $500) secondary only; #273099 (2017 session after revocation, N-2 adjacent) search text only. A filing cites only pages its author read. Space attempts apart; a rate-limit means stop and wait a day."
     }
   ],
   "worker": {
