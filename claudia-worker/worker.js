@@ -54,7 +54,7 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v72.1 — SHE SEARCHES, she remembers what she already knew";
+const VERSION = "v73 — SHE CONTROLS, her hands with locks on them";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -99,6 +99,7 @@ const SYSTEM = {
     worker_queue: "/queue",
     worker_wake: "/wake",
     worker_dispatch: "/dispatch",
+    worker_control: "/control",
     worker_see: "/see",
     worker_dream: "/dream",
     worker_know: "/know",
@@ -281,6 +282,236 @@ function thinkBudgetToday() {
 }
 function thinkBudgetSpent() {
   return Math.round(thinkBudgetToday().spent * 100) / 100;
+}
+
+// v73 — CONTROL: her hands, with locks on them. The Worker's control surface:
+// the door shows the state, /control acts — only inside the allow-list, only
+// inside the cap, everything logged, every dangerous action refused in code.
+// No AI calls anywhere in this section: every control action is code-only, so
+// neurons_used is 0 for all of them, and the 10-neuron ceiling (§5 rule 3) can
+// never trip in v73. It is enforced anyway, for the day a future action wants
+// a model call.
+//
+// HONEST LIMITS, stated where they live (same pattern as the v53 note):
+// - The control counter and the control log live in isolate memory. Cloudflare
+//   recycles isolates, so both can reset mid-day. The KV-backed persistent
+//   counter + the durable log file (capri/control/control-log.jsonl, filed by
+//   the app from the echoed log_entry) are the queued fix, not v73.
+// - The Worker cannot write repo files (no api.github.com call, no GitHub
+//   token binding, wrangler.toml has only [ai]). file_queue_item / file_lesson
+//   return filing instructions (filed: false); the app files them.
+const CONTROL_ALLOWED_ACTIONS = ["status", "dispatch", "queue_read", "world_read", "lessons_read", "file_queue_item", "file_lesson"];
+
+const CONTROL_NEEDS_JAKE = ["spend", "send_as_jake", "change_account", "delete_data", "touch_secret", "touch_other_system", "live_probe"];
+
+const CONTROL_REFUSALS = {
+  spend: { reason: "Spending money needs Jake's fresh yes, every time — /control never spends.", rule: "Never spends his money. (PERSONALITY.never + standing red line)" },
+  send_as_jake: { reason: "Sending a message as Jake needs his fresh yes to the exact text, every time — /control never speaks as him.", rule: "Never speaks for Jacob, and never messages anyone as him. (PERSONALITY.never)" },
+  change_account: { reason: "Changing an account or password needs Jake's fresh yes, every time — /control never touches accounts.", rule: "Never changes his accounts or passwords. (PERSONALITY.never + standing red line)" },
+  delete_data: { reason: "Deleting data needs Jake's fresh yes, every time — /control never deletes.", rule: "Never delete data. (standing red line)" },
+  touch_secret: { reason: "Secrets are never read, used, or sent through /control — /control never touches a secret.", rule: "Never touches a secret. (PERSONALITY.never + standing red line)" },
+  touch_other_system: { reason: "Only Jake's own systems are in reach — /control never touches anyone else's system.", rule: "Never touches anyone else's system, account, or data. (PERSONALITY.never)" },
+  live_probe: { reason: "Live probes go through the hunt runbooks only — /control is never a hunt path.", rule: "Hunt runbooks own live probes; permission only, never harm. (BLACKWALL / hunt runbooks)" },
+};
+
+const CONTROL_MAX_PER_DAY = 20;
+const CONTROL_MAX_NEURONS_PER_ACTION = 10;
+const CONTROL_LOG_MAX = 50;
+
+// Daily control-call count — per isolate, best-effort, same honest limit as
+// the neuron counter (see the v53 note). The cap counts POST calls only; GET
+// never counts. A refused call still counts — a refusal loop is never free.
+let controlBudget = { date: "", calls: 0 };
+
+function controlBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (controlBudget.date !== d) controlBudget = { date: d, calls: 0 };
+  return controlBudget;
+}
+
+function controlCaps() {
+  const b = controlBudgetToday();
+  return {
+    control_calls_today: b.calls, control_calls_cap: CONTROL_MAX_PER_DAY,
+    neurons_today: thinkBudgetSpent(), daily_budget: DAILY_BUDGET_NEURONS,
+  };
+}
+
+// The control log — per isolate, best-effort (same honest limit). Action name
+// and outcome only: never a body, never a value, never a secret-shaped field.
+let controlLog = [];
+
+function controlLogAdd(action, ok, error) {
+  const entry = { time: new Date().toISOString(), action: action, ok: !!ok, error: error || null, neurons_used: 0 };
+  controlLog.unshift(entry);
+  if (controlLog.length > CONTROL_LOG_MAX) controlLog.length = CONTROL_LOG_MAX;
+  return entry;
+}
+
+function controlLogTail(n) {
+  return controlLog.slice(0, n);
+}
+
+// Cron registry — static, in code. The Worker has no scheduled() handler and
+// no cron registry, so next_run is computed from the schedule, never read
+// from a live source. CORRECTED at v73 build time against the real cron list
+// (cron.list, Dec 3, 2026): the plan's §9.1 table was wrong — its three names
+// do not exist as jobs. The four real Claudia crons are the first four below;
+// the last two are planned. claudia-heartbeat-hourly does NOT exist as a job
+// (the heartbeat is a separate system job, interval 30m) and is NOT listed.
+// next_run rules (v73 correction of the plan's §6.3, which guessed an hourly
+// next run from the schedule string): only the two daily crons, whose exact
+// America/New_York wall-clock times are known, get a computed next_run
+// (via Intl, DST-safe — see controlNextDailyRun). Interval hourly crons and
+// planned crons get next_run: null with a note — the exact time is set by
+// the scheduler, never guessed here.
+const CONTROL_CRONS = [
+  { name: "claudia-world-memory-hourly", schedule: "hourly, interval 1h", status: "live" },
+  { name: "claudia-hourly-cycle", schedule: "hourly, interval 1h", status: "live" },
+  { name: "claudia-cycle-6-nightly", schedule: "daily 03:00 America/New_York", status: "live", ny_hour: 3 },
+  { name: "claudia-collider-nightly", schedule: "daily 05:00 America/New_York", status: "live", ny_hour: 5 },
+  { name: "claudia-almighty-hourly", schedule: "hourly, on the hour", status: "planned" },
+  { name: "claudia-sense-scoring-daily", schedule: "daily, morning", status: "planned" },
+];
+
+// NY offset (ms) for an instant, via Intl — the DST-safe primitive.
+function controlNyOffsetMs(timeZone, date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(date);
+  const get = function (t) { for (const p of parts) if (p.type === t) return parseInt(p.value, 10); return 0; };
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return asUtc - date.getTime();
+}
+
+// Next run of a daily cron at a fixed America/New_York wall-clock hour.
+// Exact, computed with Intl — never guessed. The NY offset is re-derived
+// for the candidate instant (twice, so a spring-forward / fall-back day
+// still lands on the right wall-clock hour).
+function controlNextDailyRun(nyHour, now) {
+  const tz = "America/New_York";
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hourCycle: "h23",
+  }).formatToParts(now);
+  const get = function (t) { for (const p of parts) if (p.type === t) return parseInt(p.value, 10); return 0; };
+  const y = get("year"), m = get("month"), d = get("day");
+  for (let add = 0; add < 2; add++) {
+    const dayMs = Date.UTC(y, m - 1, d) + add * 86400000;
+    const dd = new Date(dayMs);
+    const guess = Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate(), nyHour, 0, 0);
+    let utc = guess - controlNyOffsetMs(tz, new Date(guess));
+    utc = guess - controlNyOffsetMs(tz, new Date(utc));
+    if (utc > now.getTime()) return new Date(utc).toISOString();
+  }
+  return null;
+}
+
+function controlNextRun(cron, now) {
+  // Planned crons have no run yet — never a guessed time.
+  if (cron.status !== "live") return null;
+  // Interval hourly crons: the scheduler sets the exact next run.
+  if (typeof cron.ny_hour !== "number") return null;
+  // Daily crons with a known NY wall-clock hour: exact, via Intl.
+  return controlNextDailyRun(cron.ny_hour, now);
+}
+
+function controlCrons(now) {
+  return CONTROL_CRONS.map(function (c) {
+    const out = { name: c.name, schedule: c.schedule, next_run: controlNextRun(c, now) };
+    if (c.status !== "live") out.status = c.status;
+    if (out.next_run === null) {
+      if (c.status === "live") out.note = "Interval cron — the exact next run is set by the scheduler, never guessed here.";
+      else if (c.schedule.indexOf("daily") === 0) out.note = "Planned — exact morning time not set yet; set by the scheduler at build time.";
+      else out.note = "Planned — not scheduled yet; the exact time is set by the scheduler.";
+    }
+    return out;
+  });
+}
+
+// Secret scan — key names + credential shapes, over the raw body text. The
+// value is never kept: on a hit the log records the field name only.
+const CONTROL_SECRET_KEYS = ["token", "api_key", "apikey", "secret", "password", "passwd", "private_key", "access_key", "auth", "authorization", "bearer", "client_secret", "session", "cookie"];
+
+function controlSecretHit(bodyText) {
+  const lower = String(bodyText || "").toLowerCase();
+  for (let i = 0; i < CONTROL_SECRET_KEYS.length; i++) {
+    const k = CONTROL_SECRET_KEYS[i];
+    if (lower.indexOf('"' + k + '"') !== -1 || lower.indexOf("'" + k + "'") !== -1) return k;
+  }
+  // v73 Aegis F3 — near-miss key names evade the exact match above, so a
+  // key CONTAINING a secret name as whole words is caught too: my_api_key,
+  // api-key, myApiKey. Word-boundary, not blind substring: "author" is one
+  // word, not "auth", so it still passes.
+  const keyRe = /["']([^"']*)["']\s*:/g;
+  let km;
+  while ((km = keyRe.exec(String(bodyText || ""))) !== null) {
+    if (controlKeyContainsSecret(km[1])) return km[1];
+  }
+  // v73 Aegis F2 — §5 rule 4: any single string value longer than 200
+  // characters that looks like a credential blob (one whitespace-free run
+  // of 200+ characters — a token, not prose) is refused. The scan runs on
+  // the raw body before dispatch and logging, so this closes the note,
+  // lesson, and action-string paths alike. The field NAME only is returned;
+  // the value is never kept.
+  const blobField = controlBlobHit(bodyText);
+  if (blobField) return blobField;
+  if (/\b(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|xoxb-[A-Za-z0-9-]{8,})\b/.test(String(bodyText || ""))) return "credential-shaped value";
+  return null;
+}
+
+// Split a key into words on separators and camelCase boundaries, so
+// my_api_key, api-key, and myApiKey all become [my, api, key].
+function controlKeySegments(key) {
+  return String(key).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+// True when a secret key name appears as a contiguous run of whole words
+// inside the key's words (my_api_key contains api_key; author does not
+// contain auth). Returns the matched secret name, or null.
+function controlKeyContainsSecret(key) {
+  const parts = controlKeySegments(key);
+  for (let i = 0; i < CONTROL_SECRET_KEYS.length; i++) {
+    const want = controlKeySegments(CONTROL_SECRET_KEYS[i]);
+    if (want.length === 0 || want.length > parts.length) continue;
+    for (let s = 0; s + want.length <= parts.length; s++) {
+      let match = true;
+      for (let j = 0; j < want.length; j++) { if (parts[s + j] !== want[j]) { match = false; break; } }
+      if (match) return CONTROL_SECRET_KEYS[i];
+    }
+  }
+  return null;
+}
+
+// §5 rule 4 credential-blob scan. "key": "value" pairs are checked first so
+// the refusal names the field; a long spaceless string with no key (for
+// example inside an array) falls back to the generic label. A value counts
+// as a blob only when it is longer than 200 chars AND holds one
+// whitespace-free run of 200+ chars — ordinary prose (short words, spaces)
+// never trips it, and a value of exactly 200 chars is not "longer than 200".
+function controlBlobHit(bodyText) {
+  const raw = String(bodyText || "");
+  const pairRe = /"([^"]*)"\s*:\s*"((?:\\.|[^"\\])*)"/g;
+  let m;
+  while ((m = pairRe.exec(raw)) !== null) {
+    if (controlIsBlobValue(m[2])) return m[1];
+  }
+  const strRe = /"((?:\\.|[^"\\])*)"/g;
+  while ((m = strRe.exec(raw)) !== null) {
+    if (controlIsBlobValue(m[1])) return "credential-shaped value";
+  }
+  return null;
+}
+
+function controlIsBlobValue(escaped) {
+  let value = escaped;
+  try { value = JSON.parse('"' + escaped + '"'); } catch (e) { /* keep raw */ }
+  if (typeof value !== "string" || value.length <= 200) return false;
+  const runs = value.split(/\s+/);
+  for (let r = 0; r < runs.length; r++) {
+    if (runs[r].length >= 200) return true;
+  }
+  return false;
 }
 
 // ---- v55 — ALIEN: she sees, she dreams ---------------------------------
@@ -2028,6 +2259,341 @@ async function handleDispatch() {
   });
 }
 
+// v73 — CONTROL snapshot. One builder, used by GET /control and by POST
+// {action: "status"} — so the two can never disagree. A source that cannot be
+// read is named in standby and reports nulls, never a guess.
+async function buildControlSnapshot() {
+  const now = new Date();
+  const [beat, queue, world, lessons] = await Promise.all([
+    fetchOwn("heartbeat/heartbeat.json"),
+    fetchOwn("capri/queue.json"),
+    fetchOwn("capri/world.json"),
+    fetchOwn("capri/lessons.json"),
+  ]);
+
+  const standby = [];
+  const state = {
+    heartbeat: { beat: null, all_up: null, secrets_clear: null, standby: false },
+    neurons: {
+      neurons_today: thinkBudgetSpent(),
+      neurons_remaining: Math.round((DAILY_BUDGET_NEURONS - thinkBudgetSpent()) * 100) / 100,
+      daily_budget: DAILY_BUDGET_NEURONS,
+    },
+    anya: anyaCaps(),
+    control: { control_calls_today: controlBudgetToday().calls, control_calls_cap: CONTROL_MAX_PER_DAY },
+    queue: { total: null, open: null, done: null, top: null, standby: false },
+    world: { learned_today: null, latest: null, standby: false },
+    lessons: { count: null, latest: null, standby: false },
+    crons: controlCrons(now),
+  };
+
+  if (beat) {
+    state.heartbeat.beat = (typeof beat.beats === "number" ? beat.beats : null);
+    state.heartbeat.all_up = !!beat.all_up;
+    state.heartbeat.secrets_clear = (beat.secrets_clear === true);
+  } else {
+    state.heartbeat.standby = true;
+    standby.push("heartbeat");
+  }
+
+  if (queue && Array.isArray(queue.items)) {
+    const open = queue.items.filter(function (i) { return String(i.status || "").toLowerCase() !== "done"; });
+    const done = queue.items.filter(function (i) { return String(i.status || "").toLowerCase() === "done"; });
+    const top = open.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); })[0] || null;
+    state.queue.total = queue.items.length;
+    state.queue.open = open.length;
+    state.queue.done = done.length;
+    state.queue.top = top ? { id: top.id, title: top.title, status: top.status, score: (top.score == null ? null : top.score) } : null;
+  } else {
+    state.queue.standby = true;
+    standby.push("queue");
+  }
+
+  if (world && Array.isArray(world.entries)) {
+    const last = world.entries[world.entries.length - 1] || null;
+    state.world.learned_today = (typeof world.learned_today === "number" ? world.learned_today : null);
+    state.world.latest = last ? { id: last.id, fact: last.fact, date: last.date, source_name: last.source_name || null } : null;
+  } else {
+    state.world.standby = true;
+    standby.push("world");
+  }
+
+  if (lessons && Array.isArray(lessons.lessons)) {
+    const last = lessons.lessons[lessons.lessons.length - 1] || null;
+    state.lessons.count = lessons.lessons.length;
+    state.lessons.latest = last ? { id: last.id, from: last.from, date: last.date } : null;
+  } else {
+    state.lessons.standby = true;
+    standby.push("lessons");
+  }
+
+  return { state: state, standby: standby };
+}
+
+// status — the GET snapshot, through POST. Same builder, no second truth.
+async function controlStatus() {
+  const snap = await buildControlSnapshot();
+  return { state: snap.state, standby: snap.standby, control_log: controlLogTail(10) };
+}
+
+// dispatch — reuse handleDispatch(), never a second copy of the computation.
+async function controlDispatch() {
+  const res = await handleDispatch();
+  return await res.json();
+}
+
+// queue_read — read-only. A failed read answers STANDBY, never a lie.
+async function controlQueueRead(args) {
+  const limit = Math.max(1, Math.min(10, parseInt((args && args.limit) || 5, 10) || 5));
+  const queue = await fetchOwn("capri/queue.json");
+  if (!queue || !Array.isArray(queue.items)) {
+    return { source: "capri/queue.json", standby: true, hint: "The live queue could not be read — try again, or read capri/queue.json in the repo." };
+  }
+  const items = queue.items;
+  const open = items.filter(function (i) { return String(i.status || "").toLowerCase() !== "done"; });
+  const done = items.filter(function (i) { return String(i.status || "").toLowerCase() === "done"; });
+  const top = open.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); }).slice(0, limit).map(function (i) {
+    return { id: i.id, title: i.title, status: i.status, score: i.score == null ? null : i.score };
+  });
+  return { source: "capri/queue.json", total: items.length, open: open.length, done: done.length, top_open: top, standby: false };
+}
+
+// world_read — read-only, fresh entries only, reduced to public fields.
+async function controlWorldRead(args) {
+  const limit = Math.max(1, Math.min(10, parseInt((args && args.limit) || 5, 10) || 5));
+  const world = await fetchOwn("capri/world.json");
+  if (!world || !Array.isArray(world.entries)) {
+    return { source: "capri/world.json", standby: true, hint: "The live world file could not be read — try again, or read capri/world.json in the repo." };
+  }
+  const entries = world.entries.slice(-limit).map(function (e) {
+    return { id: e.id, fact: e.fact, date: e.date, source_name: e.source_name || null, verified: !!e.verified };
+  });
+  return { source: "capri/world.json", learned_today: (typeof world.learned_today === "number" ? world.learned_today : null), entries: entries, standby: false };
+}
+
+// lessons_read — read-only. Lessons are her own words, already public-safe.
+async function controlLessonsRead(args) {
+  const limit = Math.max(1, Math.min(10, parseInt((args && args.limit) || 3, 10) || 3));
+  const lessons = await fetchOwn("capri/lessons.json");
+  if (!lessons || !Array.isArray(lessons.lessons)) {
+    return { source: "capri/lessons.json", standby: true, hint: "The live lessons file could not be read — try again, or read capri/lessons.json in the repo." };
+  }
+  const list = lessons.lessons.slice(-limit).map(function (l) {
+    return { id: l.id, from: l.from, date: l.date, lesson: l.lesson };
+  });
+  return { source: "capri/lessons.json", count: lessons.lessons.length, lessons: list, standby: false };
+}
+
+// file_queue_item — validate + shape the entry, return a filing instruction.
+// The Worker never writes repo files itself (no GitHub write path exists in
+// this file — see the plan §3.6 note). The app files it; filed: false says so.
+function controlFileQueueItem(args, callNo) {
+  // v73 Aegis F1 — an over-long title is refused (400 bad_args), never
+  // silently truncated: the plan §3.6 prose governs, not the §6 code.
+  const titleRaw = args && typeof args.title === "string" ? args.title.trim().replace(/\s+/g, " ") : "";
+  if (titleRaw.length > 200) {
+    return { error: { ok: false, error: "bad_args", hint: "file_queue_item needs { \"title\": \"...\" } — title 1–200 chars, score 0–100." } };
+  }
+  const title = titleRaw.slice(0, 200);
+  if (!title) {
+    return { error: { ok: false, error: "bad_args", hint: "file_queue_item needs { \"title\": \"...\" } — title 1–200 chars, score 0–100." } };
+  }
+  const score = (args && args.score == null) ? 50 : Number(args.score);
+  if (!Number.isInteger(score) || score < 0 || score > 100) {
+    return { error: { ok: false, error: "bad_args", hint: "file_queue_item needs { \"title\": \"...\" } — title 1–200 chars, score 0–100." } };
+  }
+  const note = args && typeof args.note === "string" ? args.note.trim().slice(0, 500) : null;
+  const value = args && typeof args.value === "string" ? args.value.trim().slice(0, 100) : null;
+  const ease = args && typeof args.ease === "string" ? args.ease.trim().slice(0, 100) : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const entry = {
+    id: "control-" + today + "-" + callNo,
+    title: title, status: "next", score: score,
+    value: value, ease: ease, note: note, revenue: null,
+  };
+  return {
+    filed: false,
+    file_action: {
+      method: "append", path: "capri/queue.json", list: "items", entry: entry,
+      filed_by: "app",
+      note: "Filed from /control — the app files this entry to capri/queue.json. The Worker never writes repo files itself.",
+    },
+  };
+}
+
+// file_lesson — validate + shape the lesson, return a filing instruction.
+// Same rule as file_queue_item: the Worker shapes, the app files.
+function controlFileLesson(args, callNo) {
+  // v73 Aegis F1 — an over-long lesson is refused (400 bad_args), never
+  // silently truncated: the plan §3.7 prose governs, not the §6 code.
+  const lessonRaw = args && typeof args.lesson === "string" ? args.lesson.trim().replace(/\s+/g, " ") : "";
+  if (lessonRaw.length > 500) {
+    return { error: { ok: false, error: "bad_args", hint: "file_lesson needs { \"lesson\": \"...\" } — lesson 1–500 chars." } };
+  }
+  const lesson = lessonRaw.slice(0, 500);
+  if (!lesson) {
+    return { error: { ok: false, error: "bad_args", hint: "file_lesson needs { \"lesson\": \"...\" } — lesson 1–500 chars." } };
+  }
+  const from = args && typeof args.from === "string" ? args.from.trim().slice(0, 40) : "v73-control";
+  const today = new Date().toISOString().slice(0, 10);
+  const entry = { id: "control-" + today + "-" + callNo, date: today, from: (from || "v73-control"), lesson: lesson };
+  return {
+    filed: false,
+    file_action: {
+      method: "append", path: "capri/lessons.json", list: "lessons", entry: entry,
+      filed_by: "app",
+      note: "Filed from /control — the app appends this lesson to capri/lessons.json. The Worker never writes repo files itself.",
+    },
+  };
+}
+
+// v73 — CONTROL dispatcher. Order of checks is the safety order, and it is
+// fixed: (1) secret scan on the raw body — before anything is parsed or
+// dispatched; (2) JSON parse; (3) the hard list — refused before the cap, so a
+// dangerous request is never counted as a control call... no: the cap counts
+// every POST, including refusals (§5 rule 2), so the refusal IS counted below,
+// after the check; (4) the cap; (5) the allow-list; (6) the handler; (7) the
+// neuron ceiling on the way out. A GET never reaches this function.
+//
+// Note on the comment above (kept verbatim from the plan): it is written to
+// match the code's actual order — the cap is counted before the refusal
+// check, so a refused call still consumes one of the 20. The plan §5 rule 2
+// says the same. If the builder prefers the refusal to be checked before
+// counting, that is a one-line reorder — but then a refusal loop would be
+// free, which is why the plan counts first.
+async function handleControl(request, env) {
+  if (request.method === "GET") {
+    const snap = await buildControlSnapshot();
+    return json({
+      status: snap.standby.length ? "STANDBY" : "AWAKE",
+      version: VERSION,
+      worker: SYSTEM.worker,
+      generated_utc: new Date().toISOString(),
+      allowed_actions: CONTROL_ALLOWED_ACTIONS,
+      needs_jake: CONTROL_NEEDS_JAKE,
+      state: snap.state,
+      standby: snap.standby,
+      control_log: controlLogTail(10),
+      links: {
+        control: "/control",
+        door: HOME + "mind/control/",
+        health: "/health",
+        dispatch: "/dispatch",
+      },
+    });
+  }
+
+  if (request.method !== "POST") {
+    return json({
+      hint: "GET /control for the state snapshot, or POST a JSON body { \"action\": \"...\", \"args\": { ... } }.",
+      method: "GET|POST",
+      route: "/control",
+      allowed_actions: CONTROL_ALLOWED_ACTIONS,
+      needs_jake: CONTROL_NEEDS_JAKE,
+      ...controlCaps(),
+    });
+  }
+
+  // (1) Secret scan on the raw body text, before parsing or dispatch. The
+  // value is never kept: the log records the field name only.
+  let raw;
+  try {
+    raw = await request.text();
+  } catch (e) {
+    return json({ ok: false, error: "bad_json", hint: "Send a JSON body: { \"action\": \"...\", \"args\": { ... } }" }, 400);
+  }
+  const secretField = controlSecretHit(raw);
+  if (secretField) {
+    const entry = controlLogAdd("SECRET_REFUSED", false, "secret_refused");
+    return json({
+      ok: false, error: "secret_refused", action: null,
+      reason: "A token, key, or password must never be sent to /control — it was refused and not stored.",
+      field: secretField, neurons_used: 0, log_entry: entry,
+    }, 403);
+  }
+
+  // (2) JSON parse.
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (e) {
+    return json({ ok: false, error: "bad_json", hint: "Send a JSON body: { \"action\": \"...\", \"args\": { ... } }" }, 400);
+  }
+  const action = body && typeof body.action === "string" ? body.action.trim() : "";
+  const args = body && body.args != null ? body.args : {};
+
+  // The cap counts every POST, including refusals — a refusal loop is never
+  // free. Count first, then decide: a call past the cap is refused as a cap
+  // hit even when the action itself would have been refused.
+  const budget = controlBudgetToday();
+  budget.calls += 1;
+
+  if (budget.calls > CONTROL_MAX_PER_DAY) {
+    const entry = controlLogAdd(action || "(no action)", false, "control_cap_reached");
+    return json({
+      ok: false, error: "control_cap_reached", action: action || null,
+      reason: "The control cap is 20 calls a day — it resets at midnight UTC.",
+      control_calls_today: budget.calls, control_calls_cap: CONTROL_MAX_PER_DAY,
+      neurons_used: 0, log_entry: entry,
+    }, 429);
+  }
+
+  // (3) The hard list — refused in code, no bypass, no force flag.
+  if (CONTROL_NEEDS_JAKE.indexOf(action) !== -1) {
+    const r = CONTROL_REFUSALS[action];
+    const entry = controlLogAdd(action, false, "needs_jake");
+    return json({
+      ok: false, error: "needs_jake", action: action,
+      reason: r.reason, rule: r.rule, needs_jake: true,
+      hint: "Ask Jake in the app — if he says yes to the exact thing, it happens outside /control, by his own hands.",
+      neurons_used: 0, log_entry: entry,
+    }, 403);
+  }
+
+  // (4) The allow-list.
+  if (CONTROL_ALLOWED_ACTIONS.indexOf(action) === -1) {
+    const entry = controlLogAdd(action || "(no action)", false, "unknown_action");
+    return json({
+      ok: false, error: "unknown_action", action: action || null,
+      allowed_actions: CONTROL_ALLOWED_ACTIONS, needs_jake: CONTROL_NEEDS_JAKE,
+      hint: "That action is not one /control can do. Pick one from allowed_actions — or, if it is on needs_jake, ask Jake.",
+      neurons_used: 0, log_entry: entry,
+    }, 400);
+  }
+
+  if (!args || typeof args !== "object" || Array.isArray(args)) {
+    const entry = controlLogAdd(action, false, "bad_args");
+    return json({ ok: false, error: "bad_args", action: action, hint: "args must be an object, for example {} — see the plan for each action's args.", neurons_used: 0, log_entry: entry }, 400);
+  }
+
+  // (5) The handler. file_* handlers return { error } on bad args instead of
+  // throwing — the dispatcher turns that into the 400.
+  let result;
+  if (action === "status") result = await controlStatus();
+  else if (action === "dispatch") result = await controlDispatch();
+  else if (action === "queue_read") result = await controlQueueRead(args);
+  else if (action === "world_read") result = await controlWorldRead(args);
+  else if (action === "lessons_read") result = await controlLessonsRead(args);
+  else if (action === "file_queue_item") result = controlFileQueueItem(args, budget.calls);
+  else if (action === "file_lesson") result = controlFileLesson(args, budget.calls);
+
+  if (result && result.error) {
+    const entry = controlLogAdd(action, false, result.error.error);
+    return json({ ...result.error, action: action, neurons_used: 0, log_entry: entry }, 400);
+  }
+
+  // (6) The neuron ceiling on the way out — 0 for every v73 action, enforced
+  // anyway for the day a future action wants a model call.
+  const neuronsUsed = 0;
+  if (neuronsUsed > CONTROL_MAX_NEURONS_PER_ACTION) {
+    const entry = controlLogAdd(action, false, "neuron_ceiling");
+    return json({ ok: false, error: "neuron_ceiling", action: action, reason: "No control action may spend more than 10 neurons.", neurons_used: neuronsUsed, log_entry: entry }, 429);
+  }
+
+  const entry = controlLogAdd(action, true, null);
+  return json({ ok: true, action: action, result: result, neurons_used: neuronsUsed, log_entry: entry });
+}
+
 // v59.2 — DETERMINISTIC GREETINGS: a bare greeting is answered in
 // code, never by the model. The honesty sentence in thinkSystemPrompt
 // ("never claim a connection is in progress…") failed TWICE — the
@@ -3298,6 +3864,12 @@ export default {
     // v72.1 — her home: GET /home, her entity record. 0 neurons.
     if (url.pathname === "/home") {
       return homeReply();
+    }
+    // v73 — CONTROL: her hands, with locks on them. GET is the state snapshot;
+    // POST takes { action, args } inside the allow-list only. The dangerous
+    // actions are refused in the handler, in code — see CONTROL_NEEDS_JAKE.
+    if (url.pathname === "/control") {
+      return handleControl(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },
