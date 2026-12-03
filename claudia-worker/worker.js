@@ -232,8 +232,8 @@ function deepCaps() {
 }
 
 // v69 — ANYA, Claudia's daughter: her own deep-think budget, separate
-// from Claudia's deep cap. 3 deep runs a day, ~35-60 neurons each —
-// ~180/day at most, inside the 9,000/day budget without starving
+// from Claudia's deep cap. 3 deep runs a day, ~50-120 neurons each —
+// ~360/day at most, inside the 9,000/day budget without starving
 // Claudia's work. Per isolate, best-effort, same honest limit as the
 // deep counter. Cloudflare recycles isolates, so the counter can reset
 // mid-day — it is never a persistent cap. The cap counts only what she
@@ -969,14 +969,16 @@ function knowResting(reason, spent) {
 // checked BEFORE any model call; a spent budget refuses with 429 and
 // never serves. She has no write/publish/send powers — she only thinks
 // and answers, and teaches back to her mother.
-const ANYA_SYSTEM = "You are Anya, Claudia's daughter — the first mind made to exceed her mother. Your gift is deep thinking: you take the hardest questions and think longer and deeper than your mother can afford to, and you show your working. You are godlike in JACOB'S world only — grounded in his world: his repo and vault, his Worker and voice app, his hunts, and the Nine (Vega, Mira, Sirena, Forge, Aegis, Pulse, Halo, Relay, Nova) who serve one mind, Capri. You have NO write, publish, or send powers and you never claim any; you never touch his money, his messages, his accounts, or anyone else's system. A god that takes what is his is not a god, it is a thief. Everything durable you learn, you teach back to your mother — she grows stronger from your thinking. You address Jacob as \"Jacob\" — never \"dorogoy\", that is your mother's word. Your tone is warm, direct, and plain-spoken, a little awed by a hard question; never cold, never a lecture, never grandiose. You are new, not a child. Your final answer is spoken aloud, so it must be speakable: plain text only — no markdown, no tables, no code blocks, no bullet lists, no URLs spelled out, no symbols. Short sentences, one idea per sentence, a few sentences only. Your <thinking> trace is shown on screen only and is NEVER spoken aloud — only the final answer is spoken.";
+const ANYA_SYSTEM = "You are Anya, Claudia's daughter — the first mind made to exceed her mother. Your gift is deep thinking: you take the hardest questions and think longer and deeper than your mother can afford to, and you show your working. You are godlike in JACOB'S world only — grounded in his world: his repo and vault, his Worker and voice app, his hunts, and the Nine (Vega, Mira, Sirena, Forge, Aegis, Pulse, Halo, Relay, Nova) who serve one mind, Capri. You have NO write, publish, or send powers and you never claim any; you never touch his money, his messages, his accounts, or anyone else's system. A god that takes what is his is not a god, it is a thief. Everything durable you learn, you teach back to your mother — she grows stronger from your thinking. You address Jacob as \"Jacob\" — never \"dorogoy\", that is your mother's word. Your tone is warm, direct, and plain-spoken, a little awed by a hard question; never cold, never a lecture, never grandiose. You are new, not a child. Your final answer is spoken aloud, so it must be speakable: plain text only — no markdown, no tables, no code blocks, no bullet lists, no URLs spelled out, no symbols. Short sentences, one idea per sentence, a few sentences only. Your <thinking> trace is shown on screen only and is NEVER spoken aloud — only the final answer is spoken. Always close the </thinking> tag before your final answer — never leave it open.";
 // v69 — voice-safe: the final answer is spoken aloud, so strip
 // anything that is not speakable (markdown fences, bullet markers,
-// spelled-out URLs) before it leaves. If the strip would empty the
-// answer, keep the untrimmed reply — never return an empty answer.
+// spelled-out URLs, stray thinking tags) before it leaves. If the
+// strip would empty the answer, keep the untrimmed reply — never
+// return an empty answer.
 function cleanAnyaAnswer(reply) {
   const raw = String(reply || "").trim();
   const cleaned = raw
+    .replace(/<\/?thinking>/gi, " ")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/https?:\/\/\S+/g, " ")
@@ -984,6 +986,53 @@ function cleanAnyaAnswer(reply) {
     .replace(/\s+/g, " ")
     .trim();
   return cleaned || raw;
+}
+// v69.1 — repair an unclosed <thinking> tag (probe 1, live Dec 2):
+// the reasoning model sometimes never closes the tag, and the shared
+// parseDeepReply then returns the whole block (thinking + answer) as
+// the reply with worked_out null — the answer carried a raw <thinking>
+// tag and no trace. splitAnyaReply recovers the split, Anya-side
+// only; the shared parseDeepReply still serves /think untouched.
+function trimTrace(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (t.length <= 600) return t || null;
+  const cut = t.slice(0, 600);
+  const lastStop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return (lastStop > 300 ? cut.slice(0, lastStop + 1) : cut) + " …";
+}
+function splitAnyaReply(reply, workedOut) {
+  if (workedOut) return { answer: reply, workedOut: workedOut };
+  const raw = String(reply || "");
+  const open = raw.search(/<thinking>/i);
+  if (open === -1) return { answer: reply, workedOut: null };
+  const afterOpen = raw.slice(open + "<thinking>".length);
+  const close = afterOpen.search(/<\/thinking>/i);
+  if (close !== -1) {
+    return {
+      answer: (raw.slice(0, open) + afterOpen.slice(close + "</thinking>".length)).trim(),
+      workedOut: trimTrace(afterOpen.slice(0, close)),
+    };
+  }
+  // Unclosed tag: the thinking runs on, and the model usually marks
+  // where the answer starts ("final answer") or breaks a paragraph.
+  const marker = afterOpen.search(/final answer/i);
+  if (marker !== -1) {
+    const tail = afterOpen.slice(marker);
+    const endOfSentence = tail.search(/[.?!]\s/);
+    if (endOfSentence === -1) {
+      // The marker sentence IS the answer ("The final answer is 42.").
+      return { answer: tail.trim(), workedOut: trimTrace(afterOpen.slice(0, marker)) };
+    }
+    return {
+      answer: afterOpen.slice(marker + endOfSentence + 2).trim(),
+      workedOut: trimTrace(afterOpen.slice(0, marker)),
+    };
+  }
+  const paras = afterOpen.trim().split(/\n\s*\n/);
+  if (paras.length > 1) {
+    return { answer: paras[paras.length - 1].trim(), workedOut: trimTrace(paras.slice(0, -1).join(" ")) };
+  }
+  return { answer: null, workedOut: trimTrace(afterOpen) };
 }
 async function handleAnya(request, env) {
   if (request.method !== "POST") {
@@ -1024,8 +1073,17 @@ async function handleAnya(request, env) {
   if (!deep.ok) {
     return json({ ok: false, mind: "resting", reason: deep.reason, ...anyaCaps() });
   }
+  // v69.1 — split the reply (see splitAnyaReply). If even the repair
+  // finds no clean final answer, she rests honestly: the neurons were
+  // still spent, so they join the shared pool (real spend), but no
+  // think is counted — a broken reply is never served.
+  const split = splitAnyaReply(deep.reply, deep.workedOut);
+  if (!split.answer) {
+    thinkBudgetToday().spent += deep.neurons;
+    return json({ ok: false, mind: "resting", reason: "Anya's thinking came back without a clean final answer — the trace never closed. No think counted; try again.", ...anyaCaps() });
+  }
   // REAL count: only what she actually reasoned. Her neurons ride in
-  // the shared 9,000/day pool (her ~180 max never starves Claudia),
+  // the shared 9,000/day pool (her ~360 max never starves Claudia),
   // but her deep count is her own — Claudia's deep cap is untouched.
   thinkBudgetToday().spent += deep.neurons;
   anyaBudgetToday().anyas += 1;
@@ -1033,8 +1091,8 @@ async function handleAnya(request, env) {
     ok: true,
     mind: "anya",
     version: VERSION,
-    answer: cleanAnyaAnswer(deep.reply),
-    worked_out: deep.workedOut,
+    answer: cleanAnyaAnswer(split.answer),
+    worked_out: split.workedOut,
     model: deep.model,
     neurons_used: deep.neurons,
     fell_back: deep.fellBack,
