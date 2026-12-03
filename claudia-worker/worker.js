@@ -54,7 +54,8 @@
 // loop is built (runbook + pipeline: one real improvement + one morning
 // gift every night, verified before anything ships, briefing names the
 // gift first). See ~/workspace/capri/self-evolution-runbook.md.
-const VERSION = "v73 — SHE CONTROLS, her hands with locks on them";
+// v74 — Nexus upgrade: THE ONE PLACE — version bump only; /control, Anya, Almighty, Search, Home untouched.
+const VERSION = "v74 — THE ONE PLACE, the Nexus upgrade";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
