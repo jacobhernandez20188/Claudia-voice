@@ -232,7 +232,7 @@ function deepCaps() {
 }
 
 // v69 — ANYA, Claudia's daughter: her own deep-think budget, separate
-// from Claudia's deep cap. 3 deep runs a day, ~50-120 neurons each —
+// from Claudia's deep cap. 3 deep runs a day, ~35-120 neurons each —
 // ~360/day at most, inside the 9,000/day budget without starving
 // Claudia's work. Per isolate, best-effort, same honest limit as the
 // deep counter. Cloudflare recycles isolates, so the counter can reset
@@ -979,6 +979,7 @@ function cleanAnyaAnswer(reply) {
   const raw = String(reply || "").trim();
   const cleaned = raw
     .replace(/<\/?thinking>/gi, " ")
+    .replace(/^(now produce (the )?final answer|final answer)[:.]?\s*/i, "")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/https?:\/\/\S+/g, " ")
