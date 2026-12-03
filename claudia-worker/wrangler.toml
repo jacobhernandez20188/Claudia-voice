@@ -9,3 +9,13 @@ workers_dev = true # live at https://claudia.<your-subdomain>.workers.dev
 # 10,000 neurons/day, resets 00:00 UTC, free plan cannot be billed.
 [ai]
 binding = "AI"
+
+# v74.1 — SHE REMEMBERS FOREVER: the persistent budget reads its
+# counters from this KV namespace. Created 2026-12-03 via the
+# connected Cloudflare account (namespace BUDGET_KV,
+# id 1d1fe8fdef7346c0a58f90d68c38b730). The Worker code (v74.1)
+# already reads BUDGET_KV when bound and falls back to per-isolate
+# counters when it is not. Binding lands on deploy — no code change.
+[[kv_namespaces]]
+binding = "BUDGET_KV"
+id = "1d1fe8fdef7346c0a58f90d68c38b730"
