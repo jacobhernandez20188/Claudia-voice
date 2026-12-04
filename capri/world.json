@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T10:57:03Z",
-  "learned_today": 2,
+  "updated_utc": "2026-12-04T11:57:24Z",
+  "learned_today": 3,
   "entries": [
-    {
-      "id": "2026-12-02-006",
-      "learned_utc": "2026-12-02T19:15:00Z",
-      "date": "2026-12-02",
-      "topic": "Oracle Always Free Ampere A1 allocation",
-      "fact": "Oracle Cloud's Always Free Ampere A1 allocation is 2 OCPUs and 12 GB of memory — 1,500 OCPU hours and 9,000 GB hours per month free for VM.Standard.A1.Flex instances.",
-      "source": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation — Always Free Resources",
-      "neurons_used": 88.22,
-      "verified": true
-    },
     {
       "id": "2026-12-02-007",
       "learned_utc": "2026-12-02T19:58:43Z",
@@ -111,6 +100,17 @@
       "source": "https://www.energy.gov/articles/how-particle-accelerators-work",
       "source_name": "U.S. Department of Energy — How Particle Accelerators Work",
       "neurons_used": 73.12,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-003",
+      "learned_utc": "2026-12-04T11:57:24Z",
+      "date": "2026-12-04",
+      "topic": "Sleep maintenance insomnia",
+      "fact": "Waking during the night and struggling to fall back asleep is sleep maintenance insomnia, which affects about 17.8% of adults; it becomes chronic when it happens at least three nights a week for three months or longer. Common causes include stress, sleep apnea or other breathing problems, pain, mental health conditions, certain medications, hormone fluctuations, acid reflux, and environmental factors like noise or blue light exposure.",
+      "source": "https://www.healthline.com/health/healthy-sleep/why-cant-i-stay-asleep",
+      "source_name": "Healthline — Why Can't I Stay Asleep?: 12 Reasons and 12 Solutions",
+      "neurons_used": 27.6,
       "verified": true
     }
   ]
