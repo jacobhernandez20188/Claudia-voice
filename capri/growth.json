@@ -497,7 +497,40 @@
    "title": "ASKED SLOT EXCLUDES capri-control",
    "version": "v66.3",
    "what": "Collider build_pack ASKED slot now excludes capri-control by name (script v1.7): a standing system item, already collided Dec 3 — all three deep calls converged on scope-policy x control (DPACO/PADE/PD-DIE, one idea in three names; collider-quanta-2026-12-03 §3 W5). The slot takes the top 5 open items after the exclusion, so the deep model is handed genuinely different ASKED material each night; same precedent as the C-G2a ban in HUNTED. Spec §1 row 6 records the exclusion. Dry-run today proves it: ASKED FRESH, capri-control absent, exactly the live queue's next five listed (Shopify first target, OP4 phase 2, step-0 receiver, persistent neuron budget, hourly cycle). Test-9 caught a hardcoded expectation in-cycle (local queue vs live queue top 5) and now derives the expectation from the live queue. Collider harness 9/9 green. Local tooling, no repo file to ship — same as v63.2. 0 neurons."
+  },
+  {
+   "cycle": "cameras",
+   "date_utc": "2026-12-03T17:06:00Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/39230fb68911e7d75e97c35ae7e2a5655f5cdc8f",
+   "link_label": "commit",
+   "neurons_spent": 0,
+   "status": "live",
+   "title": "CAMERAS — home cameras & devices, discovery-first",
+   "version": "cameras-door",
+   "what": "CAMERAS door (a door build, not a numbered version): Home cameras & devices, discovery-first, recorded events only. Live Dec 3, 2026 (commit 39230fb6): door 200 (32,189 B) with NO_LINK copy; home.json 200 (paired: false, ran: false, devices: []); Nexus Cameras tile present; OS Deck home row links to the door. Harness web 82+1, Expo export exit 0; Aegis ALL CLEAR x2. 0 neurons."
+  },
+  {
+   "cycle": "v75-the-vault-opens",
+   "date_utc": "2026-12-03T17:11:00Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/bca62f55e05b54255fb3e29fd310241422eb76ba",
+   "link_label": "commit",
+   "neurons_spent": 0,
+   "status": "live",
+   "title": "THE VAULT OPENS — her memory, open and citable",
+   "version": "v75",
+   "what": "v75 THE VAULT OPENS (LIVE): the Vault door + a 53-entry canonical vault memory feed (PII-clean, provenance on every entry) + the Worker vault wire — /think answers vault facts at 0 neurons with citations. Live Dec 3, ~12:11 PM EST (commit bca62f55): /health reads v75 THE VAULT OPENS; GET /vault/memory returns 53 entries; Vault door 200; POST /think \"What does CAPRI mean?\" returns 0 neurons with a vault citation (vault-2026-12-01-001, vault/MEMORY.md). Harness 47/47. 0 neurons."
+  },
+  {
+   "cycle": "hourly",
+   "date_utc": "2026-12-03T17:45:00Z",
+   "link": null,
+   "link_label": null,
+   "neurons_spent": 0,
+   "status": "ready",
+   "title": "THE SCHEDULER",
+   "version": "v76",
+   "what": "One scheduled spine for the four crons (hourly mini-cycle, world-memory read, sense scoring, Collider nightly, growth-log upkeep): every job registered and logged, a failed job retries once and logs it instead of going quiet; the 3 AM clash is fixed (night cycle 03:30, Collider 05:30, guard so they stop stepping on each other); the scheduler shares the one Worker clock with the heartbeat; GET /scheduler/state lists every job with last-run + next-run; the Control door renders the jobs live. Scheduler harness 97/97 green (re-run hourly 38) + door test 12/12 green (re-run hourly 38); fix pass closed 3 blocking + 8 minor findings with 2 Aegis audits. STAGED, NOT SHIPPED: Jacob ordered 'Ship v76 now' ~12:44 PM EST but the push approval was declined, so nothing shipped and v76 waits for his word to retry. Live verification still owed: /health reads v76, /scheduler/state lists all 8 jobs live, retry-once against the real endpoint, all four crons firing on schedule. 0 neurons."
   }
  ],
- "updated_utc": "2026-12-03T13:06:00Z"
+ "updated_utc": "2026-12-03T17:16:53Z"
 }

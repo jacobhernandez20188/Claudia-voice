@@ -22,7 +22,11 @@
      and the Speak button reads ONLY the spoken summary, built solely
      from values the page actually fetched or that are static in this
      file, never a guessed number. No game, no extra features — this door
-     is for seeing her world, all of it, true. -->
+     is for seeing her world, all of it, true.
+     v76 — THE SCHEDULER: the "Her crons" card reads GET
+     /scheduler/state now (last run + next run per job, retries,
+     misses) and falls back to the clock computation only when the
+     spine cannot be read. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -131,8 +135,9 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 
 <div class="card">
   <h2><span>⏰</span>Her crons</h2>
-  <p class="sub">The work that runs while he sleeps. Next runs are computed live
-  from the clock on this page.</p>
+  <p class="sub">The work that runs while he sleeps. Live from the scheduler
+  spine — last run + next run per job. If the spine cannot be read, next
+  runs fall back to the clock on this page.</p>
   <ul id="cronList"><li>Listening to the clock…</li></ul>
 </div>
 
@@ -179,7 +184,7 @@ access. Control is the map of all of it, true to the minute. Nothing on this
 page is invented. If a source cannot be read, the row says STANDBY, because
 that is the truth.</div>
 
-<p class="foot">Claudia · 🎛️ CONTROL v70 · everything she controls —
+<p class="foot">Claudia · 🎛️ CONTROL v76 · everything she controls —
 <a href="https://claudia.jacobhernandez20188.workers.dev/health">/health</a><br>
 Only his key opens this. She never shares a key. She never touches what isn't his.</p>
 </div>
@@ -197,6 +202,9 @@ Only his key opens this. She never shares a key. She never touches what isn't hi
      GET WORKER_BASE + '/anya' — her daughter's live cap ONLY. GET only,
        never POST (a POST would spend one of her thinks). The response's
        per-isolate counter is never read and never shown.
+     GET WORKER_BASE + '/scheduler/state' — the scheduler spine (v76):
+       every job with last-run + next-run, retries, misses, last event.
+       When it cannot be read, the crons card falls back to the clock.
    Every fetched value is rendered with textContent only, never innerHTML.
    A source that cannot be read renders STANDBY and names itself. */
 var WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
@@ -222,7 +230,8 @@ var state = {
   growth: null,      /* count */
   queue: null,       /* count */
   world: null,       /* {neuronsToday, learnedToday, entries} */
-  anya: null         /* {cap} — live cap only, never a spent count */
+  anya: null,        /* {cap} — live cap only, never a spent count */
+  scheduler: null    /* {jobs, log, spine_tick} — from GET /scheduler/state */
 };
 
 function standbyText(source){
@@ -316,16 +325,19 @@ function renderAnya(){
   }
 }
 
-/* ---------- crons: next runs computed live from the clock ----------
-   world-memory-hourly + hourly-cycle run hourly (next top of the hour);
-   cycle-6-nightly runs daily 03:00 ET; collider-nightly daily 05:00 ET.
-   ET wall-clock math only — display only, no scheduling happens here. */
+/* ---------- crons: next runs, from the spine when it answers ----------
+   Live path (v76): GET /scheduler/state lists every job with last-run +
+   next-run — renderScheduler renders that. Fallback: the clock math
+   below (world-memory-hourly + hourly-cycle hourly, next top of the
+   hour; cycle-6-nightly daily 03:30 ET; collider-nightly daily 05:30 ET
+   — the v76 times). ET wall-clock math only — display only, no
+   scheduling happens here. */
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var CRONS = [
   { name: 'world-memory-hourly', sched: 'hourly', kind: 'hourly' },
   { name: 'hourly-cycle', sched: 'hourly', kind: 'hourly' },
-  { name: 'cycle-6-nightly', sched: 'daily 03:00 ET', kind: 'daily', hour: 3 },
-  { name: 'collider-nightly', sched: 'daily 05:00 ET', kind: 'daily', hour: 5 }
+  { name: 'cycle-6-nightly', sched: 'daily 03:30 ET', kind: 'daily', hour: 3, minute: 30 },
+  { name: 'collider-nightly', sched: 'daily 05:30 ET', kind: 'daily', hour: 5, minute: 30 }
 ];
 function etParts(d){
   try {
@@ -341,6 +353,10 @@ function fmtET(y, m, d, h){
   var hh = String(h).padStart(2, '0');
   return MONTHS[m - 1] + ' ' + d + ', ' + hh + ':00 ET';
 }
+function fmtETM(y, m, d, h, mi){
+  var hh = String(h).padStart(2, '0'), mm = String(mi || 0).padStart(2, '0');
+  return MONTHS[m - 1] + ' ' + d + ', ' + hh + ':' + mm + ' ET';
+}
 function nextRun(cron, now){
   var p = etParts(now || new Date());
   if (cron.kind === 'hourly'){
@@ -348,17 +364,75 @@ function nextRun(cron, now){
     if (h >= 24){ h = 0; d += 1; }
     return fmtET(y, m, d, h);
   }
-  /* daily: today at the hour if it has not passed yet, else tomorrow */
-  if (p.h < cron.hour || (p.h === cron.hour && p.mi === 0)){
-    return fmtET(p.y, p.m, p.d, cron.hour);
+  /* daily: today at the hour:minute if it has not passed yet, else tomorrow */
+  var cm = cron.minute || 0;
+  if (p.h < cron.hour || (p.h === cron.hour && p.mi < cm)){
+    return fmtETM(p.y, p.m, p.d, cron.hour, cm);
   }
   var t = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
-  return fmtET(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), cron.hour);
+  return fmtETM(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), cron.hour, cm);
 }
-function renderCrons(now){
+/* ---------- scheduler: live from GET /scheduler/state (v76) ----------
+   The spine's ledger: every job with last-run + next-run, retries, and
+   misses. When the endpoint cannot be read (pre-v76 Worker), the card
+   falls back to the clock computation below — the door's honest pattern:
+   a down source says STANDBY and names itself. Display only, no
+   scheduling happens here. */
+function fmtETShort(iso){
+  if (!iso) return 'never';
+  try {
+    return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  } catch (e){ return String(iso); }
+}
+function renderScheduler(now){
   var list = el('cronList');
   if (!list) return;
   list.textContent = '';
+  if (state.scheduler && Array.isArray(state.scheduler.jobs)){
+    state.scheduler.jobs.forEach(function(j){
+      var li = document.createElement('li');
+      var b = document.createElement('b');
+      txt(b, j.id);
+      li.appendChild(b);
+      li.appendChild(document.createTextNode('  '));
+      var st = document.createElement('span');
+      /* Badge: LIVE + ok = green; RUNNING = green; failed/missed = amber
+         STANDBY; planned/staged = amber PAUSED. A live job that never
+         ran shows STANDBY, never a faked LIVE. */
+      var badge = 'STANDBY', cls = 'standby';
+      if (j.status === 'live' && j.last_status === 'ok'){ badge = 'LIVE'; cls = 'live'; }
+      else if (j.status === 'live' && j.last_status === 'running'){ badge = 'RUNNING'; cls = 'active'; }
+      else if (j.status === 'planned' || j.status === 'staged'){ badge = j.status.toUpperCase(); cls = 'paused'; }
+      else if (j.status === 'live' && j.last_status === 'failed'){ badge = 'FAILED'; cls = 'standby'; }
+      else if (j.status === 'live' && j.last_status === 'missed'){ badge = 'MISSED'; cls = 'standby'; }
+      st.className = 'st ' + cls;
+      txt(st, badge);
+      li.appendChild(st);
+      li.appendChild(document.createElement('br'));
+      var rc = document.createElement('span');
+      rc.className = 'rc';
+      var line = String(j.schedule || '') + ' \u00b7 Last run: ' + fmtETShort(j.last_run) +
+        ' (' + String(j.last_status || 'never') + ')' +
+        ' \u00b7 Next: ' + (j.next_run ? fmtETShort(j.next_run) : (j.next_run_note || 'none')) +
+        ' \u00b7 retries ' + (j.retries || 0) + ' \u00b7 missed ' + (j.misses || 0) +
+        '  Source: ' + WORKER_BASE + '/scheduler/state.';
+      txt(rc, line);
+      li.appendChild(rc);
+      list.appendChild(li);
+    });
+    /* Last ledger event, when there is one. */
+    if (state.scheduler.log && state.scheduler.log.length){
+      var last = state.scheduler.log[0];
+      var li2 = document.createElement('li');
+      var rc2 = document.createElement('span');
+      rc2.className = 'rc';
+      txt(rc2, 'Last event: ' + fmtETShort(last.time) + ' \u2014 ' + String(last.job || '') + ' ' + String(last.event || '') + (last.reason ? ' (' + String(last.reason) + ')' : '') + '  Source: ' + WORKER_BASE + '/scheduler/state.');
+      li2.appendChild(rc2);
+      list.appendChild(li2);
+    }
+    return;
+  }
+  /* Fallback (pre-v76 Worker): the clock computation, unchanged. */
   CRONS.forEach(function(c){
     var li = document.createElement('li');
     var b = document.createElement('b');
@@ -372,7 +446,7 @@ function renderCrons(now){
     li.appendChild(document.createElement('br'));
     var rc = document.createElement('span');
     rc.className = 'rc';
-    txt(rc, 'Next run: ' + nextRun(c, now) + ' — computed live from the clock on this page.');
+    txt(rc, 'Next run: ' + nextRun(c, now) + ' \u2014 computed live from the clock on this page (scheduler spine not read).');
     li.appendChild(rc);
     list.appendChild(li);
   });
@@ -406,6 +480,13 @@ function buildSummary(){
        "could not be read", never silence that sounds like zero. */
     parts.push('My world memory could not be read just now.');
   }
+  if (state.scheduler){
+    var liveJobs = 0, missedJobs = 0;
+    state.scheduler.jobs.forEach(function(j){ if (j.status === 'live') liveJobs++; missedJobs += (+j.misses || 0); });
+    parts.push('My scheduler has ' + liveJobs + ' jobs live' + (missedJobs ? ', ' + missedJobs + ' missed.' : ', none missed.'));
+  } else {
+    parts.push('My scheduler could not be read just now.');
+  }
   parts.push('My hunts: Shopify is paused, GitLab is active, Automattic test ground is set up, boundary checks pending.');
   if (state.anya && state.anya.cap != null){
     parts.push('Anya gets ' + state.anya.cap + ' deep thinks a day.');
@@ -423,14 +504,15 @@ function loadAll(){
   if (spk) spk.disabled = true;
   renderSystems();
   renderAnya();
-  renderCrons();
+  renderScheduler();
   return Promise.allSettled([
     fetchJSON(WORKER_BASE + '/health'),
     fetchJSON('../../heartbeat/heartbeat.json'),
     fetchJSON('../../capri/growth.json'),
     fetchJSON('../../capri/queue.json'),
     fetchJSON('../../capri/world.json'),
-    fetchJSON(WORKER_BASE + '/anya')
+    fetchJSON(WORKER_BASE + '/anya'),
+    fetchJSON(WORKER_BASE + '/scheduler/state')
   ]).then(function(res){
     var health = res[0].status === 'fulfilled' ? res[0].value : null;
     if (health) state.worker = { version: health.version || null, status: health.status || null };
@@ -480,8 +562,17 @@ function loadAll(){
          is never spoken or rendered as if it were fresh. */
       state.anya = null;
     }
+    var sc = res[6].status === 'fulfilled' ? res[6].value : null;
+    /* Scheduler state ONLY when it parses with a jobs array. Anything
+       else clears it, so a stale read is never rendered as fresh — the
+       card falls back to the clock, and the summary says so. */
+    if (sc && Array.isArray(sc.jobs)) state.scheduler = { jobs: sc.jobs, log: sc.log || [], spine_tick: sc.spine_tick || null };
+    else {
+      state.scheduler = null;
+    }
     renderSystems();
     renderAnya();
+    renderScheduler();
     var btn = el('controlSpeak');
     if (btn) btn.disabled = false;
     var note = el('speakNote');
@@ -567,7 +658,8 @@ window.__control = {
   loadAll: loadAll,
   renderSystems: renderSystems,
   renderAnya: renderAnya,
-  renderCrons: renderCrons,
+  renderScheduler: renderScheduler,
+  renderCrons: renderScheduler,
   buildSummary: buildSummary,
   nextRun: nextRun,
   speak: speak,

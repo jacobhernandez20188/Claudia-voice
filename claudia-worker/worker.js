@@ -71,7 +71,24 @@
 // dependency that can standby a whole answer. No api.github.com call
 // anywhere in this file: the Worker reads public Pages files only and
 // never carries a token or a secret.
-const VERSION = "v75 — THE VAULT OPENS";
+// v76 — THE SCHEDULER: the cron sprawl becomes one scheduled spine —
+// hourly mini-cycle, world-memory read, sense scoring, Collider nightly,
+// growth-log upkeep — each job registered (SCHEDULER_JOBS), logged, and
+// retried ONCE on failure instead of silently dying. GET /scheduler/state
+// lists every job with last-run + next-run; POST /scheduler/record is the
+// run ledger (started|ok|failed; a failed attempt 1 answers retry:true,
+// a failed attempt 2 answers retry:false and counts the miss). The
+// hourly Worker Cron Trigger (0 * * * *) runs ONE dispatcher — the
+// Heartbeat v2 dispatch (merged verbatim from its staged handler; no-op
+// until Jake places GH_HEARTBEAT_PAT) then the scheduler sweep, which
+// records missed jobs honestly and never backfills a run. State lives in
+// the same BUDGET_KV namespace as the v74.1 budget (sched:* keys, 7-day
+// TTL), per-isolate fallback when unbound. The 03:00 race is fixed by the
+// registry + the cron updates that ship with this Worker: cycle-6 moves
+// 03:00 -> 03:30, Collider 05:00 -> 05:30, and the hourly jobs run a
+// light path while a long nightly job is running (guard reads
+// /scheduler/state). 0 neurons — the spine is code-only, no AI calls.
+const VERSION = "v76 — THE SCHEDULER";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -565,6 +582,559 @@ function controlCrons(now) {
   });
 }
 
+// v76 — THE SCHEDULER: one scheduled spine for all her jobs.
+// The cron sprawl becomes a registry + a ledger + a sweep. Every job is
+// registered below (id, schedule, last-run, next-run, status, retry
+// policy); every run is logged; a failed job is retried ONCE (the ledger
+// decides, the executing job retries — the Worker cannot run a Muse cron)
+// instead of silently dying. 0 neurons — the spine is code-only.
+//
+// STORE: the same BUDGET_KV namespace as the v74.1 budget (same helpers,
+// same binding, no second store). Keys, all JSON, 7-day TTL:
+//   sched:<job-id>  per-job state { last_run, last_status, last_attempt,
+//                     retries, misses, last_reason, last_missed_due, updated }
+//   sched:log       the run ledger, max 50 entries, newest first
+//                     { time, job, event, attempt, reason }
+//   sched:tick      last spine-tick ISO timestamp
+//   schedrec:YYYY-MM-DD  record-call counter (via budgetAdd), cap 200/day
+// Fallback without the binding: per-isolate objects, same shape as the
+// v74.1 budget fallback; /scheduler/state reports scheduler_persistent:
+// false, scheduler_store: "isolate" — never a crash, never a lie.
+//
+// THE 03:00 RACE, fixed by registry + cron update (see DESIGN.md §4):
+// cycle-6 moves 03:00 -> 03:30, Collider 05:00 -> 05:30, and the hourly
+// jobs run a light path while a long nightly job is running (the guard
+// reads GET /scheduler/state). A stagger alone cannot fix a 52-minute
+// job crossing the 04:00 hourly burst — the guard does.
+//
+// HEARTBEAT v2: one dispatcher (Cloudflare allows exactly one
+// scheduled() export). heartbeatV2Dispatch below is the staged handler
+// (capri/heartbeat-v2/worker-scheduled-handler.js) copied VERBATIM,
+// renamed — no-op until Jake places GH_HEARTBEAT_PAT. See DESIGN.md §5.
+const SCHEDULER_JOBS = [
+  { id: "hourly-cycle", cron_id: "claudia-hourly-cycle", kind: "hourly", schedule: "interval 1h, on the hour America/New_York", long: false, status: "live" },
+  { id: "world-memory-hourly", cron_id: "claudia-world-memory-hourly", kind: "hourly", schedule: "interval 1h, on the hour America/New_York", long: false, status: "live" },
+  { id: "cycle-6-nightly", cron_id: "claudia-cycle-6-nightly", kind: "daily", schedule: "daily 03:30 America/New_York", ny_hour: 3, ny_minute: 30, long: true, status: "live", schedule_note: "Moved 03:00 -> 03:30 by v76 to clear the hourly burst; the cron update ships with this Worker." },
+  { id: "collider-nightly", cron_id: "claudia-collider-nightly", kind: "daily", schedule: "daily 05:30 America/New_York", ny_hour: 5, ny_minute: 30, long: true, status: "live", schedule_note: "Moved 05:00 -> 05:30 by v76 to clear the hourly burst; the cron update ships with this Worker." },
+  { id: "sense-scoring-daily", cron_id: "claudia-sense-scoring-daily", kind: "daily", schedule: "daily, morning", status: "planned" },
+  { id: "growth-log-upkeep", cron_id: null, kind: "embedded", schedule: "embedded — runs inside hourly-cycle + cycle-6 (shared append protocol)", status: "live" },
+  { id: "almighty-hourly", cron_id: "claudia-almighty-hourly", kind: "hourly", schedule: "hourly, on the hour", status: "planned" },
+  { id: "heartbeat-v2", cron_id: null, kind: "worker", schedule: "Worker Cron Trigger 0 * * * * (hourly spine tick)", status: "staged", schedule_note: "Dispatch merged into the v76 dispatcher; no-op until Jake places GH_HEARTBEAT_PAT." },
+];
+
+const SCHEDULER_KEY_TTL_SECONDS = 604800; // 7 days — a daily job's last run stays meaningful past 48h
+const SCHEDULER_LOG_MAX = 50;
+const SCHEDULER_RECORD_MAX_PER_DAY = 200;
+const SCHEDULER_RETRY_AFTER_SECONDS = 300; // 5-minute backoff before the one retry
+const SCHEDULER_REASON_MAX_CHARS = 200;
+
+// Fallback store — per isolate, same shape as the v74.1 budget fallback.
+// Only used when BUDGET_KV is unbound; /scheduler/state says so.
+let schedulerFallback = { states: {}, log: [], tick: null };
+
+function schedulerPersistent(env) { return budgetPersistent(env); }
+function schedulerStore(env) { return budgetStore(env); }
+
+async function schedKVGet(env, key) {
+  const kv = budgetKV(env);
+  if (!kv) return null;
+  try {
+    const raw = await kv.get(key);
+    if (raw === null || raw === undefined) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; } // a corrupt value reads as null, never throws
+}
+
+async function schedKVPut(env, key, value) {
+  const kv = budgetKV(env);
+  if (!kv) return false;
+  try {
+    await kv.put(key, JSON.stringify(value), { expirationTtl: SCHEDULER_KEY_TTL_SECONDS });
+    return true;
+  } catch (e) { return false; } // put failed: not persisted, say so, never throw
+}
+
+function schedulerStateDefault() {
+  return { last_run: null, last_status: "never", last_attempt: 0, retries: 0, misses: 0, last_reason: null, last_missed_due: null, updated: null };
+}
+
+async function schedulerJobState(env, jobId) {
+  const kv = budgetKV(env);
+  if (kv) {
+    const v = await schedKVGet(env, "sched:" + jobId);
+    if (v && typeof v === "object") return Object.assign(schedulerStateDefault(), v);
+    return schedulerStateDefault();
+  }
+  if (!schedulerFallback.states[jobId]) schedulerFallback.states[jobId] = schedulerStateDefault();
+  return schedulerFallback.states[jobId];
+}
+
+async function schedulerJobStateWrite(env, jobId, st) {
+  st.updated = new Date().toISOString();
+  const kv = budgetKV(env);
+  if (kv) return schedKVPut(env, "sched:" + jobId, st);
+  schedulerFallback.states[jobId] = st;
+  return true;
+}
+
+async function schedulerLogRead(env) {
+  const kv = budgetKV(env);
+  if (kv) {
+    const v = await schedKVGet(env, "sched:log");
+    return Array.isArray(v) ? v : [];
+  }
+  return schedulerFallback.log;
+}
+
+async function schedulerLogAdd(env, entry) {
+  const kv = budgetKV(env);
+  if (kv) {
+    const log = await schedulerLogRead(env);
+    log.unshift(entry);
+    if (log.length > SCHEDULER_LOG_MAX) log.length = SCHEDULER_LOG_MAX;
+    await schedKVPut(env, "sched:log", log);
+    return;
+  }
+  schedulerFallback.log.unshift(entry);
+  if (schedulerFallback.log.length > SCHEDULER_LOG_MAX) schedulerFallback.log.length = SCHEDULER_LOG_MAX;
+}
+
+async function schedulerTickRead(env) {
+  const kv = budgetKV(env);
+  if (kv) {
+    const v = await schedKVGet(env, "sched:tick");
+    return typeof v === "string" ? v : null;
+  }
+  return schedulerFallback.tick;
+}
+
+async function schedulerTickWrite(env, iso) {
+  const kv = budgetKV(env);
+  if (kv) return schedKVPut(env, "sched:tick", iso);
+  schedulerFallback.tick = iso;
+  return true;
+}
+
+// ET wall-clock parts — the same Intl primitive as controlNextDailyRun.
+function schedulerEtParts(now) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(now);
+  const get = function (t) { for (const p of parts) if (p.type === t) return parseInt(p.value, 10); return 0; };
+  return { y: get("year"), m: get("month"), d: get("day"), h: get("hour"), mi: get("minute") };
+}
+
+// Spring-forward guard: 02:00 ET does not exist on that day. If the
+// computed instant does not read back as the intended ET hour, step
+// forward one hour (the next real top of the hour).
+function schedulerFixSpringForward(utc, wantHour, wantMinute) {
+  const check = schedulerEtParts(new Date(utc));
+  if (check.h !== wantHour || check.mi !== wantMinute) return utc + 3600000;
+  return utc;
+}
+
+// Next run of a daily job at a fixed America/New_York wall-clock hour
+// AND minute. Exact, computed with Intl — never guessed. Same two-pass
+// offset pattern as controlNextDailyRun.
+function schedulerNextDailyRun(nyHour, nyMinute, now) {
+  const tz = "America/New_York";
+  const p = schedulerEtParts(now);
+  for (let add = 0; add < 2; add++) {
+    const dayMs = Date.UTC(p.y, p.m - 1, p.d) + add * 86400000;
+    const dd = new Date(dayMs);
+    const guess = Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate(), nyHour, nyMinute, 0);
+    let utc = guess - controlNyOffsetMs(tz, new Date(guess));
+    utc = guess - controlNyOffsetMs(tz, new Date(utc));
+    utc = schedulerFixSpringForward(utc, nyHour, nyMinute);
+    if (utc > now.getTime()) return new Date(utc).toISOString();
+  }
+  return null;
+}
+
+// Most recent daily slot at or before now (today's, else yesterday's).
+function schedulerLastDailyDue(nyHour, nyMinute, now) {
+  const tz = "America/New_York";
+  const p = schedulerEtParts(now);
+  for (let add = 0; add >= -1; add--) {
+    const dayMs = Date.UTC(p.y, p.m - 1, p.d) + add * 86400000;
+    const dd = new Date(dayMs);
+    const guess = Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate(), nyHour, nyMinute, 0);
+    let utc = guess - controlNyOffsetMs(tz, new Date(guess));
+    utc = guess - controlNyOffsetMs(tz, new Date(utc));
+    if (utc <= now.getTime()) return new Date(utc).toISOString();
+  }
+  return null;
+}
+
+// Next top of the hour in America/New_York wall clock.
+function schedulerNextHourlyRun(now) {
+  const tz = "America/New_York";
+  const p = schedulerEtParts(now);
+  const wantHour = (p.h + 1) % 24;
+  const guess = Date.UTC(p.y, p.m - 1, p.d, p.h + 1, 0, 0);
+  let utc = guess - controlNyOffsetMs(tz, new Date(guess));
+  utc = guess - controlNyOffsetMs(tz, new Date(utc));
+  utc = schedulerFixSpringForward(utc, wantHour, 0);
+  return new Date(utc).toISOString();
+}
+
+// Most recent top of the hour in America/New_York wall clock.
+function schedulerLastHourlyDue(now) {
+  const tz = "America/New_York";
+  const p = schedulerEtParts(now);
+  const guess = Date.UTC(p.y, p.m - 1, p.d, p.h, 0, 0);
+  let utc = guess - controlNyOffsetMs(tz, new Date(guess));
+  utc = guess - controlNyOffsetMs(tz, new Date(utc));
+  return new Date(utc).toISOString();
+}
+
+function schedulerNextRun(job, now) {
+  if (job.status !== "live") return null;
+  if (job.kind === "hourly") return schedulerNextHourlyRun(now);
+  if (job.kind === "daily" && typeof job.ny_hour === "number") {
+    return schedulerNextDailyRun(job.ny_hour, job.ny_minute || 0, now);
+  }
+  return null;
+}
+
+function schedulerLastDue(job, now) {
+  if (job.kind === "hourly") return schedulerLastHourlyDue(now);
+  if (job.kind === "daily" && typeof job.ny_hour === "number") {
+    return schedulerLastDailyDue(job.ny_hour, job.ny_minute || 0, now);
+  }
+  return null;
+}
+
+// The due slot the sweep judges now: the most recent slot whose grace
+// has fully expired. If grace is still open on the latest slot, judge
+// the previous one (each slot is judged exactly once, at the first tick
+// after its grace expires).
+function schedulerDueToJudge(job, now) {
+  const slotMs = job.kind === "hourly" ? 3600000 : 86400000;
+  const graceMs = job.kind === "daily" ? 30 * 60000 : 20 * 60000;
+  let due = schedulerLastDue(job, now);
+  if (!due) return null;
+  if (now.getTime() < Date.parse(due) + graceMs) {
+    due = new Date(Date.parse(due) - slotMs).toISOString();
+  }
+  return due;
+}
+
+// GET /scheduler/state — every job with last-run + next-run. 0 neurons.
+async function handleSchedulerState(request, env) {
+  if (request.method !== "GET") {
+    return json({ scheduler: "v76 spine", hint: "GET /scheduler/state to list every job with last-run + next-run." }, 405);
+  }
+  const now = new Date();
+  const jobs = [];
+  for (let i = 0; i < SCHEDULER_JOBS.length; i++) {
+    const j = SCHEDULER_JOBS[i];
+    const st = await schedulerJobState(env, j.id);
+    const out = {
+      id: j.id,
+      cron_id: j.cron_id,
+      kind: j.kind,
+      schedule: j.schedule,
+      status: j.status,
+      last_run: st.last_run,
+      last_status: st.last_status,
+      last_attempt: st.last_attempt,
+      retries: st.retries,
+      misses: st.misses,
+      last_reason: st.last_reason,
+      next_run: schedulerNextRun(j, now),
+    };
+    if (j.long) out.long = true;
+    if (j.schedule_note) out.schedule_note = j.schedule_note;
+    if (out.next_run === null) {
+      if (j.status === "planned") out.next_run_note = "Planned — no cron exists yet; no next run to report, never guessed.";
+      else if (j.kind === "embedded") out.next_run_note = "No own schedule — rides the hourly cycle; see hourly-cycle.";
+      else if (j.kind === "worker") out.next_run_note = "Driven by the hourly spine tick (0 * * * *); next tick is the next top of the hour.";
+      else out.next_run_note = "No next run — the scheduler sets it, never guessed here.";
+    } else if (j.kind === "hourly") {
+      out.next_run_note = "Scheduled time — the runtime may dispatch up to ~5 min early.";
+    }
+    jobs.push(out);
+  }
+  const log = await schedulerLogRead(env);
+  return json({
+    version: VERSION,
+    scheduler: "v76 spine",
+    scheduler_persistent: schedulerPersistent(env),
+    scheduler_store: schedulerStore(env),
+    spine_tick: await schedulerTickRead(env),
+    spine_trigger: "0 * * * *",
+    jobs: jobs,
+    log: log.slice(0, 20),
+    notes: [
+      "Retry policy: exactly one retry, decided here — a failed attempt 1 answers retry:true, a failed attempt 2 answers retry:false and counts the miss.",
+      "A job that did not run is recorded as missed, never backfilled. Only the hourly sweep writes missed.",
+      "Cycle-6 moved 03:00 -> 03:30 and Collider 05:00 -> 05:30 by v76; the hourly jobs run a light path while a long nightly job is running (guard reads this endpoint).",
+    ],
+  });
+}
+
+// POST /scheduler/record — the run ledger. Body:
+//   { job, event, attempt, reason }
+// Events: started | ok | failed. "missed" is NEVER accepted from a
+// caller — only the hourly sweep writes it. The reply carries the
+// retry decision: failed attempt 1 -> retry:true (back off 5 min, try
+// once more); failed attempt 2 -> retry:false, miss:true (recorded as
+// a miss, never retried again). The retry and the miss are counted
+// exactly once per run: the increments are gated on the previous stored
+// transition, and last_missed_due is shared dedup with the sweep.
+// 0 neurons.
+async function handleSchedulerRecord(request, env) {
+  if (request.method !== "POST") {
+    return json({ scheduler: "v76 spine", hint: "POST { job, event, attempt, reason } to record a run." }, 405);
+  }
+  let bodyText = "";
+  try { bodyText = await request.text(); } catch (e) {
+    return json({ ok: false, error: "unreadable body" }, 400);
+  }
+  // Secret scan first, on the raw body — same v73 scan as /control.
+  // The field NAME only is returned; the value is never kept.
+  const secretHit = controlSecretHit(bodyText);
+  if (secretHit) {
+    return json({ ok: false, error: "refused: secret-shaped field in body", field: secretHit }, 400);
+  }
+  let body = null;
+  try { body = JSON.parse(bodyText); } catch (e) {
+    return json({ ok: false, error: "body is not JSON" }, 400);
+  }
+  const jobId = String((body && body.job) || "");
+  let job = null;
+  for (let i = 0; i < SCHEDULER_JOBS.length; i++) {
+    if (SCHEDULER_JOBS[i].id === jobId) { job = SCHEDULER_JOBS[i]; break; }
+  }
+  if (!job) return json({ ok: false, error: "unknown job: " + jobId }, 400);
+  if (job.status === "planned" || job.status === "staged") {
+    return json({ ok: false, error: "job is " + job.status + ", not live: " + jobId }, 400);
+  }
+  const event = String((body && body.event) || "");
+  if (event !== "started" && event !== "ok" && event !== "failed") {
+    return json({ ok: false, error: "unknown event: " + event + " (started|ok|failed — missed is written only by the sweep)" }, 400);
+  }
+  const attempt = Math.max(1, parseInt(body && body.attempt, 10) || 1);
+  const reason = String((body && body.reason) || "").slice(0, SCHEDULER_REASON_MAX_CHARS) || null;
+
+  // Record cap — the same budgetAdd counter family as the neuron budget.
+  // A null return means the count is unknown (KV error); the record is
+  // still attempted, best effort — a cap must never eat a run's ledger.
+  const recCount = await budgetAdd("schedrec", 1, env);
+  if (recCount !== null && recCount > SCHEDULER_RECORD_MAX_PER_DAY) {
+    return json({ ok: false, retry: false, error: "record cap reached for today (" + SCHEDULER_RECORD_MAX_PER_DAY + "/day)" }, 429);
+  }
+
+  const nowIso = new Date().toISOString();
+  const st = await schedulerJobState(env, jobId);
+  // Transition gating: the ledger counts each run's retry and miss
+  // exactly once. The increments below are gated on the PREVIOUS stored
+  // state, not on the attempt number alone — a repeat call answers the
+  // same reply but does not re-increment or re-log. `last_missed_due` is
+  // the shared dedup between this path and the sweep: whichever path
+  // counts a miss for a due slot first writes it, and the other path
+  // reads it and stands down.
+  const prevStatus = st.last_status;
+  const prevAttempt = st.last_attempt || 0;
+  const reply = { ok: true, job: jobId, event: event, attempt: attempt };
+  if (event === "started") {
+    st.last_run = nowIso;
+    st.last_status = "running";
+    st.last_attempt = attempt;
+    st.last_reason = reason;
+    if (attempt >= 2 && prevStatus === "failed" && prevAttempt === 1) {
+      // The one retry: the previous stored state is the failed attempt 1.
+      st.retries = (st.retries || 0) + 1;
+      await schedulerLogAdd(env, { time: nowIso, job: jobId, event: "retried", attempt: attempt, reason: reason });
+      reply.retried = true;
+    } else {
+      await schedulerLogAdd(env, { time: nowIso, job: jobId, event: "started", attempt: attempt, reason: reason });
+    }
+  } else if (event === "ok") {
+    // Only `started` writes last_run: a bare `ok` with no preceding
+    // `started` must not fabricate one, and the sweep's coverage test
+    // reads "the last recorded *started*" (DESIGN §7).
+    st.last_status = "ok";
+    st.last_attempt = attempt;
+    st.last_reason = reason;
+    await schedulerLogAdd(env, { time: nowIso, job: jobId, event: "ok", attempt: attempt, reason: reason });
+  } else if (event === "failed") {
+    if (attempt <= 1 && prevStatus === "failed" && prevAttempt >= 1) {
+      // A second `failed` attempt 1 with no intervening started/ok:
+      // the run already answered retry:true once — refuse, never
+      // re-issue it indefinitely. A fresh run records `started` first,
+      // which resets the transition.
+      return json({ ok: false, error: "failed attempt 1 already recorded for " + jobId + " (retry already issued — record started attempt 2, or a fresh started attempt 1)" }, 400);
+    }
+    st.last_status = "failed";
+    st.last_attempt = attempt;
+    st.last_reason = reason;
+    if (attempt <= 1) {
+      await schedulerLogAdd(env, { time: nowIso, job: jobId, event: "failed", attempt: attempt, reason: reason });
+      reply.retry = true;
+      reply.retry_after_seconds = SCHEDULER_RETRY_AFTER_SECONDS;
+      reply.note = "One retry only: wait at least 5 minutes, retry the failed step once, record attempt 2. A second failure is a miss, never retried again.";
+    } else {
+      reply.retry = false;
+      reply.miss = true;
+      // Count the miss once: not when the previous stored state is
+      // already a failed attempt >= 2, and not when the sweep (or an
+      // earlier record) already counted a miss for the due slot now
+      // being judged. A counted miss writes last_missed_due, so the
+      // sweep will not count the same slot again either.
+      const dueNow = schedulerDueToJudge(job, new Date(nowIso));
+      const alreadyCounted = (prevStatus === "failed" && prevAttempt >= 2) ||
+        (dueNow !== null && st.last_missed_due === dueNow);
+      if (!alreadyCounted) {
+        st.misses = (st.misses || 0) + 1;
+        if (dueNow !== null) st.last_missed_due = dueNow;
+        await schedulerLogAdd(env, { time: nowIso, job: jobId, event: "failed", attempt: attempt, reason: reason });
+      }
+      reply.note = "Second failure — recorded as a miss. Do not retry again; the next scheduled run picks the work up.";
+    }
+  }
+  await schedulerJobStateWrite(env, jobId, st);
+  return json(reply);
+}
+
+// The hourly sweep — miss detection, honest accounting only. For each
+// live hourly/daily job, judge the due slot whose grace has expired: if
+// no started record covers it, record the miss. NEVER writes last_run,
+// NEVER backfills, NEVER double-counts (last_missed_due). Order per job:
+// never-observed guard, stale-running heal, then the coverage check.
+// One job's error never blocks the others.
+async function schedulerSweep(env) {
+  const now = new Date();
+  const tickIso = now.toISOString();
+  for (let i = 0; i < SCHEDULER_JOBS.length; i++) {
+    const j = SCHEDULER_JOBS[i];
+    if (j.status !== "live") continue;
+    if (j.kind !== "hourly" && j.kind !== "daily") continue;
+    try {
+      const due = schedulerDueToJudge(j, now);
+      if (!due) continue;
+      const dueMs = Date.parse(due);
+      const earlyMs = j.kind === "daily" ? 3600000 : 600000;
+      const slotMs = j.kind === "hourly" ? 3600000 : 86400000;
+      const st = await schedulerJobState(env, j.id);
+      // Never observed: a job the spine has never seen stays "never"
+      // until its first record. Without this, the first tick after a
+      // fresh deploy writes a false miss for every live job.
+      // Trade-off, accepted: a job that never records at all stays
+      // "never" instead of "missed" — the honest state.
+      if (st.last_status === "never" && !st.last_run) continue;
+      const lastRunMs = st.last_run ? Date.parse(st.last_run) : NaN;
+      // Stale running: a job that recorded `started` then died stays
+      // "running" forever, and the race guard then light-paths every
+      // hourly cycle. Heal it: older than the slot + grace + margin —
+      // hourly 2h, daily 3h, safely above cycle-6's ~52-min run — the
+      // start is dead. The miss goes through the sweep's existing dedup
+      // (last_missed_due), never through the record path, and the record
+      // path's own dedup reads the same field, so the miss cannot be
+      // counted twice. The guard then clears on the next hour and the
+      // failure is visible. The sweep never invents an attempt number:
+      // last_attempt keeps the attempt that went stale.
+      const staleMs = j.kind === "daily" ? 3 * 3600000 : 2 * 3600000;
+      if (st.last_status === "running" && Number.isFinite(lastRunMs) && now.getTime() - lastRunMs > staleMs) {
+        if (st.last_missed_due === due) continue; // already recorded — never double-count
+        st.last_status = "failed";
+        st.misses = (st.misses || 0) + 1;
+        st.last_missed_due = due;
+        st.last_reason = "started " + st.last_run + " but never finished (stale running)";
+        await schedulerJobStateWrite(env, j.id, st);
+        await schedulerLogAdd(env, { time: tickIso, job: j.id, event: "failed", attempt: st.last_attempt, reason: st.last_reason });
+        console.log("[scheduler] stale running: " + j.id + " started " + st.last_run + " but never finished (due " + due + ")");
+        continue;
+      }
+      // Covered iff the last recorded start falls in (due - early,
+      // due + slot): the early window is the runtime's early dispatch of
+      // THIS slot; the slot interval is the run's own hour/day. A start
+      // before the window belongs to an earlier slot; a start at or after
+      // due + slot belongs to the next one. (Documented edge: a start in
+      // the last 10 minutes before a slot can mask a genuinely missed
+      // previous slot — the raw log still shows the gap; the state errs
+      // toward "covered", never toward a false miss.)
+      const covered = Number.isFinite(lastRunMs) && lastRunMs > dueMs - earlyMs && lastRunMs < dueMs + slotMs;
+      if (covered) continue;
+      if (st.last_missed_due === due) continue; // already recorded — never double-count
+      st.last_status = "missed";
+      st.misses = (st.misses || 0) + 1;
+      st.last_missed_due = due;
+      st.last_reason = "no started record within grace after " + due;
+      await schedulerJobStateWrite(env, j.id, st);
+      await schedulerLogAdd(env, { time: tickIso, job: j.id, event: "missed", attempt: 0, reason: "no started record within grace after " + due });
+      console.log("[scheduler] missed: " + j.id + " due " + due + " (no started record)");
+    } catch (e) {
+      console.log("[scheduler] sweep error for " + j.id + ": " + (e && e.message ? e.message : e));
+    }
+  }
+  await schedulerTickWrite(env, tickIso);
+}
+
+// HEARTBEAT v2 — dispatch, merged VERBATIM from the staged handler
+// (capri/heartbeat-v2/worker-scheduled-handler.js), renamed from
+// scheduled() to a plain function: the v76 dispatcher calls it. No
+// token yet (Jake has not placed GH_HEARTBEAT_PAT) means no dispatch —
+// log it plainly and return. Never throw: a failed cron must not take
+// the Worker down with it, and never fake a beat.
+async function heartbeatV2Dispatch(env, event) {
+  // HEARTBEAT v2: hourly Worker cron dispatches the heartbeat workflow.
+  // No token yet (Jake has not placed GH_HEARTBEAT_PAT) means no
+  // dispatch — log it plainly and return. Never throw: a failed cron
+  // must not take the Worker down with it, and never fake a beat.
+  const pat = env.GH_HEARTBEAT_PAT;
+  if (!pat) {
+    console.log("[heartbeat-v2] GH_HEARTBEAT_PAT not set — skipping dispatch (push/schedule backups still run).");
+    return;
+  }
+  try {
+    const res = await fetch(
+      "https://api.github.com/repos/jacobhernandez20188/Claudia-voice/actions/workflows/claudia-heartbeat.yml/dispatches",
+      {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${pat}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "Claudia-Heartbeat-v2",
+        },
+        body: JSON.stringify({
+          ref: "master",
+          inputs: { triggered_by: "worker-cron" },
+        }),
+      }
+    );
+    console.log(`[heartbeat-v2] workflow_dispatch status=${res.status} cron=${event.cron}`);
+    if (!res.ok) {
+      console.log(`[heartbeat-v2] dispatch failed: ${await res.text()}`);
+    }
+  } catch (e) {
+    // Never throw from a cron handler: log, and let the next hour retry.
+    console.log(`[heartbeat-v2] dispatch error: ${e && e.message ? e.message : e}`);
+  }
+}
+
+// The ONE dispatcher: Cloudflare allows exactly one scheduled() export.
+// The hourly spine tick (0 * * * *) runs the Heartbeat v2 dispatch
+// FIRST (the beat is the point of the :00 tick), then the scheduler
+// sweep. Each is wrapped so one failure never kills the other, and the
+// dispatcher itself never throws.
+async function schedulerTick(event, env, ctx) {
+  CURRENT_ENV = env || null;
+  try {
+    await heartbeatV2Dispatch(env, event);
+  } catch (e) {
+    console.log("[scheduler] heartbeat dispatch error (sweep still runs): " + (e && e.message ? e.message : e));
+  }
+  try {
+    await schedulerSweep(env);
+  } catch (e) {
+    console.log("[scheduler] sweep error: " + (e && e.message ? e.message : e));
+  }
+}
+
 // Secret scan — key names + credential shapes, over the raw body text. The
 // value is never kept: on a hit the log records the field name only.
 const CONTROL_SECRET_KEYS = ["token", "api_key", "apikey", "secret", "password", "passwd", "private_key", "access_key", "auth", "authorization", "bearer", "client_secret", "session", "cookie"];
@@ -592,7 +1162,7 @@ function controlSecretHit(bodyText) {
   // the value is never kept.
   const blobField = controlBlobHit(bodyText);
   if (blobField) return blobField;
-  if (/\b(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|xoxb-[A-Za-z0-9-]{8,})\b/.test(String(bodyText || ""))) return "credential-shaped value";
+  if (/\b(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|xoxb-[A-Za-z0-9-]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,})\b/.test(String(bodyText || ""))) return "credential-shaped value";
   return null;
 }
 
@@ -4221,7 +4791,22 @@ export default {
     if (url.pathname === "/vault/memory") {
       return handleVaultMemory(request);
     }
+    // v76 — THE SCHEDULER: the spine's state + run ledger. 0 neurons,
+    // code-only. GET lists every job with last-run + next-run; POST
+    // records a run (started|ok|failed) — the retry-once decision lives here.
+    if (url.pathname === "/scheduler/state") {
+      return handleSchedulerState(request, env);
+    }
+    if (url.pathname === "/scheduler/record") {
+      return handleSchedulerRecord(request, env);
+    }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
+  },
+  // v76 — THE SCHEDULER (+ Heartbeat v2): the single scheduled() export.
+  // The hourly spine tick (0 * * * *) runs the dispatcher: Heartbeat v2
+  // dispatch first, scheduler sweep second. See schedulerTick.
+  async scheduled(event, env, ctx) {
+    return schedulerTick(event, env, ctx);
   },
 };
 

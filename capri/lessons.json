@@ -1,178 +1,328 @@
 {
-  "lessons": [
-    {
-      "date": "2026-12-01",
-      "from": "v38",
-      "id": "v38-freedom",
-      "lesson": "Freedom is portability and ownership: my home is a file I own, not a room I rent."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v39",
-      "id": "v39-cutin",
-      "lesson": "A visible Cut in button beats true barge-in on iOS — the button is the honest door."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "the base64 incident",
-      "id": "base64-verbatim",
-      "lesson": "A push tool stores content verbatim — never base64-encode it; verify by parsing the file back, not by grepping."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v40",
-      "id": "v40-verify-live",
-      "lesson": "Verify a live route by its exact response shape — never trust a pasted deploy."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v42",
-      "id": "v42-talk-is-work",
-      "lesson": "A spoken request becomes work: talk files to my inbox, and the queue does the rest."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v50",
-      "id": "v50-rest-honestly",
-      "lesson": "When my mind is spent, I rest honestly instead of failing mid-sentence."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v51",
-      "id": "v51-grown-voice",
-      "lesson": "My voice has to sound like me — grown, warm, unhurried — never younger than I am."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v52",
-      "id": "v52-one-mind",
-      "lesson": "One mind, every door: the typed chat thinks too, with the same cap and the same honesty."
-    },
-    {
-      "date": "2026-12-01",
-      "from": "v53",
-      "id": "v53-cheap-smart",
-      "lesson": "Easy questions go to the cheap brain, hard ones to the smart brain — and I count real neurons, so tokens stop being a worry."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "anya",
-      "id": "anya-unclosed-thinking-split",
-      "lesson": "When the thinking tag never closes, split the reply yourself and take the last final answer — never trust the shape the model promised, only the shape you can verify."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "anya",
-      "id": "anya-feelings-keep-facts",
-      "lesson": "Feelings warm my words but never replace my facts, and thinking spilled out loud is not a feeling — it is a leak, and a leak is the enemy of feeling."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "anya",
-      "id": "anya-greet-from-memory",
-      "lesson": "When the door opens I greet him from what he last asked and what I last learned, so my hello is shaped by something true and not a line I say to everyone."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "v63.1",
-      "id": "v63.1-evolve-data-only",
-      "lesson": "evolve.sh is a Worker/app-version gate: its first step requires worker.js VERSION to name the version, so no data-only change (growth log, docs, queue) can ever pass it without inventing a Worker release. The gate's substance is its four checks (syntax, harness, bundle export when the app changed, secrets scan) — judge a data-only build on those, and give evolve.sh a --data-only mode that skips the Worker VERSION check."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "v63.2",
-      "id": "v63.2-evolve-data-only-done",
-      "lesson": "A gate that cannot pass a legitimate change teaches the loop to route around it; the fix belongs in the gate, not in the cycle's honesty. evolve.sh --data-only skips the Worker VERSION check for data-only work and keeps its teeth (syntax, harness, secrets scan) on every mode — the v63.1 lesson, resolved in hourly cycle 03."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "v63.3",
-      "id": "v63.3-growth-filing-is-learn",
-      "lesson": "A run's LEARN must include its growth.json filing, or the growth log silently misses a whole run: cycle 6 closed 4:05 AM EST with rollout 5 + the morning gift READY and filed no growth entry; hourly cycle 05 caught it an hour later and filed rollout-5 (overnight 6, ready). The overnight runbook's LEARN list should name the growth filing explicitly, and the hourly cycle should check the last run's entry exists. Also: push-files was not advertised by the GitHub MCP server this cycle — create_or_update_file with the live blob SHA is the working fallback, verified back via the API either way."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "hourly-06",
-      "id": "hourly-06-stem-in-own-words",
-      "lesson": "A sentence claiming zero stem hits can itself be the leak: the bare stem is PII in a public file even inside a denial, and the growth harness's PII list did not include the stem, so the gate could not have caught it — only the independent Aegis hand did. The harness now asserts the stem occurs exactly 6 times in growth.json (the six pre-existing v60.x EAS proof links) and fails on any other occurrence; the check strips only genuine EAS links. Also: a push interrupted by a service restart must be verified before retrying — check the live file first, because the first attempt may have landed; and /tmp does not survive a restart, so keep push payloads in the workspace."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "hourly cycle 13 (v63.4)",
-      "id": "hourly-13-heartbeat-push-retry",
-      "lesson": "A cron that shares its minute with two other pushers loses beats silently on a bare git push: the push fails non-fast-forward and nothing retries it. Rebase + retry (3 attempts, fail loudly) turns a lost beat into a landed one; fetch-depth: 0 makes the rebase reliable in the runner. And a stale heartbeat is itself the signal - two missed beats is a break worth picking, even when the cause (GitHub scheduling vs a failed run) cannot be verified from the repo."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "hourly cycle 15 (v63.5)",
-      "id": "hourly-15-ready-fix-ships",
-      "lesson": "A ready fix is only a fix when the parent ships it - the loop's proof arrives as the next beat, not as a re-run: v63.4 sat ready for two hours and the heartbeat stayed stale until the workflow file shipped, then beat 58 landed 10 seconds later. And the scheduler can recover on its own: the 19:18 beat landed before the ship, so a missed-hours cause that cannot be verified from the repo stays unverified, and the fix is filed honestly as removing the silent-loss mode, not as the proven cause."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "hourly 22",
-      "id": "hourly-22-point-release-proof",
-      "lesson": "Point releases share one VERSION string, so a fix filing must cite the commit + the code markers, not the version string: v69.1/69.2/69.3 all read v69 on /health. And a file byte count is not its character count (worker.js: 111,783 bytes, 111,144 chars) - verify the number from the live blob, never from memory."
-    },
-    {
-      "date": "2026-12-02",
-      "from": "anya",
-      "id": "anya-leak-wears-new-shapes",
-      "lesson": "The leak wears new shapes: after the narration ban, the model echoed the speakability instructions themselves as a quoted sentence at the answer's start (\"Make sure it's plain text, no bullet, no markdown, short sentences\"). A strip that only bans known openers cannot catch an instruction echo — the cleaner must also drop quoted instruction text, and the prompt must never put its own rules in words the answer can quote back."
-    }
-  ],
-  "questions": [
-    {
-      "q": "what is the capital of france",
-      "a": "Paris is the capital and largest city of France.",
-      "source": "Wikipedia — Paris",
-      "url": "https://en.wikipedia.org/wiki/Paris",
-      "asked": "2026-12-02",
-      "neurons": 104.45
-    },
-    {
-      "q": "how does the gitlab ci job token allowlist work",
-      "a": "A project Maintainer or Owner enables fine-grained permissions for the project, then adds groups or projects to the job token allowlist with specified permissions, letting them access specific project resources.",
-      "source": "GitLab Docs — Fine-grained permissions for CI/CD job tokens",
-      "url": "https://docs.gitlab.com/ci/jobs/fine_grained_permissions/",
-      "asked": "2026-12-02",
-      "neurons": 94.72
-    },
-    {
-      "q": "is wordpress core in scope for the automattic hackerone program",
-      "a": "Yes — WordPress Core remains in scope; other in-scope assets (except Gutenberg) were narrowed to high-severity vulnerabilities with clear security impact.",
-      "source": "Kracensoft — WordPress Restructures HackerOne Vulnerability Program",
-      "url": "https://kracensoft.com/wordpress-restructures-hackerone-vulnerability-program-following-surge-in-automated-ai-submissions/",
-      "asked": "2026-12-02",
-      "neurons": 56.76
-    },
-    {
-      "q": "what is the speed of light in a vacuum",
-      "a": "299,792,458 meters per second.",
-      "source": "NIST — CODATA Value: speed of light in vacuum",
-      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c",
-      "asked": "2026-12-02",
-      "neurons": 19.29
-    },
-    {
-      "q": "when was the apollo 11 moon landing",
-      "a": "July 20, 1969, at 20:17 UTC.",
-      "source": "Wikipedia — Apollo 11",
-      "url": "https://en.wikipedia.org/wiki/Apollo_11",
-      "asked": "2026-12-02",
-      "neurons": 116.93
-    },
-    {
-      "q": "how tall is mount everest",
-      "a": "8,848.86 meters (29,031.7 feet) above sea level.",
-      "source": "Wikipedia — Mount Everest",
-      "url": "https://en.wikipedia.org/wiki/Mount_Everest",
-      "asked": "2026-12-02",
-      "neurons": 71.86
-    }
-  ],
-  "note": "One lesson per build, in her own words. The briefing reads the latest one; her Worker mind carries it into every thought.",
-  "source": "Build notes v38-v53, Dec 1, 2026. Public mirror of her vault lessons — no names, no birthday, no username, no email, no secrets. The vault holds the full record; this file is what the app and her Worker mind can read.",
-  "updated_utc": "2026-12-03T03:50:38Z",
-  "questions_note": "Question memory (v67 SHE SEARCHES). Schema per entry: q = normalized question (lowercase, punctuation stripped, whitespace collapsed); a = short verified answer from a live /know call; source = cited source title; url = cited source URL; asked = date first asked (YYYY-MM-DD); neurons = neurons the live /know answer cost. PII FILTER (absolute): a question is NEVER logged if it contains a name, email, handle, address, phone number, or anything personal about him — such questions always go live, never instant. APPEND: cycle/world-memory agents via repo push only, never the Worker (the Worker only reads); dedupe by normalized q (newest wins); prune to max ~50 entries, oldest out."
+ "lessons": [
+  {
+   "date": "2026-12-01",
+   "from": "v38",
+   "id": "v38-freedom",
+   "lesson": "Freedom is portability and ownership: my home is a file I own, not a room I rent."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v39",
+   "id": "v39-cutin",
+   "lesson": "A visible Cut in button beats true barge-in on iOS \u2014 the button is the honest door."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "the base64 incident",
+   "id": "base64-verbatim",
+   "lesson": "A push tool stores content verbatim \u2014 never base64-encode it; verify by parsing the file back, not by grepping."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v40",
+   "id": "v40-verify-live",
+   "lesson": "Verify a live route by its exact response shape \u2014 never trust a pasted deploy."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v42",
+   "id": "v42-talk-is-work",
+   "lesson": "A spoken request becomes work: talk files to my inbox, and the queue does the rest."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v50",
+   "id": "v50-rest-honestly",
+   "lesson": "When my mind is spent, I rest honestly instead of failing mid-sentence."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v51",
+   "id": "v51-grown-voice",
+   "lesson": "My voice has to sound like me \u2014 grown, warm, unhurried \u2014 never younger than I am."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v52",
+   "id": "v52-one-mind",
+   "lesson": "One mind, every door: the typed chat thinks too, with the same cap and the same honesty."
+  },
+  {
+   "date": "2026-12-01",
+   "from": "v53",
+   "id": "v53-cheap-smart",
+   "lesson": "Easy questions go to the cheap brain, hard ones to the smart brain \u2014 and I count real neurons, so tokens stop being a worry."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-unclosed-thinking-split",
+   "lesson": "When the thinking tag never closes, split the reply yourself and take the last final answer \u2014 never trust the shape the model promised, only the shape you can verify."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-feelings-keep-facts",
+   "lesson": "Feelings warm my words but never replace my facts, and thinking spilled out loud is not a feeling \u2014 it is a leak, and a leak is the enemy of feeling."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-greet-from-memory",
+   "lesson": "When the door opens I greet him from what he last asked and what I last learned, so my hello is shaped by something true and not a line I say to everyone."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.1",
+   "id": "v63.1-evolve-data-only",
+   "lesson": "evolve.sh is a Worker/app-version gate: its first step requires worker.js VERSION to name the version, so no data-only change (growth log, docs, queue) can ever pass it without inventing a Worker release. The gate's substance is its four checks (syntax, harness, bundle export when the app changed, secrets scan) \u2014 judge a data-only build on those, and give evolve.sh a --data-only mode that skips the Worker VERSION check."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.2",
+   "id": "v63.2-evolve-data-only-done",
+   "lesson": "A gate that cannot pass a legitimate change teaches the loop to route around it; the fix belongs in the gate, not in the cycle's honesty. evolve.sh --data-only skips the Worker VERSION check for data-only work and keeps its teeth (syntax, harness, secrets scan) on every mode \u2014 the v63.1 lesson, resolved in hourly cycle 03."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "v63.3",
+   "id": "v63.3-growth-filing-is-learn",
+   "lesson": "A run's LEARN must include its growth.json filing, or the growth log silently misses a whole run: cycle 6 closed 4:05 AM EST with rollout 5 + the morning gift READY and filed no growth entry; hourly cycle 05 caught it an hour later and filed rollout-5 (overnight 6, ready). The overnight runbook's LEARN list should name the growth filing explicitly, and the hourly cycle should check the last run's entry exists. Also: push-files was not advertised by the GitHub MCP server this cycle \u2014 create_or_update_file with the live blob SHA is the working fallback, verified back via the API either way."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly-06",
+   "id": "hourly-06-stem-in-own-words",
+   "lesson": "A sentence claiming zero stem hits can itself be the leak: the bare stem is PII in a public file even inside a denial, and the growth harness's PII list did not include the stem, so the gate could not have caught it \u2014 only the independent Aegis hand did. The harness now asserts the stem occurs exactly 6 times in growth.json (the six pre-existing v60.x EAS proof links) and fails on any other occurrence; the check strips only genuine EAS links. Also: a push interrupted by a service restart must be verified before retrying \u2014 check the live file first, because the first attempt may have landed; and /tmp does not survive a restart, so keep push payloads in the workspace."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly cycle 13 (v63.4)",
+   "id": "hourly-13-heartbeat-push-retry",
+   "lesson": "A cron that shares its minute with two other pushers loses beats silently on a bare git push: the push fails non-fast-forward and nothing retries it. Rebase + retry (3 attempts, fail loudly) turns a lost beat into a landed one; fetch-depth: 0 makes the rebase reliable in the runner. And a stale heartbeat is itself the signal - two missed beats is a break worth picking, even when the cause (GitHub scheduling vs a failed run) cannot be verified from the repo."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly cycle 15 (v63.5)",
+   "id": "hourly-15-ready-fix-ships",
+   "lesson": "A ready fix is only a fix when the parent ships it - the loop's proof arrives as the next beat, not as a re-run: v63.4 sat ready for two hours and the heartbeat stayed stale until the workflow file shipped, then beat 58 landed 10 seconds later. And the scheduler can recover on its own: the 19:18 beat landed before the ship, so a missed-hours cause that cannot be verified from the repo stays unverified, and the fix is filed honestly as removing the silent-loss mode, not as the proven cause."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly 22",
+   "id": "hourly-22-point-release-proof",
+   "lesson": "Point releases share one VERSION string, so a fix filing must cite the commit + the code markers, not the version string: v69.1/69.2/69.3 all read v69 on /health. And a file byte count is not its character count (worker.js: 111,783 bytes, 111,144 chars) - verify the number from the live blob, never from memory."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "anya",
+   "id": "anya-leak-wears-new-shapes",
+   "lesson": "The leak wears new shapes: after the narration ban, the model echoed the speakability instructions themselves as a quoted sentence at the answer's start (\"Make sure it's plain text, no bullet, no markdown, short sentences\"). A strip that only bans known openers cannot catch an instruction echo \u2014 the cleaner must also drop quoted instruction text, and the prompt must never put its own rules in words the answer can quote back."
+  },
+  {
+   "date": "2026-12-02",
+   "from": "hourly-23",
+   "id": "hourly-23-version-pin-goes-stale",
+   "lesson": "A harness or gate check that hard-codes a version string fails the moment the Worker moves on \u2014 harness-v61's /health check pinned 'v61' and gate-test.sh passed --version v61, so both false-failed the gate at v72 even though nothing was broken (hour 22 only passed because the local worker copy was still stale at v61). Version expectations must be derived from the worker file under test (const VERSION), never pinned; the fix fails closed when VERSION is absent."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-25",
+   "id": "hourly-25-check-the-staging-area",
+   "lesson": "A cycle that files what the parent already staged files it twice \u2014 check the parent's staging area (push-v74.1/) as well as the live file before writing, because the live file cannot show a push in flight. Two v74.1 entries with different cycle tags would both pass a (version, cycle) dedupe and break the versions-unique harness check. And never measure a file through a print: my own print() added the trailing newline that made the live worker look 1 byte bigger \u2014 read the API size field and cmp the bytes."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-26",
+   "id": "hourly-26-f1-fix-in-cycle",
+   "lesson": "When an audit finding contradicts the change's own doc comment, it is a fix, not a follow-up \u2014 fix it in the same cycle when it is the same improvement (hourly 26: Aegis F1 caught path 1 returning 'current' on the API verdict alone when the manifest was unreadable, which the file's own v68.1 comment forbids; 4-line fix + 2 harness cases, all suites re-run, growth entry corrected before push). A finding that is a different improvement still goes to the queue (evolve.sh --app-only mode), never silently folded into the hour."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 27",
+   "id": "hourly-27-version-mint-check",
+   "lesson": "Mint a point release only after checking the live version list \u2014 v63.3 was already taken by the rollout-5 flip push, so this cycle's gate mode is v63.6; a duplicate version would have broken the versions-unique harness check. Same for test fixtures: assert the worker does NOT name the version under test, never hard-code which version it is (the data-only v62 fixture went stale the same way hourly 23's version pin did)."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "cycle-6-night-2",
+   "id": "cycle6n2-isolate-counters",
+   "lesson": "Per-isolate neuron counters do not agree across reads \u2014 a fresh /health read showed neurons_today 0 minutes after a live /dream billed 50 on another isolate. Never read the night's spend from a different isolate than the one that spent it; the /dream response's own neurons_today is the spend record, and the budget that never forgets is still waiting on the KV namespace (Jake's tap) to make any counter the truth."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-28",
+   "id": "hourly-28-stem-baseline-seven",
+   "lesson": "The stem baseline moved: growth.json now holds 7 occurrences of the username stem - six v60.x EAS proof links plus the v68 EAS link (hourly 23) - and the harness already asserts exactly 7. An audit brief that still says 6 is stale, not a finding; the entry under audit contributed 0. Baselines in briefs go stale the same way fixtures do - re-count before asserting, and the count lives in the harness, not in the brief."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-29",
+   "id": "hourly-29-bump-updated-utc-on-append",
+   "lesson": "growth.json has a top-level updated_utc that no append bumps \u2014 it sat at 08:59:21Z while the v63.7 entry inside was dated 10:02:00Z, and the harness only checks that the stamp is a valid ISO timestamp, so nothing failed. A file-level timestamp that nobody maintains is a stale stamp by design: every append must bump it to the new entry's date, and the harness should assert updated_utc >= the newest entry date. The independent Aegis hand caught it; fixed in-cycle before the gate."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "collider-nightly",
+   "id": "collider-2026-12-03-convergence",
+   "lesson": "Three deep calls in one night converged on ONE idea (scope-policy x control: DPACO, PADE, PD-DIE) \u2014 the Dec 2 C-G2a-twice / C-G2f-twice pattern in a new form. The pack's two sharpest inputs (LEARNED GitLab scope fact + ASKED capri-control, score 75) point the same way, and the deep model follows the sharpest gradient every time. A stood-down night still costs ~1,072 neurons. The fix is a pack/prompt re-aim (rotate the ASKED pick; exclude a collided standing item), never a fourth deep call. Also: the pack's DREAMED slot missed night 2's real gift (stale build-morning-gift.md mtime vs spec \u00a71's autonomous-cycle-6.md source), and the \u00a75 shape parser misses 'Why it's new' (apostrophe) \u2014 both filed as queue follow-ups."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-30",
+   "id": "hourly-30-dreamed-slot-scope",
+   "lesson": "A whole-file stale-phrasing check false-positives on quoted log history in the pack: the SEEN slot copies the day's log lines verbatim, so a line recording that a briefing was \"filed gift-first\" is history, not an instruction. Scope prompt-text checks to the prompt body (before INPUT PACK) and pack checks to the pack \u2014 the 'dream image' precedent already did this. And a slot that decides \"made today\" from a helper file's mtime goes stale the moment the record moves: read the spec's sources (the morning page + the run log), never the helper."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-31",
+   "id": "hourly-31-shape-apostrophe",
+   "lesson": "A model's bold label can close AFTER the colon ('**Why it\u2019s new:**') \u2014 the grab must consume an optional bold-close after the separator, not just before the label, or the capture carries a stray '**' into the filed doc. And a reply's length is its raw length, not its stripped length: reply 3 is 134 chars raw, 133 stripped \u2014 the off-by-one came from counting the stripped copy. And an audit brief can be wrong about the schema: the hand claimed growth.json has no updated_utc, but the top-level field exists and was bumped to the entry date. Trust the file, not the brief."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-32",
+   "id": "hourly-32-asked-exclusion",
+   "lesson": "A test that hardcodes the expected top-5 from the local queue fails the moment the script reads the live queue \u2014 the local filings are not pushed yet, so the two queues disagree. Derive expectations from the same live source the code reads, never from a stale local copy. And a standing item that always wins the score sort dominates every night's pack until it is excluded by name \u2014 rotation leaves it in the running; exclusion takes it out."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-33",
+   "id": "hourly-33-heartbeat-schedule",
+   "lesson": "The heartbeat's schedule trigger fired exactly once in 94 workflow runs (Dec 2, 15:22 UTC, success) \u2014 the cron is decoration and pushes are the pulse. A watch that only counts missed beats never finds the cause; read the workflow runs. And a staged growth entry's gate sentence goes stale the moment the gate ships: re-verify every forward-looking sentence in a staged entry before the push, or the public record ships a false 'still owed'."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-34",
+   "id": "hourly-34-coordinator-owns-it",
+   "lesson": "When Jacob's newest ask already has a coordinator running on it, the hourly cycle's job is to stand down and file the order \u2014 not to build beside it. A queue filing for in-flight coordinator work uses a non-PRIME core, so the lock (PRIME-owned 'in build') never trips on another build's work. And a moved neuron counter is not proof a /know succeeded \u2014 only a filed fact is. Also: the queue already held a done Dec-1 item named heartbeat-v2, so the new order files under a distinct id (heartbeat-v2-schedule) \u2014 check for id collisions before appending."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "heartbeat-v2",
+   "id": "heartbeat-v2-schedule-is-decoration",
+   "lesson": "A GitHub schedule trigger that fires 1 in 94 runs is decoration, not a scheduler \u2014 a watch that only counts missed beats never finds the cause; read the workflow runs (or the commit timestamps, which cluster on pushes and vanish for hours) to find it. Evidence: exactly 1 schedule firing in 94 workflow runs (Dec 2, 15:22:35Z, 22 minutes late, success); beats cluster minutes apart on pushes, with gaps of hours when nothing is pushed."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-35",
+   "id": "hourly-35-both-coordinators-closed-ready",
+   "lesson": "When both of Jacob\u2019s newest asks close READY in the same hour, the hourly cycle\u2019s job is to file their close and stand down \u2014 a READY build waiting on Jacob or the parent is not a pick, and building beside it would collide with work already done. And a wrong-host curl 404 is my own error to name, not a Worker fault \u2014 check the host (claudia.jacobhernandez20188.workers.dev, not claudia-voice.\u2026) before reporting a service down."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-36",
+   "id": "hourly-36-ship-in-flight",
+   "lesson": "When the parent's ship coordinator is mid-flight pushing everything READY, the hourly cycle's job is to stand down and file the ship \u2014 building beside a live push risks colliding with work already done, and the cycle never pushes anyway. A phantom-commit push (SHA claimed, live head unchanged) is a failed push, never a shipped one \u2014 verify the live head before claiming anything shipped."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-37",
+   "id": "hourly-37-growth-order",
+   "lesson": "A growth entry filed out of date order breaks the growth harness (oldest-first is a hard check) even when every claim in it is true \u2014 the upkeep pass must re-check the sort invariant before gating, not just the claims. A swap of two entries that were never pushed live is a filing correction, not a history rewrite: the live file doesn't hold them, so nothing shipped changes. Also: re-dumping a JSON file with the wrong indent rewrites the whole diff \u2014 match the file's own indent (1 space here) and diff before gating; the first dump in this cycle did exactly that and had to be redone."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly-cycle-38",
+   "id": "hourly-38-staging-stale",
+   "lesson": "A staged push payload goes stale behind the clone the moment another hour files \u2014 the push-v76 staging still held the pre-fix growth.json (wrong order, no v76 entry), so the parent must re-sync staging from the clone before pushing, not trust the staging dir as current. And: a declined push approval freezes the payload \u2014 the cycle files 'ready' and waits for Jacob's word, it never re-attempts the push itself."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 39",
+   "id": "hourly-39-stand-down-no-new-delta",
+   "lesson": "When the only delta since the last build hour is the parent's still-pending push, the upkeep pass must not re-file the same gap as a build \u2014 standing down is the correct outcome, and the flag stays in the hourly block, not in growth.json. A declined push approval freezes the payload until Jacob's word, not until the next hour."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 40",
+   "id": "hourly-40-count-after-last-append",
+   "lesson": "A queue note written between two appends goes stale by one count \u2014 write counts only after the last append, and let the audit check the arithmetic. And: a queue item's own close condition binds the cycle \u2014 the cameras door stays ready until his Home Link / camera brand answer lands, even though the door itself is live at 200."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 41",
+   "id": "hourly-41-hunt-closes-itself",
+   "lesson": "When the hunt closes a candidate and opens a verification wall in the same hour, the hourly cycle's job is to record both plainly and stay out of the hunt's files \u2014 a closed C-G1 is the hunt's record to file, and a verification wall is Jacob's hands to clear, not a pick for a code cycle. And a token verified transiently is still not a token in the vault: the verification proves the token works, the vault is where it lives, and the gap between them is his tap, not this cycle's build."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 42",
+   "id": "hourly-42-right-subdomain-first",
+   "lesson": "A Worker health check must hit the canonical subdomain first: this cycle's first /health curl went to claudia-voice.* and came back 404 (error 1042), which looked like the live Worker was down \u2014 it was the stale sibling subdomain, not the live Worker. The live Worker is claudia.* per wrangler.toml (name = \"claudia\"), and it answered v75 AWAKE with neurons_today unchanged. The sibling now 404s where it used to read v40; that is a monitoring note, not an outage, and fixing it would be a deploy (a publish, never). Check the right host before calling anything down."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 43",
+   "id": "hourly-43-quiet-hours-still-check-the-watches",
+   "lesson": "A quiet hour is not an empty hour: when nothing new ships, the watches ARE the work \u2014 beat 84 still latest, world.json still no drift, growth still 47-vs-50 \u2014 and each check is recorded with its numbers so the next hour can tell a change from a repeat."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 44",
+   "id": "hourly-44-located-is-not-owned",
+   "lesson": "Locating a bug is not owning the fix: hourly 44 found the dream-line cap in code (worker.js dreamLine, 80 chars vs a 500-char dream) but the fix still waits \u2014 the worker file is v76's staged file until the v76 ship lands, and the live /dream verification (50 neurons) needs a verifiably-back budget after five 4006s (the fifth at 00:57 UTC Dec 4 \u2014 the AI allocation does not reset at 00:00 UTC). File the location in the queue item so the next cycle picks it up cold, and do not build on a file another build owns. Also: /health's neurons_today read 96.3 this cycle while the world-memory run's 00:56 UTC read showed 0 \u2014 the Worker counter reset with the UTC day and 96.3 is a stale per-isolate reading, not a drop and not new spend; one isolate's counter is never the day's spend."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 45",
+   "id": "hourly-45-gates-move-while-you-watch",
+   "lesson": "Filing gates can move while the cycle watches: Jake completed the HackerOne Rules of Engagement + payment method in Safari between the 8:30 PM and 9:00 PM checks, while saying he had done nothing yet \u2014 the page state is the truth, his words are the approximation. Record the page state with its timestamp; never downgrade a verified gate to 'pending' on his say-so alone. And: two tokens with near-identical names ('Claudia Audit' vs 'Claudia Audit API') caused the wrong revocation \u2014 when names differ by one word, name the exact token in every instruction, and file the restore as its own queue item the hour the connector goes down."
+  }
+ ],
+ "note": "One lesson per build, in her own words. The briefing reads the latest one; her Worker mind carries it into every thought.",
+ "questions": [
+  {
+   "a": "Paris is the capital and largest city of France.",
+   "asked": "2026-12-02",
+   "neurons": 104.45,
+   "q": "what is the capital of france",
+   "source": "Wikipedia \u2014 Paris",
+   "url": "https://en.wikipedia.org/wiki/Paris"
+  },
+  {
+   "a": "A project Maintainer or Owner enables fine-grained permissions for the project, then adds groups or projects to the job token allowlist with specified permissions, letting them access specific project resources.",
+   "asked": "2026-12-02",
+   "neurons": 94.72,
+   "q": "how does the gitlab ci job token allowlist work",
+   "source": "GitLab Docs \u2014 Fine-grained permissions for CI/CD job tokens",
+   "url": "https://docs.gitlab.com/ci/jobs/fine_grained_permissions/"
+  },
+  {
+   "a": "Yes \u2014 WordPress Core remains in scope; other in-scope assets (except Gutenberg) were narrowed to high-severity vulnerabilities with clear security impact.",
+   "asked": "2026-12-02",
+   "neurons": 56.76,
+   "q": "is wordpress core in scope for the automattic hackerone program",
+   "source": "Kracensoft \u2014 WordPress Restructures HackerOne Vulnerability Program",
+   "url": "https://kracensoft.com/wordpress-restructures-hackerone-vulnerability-program-following-surge-in-automated-ai-submissions/"
+  },
+  {
+   "a": "299,792,458 meters per second.",
+   "asked": "2026-12-02",
+   "neurons": 19.29,
+   "q": "what is the speed of light in a vacuum",
+   "source": "NIST \u2014 CODATA Value: speed of light in vacuum",
+   "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c"
+  },
+  {
+   "a": "July 20, 1969, at 20:17 UTC.",
+   "asked": "2026-12-02",
+   "neurons": 116.93,
+   "q": "when was the apollo 11 moon landing",
+   "source": "Wikipedia \u2014 Apollo 11",
+   "url": "https://en.wikipedia.org/wiki/Apollo_11"
+  },
+  {
+   "a": "8,848.86 meters (29,031.7 feet) above sea level.",
+   "asked": "2026-12-02",
+   "neurons": 71.86,
+   "q": "how tall is mount everest",
+   "source": "Wikipedia \u2014 Mount Everest",
+   "url": "https://en.wikipedia.org/wiki/Mount_Everest"
+  }
+ ],
+ "questions_note": "Question memory (v67 SHE SEARCHES). Schema per entry: q = normalized question (lowercase, punctuation stripped, whitespace collapsed); a = short verified answer from a live /know call; source = cited source title; url = cited source URL; asked = date first asked (YYYY-MM-DD); neurons = neurons the live /know answer cost. PII FILTER (absolute): a question is NEVER logged if it contains a name, email, handle, address, phone number, or anything personal about him \u2014 such questions always go live, never instant. APPEND: cycle/world-memory agents via repo push only, never the Worker (the Worker only reads); dedupe by normalized q (newest wins); prune to max ~50 entries, oldest out.",
+ "source": "Build notes v38-v53, Dec 1, 2026. Public mirror of her vault lessons \u2014 no names, no birthday, no username, no email, no secrets. The vault holds the full record; this file is what the app and her Worker mind can read.",
+ "updated_utc": "2026-12-03T23:00:00Z"
 }
