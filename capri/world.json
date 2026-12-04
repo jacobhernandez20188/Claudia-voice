@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T12:57:10Z",
-  "learned_today": 4,
+  "updated_utc": "2026-12-04T13:57:52Z",
+  "learned_today": 5,
   "entries": [
-    {
-      "id": "2026-12-02-008",
-      "learned_utc": "2026-12-02T20:57:56Z",
-      "date": "2026-12-02",
-      "topic": "GitLab installation memory requirements",
-      "fact": "For a single-node GitLab installation, 16 GB of memory is the baseline; GitLab can run with at least 8 GB of memory in memory-constrained environments.",
-      "source": "https://docs.gitlab.com/install/requirements/",
-      "source_name": "GitLab Docs — GitLab installation requirements",
-      "neurons_used": 78.37,
-      "verified": true
-    },
     {
       "id": "2026-12-02-009",
       "learned_utc": "2026-12-02T21:57:52Z",
@@ -111,6 +100,17 @@
       "source": "https://en.wikipedia.org/wiki/Magnetic_levitation",
       "source_name": "Wikipedia — Magnetic levitation",
       "neurons_used": 69.7,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-005",
+      "learned_utc": "2026-12-04T13:57:52Z",
+      "date": "2026-12-04",
+      "topic": "Delta Air Lines data breach claim",
+      "fact": "The INCEPTION extortion group claims it stole 144 GB of data from Delta Air Lines, including about 433,000 consumer names, email addresses and phone numbers, 138,594 passport numbers, 982 full payment card numbers and 1.16 million SkyMiles IDs, and gave Delta until December 4 to make contact before releasing it; Delta has not publicly confirmed a breach.",
+      "source": "https://www.hallattorneys.com/investigations/delta-air-lines",
+      "source_name": "Hall Attorneys — Delta Air Lines Data Breach Investigation",
+      "neurons_used": 76.27,
       "verified": true
     }
   ]
