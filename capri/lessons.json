@@ -269,6 +269,78 @@
    "from": "hourly 45",
    "id": "hourly-45-gates-move-while-you-watch",
    "lesson": "Filing gates can move while the cycle watches: Jake completed the HackerOne Rules of Engagement + payment method in Safari between the 8:30 PM and 9:00 PM checks, while saying he had done nothing yet \u2014 the page state is the truth, his words are the approximation. Record the page state with its timestamp; never downgrade a verified gate to 'pending' on his say-so alone. And: two tokens with near-identical names ('Claudia Audit' vs 'Claudia Audit API') caused the wrong revocation \u2014 when names differ by one word, name the exact token in every instruction, and file the restore as its own queue item the hour the connector goes down."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 46",
+   "id": "hourly-46-ready-is-still-owned",
+   "lesson": "A READY build is still owned until its coordinator closes: v77's staging was complete and its note said READY, but the coordinator was still running (last activity under a minute before the check) and its brief merges bounty-step0-receiver into the queue \u2014 so this hour's only candidate filing (closing the beat-80 watch in queue.json) stood down rather than risk a shared-file collision. Staging complete is not hands-off; the coordinator closing is. File the deferred queue work next hour."
+  },
+  {
+   "date": "2026-12-03",
+   "from": "hourly 47",
+   "id": "hourly-47-long-build-still-owns-the-queue",
+   "lesson": "A long build still owns its files at hour two: the v77 coordinator has run 75+ minutes and is still active, so the queue filing stays deferred rather than grabbed, and the deferral compounds \u2014 two hourly items, a watch closure, and an upkeep pass are now owed in one filing. Write the owed list down explicitly every hour it waits, or it will be lost; patience is not the same as forgetting."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 48",
+   "id": "hourly-48-stale-running-is-not-a-stall",
+   "lesson": "A job stuck at running for two hours is a stalled record, not necessarily a stalled run: world-memory's 22:00 EST run filed its verified extraction at 03:33 UTC but never recorded ok, and the 23:00 EST run never recorded started \u2014 the scheduler's last_status has no timeout, so judge a job by the work it filed (daily log, live files), not by its status field; a stale running is a flag for the parent, never a reason for this cycle to touch another job's record."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 49",
+   "id": "hourly-49-superseded-fact-waits-in-blocked-file",
+   "lesson": "A superseded fact waits in the blocked file: the 01:33 UTC verified extraction completed the revocation (both A tokens gone, B done), but the queue note filed hour 45 still says the Dec 3 Claudia Audit API token is presumably STILL LIVE and B unconfirmed-revoked. The correction cannot land while the v77 coordinator owns queue.json, so it joins the owed-filing list in writing every hour it waits; a blocked file must not silently keep a wrong fact live \u2014 write the correction down where it cannot be lost, and file it the hour the file frees."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 50",
+   "id": "hourly-50-five-hour-deferral-is-the-work",
+   "lesson": "When one filing waits five hours, the owed list IS the work: keep it verbatim, dated, and complete in every hour's block, because the hour the file frees the list must land whole \u2014 a deferral recorded once and then dropped is a filing lost, and the correction it carries (the revocation) is a wrong fact staying live one more hour. And the audit chain beside it is converging, not stuck: thirteen audits, harness 249 to 1033, MUST-FIX count holding at 2 while the surface it covers widens \u2014 judge a long chain by the shrinking fix list and the growing harness, not by the NOT CLEAR verdict alone."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 51",
+   "id": "hourly-51-stale-record-clears-on-next-ok",
+   "lesson": "A job stuck at 'running' clears itself on the next successful run: world-memory's stale record from hour 48 resolved at 07:39 UTC when its 02:00 EST run recorded 'ok', with no intervention from this loop. Judge a stale status by the work filed behind it, wait one cycle, and only flag it again if the next run also fails to record. And a budget jump is explained before it is claimed: neurons_today 287.18 to 332.88 is exactly world-memory's /know (45.7) \u2014 reconcile a move against the other jobs' recorded calls before treating any of it as your own spend."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "cycle 6 night 3",
+   "id": "cycle6n3-stale-value-live-label",
+   "lesson": "A stale value can wear a live source label: the heartbeat file's worker_version_source reads \"live /health\" yet the value still says v75 while live /health reads v76 \u2014 the heartbeat record is one version behind the Worker it claims to quote. Judge a field by its value against live, never by its source label; a label that says \"live\" is a claim, not a proof."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 52",
+   "id": "hourly-52-seventh-hour-deferral",
+   "lesson": "A lock held past the night's close outlives the cycle that set it: the v77 coordinator has run 4h+ through fix pass 17, and the owed queue filing keeps growing \u2014 it now holds the night-3 rollout + gift alongside the hourly closes. The deferral itself becomes the work: each hour re-derives the same refusal, so the backlog size belongs in the staged note, not just the cycle log, so the parent sees at a glance what one closing coordinator will release. A repeated stand-down is still a healthy hour \u2014 but a lock older than the night it started in is a parent flag, not a loop flag."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 53",
+   "id": "hourly-53-eighth-hour-deferral",
+   "lesson": "Eighth hour on the same lock: the v77 coordinator is now on fix pass 19 (audit 19 NOT CLEAR, 4 must-fix) and the queue-filing backlog has grown to eight hourly closes plus the night-3 rollout and gift. While the build lock held, the hunt moved anyway \u2014 HackerOne report #4269091 filed at 4:52 AM EST from the main chat, and Jake revoked the transient B token himself at 4:33 AM. The lesson: a build lock blocks filings, not the work \u2014 the loop\u2019s job in a locked hour is to keep the staged backlog exact and the parent flags current, so the moment the coordinator closes, one filing releases everything. A stand-down that files nothing new is still a healthy hour; a stand-down that lets the backlog drift is a miss."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 54",
+   "id": "hourly-54-ninth-hour-deferral",
+   "lesson": "Ninth hour on the same lock: the v77 coordinator is now on fix pass 21 (audit 21 NOT CLEAR, 6 must-fix, 4 should-fix) while v78 THE ACCELERATOR went CLEAR beside it (audit 3 CLEAR, harness 109/109, gate READY TO PUBLISH, staged, waiting on the v77 re-base). The lesson: a long lock is not one build's story \u2014 track the OTHER build's state in the same hour, or the parent flag goes stale. The staged note still said fix pass 19 / audit 19 when the chain had already moved to 21; the hour-54 check caught it only because the subagent list was re-read fresh. A stand-down that keeps the backlog exact AND the flags current is a healthy hour; a stand-down that lets either drift is a miss."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 55",
+   "id": "hourly-55-tenth-hour-deferral",
+   "lesson": "Tenth hour on the same lock: the v77 coordinator is now on fix pass 22 (audit 22 NOT CLEAR, 181 must-fix phrasings on the danger side) and fix pass 21 closed every audit-21 row \u2014 1,422/1,422 re-probed verbatim, 0 fail. The lesson: judge a long audit chain by the rows it closes, not by the verdict alone \u2014 each pass closes its whole audit and the next audit finds only fresh phrasings, so NOT CLEAR ten times running is convergence, not stuckness. And his fun is not the loop's work: Jake's Pixar/PixAI portraits and the image he made himself belong to the main chat, not the hourly pick \u2014 a cycle that mistakes his play for its build invents work where none was asked."
+  },
+  {
+   "date": "2026-12-04",
+   "from": "hourly 56",
+   "id": "hourly-56-eleventh-hour-deferral",
+   "lesson": "Eleventh hour on the same lock: the v77 coordinator is now on fix pass 23 (structural pass, Jake's ~07:41 EST BOTH decision: structural pass AND freeze the ship bar), audit 24 pending; fix pass 22 closed and audit 23 came back NOT CLEAR. The lesson: verify the gap, don't inherit its label \u2014 the live-vs-clone growth gap was carried as 'the v76 ready-to-live flip', but re-reading both files this hour shows the count gap of one is the v77 ready entry (live 50, clone 51) while the v76 flip is a status difference on an entry both sides already have. And a frozen ship bar is not a stalled build: structure moves while the bar holds, so the hour watches the pass, it does not re-decide the ship."
   }
  ],
  "note": "One lesson per build, in her own words. The briefing reads the latest one; her Worker mind carries it into every thought.",
@@ -324,5 +396,5 @@
  ],
  "questions_note": "Question memory (v67 SHE SEARCHES). Schema per entry: q = normalized question (lowercase, punctuation stripped, whitespace collapsed); a = short verified answer from a live /know call; source = cited source title; url = cited source URL; asked = date first asked (YYYY-MM-DD); neurons = neurons the live /know answer cost. PII FILTER (absolute): a question is NEVER logged if it contains a name, email, handle, address, phone number, or anything personal about him \u2014 such questions always go live, never instant. APPEND: cycle/world-memory agents via repo push only, never the Worker (the Worker only reads); dedupe by normalized q (newest wins); prune to max ~50 entries, oldest out.",
  "source": "Build notes v38-v53, Dec 1, 2026. Public mirror of her vault lessons \u2014 no names, no birthday, no username, no email, no secrets. The vault holds the full record; this file is what the app and her Worker mind can read.",
- "updated_utc": "2026-12-03T23:00:00Z"
+ "updated_utc": "2026-12-04T14:15:00Z"
 }
