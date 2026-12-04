@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T09:57:40Z",
-  "learned_today": 1,
+  "updated_utc": "2026-12-04T10:57:03Z",
+  "learned_today": 2,
   "entries": [
-    {
-      "id": "2026-12-02-005",
-      "learned_utc": "2026-12-02T11:57:17Z",
-      "date": "2026-12-02",
-      "topic": "Automattic bug bounty rewards",
-      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 — with the final amount at Automattic's discretion based on real-world impact.",
-      "source": "https://hackerone.com/automattic",
-      "source_name": "HackerOne — Automattic Bounty Policy",
-      "neurons_used": 102.93,
-      "verified": true
-    },
     {
       "id": "2026-12-02-006",
       "learned_utc": "2026-12-02T19:15:00Z",
@@ -111,6 +100,17 @@
       "source": "https://docs.gitlab.com/security/identity_verification/",
       "source_name": "GitLab Docs — Identity verification",
       "neurons_used": 43.61,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-002",
+      "learned_utc": "2026-12-04T10:57:03Z",
+      "date": "2026-12-04",
+      "topic": "How particle accelerators work",
+      "fact": "Particle accelerators use electric fields to speed up particles such as electrons or protons to very high energies, steering and focusing them with magnetic fields; colliding the beams lets physicists learn about the fundamental particles and physical laws that govern matter, energy, space and time.",
+      "source": "https://www.energy.gov/articles/how-particle-accelerators-work",
+      "source_name": "U.S. Department of Energy — How Particle Accelerators Work",
+      "neurons_used": 73.12,
       "verified": true
     }
   ]
