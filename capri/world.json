@@ -1,27 +1,16 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-03T06:05:12Z",
+  "updated_utc": "2026-12-04T09:57:40Z",
   "learned_today": 1,
   "entries": [
-    {
-      "id": "2026-12-02-004",
-      "learned_utc": "2026-12-02T08:58:15Z",
-      "date": "2026-12-02",
-      "topic": "GitLab bug bounty rewards",
-      "fact": "GitLab's HackerOne bug bounty program pays $500 at triage for a Medium severity report, and $1,000 at triage for Critical or High severity reports, with any remainder paid after the severity is fully analyzed.",
-      "source": "https://hackerone.com/gitlab",
-      "source_name": "HackerOne \u2014 GitLab Bounty Policy",
-      "neurons_used": 46.41,
-      "verified": true
-    },
     {
       "id": "2026-12-02-005",
       "learned_utc": "2026-12-02T11:57:17Z",
       "date": "2026-12-02",
       "topic": "Automattic bug bounty rewards",
-      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 \u2014 with the final amount at Automattic's discretion based on real-world impact.",
+      "fact": "Automattic's HackerOne bug bounty pays $100 to $1,000 depending on severity and asset: Critical pays $1,000 on WordPress.com and $500 elsewhere, High $600/$300, Medium $300/$200, Low $100 — with the final amount at Automattic's discretion based on real-world impact.",
       "source": "https://hackerone.com/automattic",
-      "source_name": "HackerOne \u2014 Automattic Bounty Policy",
+      "source_name": "HackerOne — Automattic Bounty Policy",
       "neurons_used": 102.93,
       "verified": true
     },
@@ -30,9 +19,9 @@
       "learned_utc": "2026-12-02T19:15:00Z",
       "date": "2026-12-02",
       "topic": "Oracle Always Free Ampere A1 allocation",
-      "fact": "Oracle Cloud's Always Free Ampere A1 allocation is 2 OCPUs and 12 GB of memory \u2014 1,500 OCPU hours and 9,000 GB hours per month free for VM.Standard.A1.Flex instances.",
+      "fact": "Oracle Cloud's Always Free Ampere A1 allocation is 2 OCPUs and 12 GB of memory — 1,500 OCPU hours and 9,000 GB hours per month free for VM.Standard.A1.Flex instances.",
       "source": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation \u2014 Always Free Resources",
+      "source_name": "Oracle Cloud Infrastructure Documentation — Always Free Resources",
       "neurons_used": 88.22,
       "verified": true
     },
@@ -41,9 +30,9 @@
       "learned_utc": "2026-12-02T19:58:43Z",
       "date": "2026-12-02",
       "topic": "Oracle Cloud tenancy name for sign-in",
-      "fact": "Oracle Cloud sign-in asks for the tenancy name (the Cloud Account Name) \u2014 Oracle assigns the same name to the cloud account and the tenancy at signup, and it can be viewed on the Tenancy details page in the Console.",
+      "fact": "Oracle Cloud sign-in asks for the tenancy name (the Cloud Account Name) — Oracle assigns the same name to the cloud account and the tenancy at signup, and it can be viewed on the Tenancy details page in the Console.",
       "source": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/renamecloudaccount.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation \u2014 Renaming a Tenancy and Cloud Account",
+      "source_name": "Oracle Cloud Infrastructure Documentation — Renaming a Tenancy and Cloud Account",
       "neurons_used": 39.53,
       "verified": true
     },
@@ -54,7 +43,7 @@
       "topic": "GitLab installation memory requirements",
       "fact": "For a single-node GitLab installation, 16 GB of memory is the baseline; GitLab can run with at least 8 GB of memory in memory-constrained environments.",
       "source": "https://docs.gitlab.com/install/requirements/",
-      "source_name": "GitLab Docs \u2014 GitLab installation requirements",
+      "source_name": "GitLab Docs — GitLab installation requirements",
       "neurons_used": 78.37,
       "verified": true
     },
@@ -63,9 +52,9 @@
       "learned_utc": "2026-12-02T21:57:52Z",
       "date": "2026-12-02",
       "topic": "Nvidia CEO Jensen Huang's congressional testimony",
-      "fact": "Nvidia CEO Jensen Huang acknowledged under oath that some Nvidia chips had been diverted to China, lawmakers said after more than 11 hours of closed-door testimony \u2014 dropping his longstanding claim that chip smuggling was \"fake news.\"",
+      "fact": "Nvidia CEO Jensen Huang acknowledged under oath that some Nvidia chips had been diverted to China, lawmakers said after more than 11 hours of closed-door testimony — dropping his longstanding claim that chip smuggling was \"fake news.\"",
       "source": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html",
-      "source_name": "CNBC \u2014 Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say",
+      "source_name": "CNBC — Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say",
       "neurons_used": 99.26,
       "verified": true
     },
@@ -76,7 +65,7 @@
       "topic": "WordPress Core bug bounty scope",
       "fact": "WordPress's HackerOne program lists WordPress Core as its most critical target, and a vulnerability in WordPress Core or Gutenberg is in scope regardless of user role as long as it has a genuine security impact.",
       "source": "https://hackerone.com/wordpress",
-      "source_name": "HackerOne \u2014 WordPress Bounty Policy",
+      "source_name": "HackerOne — WordPress Bounty Policy",
       "neurons_used": 47.89,
       "verified": true
     },
@@ -87,7 +76,7 @@
       "topic": "GitLab CI_JOB_TOKEN allowlist",
       "fact": "By default, a GitLab project's CI/CD job token allowlist only includes itself; groups or projects can be added to the allowlist to allow cross-project access with a job token.",
       "source": "https://docs.gitlab.com/ci/jobs/ci_job_token/",
-      "source_name": "GitLab Docs \u2014 CI/CD job token",
+      "source_name": "GitLab Docs — CI/CD job token",
       "neurons_used": 99.11,
       "verified": true
     },
@@ -98,7 +87,7 @@
       "topic": "GitLab CVE-2026-131867 fix",
       "fact": "GitLab fixed CVE-2026-131867: on instances with incoming email enabled, an authenticated user with CI job access could obtain another user's sensitive information due to improper scope validation, affecting versions 19.0 before 19.4.11, 19.5 before 19.5.9, and 19.6 before 19.6.2.",
       "source": "https://www.thehackerwire.com/vulnerability/CVE-2026-131867/",
-      "source_name": "TheHackerWire \u2014 CVE-2026-131867 Vulnerability Details",
+      "source_name": "TheHackerWire — CVE-2026-131867 Vulnerability Details",
       "neurons_used": 76.63,
       "verified": true
     },
@@ -109,8 +98,19 @@
       "topic": "GitLab HackerOne program scope",
       "fact": "GitLab's HackerOne bug bounty program now clarifies scope: DoS is out of scope except application-layer DoS achieving persistent total service disruption through unauthenticated endpoints; standalone prompt injection is out of scope but eligible as an initial vector to harm beyond its security boundary; general information gathering is out of scope while privacy breaches exposing confidential data are in scope.",
       "source": "https://about.gitlab.com/blog/gitlab-bug-bounty-program-policy-updates/",
-      "source_name": "GitLab Blog \u2014 GitLab Bug Bounty Program policy updates",
+      "source_name": "GitLab Blog — GitLab Bug Bounty Program policy updates",
       "neurons_used": 72.18,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-001",
+      "learned_utc": "2026-12-04T09:57:40Z",
+      "date": "2026-12-04",
+      "topic": "GitLab identity verification",
+      "fact": "GitLab identity verification has up to three stages depending on risk score: email verification for all users, phone number verification for medium-risk users, and credit card verification for high-risk users. GitLab does not store card details directly or make any charges for credit card verification.",
+      "source": "https://docs.gitlab.com/security/identity_verification/",
+      "source_name": "GitLab Docs — Identity verification",
+      "neurons_used": 43.61,
       "verified": true
     }
   ]
