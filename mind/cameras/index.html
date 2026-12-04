@@ -436,7 +436,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\bjacob\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }

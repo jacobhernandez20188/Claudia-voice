@@ -11,7 +11,7 @@
      innerHTML. Her voice is the mirrored minimal pipeline from the First
      page: adult female English voices only, Samantha first, pitch 0.95
      and never past 1.0 — and the Speak button reads ONLY her answer,
-     never the trace, never an error. On open she greets Jake from his
+     never the trace, never an error. On open she greets Jacob from his
      last question and her latest lesson (client-side, no model call)
      and speaks the greeting once when Voice on open is on; the answer
      still waits for the Speak tap unless the question arrived by voice.
@@ -182,7 +182,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\bjacob\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }
@@ -221,7 +221,7 @@ function stopSpeaking(){
 }
 
 /* ---------- GREETING ON OPEN (Sirena CLEAR, Dec 2) ----------
-   She greets Jake when the door opens — one line, shown as text and
+   She greets Jacob when the door opens — one line, shown as text and
    spoken once through the normal pipeline when "Voice on open" is on
    (default ON, persisted). Client-side composition only: no new Worker
    endpoint, no model call, no neurons. Inputs are the last question
@@ -245,10 +245,10 @@ function stopSpeaking(){
    if it never arrives, the text stands alone. Nothing here blocks
    the door: a failed lessons fetch falls back to template 1. */
 var LESSONS_URL = 'https://jacobhernandez20188.github.io/Claudia-voice/capri/lessons.json';
-var GREET_T1 = 'Hi Jake. Good to see you. What are we thinking through today?';
-var GREET_SUCCESS = "Hi Jake. I've been thinking about what makes you succeed. What do you want to start with?";
-var GREET_BUILD = "You're back, Jake. I've been thinking about that big idea — one mind, thinking as one. Want to build it?";
-var GREET_PYRAMIDS = 'Hey Jake. I learned the pyramids were raised by paid workers, not slaves — and I saved that one to tell you first.';
+var GREET_T1 = 'Hi Jacob. Good to see you. What are we thinking through today?';
+var GREET_SUCCESS = "Hi Jacob. I've been thinking about what makes you succeed. What do you want to start with?";
+var GREET_BUILD = "You're back, Jacob. I've been thinking about that big idea — one mind, thinking as one. Want to build it?";
+var GREET_PYRAMIDS = 'Hey Jacob. I learned the pyramids were raised by paid workers, not slaves — and I saved that one to tell you first.';
 
 var greetingText = GREET_T1;
 var greetingSpoken = false, greetingStopped = false, greetingVoicePending = false;
@@ -301,12 +301,12 @@ function pickGreeting(lastQuestion, latestLesson, seenLessonId){
     if (low.indexOf('pyramid') !== -1) return GREET_PYRAMIDS;
     if (low.indexOf('orchestrat') !== -1 || low.indexOf('one mind') !== -1 || low.indexOf('build next') !== -1 || low.indexOf('most important') !== -1) return GREET_BUILD;
     if (low.indexOf('succeed') !== -1 || low.indexOf('success') !== -1) return GREET_SUCCESS;
-    return 'Hi Jake. Last time you asked me about ' + topic + ' — I have been turning it over. Want to pick it back up, or is there something new?';
+    return 'Hi Jacob. Last time you asked me about ' + topic + ' — I have been turning it over. Want to pick it back up, or is there something new?';
   }
   if (latestLesson && latestLesson.lesson){
     var lesson = cleanLessonText(latestLesson.lesson);
     var isNew = !seenLessonId || (latestLesson.id && latestLesson.id !== seenLessonId);
-    if (lesson && isNew) return 'Hi Jake. I learned something since we last talked — ' + lesson + '. I am proud of that one. What is on your mind?';
+    if (lesson && isNew) return 'Hi Jacob. I learned something since we last talked — ' + lesson + '. I am proud of that one. What is on your mind?';
   }
   return GREET_T1;
 }

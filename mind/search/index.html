@@ -57,7 +57,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:.5px;margin-top:8px}
 <input id="searchQ" type="text" inputmode="search" placeholder="Ask the live world… or paste a page link" autocomplete="off">
 <button class="ask" id="searchBtn" type="button">Search</button>
 <span class="badge" id="searchBadge">✦ Remembered — 0 neurons</span>
-<div class="ans" id="searchAns">Ask me something about the world as it is right now, dorogoy.</div>
+<div class="ans" id="searchAns">Ask me something about the world as it is right now, Jacob.</div>
 <div class="srcs" id="searchSrcs"></div>
 <div class="related" id="searchRelated"></div>
 <div class="meta" id="searchMeta"></div>
@@ -118,7 +118,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\b(jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }
@@ -156,7 +156,7 @@ function askSearch(){
   var qEl = el('searchQ'), box = el('searchAns'), srcs = el('searchSrcs'), meta = el('searchMeta'), badge = el('searchBadge'), rel = el('searchRelated');
   if (!qEl || !box) return;
   var q = qEl.value.trim();
-  if (!q){ txt(box, 'Ask me something about the live world, dorogoy — a question, or a page link.'); return; }
+  if (!q){ txt(box, 'Ask me something about the live world, Jacob — a question, or a page link.'); return; }
   var body = { question: q };
   if (/^https?:\/\/\S+$/.test(q)){
     body = { question: 'What is on this page, and what does it say?', url: q };
@@ -199,7 +199,7 @@ function askSearch(){
         txt(meta, bits.join(' · '));
         speak(j.answer, true);
       } else if (j) {
-        var restLine = j.answer || 'I could not find that just now, dorogoy.';
+        var restLine = j.answer || 'I could not find that just now, Jacob.';
         txt(box, restLine);
         if (j.reason) txt(meta, j.reason);
         speak(restLine, true);

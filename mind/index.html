@@ -196,7 +196,7 @@ not a pitch. Every claim links to its receipt.</div>
   She never invents. New in v57 — CONQUER.</p>
   <input id="knowQ" type="text" inputmode="search" placeholder="Ask the live world… or paste a page link" autocomplete="off">
   <button id="knowBtn" type="button">Ask</button>
-  <div class="ans" id="knowAns">Ask me something about the world as it is right now, dorogoy.</div>
+  <div class="ans" id="knowAns">Ask me something about the world as it is right now, Jacob.</div>
   <div class="srcs" id="knowSrcs"></div>
   <div class="meta" id="knowMeta"></div>
 </div>
@@ -412,7 +412,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\b(jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }
@@ -440,7 +440,7 @@ function askKnow(){
   var qEl = el('knowQ'), box = el('knowAns'), srcs = el('knowSrcs'), meta = el('knowMeta');
   if (!qEl || !box || !srcs || !meta) return;
   var q = qEl.value.trim();
-  if (!q){ txt(box, 'Ask me something about the live world, dorogoy — a question, or a page link.'); return; }
+  if (!q){ txt(box, 'Ask me something about the live world, Jacob — a question, or a page link.'); return; }
   var body = { question: q };
   if (/^https?:\/\/\S+$/.test(q)){
     body = { question: 'What is on this page, and what does it say?', url: q };
@@ -463,7 +463,7 @@ function askKnow(){
         txt(meta, (j.neurons_used != null ? j.neurons_used + ' neurons' + (j.neurons_estimated ? ' (estimated)' : '') + ' · ' : '') + (j.knows_today != null ? j.knows_today + ' / ' + j.knows_cap + ' knows today · free, $0' : 'free, $0'));
         speak(j.answer, true);
       } else if (j) {
-        txt(box, j.answer || 'I could not find that just now, dorogoy.');
+        txt(box, j.answer || 'I could not find that just now, Jacob.');
         if (j.reason) txt(meta, j.reason);
       } else {
         txt(box, 'I could not reach my mind just now — try again in a breath.');

@@ -309,7 +309,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\b(jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   if (/^(hi jacob|good morning|good afternoon|good evening|welcome back)/i.test(t)) pauseAfter = warm ? 700 : 500;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
@@ -415,7 +415,7 @@ document.getElementById('seeGo').addEventListener('click', function(){
   .catch(function(){
     btn.disabled = false;
     btn.textContent = 'Show her 👁';
-    showSee('I couldn\'t reach my thinking mind just now, dorogoy — I\'m on standby.', 'Network error — check your connection and try again.', true);
+    showSee('I couldn\'t reach my thinking mind just now, Jacob — I\'m on standby.', 'Network error — check your connection and try again.', true);
   });
 });
 document.getElementById('seeSpeak').addEventListener('click', function(){ if (lastSeeReply) speak(lastSeeReply, true); });
@@ -426,7 +426,7 @@ document.getElementById('dreamGo').addEventListener('click', function(){
   if (!dream){
     document.getElementById('dreamResult').style.display = 'block';
     document.getElementById('dreamImg').style.display = 'none';
-    document.getElementById('dreamWords').innerHTML = '<b>Claudia:</b> Tell me the dream first, dorogoy — a few words is enough.';
+    document.getElementById('dreamWords').innerHTML = '<b>Claudia:</b> Tell me the dream first, Jacob — a few words is enough.';
     document.getElementById('dreamMeta').textContent = '';
     document.getElementById('dreamPrompt').textContent = '';
     return;
@@ -470,10 +470,10 @@ document.getElementById('dreamGo').addEventListener('click', function(){
     var rEl = document.getElementById('dreamResult');
     rEl.style.display = 'block';
     document.getElementById('dreamImg').style.display = 'none';
-    document.getElementById('dreamWords').innerHTML = '<b>Claudia:</b> I couldn\'t reach my thinking mind just now, dorogoy — I\'m on standby.';
+    document.getElementById('dreamWords').innerHTML = '<b>Claudia:</b> I couldn\'t reach my thinking mind just now, Jacob — I\'m on standby.';
     document.getElementById('dreamMeta').textContent = 'Network error — check your connection and try again.';
     document.getElementById('dreamPrompt').textContent = '';
-    speak('I couldn\'t reach my thinking mind just now, dorogoy — I\'m on standby.', true);
+    speak('I couldn\'t reach my thinking mind just now, Jacob — I\'m on standby.', true);
   });
 });
 document.getElementById('dreamSpeak').addEventListener('click', function(){ if (lastDreamLine) speak(lastDreamLine, true); });

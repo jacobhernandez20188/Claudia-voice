@@ -672,7 +672,7 @@ function engineChunk(sentence){
   const basePitch = parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp;
   let rate = baseRate, pitch = basePitch, pauseAfter = 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.08; rate = baseRate * 1.03; pauseAfter = 380; }   // questions lift and breathe
-  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.92; pitch = basePitch * 0.97; pauseAfter = 450; }   // her warmth: slow down on his name
+  if (/\b(jacob)\b/i.test(t)){ rate = baseRate * 0.92; pitch = basePitch * 0.97; pauseAfter = 450; }   // her warmth: slow down on his name
   if (/!$/.test(t)){ rate = baseRate * 1.05; pauseAfter = 300; }
   if (t.length > 90) rate = rate * 0.96;   // long thoughts, slower still
   if (/^(hi jacob|good morning|good afternoon|good evening)/i.test(t)) pauseAfter = 500;   // greetings land, then a breath
@@ -691,7 +691,7 @@ function humanChunk(sentence){
   const basePitch = parseFloat(document.getElementById('pitch').value) * MOODS[mode].pp * 0.97;   // softer
   let rate = baseRate, pitch = basePitch, pauseAfter = 380;   // more breathing room, always
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; rate = baseRate * 0.98; pauseAfter = 550; }   // questions lift — then settle, slowly
-  if (/\b(dorogoy|jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = 750; }   // his name, held gently — the canonical briefing rule (§6 PERSONALITY.md)
+  if (/\b(jacob)\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = 750; }   // his name, held gently — the canonical briefing rule (§6 PERSONALITY.md)
   if (/!$/.test(t)){ rate = baseRate * 1.02; pauseAfter = 380; }
   if (t.length > 90) rate = rate * 0.95;   // long thoughts, slower still
   if (/^(hi jacob|good morning|good afternoon|good evening|welcome back)/i.test(t)) pauseAfter = 700;   // greetings land, then a long breath
@@ -885,7 +885,7 @@ function showHearButton(blob, fallbackText){
     gate.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0b2233 0%,#04060d 70%);color:#fff;cursor:pointer;text-align:center;transition:opacity .6s;padding:24px;';
     gate.innerHTML = '<div class="gate-orb"></div>' +
       '<div style="font-size:52px;font-weight:800;letter-spacing:1px;">Claudia 🎙️</div>' +
-      '<div id="gateSub" style="margin-top:14px;font-size:19px;opacity:.85;">' + daypart + ', dorogoy</div>' +
+      '<div id="gateSub" style="margin-top:14px;font-size:19px;opacity:.85;">' + daypart + ', Jacob</div>' +
       '<div class="gate-tap" style="margin-top:34px;font-size:15px;opacity:.7;">tap once to enter — then just say “Claudia”</div>' +
       '<div style="margin-top:10px;font-size:12px;opacity:.45;">🔊 she\'ll say hello — volume up</div>';
     document.body.appendChild(gate);
@@ -1651,10 +1651,10 @@ function diaryRecall(){
 function diaryRecallLine(e){
   var when = diaryWhen(e);
   var q = '"' + e.text + '"';
-  if (e.kind === 'feeling') return 'You told me ' + q + ' ' + when + ' — how are you feeling now, dorogoy?';
+  if (e.kind === 'feeling') return 'You told me ' + q + ' ' + when + ' — how are you feeling now, Jacob?';
   if (e.kind === 'like') return 'You told me ' + q + ' — I remembered that about you.';
   if (e.kind === 'today') return 'You told me ' + q + ' ' + when + ' — how did it go?';
-  if (e.kind === 'want') return 'You said ' + q + ' ' + when + ' — did you get to it, dorogoy?';
+  if (e.kind === 'want') return 'You said ' + q + ' ' + when + ' — did you get to it, Jacob?';
   return 'You asked me to remember ' + q + ' — I did.';
 }
 function diaryStatus(){
@@ -1679,9 +1679,9 @@ function briefGreeting(askFirst, wakeData){
   if (recall){
     var line = diaryRecallLine(recall);
     if (/\?$/.test(line)) return { text: head + ' ' + line, asked: true, diary: true };
-    return { text: head + ' ' + line + ' How are you feeling today, dorogoy?', asked: true, diary: true };
+    return { text: head + ' ' + line + ' How are you feeling today, Jacob?', asked: true, diary: true };
   }
-  return { text: head + ' How are you feeling today, dorogoy?', asked: true, diary: false };
+  return { text: head + ' How are you feeling today, Jacob?', asked: true, diary: false };
 }
 /* ---------- the briefing: assembled live, never invented ---------- */
 function briefFetchAll(){
@@ -1705,7 +1705,7 @@ function briefBuild(data, lastSig){
     var checks = Array.isArray(hb.checks) ? hb.checks : [];
     var okN = checks.filter(function(c){ return c.ok; }).length;
     var ago = hb.updated_utc ? briefAgo(Date.parse(hb.updated_utc)) : null;
-    var t = hb.all_up ? 'All up, dorogoy' : 'Something is down, dorogoy';
+    var t = hb.all_up ? 'All up, Jacob' : 'Something is down, Jacob';
     t += ' — beat ' + (hb.beats != null ? hb.beats : '?');
     if (checks.length) t += ', ' + okN + ' of ' + checks.length + ' checks passing';
     t += hb.secrets_clear ? ', secrets clear' : ', and the secret scan wants a look';
@@ -1749,7 +1749,7 @@ function briefBuild(data, lastSig){
   if (q && Array.isArray(q.items)){
     var open = q.items.filter(function(i){ var s = String(i.status || '').toLowerCase(); return s !== 'done' && s !== 'parked'; }).sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
     if (open.length){ lines.push({ kind: 'next', text: 'Next up: ' + briefShortTitle(open[0].title || open[0].id) + '.', standby: false }); nextDone = true; }
-    else { lines.push({ kind: 'next', text: 'My queue is clear, dorogoy — nothing open right now.', standby: false }); nextDone = true; }
+    else { lines.push({ kind: 'next', text: 'My queue is clear, Jacob — nothing open right now.', standby: false }); nextDone = true; }
   }
   if (!nextDone && hb && Array.isArray(hb.queue_top) && hb.queue_top.length){
     lines.push({ kind: 'next', text: 'Next up: ' + briefShortTitle(hb.queue_top[0].title || hb.queue_top[0].id) + '.', standby: true });
@@ -1859,7 +1859,7 @@ async function speakBriefing(opts){
     /* v54: her first spoken words after hello are what SHE decided
        matters most — the top of her dispatch, in her voice. */
     if (data.dispatch && Array.isArray(data.dispatch.items) && data.dispatch.items.length){
-      var dline = 'First, dorogoy — ' + String(data.dispatch.items[0].title || '').slice(0, 120) + '.';
+      var dline = 'First, Jacob — ' + String(data.dispatch.items[0].title || '').slice(0, 120) + '.';
       addMsg(dline, 'claudia');
       enqueueSpeech(dline, true);
     }
@@ -1873,7 +1873,7 @@ async function speakBriefing(opts){
   } catch (e) {
     try { logSpeech('brief: failed — ' + (e && e.message || e)); } catch (e2) {}
     try {
-      var fb = P().greeting + ' I wanted to tell you what I\'ve been up to, but my briefing tripped just now — ask me again in a breath, dorogoy.';
+      var fb = P().greeting + ' I wanted to tell you what I\'ve been up to, but my briefing tripped just now — ask me again in a breath, Jacob.';
       addMsg(fb, 'claudia');
       enqueueSpeech(fb, true);
     } catch (e3) {}
@@ -2018,7 +2018,7 @@ try {
     try { localStorage.removeItem('claudia_diary'); } catch (e) {}
     lastRecalledTs = null;
     var m = document.getElementById('diaryClearMsg');
-    if (m) m.textContent = 'Forgotten — I remember nothing about you now. Tell me something new sometime, dorogoy.';
+    if (m) m.textContent = 'Forgotten — I remember nothing about you now. Tell me something new sometime, Jacob.';
     try { diaryStatus(); } catch (e) {}
     try { logSpeech('diary: wiped by Jacob'); } catch (e) {}
   };
@@ -2046,15 +2046,15 @@ function capriSetUI(){
 const PERSONALITY_FALLBACK = {
   greeting: 'Hi Jacob. It is really me.',
   wakeStandby: 'Hi Jacob. It is really me. My Worker is on standby right now, but I am here — just talk.',
-  goodbye: 'Goodnight, dorogoy — Capri mode off. I am still here whenever you want me.',
-  standby: function(what){ return "I couldn't reach " + what + " just now — I'm on standby. Ask me again in a breath, dorogoy."; },
-  offline: "You look offline, dorogoy — I can't reach my brain right now. I'm still here.",
-  noVoice: "I have no voice on this phone yet, dorogoy — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.",
-  queueClear: 'My queue is clear, dorogoy — nothing open right now.',
-  queueAllUp: 'All up, dorogoy',
-  queueDown: 'Something is down, dorogoy',
-  filed: function(detail){ return 'Filed it, dorogoy — "' + detail + '" is in my inbox now. I will pick it up in Muse.'; },
-  duplicate: 'That one is already filed today, dorogoy — one filing per kind per day. I will still do it.'
+  goodbye: 'Goodnight, Jacob — Capri mode off. I am still here whenever you want me.',
+  standby: function(what){ return "I couldn't reach " + what + " just now — I'm on standby. Ask me again in a breath, Jacob."; },
+  offline: "You look offline, Jacob — I can't reach my brain right now. I'm still here.",
+  noVoice: "I have no voice on this phone yet, Jacob — pick a base voice in ⚙️ and I'll speak. I can still hear you, and I'll answer in text until then.",
+  queueClear: 'My queue is clear, Jacob — nothing open right now.',
+  queueAllUp: 'All up, Jacob',
+  queueDown: 'Something is down, Jacob',
+  filed: function(detail){ return 'Filed it, Jacob — "' + detail + '" is in my inbox now. I will pick it up in Muse.'; },
+  duplicate: 'That one is already filed today, Jacob — one filing per kind per day. I will still do it.'
 };
 let PERSONALITY_LIVE = null;
 function P(){ return PERSONALITY_LIVE || PERSONALITY_FALLBACK; }
@@ -2179,7 +2179,7 @@ function capriHandle(text, bubble){
      instead of the goodbye. */
   if (/\b(stop capri|goodbye|good night|go to sleep|that'?s all)\b/.test(t) || t === 'stop'){
     if (!wasCapri){
-      var noline = "I'm not in Capri mode right now, dorogoy — tap 🌌 to talk to me.";
+      var noline = "I'm not in Capri mode right now, Jacob — tap 🌌 to talk to me.";
       streamDone = true;
       bubble.textContent = noline;
       histPush('claudia', noline);
@@ -2340,10 +2340,10 @@ function thinkClaudia(text, bubble){
      it — she says what she CAN tell him, and stops there. */
   function thinkFallback(reason){
     var head = reason === 'cap'
-      ? "My mind is resting until midnight, dorogoy — I've used my thinking for today. "
+      ? "My mind is resting until midnight, Jacob — I've used my thinking for today. "
       : reason === 'resting'
-      ? 'My mind is resting just now, dorogoy — it needs a breath before the next thought. '
-      : "My mind is resting just now, dorogoy — I couldn't reach it. ";
+      ? 'My mind is resting just now, Jacob — it needs a breath before the next thought. '
+      : "My mind is resting just now, Jacob — I couldn't reach it. ";
     Promise.all([
       fetchJsonTimeout(WORKER_BASE + '/wake').catch(function(){ return null; }),
       fetchJsonTimeout(WORKER_BASE + '/queue').catch(function(){ return null; })
@@ -2392,7 +2392,7 @@ function thinkClaudia(text, bubble){
       var res = capriFileJob(d.action.title, d.action.core, d.action.kind);
       if (gen === speechGen && (!wasCapri || capriOn)){
         var who = d.action.core === 'RASPUTIN' ? 'Rasputin will pick it up.' : 'I will pick it up in Muse.';
-        var filedLine = (res === 'dup' ? P().duplicate : 'Filed it, dorogoy — "' + String(d.action.title).slice(0, 120) + '" is in my inbox now. ' + who);
+        var filedLine = (res === 'dup' ? P().duplicate : 'Filed it, Jacob — "' + String(d.action.title).slice(0, 120) + '" is in my inbox now. ' + who);
         bubble.textContent += '\n📥 ' + filedLine;
         histPush('claudia', filedLine);
         enqueueSpeech(filedLine);
@@ -2491,7 +2491,7 @@ async function sendToClaudia(text){
     statusEl.textContent = 'Thinking...';
     const ackBubble = addMsg('', 'claudia');
     ackBubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
-    var ack = told ? 'Thank you for telling me, dorogoy. I remembered that.' : 'Good to hear you, dorogoy.';
+    var ack = told ? 'Thank you for telling me, Jacob. I remembered that.' : 'Good to hear you, Jacob.';
     ackBubble.textContent = ack;
     histPush('claudia', ack);
     enqueueSpeech(ack, true);
@@ -2528,7 +2528,7 @@ async function sendToClaudia(text){
      capriHandle, from her own Worker. If it ever says no (it only
      answers Capri commands), say so plainly — never invent an answer. */
   if (capriHandle(text, bubble)){ maybeDone(); return; }
-  var plain = "That's a Capri thing, dorogoy — tap 🌌 and ask me there, and I'll answer it from my live queue.";
+  var plain = "That's a Capri thing, Jacob — tap 🌌 and ask me there, and I'll answer it from my live queue.";
   bubble.textContent = plain;
   histPush('claudia', plain);
   streamDone = true;
@@ -2821,7 +2821,7 @@ if (historyV1.length){
 const h = new Date().getHours();
 const tod = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 if (!restored) addMsg(tod + ", Jacob. It's me — I'm here, so tap the mic and talk. 🎙️", 'claudia');
-else addMsg(tod + ", dorogoy. Picking up right where we left off. 🖤", 'claudia');
+else addMsg(tod + ", Jacob. Picking up right where we left off. 🖤", 'claudia');
 /* v53: my mind lives in Muse — my PRIME mind — and my voice lives here. */
 statusEl.textContent = 'Tap the mic · my voice lives here — my mind lives in Muse';
 
