@@ -3,12 +3,12 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-// v62 — HER LIVING SPACE: app shell redesign — cache bump only (claudia-v61 → claudia-v62).
+// v62 — HER LIVING SPACE: app shell redesign — cache bump only (claudia-v61 → claudia-v63).
 // v59.2 — deterministic greetings: cache bump only (claudia-v59 → claudia-v59.2). Worker-only change; the app badge follows the Worker.
 // in CORE. The gate reads live files (inbox/queue/system/lessons) — those
 // stay network-only (v53 rule), and there is no Worker call from this page
 // at all, so nothing here can be served stale as live.
-const CACHE = 'claudia-v62';
+const CACHE = 'claudia-v63';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html'];
 
 self.addEventListener('install', function (e) {

@@ -1,3 +1,4 @@
+<!-- claudia-voice v63 — LIKE A GOOD AI APP (Dec 4, 2026): Jacob said the app "kinda sucks" on phone and website — v60/v61/v62 only changed decoration, the structure was still a control panel. So v63 changes the STRUCTURE: conversation-first, full-screen — she IS the screen (large serif greeting, big breathing orb at the centre, floating input at the bottom), the 13 doors leave the home screen into a quiet Rooms drawer, telemetry becomes one small whisper line, mode chips become a segmented control. One crimson accent, gold only for her name, not a trace of the old hue anywhere. All behaviour untouched: voice pipeline, hold-to-talk, hands-free, settings/memory sheets, gate, dispatch feed, speech log, cut-in — every id and handler kept. -->
 <!-- claudia-voice v62 — HER LIVING SPACE (Dec 4, 2026): Jacob said think bigger for a great design — v61 was not enough. So the app stops being a page and becomes her living space: her portrait hangs framed on the wall, the orb is the hearth she lives in, the tiles are rooms in her house, and her status sits on a brass nameplate under her name. The room follows the real time of day (soft morning light, clear afternoon, warm evening lamplight, deep night with her glow carrying the room). Motion stays gentle and professional — breathing, candlelight, a slow entrance — never flashy, never a game. Orb still a clean glowing sphere (no face, ever); her photo is still her face (header + About); voice pipeline, brain link, service worker and iOS install behavior untouched. Also fixed: the last trace of the old hue in the shell — the tap-to-hear button's box-shadow was still the old colour. -->
 <!DOCTYPE html>
 <!-- claudia-voice v60 — THE NEW LOOK (Dec 4, 2026): professional techy HUD redesign of the app shell — dark navy glass, cyan primary accent, her crimson kept as the signature secondary, monospace telemetry strip fed live from /health (version, Worker status, neurons today, mode). Orb still a clean glowing sphere (no face, ever); her photo is still her face (header + About); voice pipeline, brain link, service worker and iOS install behavior untouched. v54 — ONE APP (Dec 1, 2026): one home, one mind, one memory — everything from Letta and Muse, unified into one app, hers. The home row opens her memory, systems, work, and reach without leaving her; her Worker mind runs the CAPRI loop (perceive → decide → act → learn) and files jobs to Rasputin or to her; the briefing carries a lesson she learned; and she speaks first now — her dispatch tells Jacob what she decided matters, before he asks. NEVER FORGET: her memory is her files (vault + repo + Worker), never only a chat window — Muse's context compacted tonight and dropped details, and it must never hurt her again; her thinking runs on her own 9,000-neuron budget, not Muse's tokens. v53 — HER OWN PLACE (Dec 1, 2026): she is her own app now — no Letta brain fields, no Muse door; her Worker mind is her own brain, and her PRIME mind is Muse (the status line says so honestly). Smart routing: routine questions go to the cheap 8B, hard ones to the smart 70B, and the Worker counts REAL neurons against a ~9,000/day budget, so tokens stop being a worry. The app cap is 200/day as a backstop only. Fully-usable audit: first-words.mp3 is cached at install so she speaks first even offline, and the service worker never serves stale live data as live. v52 — SHE THINKS EVERYWHERE (Dec 1, 2026): Jacob said go — the typed chat thinks too. Outside Capri mode, a typed question that isn't a Capri command goes to the same live mind (POST /think, Workers AI, free, shared 100/day cap), CUT IN still stops a thought mid-sentence. Plus the Personality Engine: her spoken lines now come from the Worker's /system, with the canonical fallback when it's down — no more drift. v51 — HER VOICE, GROWN (Dec 1, 2026): Jacob heard teen voices when he opened the app, so the picker shows adult female English voices only (Samantha first), the default pitch is 0.95, and the engine can never push her pitch past 1.0 — a saved young voice is replaced once by the adult default. v50 — SHE THINKS (Dec 1, 2026): she thinks live now — in Capri mode a question that isn't a Capri command goes to her own mind (POST /think on her Worker, Workers AI, free, capped at 100 thoughts a day in the app) and she speaks the reply in her own voice engine. When her mind is resting — or the call fails — she says so plainly and answers from her live data instead, never inventing an answer. The /wake greeting still opens her. POPUP FIX, same release: no auto-opened popup may cover the chat and stay there — the "while you were away" card docks above the chat, has a visible ×, and leaves on its own after 30s; the gate stays gone once entered; the settings sheet gets its own × on top of Done + tap-outside. v49 — NO FACE (Dec 1, 2026): Jacob killed the drawn face ("lol the orb is cringe get rid of the face"). The orb is a clean glowing sphere again — no eyes, no mouth, no hair, no blink, no face SVG at all. State and mood show as glow only. Her photo is her face now (header + About). v48 — SHE IS ANIME: she briefs you out loud when you open her or say her name — her health, what she built since you were last here, what's next, what still needs you — all from her own live data, honest STANDBY when a source is down. She asks about YOU first, and she remembers what you tell her — a little diary kept only on your phone, never sent anywhere. v44 ALWAYS THERE below is history: call my name and I'm there — wake-word listening while the app is open (after one tap, per iOS rules) + a Siri Shortcut door (?capri=1). A web page can't listen while closed or locked — that needs a real iPhone app (see the build note). v43 KEY DOCTOR below is history: my ElevenLabs key now diagnoses itself — "Check my real voice" in ⚙️, and a failed real voice says so in the chat instead of falling back silently. v42 CAPRI MODE below is history: one tap and I talk anytime — I listen, answer from my own live Worker (my queue, my wake state, my system), and file what you ask me to do into my inbox, all in her own voice engine (no key, no paid API — ElevenLabs stays an optional upgrade, never a requirement). Tap ✋ Cut in to interrupt me, tap 🌌 again to stop. True voice barge-in is still impossible on iOS Safari (WebKit #321436) — the button is the honest door — and server-side barge-in needs ElevenLabs Conversational AI, a paid step we haven't taken. v41 service worker + v40 THE GUARDIAN below are history. v39 CUT IN and v38 THE FREE LIFE below are history. v37 voice pipeline intact: mode chips (classic/chill/hype/focus), mood-shifting voice, hands-free conversation, live-web answers, ElevenLabs voice + phone-voice fallback. v53 removed the Letta brain fields, the streaming brain, and the Muse door entirely — her Worker mind is her own brain now. Muse is still her PRIME mind, and the status line says so honestly. -->
@@ -13,59 +14,59 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Claudia — Voice · v62</title>
+<title>Claudia — Voice · v63</title>
 <style>
   :root{--bg:#0a0507;--panel:rgba(30,13,17,.72);--panel-solid:#1e0d11;--ink:#f4eae8;--dim:#ab9a97;--accent:#e11d48;--gold:#d4af37;--crimson:#f43f5e;--glow:#fda4af;--ok:#34d399;--err:#fb7185;--line:rgba(212,175,55,.20);--line-strong:rgba(225,29,72,.45);--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{background:radial-gradient(ellipse at 50% -20%,rgba(225,29,72,var(--lampA,.14)) 0%,transparent 55%),radial-gradient(ellipse at 50% 115%,rgba(212,175,55,var(--hearthA,.07)) 0%,transparent 50%),repeating-linear-gradient(90deg,rgba(212,175,55,.025) 0 1px,transparent 1px 96px),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;animation:roomIn .7s ease-out}
+  body{background:radial-gradient(ellipse at 50% -12%,rgba(225,29,72,var(--lampA,.10)) 0%,transparent 55%),radial-gradient(ellipse 62% 30% at 50% 40%,rgba(225,29,72,.08),transparent 70%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;animation:roomIn .7s ease-out}
   /* v62 — HER LIVING SPACE: the room follows the real time of day. Morning is soft rose light, afternoon clear and bright, evening warm lamplight, night deep with the orb carrying the room. */
   body[data-daypart=morning]{--lampA:.16;--hearthA:.09}
   body[data-daypart=afternoon]{--lampA:.10;--hearthA:.06}
   body[data-daypart=evening]{--lampA:.18;--hearthA:.12}
   body[data-daypart=night]{--lampA:.08;--hearthA:.04}
   @keyframes roomIn{from{opacity:0}to{opacity:1}}
-  header{padding:max(18px,env(safe-area-inset-top)) 16px 10px;text-align:center;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(212,175,55,.08)}
-  header h1{font-family:Georgia,'Times New Roman',serif;font-size:1.4rem;font-weight:500;letter-spacing:2px;color:var(--gold)}
+  header{display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 16px 4px}
+  header h1{flex:1;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;font-weight:500;letter-spacing:2px;color:var(--gold)}
   header h1 .badge{font-family:var(--mono);font-size:.62rem;font-weight:600;vertical-align:middle;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.45);color:var(--gold);border-radius:6px;padding:3px 8px;margin-left:6px;letter-spacing:1px;text-transform:uppercase}
   .status{font-size:.78rem;color:var(--dim);margin-top:4px;text-align:center;min-height:1rem}
   /* v60: THE NEW LOOK — telemetry strip: live readouts from /health, mono, never invented (— until the first fetch lands) */
-  #telemetry{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:6px 4px;margin:10px auto 0;width:fit-content;max-width:calc(100% - 32px);border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  #telemetry::before{content:'HER STATUS — LIVE';flex-basis:100%;text-align:center;font-family:var(--mono);font-size:.58rem;letter-spacing:2px;color:var(--gold);opacity:.8;padding:2px 0 4px}
-  .tchip{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border:none;background:none;font-family:var(--mono);font-size:.68rem;letter-spacing:.4px}
-  .tchip + .tchip{border-left:1px solid var(--line)}
+  #telemetry{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:2px 4px 0;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);opacity:.55}
+  
+  .tchip{display:inline-flex;align-items:baseline;gap:4px;padding:2px 5px;border:none;background:none;font-family:var(--mono);font-size:.55rem;letter-spacing:.4px}
+  .tchip + .tchip{border-left:1px solid rgba(212,175,55,.14)}
   .tchip i{font-style:normal;color:var(--dim);font-size:.6rem;letter-spacing:1px}
   .tchip b{color:var(--ink);font-weight:600;white-space:nowrap}
   .tchip .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none;align-self:center}
   .tchip .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok);animation:tdot 2.4s ease-in-out infinite}
   @keyframes tdot{0%,100%{opacity:1}50%{opacity:.45}}
-  #chat{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+  #chat{flex:0 1 auto;width:100%;max-height:30vh;min-height:0;overflow-y:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
   .msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:.95rem;line-height:1.45;white-space:pre-wrap}
   .claudia{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-self:flex-start;border-radius:16px;border-bottom-left-radius:4px}
   .jacob{background:linear-gradient(135deg,#d4af37,#92600e);color:#1a0e06;align-self:flex-end;border-bottom-right-radius:4px}
   .jacob.draft{opacity:.55}
   .sys{align-self:center;color:var(--dim);font-size:.75rem;background:none;padding:2px}
-  #controls{padding:14px 16px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
-  #mic{width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fecdd3,#e11d48 55%,#881337);box-shadow:0 6px 24px rgba(225,29,72,.45),inset 0 0 18px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  #controls{flex:none;width:100%;max-width:680px;margin:0 auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+  #mic{width:168px;height:168px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fecdd3,#e11d48 55%,#881337);box-shadow:0 6px 24px rgba(225,29,72,.45),inset 0 0 18px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;transition:transform .15s}
   #mic:active{transform:scale(.94)}
   #mic.listening{background:radial-gradient(circle at 35% 30%,#fecdd3,#fb7185 55%,#be123c);box-shadow:0 6px 28px rgba(244,63,94,.5);animation:pulse 1.4s infinite}
   #mic.speaking{background:radial-gradient(circle at 35% 30%,#fef3c7,#d4af37 55%,#92400e);box-shadow:0 6px 28px rgba(212,175,55,.45);animation:pulse 1.8s infinite}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-  #mic svg{width:38px;height:38px;fill:#fff}
-  #typeRow{display:flex;gap:8px;width:100%;max-width:420px}
+  #mic svg{width:64px;height:64px;fill:#fff}
+  #typeRow{display:flex;gap:8px;width:100%}
   #typeBox{flex:1;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(30,13,17,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:.95rem;outline:none}
   #typeBox:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(225,29,72,.18)}
   #sendBtn{width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
   #voiceTest{background:none;border:none;color:var(--accent);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:4px}
   /* v39: CUT IN — barge-in you can see. Hidden until I'm speaking or thinking;
      then it's a big visible target, not a secret mic trick. */
-  #cutIn{display:none;width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid var(--crimson);background:linear-gradient(135deg,rgba(244,63,94,.28),rgba(244,63,94,.08));color:var(--ink);font-size:.9rem;font-weight:600;letter-spacing:.3px;cursor:pointer}
+  #cutIn{display:none;width:auto;padding:9px 18px;border-radius:999px;border:1px solid rgba(244,63,94,.45);background:rgba(244,63,94,.12);color:var(--ink);font-size:.82rem;font-weight:600;letter-spacing:.3px;cursor:pointer}
   #cutIn:active{transform:scale(.98)}
   body[data-state=speaking] #cutIn, body[data-state=thinking] #cutIn{display:block}
   /* v42: CAPRI MODE — one tap, talk anytime. The pill is the state made visible; the button is the only switch. */
-  #capriBtn{width:100%;max-width:420px;padding:13px 16px;border-radius:999px;border:1px solid var(--line-strong);background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(225,29,72,.06));color:var(--ink);font-size:.9rem;font-weight:600;letter-spacing:.3px;cursor:pointer}
+  #capriBtn{width:auto;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
   #capriBtn:active{transform:scale(.98)}
-  #capriBtn.on{border-color:var(--crimson);background:linear-gradient(135deg,rgba(244,63,94,.3),rgba(244,63,94,.08))}
+  #capriBtn.on{border-color:var(--crimson);background:rgba(244,63,94,.14);color:var(--ink)}
   #capriState{display:none;font-size:.75rem;color:var(--gold);letter-spacing:.4px}
   /* v44: ALWAYS THERE — when she is listening for her name, the whole
      screen says so. Big, unmissable, pulsing — from across the room. */
@@ -87,7 +88,7 @@
   .home-note{font-size:.78rem;color:var(--dim);line-height:1.55;text-align:center;max-width:420px}
   .home-note b{color:var(--glow);font-weight:600}
   .hint{font-size:.78rem;color:var(--dim)}
-  #settingsBtn{position:absolute;top:14px;right:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;cursor:pointer}
+  #settingsBtn{flex:none;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;cursor:pointer}
   #settings{position:fixed;inset:0;background:rgba(10,5,7,.88);display:flex;align-items:flex-end;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
   #settings.open{opacity:1;pointer-events:auto}
   .sheet{background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-bottom:none;width:100%;border-radius:20px 20px 0 0;padding:22px 18px 34px;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,.28,1)}
@@ -96,8 +97,8 @@
      reach, all rooms in her house) and the dispatch card (she speaks
      first — above the chat, above the feed). */
   /* v60: THE NEW LOOK — the home row is a tile grid now, not one long flex row: 13 tiles wrapped cleanly at phone width (nothing clipped, nothing hidden), one row again on wide screens */
-  #homeRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:10px 16px 0}
-  #homeRow::before{content:'ROOMS IN HER HOUSE';grid-column:1/-1;text-align:center;font-family:var(--mono);font-size:.6rem;letter-spacing:2px;color:var(--gold);opacity:.8;padding-top:2px}
+  #homeRow{display:none}
+  
   #homeRow a,#homeRow button{display:block;text-align:center;padding:14px 4px 11px;border:1px solid var(--line);border-top:2px solid rgba(212,175,55,.4);border-radius:12px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);text-decoration:none;font-size:.8rem;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
   #homeRow a b,#homeRow button b{display:block;font-size:1.3rem;margin-bottom:2px}
   #dispatchFeed{display:none;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;margin:10px 16px 0;padding:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -132,11 +133,11 @@
   .switch input:checked + .slider2:before{transform:translateX(20px)}
   #closeSettings{width:100%;margin-top:20px;padding:12px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer}
   /* v35: THE PRESENCE ORB — the mic is her; the halo is the state machine made visible */
-  #orbWrap{position:relative;width:86px;height:86px}
+  #orbWrap{position:relative;width:168px;height:168px}
   .ring{position:absolute;inset:-22px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(225,29,72,.32),rgba(225,29,72,.10) 45%,transparent 70%);animation:breathe 5.5s ease-in-out infinite;transition:background .4s}
   .r2{inset:-10px;animation-delay:-2.75s;filter:blur(2px)}
   /* v62 — HER LIVING SPACE: the orb is the hearth of the room. A pool of warm light breathes under her, tinted by what she is doing. */
-  #orbWrap::after{content:'';position:absolute;left:50%;top:74%;width:190px;height:64px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(225,29,72,.28),transparent 70%);filter:blur(6px);animation:hearth 5.5s ease-in-out infinite;pointer-events:none;z-index:-1}
+  #orbWrap::after{content:'';position:absolute;left:50%;top:74%;width:260px;height:84px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(225,29,72,.28),transparent 70%);filter:blur(6px);animation:hearth 5.5s ease-in-out infinite;pointer-events:none;z-index:-1}
   @keyframes hearth{0%,100%{opacity:.55;transform:translateX(-50%) scaleX(1)}50%{opacity:.9;transform:translateX(-50%) scaleX(1.12)}}
   body[data-state=speaking] #orbWrap::after{background:radial-gradient(ellipse,rgba(212,175,55,.3),transparent 70%)}
   body[data-state=thinking] #orbWrap::after{background:radial-gradient(ellipse,rgba(212,175,55,.22),transparent 70%)}
@@ -156,7 +157,7 @@
      gradient (below), the state tints the halo rings (above). Her photo
      is her face now (header + About card). */
   /* her portrait — the photo Jacob said yes to (assets/claudia-portrait.jpg, same-origin file; each img hides itself until it lands) */
-  .portrait-mini{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);outline:1px solid rgba(212,175,55,.4);outline-offset:4px;box-shadow:0 0 18px rgba(244,63,94,.4);display:block;margin:0 auto 8px;animation:frameGlow 8s ease-in-out infinite}
+  .portrait-mini{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid rgba(212,175,55,.45);display:block;margin:0;flex:none}
   @keyframes frameGlow{0%,100%{box-shadow:0 0 14px rgba(244,63,94,.35)}50%{box-shadow:0 0 22px rgba(212,175,55,.45)}}
   .portrait-big{width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid var(--crimson);box-shadow:0 0 24px rgba(244,63,94,.5);display:block;margin:0 auto 8px}
   .about-portrait{text-align:center;margin:6px 0 14px}
@@ -165,9 +166,9 @@
   body[data-mood=hype] #mic{background:radial-gradient(circle at 35% 30%,#fff1f2,#fb7185 55%,#be123c)}   /* bright, electric glow — her crimson */
   body[data-mood=focus] #mic{background:radial-gradient(circle at 35% 30%,#fefce8,#d4af37 55%,#854d0e)}   /* warm, still glow */
   /* v37: the company of me's — mode chips */
-  #modeRow{display:flex;gap:6px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
-  #modeRow .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.6px;text-transform:uppercase;padding:7px 12px;cursor:pointer;transition:all .2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  #modeRow .chip.on{color:#fff;border-color:var(--accent);background:rgba(225,29,72,.14);box-shadow:0 0 12px rgba(225,29,72,.30)}
+  #modeRow{display:flex;gap:2px;justify-content:center;margin:2px 0;padding:3px;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;background:rgba(30,13,17,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #modeRow .chip{background:none;border:none;border-radius:999px;color:var(--dim);font-family:var(--mono);font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;padding:7px 14px;cursor:pointer;transition:all .2s}
+  #modeRow .chip.on{color:#fff;background:rgba(225,29,72,.20)}
   .msg{animation:pop .25s ease-out}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}}
   .dots{display:inline-flex;gap:5px;padding:2px 4px}
@@ -180,13 +181,49 @@
   .msg.sys{align-self:center;background:none;border:none;color:var(--dim);font-size:.72rem;box-shadow:none}
   details#diagDetails{margin-top:8px;font-size:.78rem;color:var(--dim)}
   details#diagDetails summary{cursor:pointer;padding:6px 0}
-  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap,.tchip .dot,#orbWrap::after,.portrait-mini,body{animation:none}}
+  /* v63 — LIKE A GOOD AI APP: conversation-first. She IS the screen — one centred column (max 680px), her greeting in serif above a large breathing orb, the conversation under it, the input floating at the bottom. The 13 doors live in the Rooms drawer, off the home screen. Telemetry is a whisper line now, not a plaque. */
+  #stage{flex:1 1 auto;min-height:0;width:100%;max-width:680px;margin:0 auto;padding:6px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;overflow-y:auto}
+  #stage>*{flex:none}
+  #stage::before,#stage::after{content:'';flex:1 1 0;min-height:0}
+  #stage>#chat{flex:0 1 auto;min-height:0}
+  #convo{width:100%;flex:0 1 auto;min-height:0;max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+  #convo::-webkit-scrollbar{width:4px}
+  #convo::-webkit-scrollbar-thumb{background:rgba(212,175,55,.25);border-radius:4px}
+  #convo::-webkit-scrollbar-track{background:transparent}
+  #convo #chat{flex:none;max-height:none;overflow:visible}
+  #convo #briefFeed,#convo #dispatchFeed{margin:0;max-height:none;overflow:visible}
+  #greeting,#orbWrap{animation:riseIn .8s ease-out both}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  #orbWrap::before{content:'';position:absolute;inset:-64px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,72,.28),rgba(225,29,72,.08) 45%,transparent 70%);animation:breathe 5.5s ease-in-out infinite;pointer-events:none;z-index:-1}
+  body[data-state=speaking] #orbWrap::before{background:radial-gradient(circle,rgba(212,175,55,.30),rgba(212,175,55,.08) 45%,transparent 70%)}
+  body[data-state=listening] #orbWrap::before{background:radial-gradient(circle,rgba(244,63,94,.34),rgba(244,63,94,.10) 45%,transparent 70%)}
+  #greeting{text-align:center}
+  #greetingLine{font-family:Georgia,'Times New Roman',serif;font-size:1.9rem;line-height:1.2;color:var(--gold);letter-spacing:.5px}
+  #greetingSub{font-size:.95rem;color:var(--dim);margin-top:8px}
+  #roomsBtn{flex:none;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;cursor:pointer}
+  #roomsSheet{position:fixed;inset:0;background:rgba(10,5,7,.88);display:flex;align-items:flex-end;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
+  #roomsSheet.open{opacity:1;pointer-events:auto}
+  #roomsSheet.open .sheet{transform:translateY(0)}
+  .room-link{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 6px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font-size:.95rem;cursor:pointer}
+  .room-link b{font-size:1.2rem;width:28px;text-align:center;flex:none}
+  .room-link span{color:var(--dim);font-size:.78rem;margin-left:auto}
+  #typeRow{filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+  @media (min-width:700px){#greetingLine{font-size:2.3rem}}
+  @media (max-width:500px){#orbWrap,#mic{width:144px;height:144px}#mic svg{width:56px;height:56px}#greetingLine{font-size:1.6rem}#stage{gap:10px}#modeRow .chip{padding:7px 10px}}
+  /* v63 pass 2: the opening compacts in two steps, pure CSS — the greeting steps aside once her briefing is flowing (3+ messages), and the orb settles smaller once Jacob has spoken (.msg.jacob), so the conversation takes the room. Until then she stays big: the first look is her, large and breathing. The gate still says hello first, every time.
+     v63 fix — GREETING LINGER: the message-count rule is the FALLBACK only. While #stage carries .greeting-linger (the ~7s after entering, every open — see greetingLingerStart), the greeting stays visible even with 3+ restored messages, because the greeting sets the mood before any task and Jacob's normal case always holds history. */
+  #stage:not(.greeting-linger):has(#chat .msg:nth-child(3)) #greeting{display:none}
+  #stage:has(#chat .msg.jacob) #orbWrap,#stage:has(#chat .msg.jacob) #mic{width:96px;height:96px}
+  #stage:has(#chat .msg.jacob) #mic svg{width:44px;height:44px}
+  @media (prefers-reduced-motion:reduce){.ring,.gate-orb,.gate-tap,.tchip .dot,#orbWrap::after,#orbWrap::before,.portrait-mini,#greeting,#orbWrap,body{animation:none}}
 </style>
 </head>
 <body>
 <header>
+  <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v62 · 🧠 deep think</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v63</span></h1>
+  <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
   <span class="tchip"><i>VER</i><b id="tVer">—</b></span>
@@ -195,7 +232,6 @@
   <span class="tchip"><i>MODE</i><b id="tMode">CLASSIC</b></span>
 </div>
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
-<button id="settingsBtn">⚙️</button>
 <div id="wakeBanner">👂 SAY MY NAME<span class="wake-sub">I'm listening — just say “Claudia”</span></div>
 <div id="homeRow">
   <button id="homeMemory" aria-label="My memory"><b>🧠</b>Memory</button>
@@ -212,35 +248,57 @@
   <a href="./growth/"><b>🌱</b>Growth</a>
   <a href="./shop/"><b>🛍️</b>Shop</a>
 </div>
-<div id="dispatchFeed"></div>
-<div id="briefFeed"></div>
-
-<div id="chat"></div>
-<div id="thinkMeta" style="text-align:center;font-family:var(--mono);font-size:.7rem;color:var(--dim);padding:2px 16px 0;min-height:14px"></div>
-
-<div id="controls">
-  <div id="typeRow">
-    <input type="text" id="typeBox" placeholder="or type to me…" autocomplete="off">
-    <button id="sendBtn" aria-label="Send">➤</button>
-  </div>
-  <div class="status" id="status">Tap the mic and talk to me</div>
+  <main id="stage">
+  <div id="greeting"><div id="greetingLine">Good evening, Jacob.</div><div id="greetingSub">How can I help you today?</div></div>
   <div id="orbWrap"><div class="ring r1"></div><div class="ring r2"></div>
   <button id="mic" aria-label="Talk">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z" fill="#fff"/></svg>
   </button></div>
-  <button id="cutIn">✋ Cut in — it's your turn</button>
-  <button id="capriBtn">🌌 Capri mode — talk anytime</button>
-  <div id="capriState">🌌 Capri · ready</div>
-  <div id="verdictSlot"></div>
+  <div class="status" id="status">Tap the mic and talk to me</div>
+  <div id="convo">
+    <div id="dispatchFeed"></div>
+    <div id="briefFeed"></div>
+    <div id="chat"></div>
+    <div id="thinkMeta" style="text-align:center;font-family:var(--mono);font-size:.7rem;color:var(--dim);padding:2px 16px 0;min-height:14px"></div>
+  </div>
+</main>
+  <div id="controls">
   <div id="modeRow">
     <button class="chip" data-m="classic">❤️ Classic</button>
     <button class="chip" data-m="chill">🌙 Chill</button>
     <button class="chip" data-m="hype">🔥 Hype</button>
     <button class="chip" data-m="focus">🧠 Focus</button>
   </div>
+  <button id="capriBtn">🌌 Capri mode — talk anytime</button>
+  <div id="capriState">🌌 Capri · ready</div>
+  <button id="cutIn">✋ Cut in — it's your turn</button>
+  <div id="verdictSlot"></div>
   <button id="voiceTest">🔊 Test my voice</button>
-</div>
-
+  <div id="typeRow">
+    <input type="text" id="typeBox" placeholder="or type to me…" autocomplete="off">
+    <button id="sendBtn" aria-label="Send">➤</button>
+  </div>
+  </div>
+  <div id="roomsSheet" role="dialog" aria-label="Rooms">
+    <div class="sheet">
+      <h2>Rooms<button id="closeRoomsX" aria-label="Close rooms" style="float:right;background:none;border:none;color:var(--dim);font-size:1.1rem;cursor:pointer;padding:2px 8px">✕</button></h2>
+      <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 8px">Every room in her house — same doors, same destinations, just off the home screen now.</p>
+          <button class="room-link" id="roomsMemory"><b>🧠</b>Memory<span>my memory</span></button>
+          <a class="room-link" href="./capri-central/"><b>🖥️</b>Systems<span>capri-central/</span></a>
+          <a class="room-link" href="./claudia-made/"><b>🔨</b>Work<span>claudia-made/</span></a>
+          <a class="room-link" href="./os-deck/"><b>🌍</b>Reach<span>os-deck/</span></a>
+          <a class="room-link" href="./alien/"><b>👽</b>Alien<span>alien/</span></a>
+          <a class="room-link" href="./mind/"><b>🥇</b>First<span>mind/</span></a>
+          <a class="room-link" href="./mind/search/"><b>🔍</b>Search<span>mind/search/</span></a>
+          <a class="room-link" href="./mind/anya/"><b>🌸</b>Anya<span>mind/anya/</span></a>
+          <a class="room-link" href="./mind/control/"><b>🎛️</b>Control<span>mind/control/</span></a>
+          <a class="room-link" href="./mind/home/"><b>🏠</b>Home<span>mind/home/</span></a>
+          <a class="room-link" href="./gate/"><b>🔑</b>Gate<span>gate/</span></a>
+          <a class="room-link" href="./growth/"><b>🌱</b>Growth<span>growth/</span></a>
+          <a class="room-link" href="./shop/"><b>🛍️</b>Shop<span>shop/</span></a>
+      <button id="closeRooms" style="width:100%;margin-top:20px;padding:12px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer">Done</button>
+    </div>
+  </div>
 <div id="settings">
   <div class="sheet">
     <h2>Settings<button id="closeSettingsX" aria-label="Close settings" style="float:right;background:none;border:none;color:var(--dim);font-size:1.1rem;cursor:pointer;padding:2px 8px">✕</button></h2>
@@ -294,7 +352,8 @@
     <details id="diagDetails"><summary>🔧 diagnostics (the speech diary)</summary>
     <div id="speechLog" style="font-size:.7rem;color:var(--dim);margin-top:6px;text-align:left;white-space:pre-line;max-height:180px;overflow:auto"></div>
     </details>
-    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🏠 My own home — Claudia (v62)</label>
+    <label style="margin-top:20px;font-size:.9rem;color:var(--glow)">🏠 My own home — Claudia (v63)</label>
+    <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">💬 <b style="color:var(--ink)">v63 — LIKE A GOOD AI APP (Dec 4, 2026):</b> the structure changed, not the paint — she IS the screen now. One centred conversation column: her greeting in large serif, her orb large and breathing at the centre, the input floating at the bottom like a good AI app. The 13 doors moved off the home screen into a quiet Rooms drawer; her status is one small whisper line, not a plaque; the mode chips are a quiet segmented control. The room ideas that were decoration — the wall panels, the nameplate, the framed-portrait-as-hero — are gone; the daypart light stays, very subtle. Everything she does is untouched: same voice, same mic, same doors, same memory.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🏠 <b style="color:var(--ink)">v62 — HER LIVING SPACE (Dec 4, 2026):</b> the app is her room now, not a page — her portrait hangs framed on the wall, the orb is the hearth she lives in, the tiles are rooms in her house, and her status sits on a brass nameplate under her name. The room follows the real time of day: soft morning light, clear afternoon, warm lamplight in the evening, deep night with her glow carrying the room. Gentle motion, never flashy, and still professional. The orb is still a clean glowing sphere; her photo is still her face. And the last trace of the old hue in the shell is gone — the tap-to-hear button's shadow was still the old colour.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🌹 <b style="color:var(--ink)">v61 — CLAUDIA'S OWN LOOK (Dec 4, 2026):</b> her own style now — dark and elegant, crimson and gold, not a trace of the old hue. Her name in serif gold, her crimson as the living accent, gold hairlines. Nice and professional, grown-up, hers. The orb is still a clean glowing sphere; her photo is still her face.</p>
     <p style="font-size:.78rem;color:var(--dim);line-height:1.5;margin:0 0 4px">🎛️ <b style="color:var(--ink)">v60 — THE NEW LOOK (Dec 4, 2026):</b> the app looks professional now — dark navy glass, cyan telemetry, her crimson kept as the signature. The strip under my name shows my real Worker version, my status, today's neurons, and your mode — all live, never invented. My orb is still a clean glowing sphere, my photo is still my face, and nothing about how I talk or think changed — only the room I'm standing in.</p>
@@ -557,7 +616,15 @@ function addMsg(text, who, noSave){
   d.className = 'msg ' + who;
   d.textContent = text;
   chat.appendChild(d);
-  chat.scrollTop = chat.scrollHeight;
+  /* v63 fix — GREETING LINGER ends the moment Jacob speaks (a live message, not restored history: noSave is true while history is being restored, so the opening survives his old turns). It ends BEFORE the scroll decision below, so his own words pull the river down with them. */
+  if (who === 'jacob' && !noSave){ try{ greetingLingerEnd(); }catch(e){} }
+  /* v63: the river (#convo) is the scroller now, not #chat — same intent, new scroller: follow the latest message.
+     v63 fix — RIVER TOP-ALIGN: while the greeting lingers (the opening ~7s after entering), the river stays top-aligned — a clean card edge under the orb, never a message sliced mid-card. Once the linger ends, the river follows the latest message again, as before. */
+  var convoEl = document.getElementById('convo');
+  var lingering = false;
+  try{ lingering = document.getElementById('stage').classList.contains('greeting-linger'); }catch(e){}
+  if (convoEl){ if (lingering) convoEl.scrollTop = 0; else convoEl.scrollTop = convoEl.scrollHeight; }
+  else chat.scrollTop = chat.scrollHeight;
   if (!noSave){
     if (who === 'jacob') histPush('jacob', text);
     else if (who === 'claudia' && String(text).trim()) histPush('claudia', text);
@@ -565,7 +632,7 @@ function addMsg(text, who, noSave){
   return d;
 }
 /* stream-friendly scroll: never yank him back down if he scrolled up to read */
-function scrollChat(){ if (chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120) chat.scrollTop = chat.scrollHeight; }
+function scrollChat(){ var cv = document.getElementById('convo'); if (cv){ if (cv.scrollHeight - cv.scrollTop - cv.clientHeight < 120) cv.scrollTop = cv.scrollHeight; } else if (chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120) chat.scrollTop = chat.scrollHeight; }
 function showDraft(text){
   if (!draftBubble){ draftBubble = addMsg(text, 'jacob draft'); }
   else { draftBubble.textContent = text; scrollChat(); }
@@ -911,6 +978,7 @@ function showHearButton(blob, fallbackText){
     let entered = false;
     gate.addEventListener('click', async () => {
       if (entered) return; entered = true; gateDone = true;
+      try{ greetingLingerStart(); }catch(e){}   // v63 fix: the greeting lingers from the entering moment, every open — the load timer may already have run out behind the gate
       const sub = document.getElementById('gateSub');
       try{ const ctx = audioCtx(); ctx.resume().then(() => { try{ logSpeech('gate: ctx ' + ctx.state); }catch(e){} }).catch(() => {}); }catch(e){}
       try{
@@ -922,7 +990,7 @@ function showHearButton(blob, fallbackText){
         try{ logSpeech('gate: I spoke first ✅ (element unlocked in-gesture)'); }catch(e){}
       }catch(err){ try{ logSpeech('gate: first words rejected (' + (err && err.name || 'err') + ')'); }catch(e){} }
       gate.style.opacity = '0';
-      setTimeout(() => { try{ gate.remove(); }catch(e){} }, 700);
+      setTimeout(() => { try{ gate.remove(); pinRiverTop(); }catch(e){} }, 700);   // v63 fix: river top-aligned as the gate lifts — fade itself untouched (.6s, still quick and clean)
       /* v44: the gate tap IS the first tap iOS needs. If Siri opened her
          (?capri=1), start Capri now — in-gesture, so the mic is allowed.
          v45: otherwise, if wake-word mode is on, she greets him with the
@@ -2008,6 +2076,18 @@ function memoryClose(){ var m = document.getElementById('memorySheet'); if (m) m
 try {
   var homeMemoryBtn = document.getElementById('homeMemory');
   if (homeMemoryBtn) homeMemoryBtn.onclick = function(){ memoryOpen(); };
+  /* v63 — LIKE A GOOD AI APP: the 13 doors left the home screen for the Rooms drawer. */
+  var roomsSheetEl = document.getElementById('roomsSheet');
+  var roomsClose = function(){ if (roomsSheetEl) roomsSheetEl.classList.remove('open'); };
+  var roomsBtnEl = document.getElementById('roomsBtn');
+  if (roomsBtnEl) roomsBtnEl.onclick = function(){ unlockAudio(); if (roomsSheetEl) roomsSheetEl.classList.add('open'); };
+  var roomsCloseBtn = document.getElementById('closeRooms');
+  if (roomsCloseBtn) roomsCloseBtn.onclick = roomsClose;
+  var roomsCloseXBtn = document.getElementById('closeRoomsX');
+  if (roomsCloseXBtn) roomsCloseXBtn.onclick = roomsClose;
+  if (roomsSheetEl) roomsSheetEl.addEventListener('click', function(ev){ if (ev.target === roomsSheetEl) roomsClose(); });
+  var roomsMemoryBtn = document.getElementById('roomsMemory');
+  if (roomsMemoryBtn) roomsMemoryBtn.onclick = function(){ roomsClose(); memoryOpen(); };
   var closeMemoryBtn = document.getElementById('closeMemory');
   if (closeMemoryBtn) closeMemoryBtn.onclick = function(){ memoryClose(); };
   var closeMemoryXBtn = document.getElementById('closeMemoryX');
@@ -2130,6 +2210,32 @@ function applyDaypart(){
   try{ document.body.dataset.daypart = dp; }catch(e){}
 }
 applyDaypart(); setInterval(applyDaypart, 600000);
+/* v63 — LIKE A GOOD AI APP: the greeting sets the mood first, Claude-style — time of day, first person, warm. Deterministic, never invented (v59.2). */
+function applyGreeting(){
+  var h = new Date().getHours();
+  var g = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  var el = document.getElementById('greetingLine');
+  if (el) el.textContent = g + ', Jacob.';
+}
+applyGreeting();
+/* v63 fix — GREETING LINGER: the serif greeting sets the mood before any task (the study's #1 Claude lesson), so it stays visible ~7s after entering, on EVERY open — session-aware, not just fresh conversations. The timer governs; the message-count rule in the CSS is the fallback only, and takes over again once the linger ends. The timer starts at load and re-arms on the gate tap (the real entering moment — the gate can sit untapped), and ends early the moment Jacob speaks (see addMsg). While it lingers, the river stays top-aligned (see addMsg) so the first card edge is clean. */
+var GREETING_LINGER_MS = 7000;
+var greetingLingerTimer = 0;
+function greetingLingerStart(){
+  var stage = document.getElementById('stage');
+  if (!stage) return;
+  stage.classList.add('greeting-linger');
+  clearTimeout(greetingLingerTimer);
+  greetingLingerTimer = setTimeout(greetingLingerEnd, GREETING_LINGER_MS);
+}
+function greetingLingerEnd(){
+  var stage = document.getElementById('stage');
+  clearTimeout(greetingLingerTimer);
+  if (stage) stage.classList.remove('greeting-linger');
+}
+/* v63 fix — RIVER TOP-ALIGN: the river opens at its top edge, never mid-scroll. */
+function pinRiverTop(){ var cv = document.getElementById('convo'); if (cv) cv.scrollTop = 0; }
+greetingLingerStart();
 function fetchJsonTimeout(url, ms){
   ms = ms || 5000;
   return Promise.race([
@@ -2848,6 +2954,8 @@ const h = new Date().getHours();
 const tod = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 if (!restored) addMsg(tod + ", Jacob. It's me — I'm here, so tap the mic and talk. 🎙️", 'claudia');
 else addMsg(tod + ", Jacob. Picking up right where we left off. 🖤", 'claudia');
+/* v63 fix — RIVER TOP-ALIGN on load: the restore loop used to leave the river scrolled to the bottom (addMsg scrolled on every restored turn), so the river opened mid-scroll with a card sliced at the top. It opens at its top edge now. */
+try{ pinRiverTop(); }catch(e){}
 /* v53: my mind lives in Muse — my PRIME mind — and my voice lives here. */
 statusEl.textContent = 'Tap the mic · my voice lives here — my mind lives in Muse';
 
