@@ -555,15 +555,15 @@
   },
   {
    "cycle": "accelerator",
-   "date_utc": "2026-12-04T10:17:10Z",
-   "link": null,
-   "link_label": null,
+   "date_utc": "2026-12-04T14:36:00Z",
+   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/5427fed23f17cf09b0d89b3d611804aafbf6f803",
+   "link_label": "commit",
    "neurons_spent": 0,
-   "status": "ready",
+   "status": "live",
    "title": "SHE LEARNS: THE ACCELERATOR",
    "version": "v78",
-   "what": "The reactor inside Claudia, built LIKE A REACTOR: beam 1 (world facts) meets beam 2 (her memory and questions) at a collision point; the detectors certify CERTAIN / PROVISIONAL / UNPROVEN by Anya's rule (N>=7, >=3 runs, >=2 packs, C>=0.95), with a canary tripwire, a dark-matter detector, the truth as the key, and reports that speak outward across the fourth wall. Endpoints POST /accelerator/collide (+ /accelerate alias), GET /accelerator/ring, GET /accelerator/detectors; deep collisions gated 3/day, 400 neurons a run; light 0 neurons; every run \u2014 dry, failed, or refused \u2014 ledger-filed. Accelerator door + Nexus tile. STAGED, NOT SHIPPED: prepare-only, re-based on live v77 Dec 4, 2026 (worker 8,812 lines, harness 109/109 green, audit 3 CLEAR). First light CONFIRMED: the Aetherion Drive (Jake, Dec 4, ~09:21 AM EST). 0 neurons."
+   "what": "The reactor inside Claudia, built LIKE A REACTOR: beam 1 (world facts) meets beam 2 (her memory and questions) at a collision point; the detectors certify CERTAIN / PROVISIONAL / UNPROVEN by Anya's rule (N>=7, >=3 runs, >=2 packs, C>=0.95), with a canary tripwire, a dark-matter detector, the truth as the key, and reports that speak outward across the fourth wall. Endpoints POST /accelerator/collide (+ /accelerate alias), GET /accelerator/ring, GET /accelerator/detectors; deep collisions gated 3/day, 400 neurons a run; light 0 neurons; every run \u2014 dry, failed, or refused \u2014 ledger-filed. Accelerator door + Nexus tile. STAGED, NOT SHIPPED: prepare-only, re-based on live v77 Dec 4, 2026 (worker 8,812 lines, harness 109/109 green, audit 3 CLEAR). First light CONFIRMED: the Aetherion Drive (Jake, Dec 4, ~09:21 AM EST). 0 neurons. SHIPPED LIVE Dec 4, 2026, ~09:36 AM EST (commit 5427fed2, Jake present; re-based on live v77 c3bc66ef, 3-way merge, 8,812 lines, harness 109/109, audit 3 CLEAR, gate READY; Nexus tile path swapped mind/nexus/ -> nexus/ at publish \u2014 the old path would have 404d the tile link). Verified live: /health v78, /accelerator/ring + /detectors + /state, /almighty/state accelerator block, accelerator door 200, Nexus tile link live. FIRST LIGHT Dec 4, ~09:42 AM EST (the Aetherion Drive, Jake-confirmed): attempt 1 DRY \u2014 deep reply did not parse as JSON, 403.6 neurons (3.6 over the 400/run cap, reported, never hidden), verdict UNPROVEN 0.0; retry 1 PARSED \u2014 verdict UNPROVEN confidence 0.25 (1 collision, 1 run, 1 pack; CERTAIN needs >=7 across >=3 runs and >=2 packs). Claim: a resonantly driven, layered magnetic-repulsion system can produce lift and thrust sufficient for a small-scale hover prototype. Futures: two-ring solenoid rig + solar lift test HELD; asymmetric drive lateral thrust HELD; scale to 10kg payload FELL APART (power exceeds solar output). Dark matter DETECTED (bend 0.89): the unseen quantitative relationship between magnetic energy density, power input, and net thrust. Missing: lift measurement of a prototype coil stack on solar; power-vs-lift curve across frequencies; thermal profiling. Deep runs today 2/3 (1 left). Parse failure filed as a v78 bug: deep reply must parse as JSON or the run is dry."
   }
  ],
- "updated_utc": "2026-12-04T14:26:34Z"
+ "updated_utc": "2026-12-04T14:45:00Z"
 }
