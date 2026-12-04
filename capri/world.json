@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T14:59:04Z",
-  "learned_today": 6,
+  "updated_utc": "2026-12-04T19:59:30Z",
+  "learned_today": 7,
   "entries": [
-    {
-      "id": "2026-12-02-010",
-      "learned_utc": "2026-12-02T23:51:11Z",
-      "date": "2026-12-02",
-      "topic": "WordPress Core bug bounty scope",
-      "fact": "WordPress's HackerOne program lists WordPress Core as its most critical target, and a vulnerability in WordPress Core or Gutenberg is in scope regardless of user role as long as it has a genuine security impact.",
-      "source": "https://hackerone.com/wordpress",
-      "source_name": "HackerOne — WordPress Bounty Policy",
-      "neurons_used": 47.89,
-      "verified": true
-    },
     {
       "id": "2026-12-02-011",
       "learned_utc": "2026-12-03T00:09:38Z",
@@ -111,6 +100,17 @@
       "source": "https://www.decryptiondigest.com/blog/dark-web-monitoring-service-cost-pricing-guide",
       "source_name": "Decryption Digest",
       "neurons_used": 65.49,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-007",
+      "learned_utc": "2026-12-04T19:59:30Z",
+      "date": "2026-12-04",
+      "topic": "Cloudflare Workers free tier limits",
+      "fact": "Cloudflare Workers Free allows 100,000 requests per day, 10 ms of CPU time per request, and 128 MB of memory per isolate, plus 50 subrequests per request, 6 simultaneous outgoing connections, 64 environment variables per Worker, and a 64 MiB Worker size limit.",
+      "source": "https://developers.cloudflare.com/workers/platform/limits/",
+      "source_name": "Cloudflare Docs — Limits · Cloudflare Workers docs",
+      "neurons_used": 66.41,
       "verified": true
     }
   ]
