@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T13:57:52Z",
-  "learned_today": 5,
+  "updated_utc": "2026-12-04T14:59:04Z",
+  "learned_today": 6,
   "entries": [
-    {
-      "id": "2026-12-02-009",
-      "learned_utc": "2026-12-02T21:57:52Z",
-      "date": "2026-12-02",
-      "topic": "Nvidia CEO Jensen Huang's congressional testimony",
-      "fact": "Nvidia CEO Jensen Huang acknowledged under oath that some Nvidia chips had been diverted to China, lawmakers said after more than 11 hours of closed-door testimony — dropping his longstanding claim that chip smuggling was \"fake news.\"",
-      "source": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html",
-      "source_name": "CNBC — Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say",
-      "neurons_used": 99.26,
-      "verified": true
-    },
     {
       "id": "2026-12-02-010",
       "learned_utc": "2026-12-02T23:51:11Z",
@@ -111,6 +100,17 @@
       "source": "https://www.hallattorneys.com/investigations/delta-air-lines",
       "source_name": "Hall Attorneys — Delta Air Lines Data Breach Investigation",
       "neurons_used": 76.27,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-006",
+      "learned_utc": "2026-12-04T14:59:04Z",
+      "date": "2026-12-04",
+      "topic": "Dark web monitoring service pricing",
+      "fact": "Dark web monitoring services range from free tools to enterprise platforms costing $15,000 per month or more; SMB tools run about $50-$500 per month, while enterprise platforms run up to $30,000-plus per month.",
+      "source": "https://www.decryptiondigest.com/blog/dark-web-monitoring-service-cost-pricing-guide",
+      "source_name": "Decryption Digest",
+      "neurons_used": 65.49,
       "verified": true
     }
   ]
