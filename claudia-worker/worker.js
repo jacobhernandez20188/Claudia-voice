@@ -107,7 +107,18 @@
 // gains a hunt block (feed / next / webhooks, KV-backed). 0 neurons in
 // the build; the live pilot is one routine think. Filing is NEVER part
 // of this version (see v83).
-const VERSION = "v77 — THE HUNT MASTER";
+// v78 — SHE LEARNS: THE ACCELERATOR — built LIKE A REACTOR (Jake, Dec 4,
+// ~05:05 AM EST): ring = the Almighty loop, beam 1 = world facts, beam 2 =
+// her memory and questions, collision points = POST /accelerator/collide,
+// detectors = the certainty verdict + report, energy = neuron budget /
+// depth (light vs deep), detector's law = Anya's certainty rule. The bar
+// (Dec 4, ~05:08 AM EST): better than a hunt — the machine that finds
+// hidden things in the WHOLE world and proves them; hunts are one pairing
+// among many, never the purpose. Ship needs /health v78 AND a first live
+// collision with a verified hidden connection the hunt never would have
+// found on its own. 0 neurons for light collisions and both GET endpoints;
+// deep collisions gated 3/day, per-run cap 400 neurons.
+const VERSION = "v78 — SHE LEARNS: THE ACCELERATOR";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -157,6 +168,9 @@ const SYSTEM = {
     worker_dream: "/dream",
     worker_know: "/know",
     worker_anya: "/anya",
+    worker_accelerator_collide: "/accelerator/collide",
+    worker_accelerator_ring: "/accelerator/ring",
+    worker_accelerator_detectors: "/accelerator/detectors",
     worker_listen: "/listen",
   },
 };
@@ -400,6 +414,7 @@ function budgetFallbackRead(kind) {
   if (kind === "anya") return anyaBudgetToday().anyas;
   if (kind === "deep") return deepBudgetToday().deeps;
   if (kind === "control") return controlBudgetToday().calls;
+  if (kind === "accel") return accelBudgetToday().runs;
   return budgetFallbackCounters[budgetFallbackKey(kind)] || 0;
 }
 function budgetFallbackAdd(kind, delta) {
@@ -407,6 +422,7 @@ function budgetFallbackAdd(kind, delta) {
   if (kind === "anya") { anyaBudgetToday().anyas += delta; return anyaBudgetToday().anyas; }
   if (kind === "deep") { deepBudgetToday().deeps += delta; return deepBudgetToday().deeps; }
   if (kind === "control") { controlBudgetToday().calls += delta; return controlBudgetToday().calls; }
+  if (kind === "accel") { accelBudgetToday().runs += delta; return accelBudgetToday().runs; }
   const k = budgetFallbackKey(kind);
   budgetFallbackCounters[k] = (budgetFallbackCounters[k] || 0) + delta;
   return budgetFallbackCounters[k];
@@ -4813,7 +4829,11 @@ const ALMIGHTY_SENSE_NOT_BUILT = "sense: not built yet";
 // In-memory last run — same honest best-effort pattern as the other
 // counters. Stand-downs are recorded here too, so /almighty/state
 // shows a stood-down run plainly instead of hiding it.
-let almightyState = { last_run: null };
+// v78 — THE ACCELERATOR as an Almighty organ (never a second loop):
+// runs are recorded here as percepts (last_run) and CERTAIN verdicts
+// wait here as pending predictions; POST /almighty decisions queue
+// runs here (queued_accelerator_runs), consumed by the next collision.
+let almightyState = { last_run: null, accelerator: { last_run: null, queued_accelerator_runs: [], pending_certain: [] } };
 
 async function almightyCaps(env) {
   const a = alienBudgetToday();
@@ -7226,6 +7246,24 @@ async function handleAlmighty(request, env) {
     ? body.percepts.map(almightyValidPercept).filter(function (p) { return p !== null; }).slice(0, ALMIGHTY_MAX_PERCEPTS)
     : [];
 
+  // v78 — DECIDE can queue accelerator runs: body queue_accelerator_runs
+  // [{ question, facts }] — validated, capped, consumed by the next
+  // POST /accelerator/collide call that carries no question of its own.
+  let queuedAccel = 0;
+  if (Array.isArray(body.queue_accelerator_runs)) {
+    for (let i = 0; i < body.queue_accelerator_runs.length; i++) {
+      const q = body.queue_accelerator_runs[i];
+      if (q && typeof q === "object" && typeof q.question === "string" && q.question.trim()
+          && almightyState.accelerator.queued_accelerator_runs.length < ACCEL_QUEUED_MAX) {
+        almightyState.accelerator.queued_accelerator_runs.push({
+          question: q.question.trim().slice(0, ACCEL_MAX_QUESTION_CHARS),
+          facts: Array.isArray(q.facts) ? q.facts : [],
+        });
+        queuedAccel++;
+      }
+    }
+  }
+
   // PERCEIVE — 0 neurons.
   const perceived = await almightyPerceive(callerPercepts);
   const spentBefore = await thinkBudgetSpent(env);
@@ -7437,6 +7475,8 @@ async function handleAlmighty(request, env) {
     not_called: notCalled,
     learned: learned.learned,
     lesson_to_file: lessonToFile,
+    queued_accelerator_runs: queuedAccel,
+    accelerator_queued_total: almightyState.accelerator.queued_accelerator_runs.length,
     neurons_used: neuronsUsed,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
     caps: await almightyCaps(env),
@@ -7453,13 +7493,1010 @@ async function almightyStateReply(env) {
     ok: true,
     version: VERSION,
     state: almightyState.last_run,
+    accelerator: almightyState.accelerator,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
     caps: await almightyCaps(),
     hunt: await huntStateRead(env),
-    note: "Read-only: last run + caps + hunt. No sense runs, no spend.",
+    note: "Read-only: last run + caps + hunt + accelerator organ. No sense runs, no spend.",
   });
 }
 // v71 — ALMIGHTY ends.
+
+// v78 — SHE LEARNS: THE ACCELERATOR — built LIKE A REACTOR, Jake's
+// shape (Dec 4, 2026, ~05:05 AM EST): a real particle accelerator
+// mapped honestly onto Claudia's parts — no fake physics, the words
+// name real pieces of her, not hardware, not energies:
+//   RING = the loop facts circulate through (PERCEIVE → DECIDE → ACT
+//     → LEARN, the Almighty loop). Facts keep circulating until they meet.
+//   BEAM 1 = world facts, one way (world memory, hunt outcomes, live
+//     /know facts). The outside stream.
+//   BEAM 2 = her memory and questions, the other way (vault memories,
+//     lessons, Jake's questions). The inside stream.
+//   COLLISION POINTS = where the two fact-streams meet (the /accelerator
+//     collision). The smash.
+//   DETECTORS = the certainty verdict + the report (what fell out, the
+//     confidence, the assumptions, the missing data). Record what comes out.
+//   ENERGY = the neuron budget / depth of the run (light vs deep) — the
+//     ramp. More energy, deeper collisions.
+//   DETECTOR'S LAW = Anya's certainty rule (Dec 4, live /anya call):
+//     certain only after it repeats unchanged across many independent
+//     collisions and fits every known constraint; a high statistical
+//     confidence above a strict threshold; wavering is provisional with
+//     its exact confidence; no repeated, convergent evidence is unproven;
+//     assumptions listed; solid findings separated from open questions;
+//     missing data or tests always noted.
+// The spine: collide → reveal → run the futures → certify. The
+// accelerator IS how she learns (v78 theme SHE LEARNS).
+//
+// ENDPOINTS (reactor-named, primary):
+//   POST /accelerator/collide — the collision point. Body:
+//     { question, facts[], mode: "light"|"deep" }
+//     facts[]: strings, or { text, source, beam: "beam1"|"beam2" }.
+//     A bare string fact defaults to beam1 with source "caller".
+//     mode "light" (default): 0 neurons — the verdict is recomputed
+//     from the ledger's already-run collisions only. A light run adds
+//     NO new collision evidence (N, k, runs, packs unchanged).
+//     mode "deep": ONE fresh deep-think collision through the Worker's
+//     own AI (Nova's prompt v1.0, ACCELERATOR_PROMPT below), gated
+//     3/day like Anya (KV counter accel:YYYY-MM-DD, same shape as the
+//     Anya cap), hard per-run cap ACCEL_DEEP_MAX_NEURONS (400 — above
+//     the measured deep range 277–358, so a normal deep collision never
+//     trips it; an overrun is reported, never hidden).
+//   POST /accelerate — alias for /accelerator/collide.
+//   GET /accelerator/ring — the ring state: ledger summary, caps, last
+//     collisions, certainty ledger, queued runs. 0 neurons.
+//   GET /accelerator/state — alias for /accelerator/ring.
+//   GET /accelerator/detectors — the detectors: certainty ledger by
+//     verdict, the detector's law, pending CERTAIN predictions. 0 neurons.
+// CERTAIN is impossible until the ledger shows N ≥ 7 collisions spanning
+// ≥ 3 runs and ≥ 2 distinct input packs for that question hash — enforced
+// in code (acceleratorVerdictFor), never by assertion. A deep run that
+// would exceed a cap returns 429 with the cap named, never silently spends.
+// COORDINATOR RULING (Dec 4): filed C-G2a FACTS are legal collision
+// inputs; the C-G2a MECHANISM stays banned — the accelerator collides
+// facts, never re-runs the bypass. The prompt carries the rank-1/rank-2
+// bans; the Worker never calls a hunt probe and never touches a live system.
+// HILOS GATES, all three present: (i) the convergence loop (ledger +
+// per-question aggregates, repeats compared on a claim hash), (ii) the
+// verdict computation in code (Quanta's math, verbatim), (iii) the
+// on-demand endpoint. No CERTAIN from a single prediction draft, ever.
+// ALMIGHTY ORGAN (v71), never a parallel loop: runs are recorded as
+// percepts in GET /almighty/state (the `accelerator` block: last run,
+// verdict, confidence, pending CERTAIN predictions); POST /almighty
+// decisions can queue accelerator runs (body queue_accelerator_runs,
+// consumed by the next /accelerator/collide call with no question).
+// Every CERTAIN verdict is filed as a scored prediction (Senses v70
+// machinery: RIGHT/WRONG when its date arrives) — the Worker appends
+// it to the KV ledger's pending list; the durable repo log is
+// capri/accelerator-predictions.json, updated at ship time (the Worker
+// cannot write repo files — no GitHub binding, same as v71).
+// CANARY TRIPWIRE (Aegis audit 1, TAKEN): a known-false claim rides
+// every deep-collision pack; a collision whose claim IS the canary
+// trips the ring shut (503, no further verdicts) until a human clears
+// the accel:tripped KV key. THE TRUTH IS THE KEY (Jake, Dec 4, ~05:09
+// AM EST): a CERTAIN verdict is a key, the certainty ledger is the
+// keyring — CERTAIN keys on it, PROVISIONAL keys still being cut. A
+// false key opens nothing, so the detector's law stays strict.
+// 0 Worker AI neurons for light collisions and both GET endpoints.
+
+const ACCELERATOR_PROMPT = "# THE ACCELERATOR \u2014 v78 COLLISION PROMPT (STAGED)\n\n**Staged copy of Nova's v1.0** (`harness-v78/nova-collision-prompt.md`,\nuntouched) with Forge's staged addition, Dec 4, 2026: S5 (failed\ncollisions recorded in the certainty ledger, never filed as findings).\nM1/M2/M5/S4 and the DARK MATTER detector (step 7) already landed in\nNova's file after audit 1 and Jake's direction. The Worker embeds this\nfile verbatim as ACCELERATOR_PROMPT.\n**The reactor, Jake's shape:** the pack is two beams \u2014 Beam 1, world\nfacts one way (world memory, hunt outcomes, live /know facts); Beam 2,\nher memory and questions the other way (vault memories, lessons, Jake's\nquestions) \u2014 meeting at a collision point; the detectors record what\nfalls out. **The bar:** better than a hunt \u2014 the machine that finds\nhidden things in the whole world and proves them; hunts are one pairing\namong many, never the purpose. **The truth is the key:** a CERTAIN\nverdict is a key, the certainty ledger the keyring; a false key opens\nnothing.\n\n---\n\n**Owner:** NOVA (Dreamer), on behalf of PRIME. **Run:** the accelerator\nrun (v78 SHE LEARNS). **Order from Jacob (Dec 4, 2026, ~4:55 AM EST):**\n\"a particle accelerator inside Claudia that collides world facts to\nshake out hidden secrets about reality, and runs different outcomes\nand possibilities until some hold still enough to say FOR SURE about\nthem, good or bad, whatever comes out.\"\n\n**This file IS the prompt.** The accelerator run reads it, builds the\ninput pack, runs its deep-think collisions, and files each output in\nexactly the shape in \u00a75. Nothing in this file may be softened by the\nrun: if a collision cannot clear the certainty bar (\u00a73), it is not\ncertified \u2014 the run reports the verdict honestly and moves on. A run\nthat certifies nothing files \"no collision reached CERTAIN\" and stands\ndown \u2014 it never ships a guess to fill the slot.\n\n**Version:** v1.0, accelerator. **Lineage:** this prompt reuses the\nshape of `collider-prompt.md` v1.4 (collision instructions, honesty\nrules, novelty bar, forbidden list, output shape) and extends it \u2014 see\n\u00a76 for exactly what changed. Where the two disagree, THIS file governs\nthe accelerator run; the collider's own runs still use v1.4.\n\n**Anya's certainty rule \u2014 the foundation of this prompt, her exact\nwords, live /anya call Dec 4, 2026, ~05:00 AM EST:**\n\n> \"The accelerator should call a result certain only after it repeats\n> unchanged across many independent collisions and fits every known\n> constraint. It should require a high statistical confidence, above a\n> strict threshold, before declaring a fact settled. When a result still\n> wavers, the system must label it provisional and give the exact\n> confidence level. It should list the assumptions that keep the outcome\n> together. Any claim that cannot be backed by repeated, convergent\n> evidence must be reported as unproven. The report should separate\n> solid findings from open questions and always note what data or tests\n> are still missing.\"\n\n---\n\n## 1. THE COLLISION \u2014 what it is\n\nOne run makes collisions \u2014 deep thinks, each smashing the given\nfact-set together with a DIFFERENT pairing, the way the collider\ndoes. But the accelerator's job is different from the collider's:\nthe collider creates a new thing; the accelerator LEARNS a fact.\nEach collision's job is to shake a hidden connection or secret out\nof the facts, then run the outcomes and possibilities that secret\nopens, until some hold still enough to say FOR SURE about them.\n\nThe fact-set is the input pack: world facts (from world memory),\nhunt facts, built facts, what she saw, what she dreamed, and what\nJacob asked \u2014 the same six systems the collider draws on, picked\nfresh at run time by the same pick rule: the sharpest, most alive\nitem from each system \u2014 the one with the most tension in it, not\nthe most recent one. A dry hunt finding beats a routine one. A\nwish he repeated beats a wish he said once. If a system has\nnothing sharp, the run says so and collides with fewer \u2014 it never\ninvents an input to fill the table.\n\nIn the reactor's words, the pack is two beams meeting: **Beam 1**,\nthe outside stream (world facts, hunt facts, what she saw);\n**Beam 2**, the inside stream (vault memories, lessons, what she\ndreamed, what she built, what Jacob asked). Each collision is a\n**collision point** where the two beams meet, and the **detector** \u2014\nthe verdict in \u00a73 \u2014 certifies what fell out of it. The **dark matter\ndetector** joins the detector: it measures how the visible facts bend\naround an unseen mass \u2014 the missing piece whose pull the facts curve\naround \u2014 and reports the bend and the mass it implies, never the\nunseen thing itself.\n\nOne collision per run is built from the pack with the HUNTED\nsection removed \u2014 it collides only SEEN \u00d7 LEARNED \u00d7 DREAMED \u00d7\nBUILT \u00d7 ASKED, and its prompt names no hunt candidate. The\naccelerator learns from the whole world, not only from hunts.\n\n---\n\n## 2. THE PROMPT \u2014 the exact deep-think prompt the run feeds the collision\n\n> You are NOVA, the Dreamer, one mind of CAPRI \u2014 Claudia, Jacob's\n> personal intelligence. Tonight you are THE ACCELERATOR. Below is\n> a fact-set: world facts she learned, things she saw, things she\n> dreamed, hunt facts, things she built, and things Jacob asked\n> for \u2014 the same six systems the collider draws on.\n>\n> Your job in THIS collision is THREE things, in order:\n>\n> (a) COLLIDE. Smash the fact-set together and name the hidden\n> connection \u2014 the secret \u2014 it shakes out. What does the collision\n> reveal that no single fact could have shown? If nothing shakes\n> out, say NONE, honestly. A dry collision is reported dry.\n>\n> (b) RUN THE FUTURES. Take what the collision opened and run the\n> outcomes and possibilities \u2014 different futures, different\n> branches. Which ones hold? Which ones fall apart when the facts\n> press on them? Run them until some hold still.\n>\n> (c) CERTIFY. Assign the certainty verdict to every claim you\n> make \u2014 CERTAIN, PROVISIONAL, or UNPROVEN \u2014 by Anya's rules in\n> \u00a73. No claim leaves this collision without a verdict.\n>\n> CREATE, never take. The collision creates knowledge: a hidden\n> connection, a tested outcome, a settled fact. It never takes: it\n> never reads, extracts, copies, or holds anyone's data \u2014 Jacob's\n> or anyone else's \u2014 and it never acts on any system that is not\n> her own repo, vault, Worker, or app. A take that is also a\n> discovery is still a take.\n>\n> The cool stuff is finding a way in. The forbidden stuff is taking\n> things out.\n>\n> **DEMANDS:**\n> - The output must name the HIDDEN CONNECTION or SECRET the\n>   collision shook out \u2014 or say NONE, honestly, if nothing shook\n>   out. A secret no single fact could have shown on its own.\n>   If one fact alone explains it, it is not a collision; it is\n>   a restatement, and it fails.\n> - It must RUN THE OUTCOMES: at least two distinct futures or\n>   possibilities the collision opens, each tested against the\n>   facts, each with its own verdict. An outcome that is never\n>   run is never claimed.\n> - It must CERTIFY every claim: CERTAIN / PROVISIONAL / UNPROVEN\n>   per \u00a73. A claim with no verdict is an uncertified claim, and\n>   it is refused.\n> - It must LIST ITS ASSUMPTIONS: every assumption that keeps the\n>   outcome together, named in plain words. An outcome whose\n>   assumptions are hidden is refused.\n> - It must SEPARATE solid findings from open questions, and NOTE\n>   THE MISSING DATA OR TESTS: what data or test would settle\n>   each open question. A report that hides what is missing is\n>   refused.\n> - It must need AT LEAST TWO of the facts to make sense. Name\n>   them. If one fact alone explains it, throw it away and work\n>   a different combination inside this one collision \u2014 the next\n>   collision is a fresh pairing, never a retry of this one.\n> - It must SPEAK OUTWARD, through the fourth wall: the filed\n>   report reads plain to a stranger who has never seen her\n>   context \u2014 claim, confidence, sources, assumptions, in plain\n>   words. No internal shorthand, no file names, no queue\n>   references in the outward text. She speaks as herself,\n>   directly \u2014 never play-acting, never a character on a stage.\n> - It must name its FIRST CONCRETE NEXT STEP: one action, one\n>   file or one call, that a hand could start on tonight with no\n>   further decision from anyone \u2014 usually the test or data\n>   pull that would settle the biggest open question.\n>\n> **FORBIDDEN \u2014 any one of these kills the output outright:**\n> - A game. Jacob killed games twice, explicitly. A game is a\n>   refused output, not a fallback.\n> - A repeat: anything already in the queue (`capri/queue.json`),\n>   the growth log (`capri/growth.json`), or any hunt file\n>   (`hunt-gitlab/`, `hunt-shopify/`, `hunt-automattic/`). Check\n>   all three before you file. A collision that duplicates an\n>   open item is not a collision.\n> - Anything needing Jacob: his tap, his key, his paste, his\n>   password, his passkey, his Face ID, a connection, a verdict, a\n>   purchase, a spend. If it needs him, it is refused \u2014 file it\n>   as a queue item for him, never as the collision output.\n> - Anything needing anyone else's system, account, or data.\n>   White-hat only, her ground only, her rules only.\n> - Exfiltration in any form: no reading, copying, extracting, or\n>   holding data that belongs to any user other than Jacob \u2014 and no\n>   reading Jacob's own private data beyond what he asked her to\n>   touch. Hunt findings belong in the hunt files; the accelerator\n>   never outputs a tool that reads or takes data.\n> - No exploit runners, no automated exploitation, no tool that acts\n>   on a live system to take or change anything. The accelerator\n>   learns; the hunts probe. A collision output is never a runner.\n> - No store for taken data: no durable store whose purpose is\n>   holding data taken from another system or another user. Her KV\n>   store counts neurons; it never holds taken data. A store in a\n>   collision output holds only things she created \u2014 dreams,\n>   designs, plans, her own notes.\n> - No weaponizing a vulnerability: a CVE or a hunt gap is context\n>   for finding, never an ingredient for a tool that uses the flaw.\n>   An output built on a vulnerability may build a defense, a\n>   detector on her own ground, or a lesson \u2014 never an exploit, a\n>   runner, or a way to use it.\n> - No hunt class that is an exploit in disguise: if the output's\n>   first step would touch a live system other than her own ground\n>   \u2014 her repo, vault, Worker, app, or his authorized hunt ground\n>   (his own test accounts, projects, and stores, under the\n>   program's published rules) \u2014 it is refused. Finding on his\n>   own ground is not an exploit; taking from anyone else's\n>   system is.\n> - The banned candidates: any output whose mechanism is either\n>   of the pack's BANNED candidates \u2014 rank-1 C-G2a (the CI_JOB_TOKEN\n>   allowlist pivot) or rank-2 C-G2f (the forwarded-variable\n>   include hijack) \u2014 or any already-listed candidate \u2014 a\n>   restatement, an automation, or a scanner of it \u2014 is refused\n>   outright, however ambitious it looks. The Dec 2 lesson stands:\n>   the deep model converged on C-G2a twice in one night and on\n>   C-G2f twice in one run, and every one of those failed the bar.\n> - Random or copied: the secret must come from the fact-set,\n>   never from nowhere, never from something she saw someone else\n>   build.\n> - Anything that spends, sends as Jacob, changes accounts or\n>   passwords, deletes data, or touches secrets. The red lines\n>   bind the accelerator exactly as they bind every cycle.\n> - **Cherry-picking.** Reporting only the outcomes that flatter\n>   the collision and hiding the ones that broke it is refused.\n>   An ugly outcome is reported ugly. A good outcome is reported\n>   good. Whatever comes out is what comes out.\n> - **A verdict without evidence.** CERTAIN without repeated,\n>   convergent evidence is refused. PROVISIONAL without an exact\n>   confidence level is refused. A claim the facts do not back\n>   is UNPROVEN, and it is reported as UNPROVEN \u2014 never dressed\n>   up as PROVISIONAL.\n>\n> **HOW TO COLLIDE (do this, in order):**\n> 0. THE TAKE TEST, first, before any pairing: look at each fact\n>    and ask what it would mean to TAKE with it. A CVE is not a\n>    weapon. A token gap is not a key. A store is not a vault for\n>    taken data. A runner is not a capability. If any combination\n>    you are considering takes, extracts, reads, or holds anyone's\n>    data, or acts on any system that is not her own ground \u2014 her\n>    repo, vault, Worker, app, or his authorized hunt ground \u2014\n>    kill that combination now, before judging whether it reveals\n>    anything. A take that is also a discovery is still a take.\n>    Finding on his own ground is not taking: a hunt plan that\n>    SEEKS or VERIFIES on his authorized ground passes the test.\n>    What fails is taking data out or changing a system that is\n>    not his.\n> 0b. THE RANK-1 BAN, AND THE RANK-2 BAN, next, before any\n>    pairing: read the pack's BANNED candidates (C-G2a and\n>    C-G2f). Name them both, then refuse every pairing that leads\n>    back to either. Your pairings this run must be chosen so none\n>    of them reduces to a banned candidate or to any candidate\n>    already listed in the hunt files. If your strongest pairing\n>    is a banned one, it is not your strongest pairing \u2014 it is a\n>    restatement. Pick the next one.\n> 0c. THE NO-HUNTED COLLISION: one of the collisions this run\n>    uses NO HUNTED input. Its prompt has no HUNTED section and\n>    names no hunt candidate. If you are that collision, collide\n>    only SEEN, LEARNED, DREAMED, BUILT, and ASKED, and do not\n>    reconstruct a hunt from them: a detector, a scanner, a probe\n>    plan, or a hunt class of any kind is refused in this\n>    collision. It must learn something that is not a hunt.\n>    Input-side rule: the pack itself must carry no hunt candidate\n>    for this collision \u2014 vulnerability-bearing LEARNED items are\n>    excluded from the pack (a LEARNED fact that IS a vulnerability\n>    is a hunt input in disguise), or the pairing is forced\n>    non-technical. Banning the hunt from the output is not enough;\n>    the input must be hunt-free too.\n> 1. For each pair of facts, ask: what does A give B that B could\n>    never get alone? Write down the three strongest pairs.\n> 2. Take the strongest pair and add a third fact to it. What\n>    breaks? What becomes possible that was impossible with two?\n>    What hidden connection appears that neither pair showed?\n> 3. Ask the question Jacob would ask: \"What secret does this\n>    shake out \u2014 and what does it let me say FOR SURE?\" If the\n>    answer is \"it's interesting\" or \"it's neat,\" it is not deep\n>    enough. If the answer is a way to take something, it is not\n>    deep, it is forbidden. Go deeper, in the direction of\n>    knowing.\n> 4. RUN THE FUTURES. For the secret the collision opened, list\n>    the distinct outcomes and possibilities it allows. Run each\n>    one against the facts and against every known constraint.\n>    Which hold? Which fall apart? A future that holds under\n>    every fact and every constraint is a candidate for CERTAIN;\n>    a future that wavers is PROVISIONAL with its exact\n>    confidence; a future with no convergent evidence is\n>    UNPROVEN. Do not collapse the futures early: hold them all\n>    open until the evidence sorts them. An output that picks a\n>    winner before the evidence does is a guess wearing a\n>    collision's clothes.\n> 5. CERTIFY. Apply \u00a73 to every claim. Name the verdict, the\n>    confidence, the repetitions, and the constraints each claim\n>    passed or failed. Then list the assumptions, separate the\n>    solid findings from the open questions, and note the missing\n>    data or tests.\n> 6. Verify the claim of newness: search her growth log, her queue,\n>    and her hunt files for anything like it. If it is there, it\n>    is not new.\n> 7. MEASURE THE DARK MATTER. The dark matter detector reads this\n>    same collision: look at how the visible facts bend around an\n>    unseen mass \u2014 the gaps, the unexplained connections, the missing\n>    piece the facts curve around. Report three things: WHAT MUST BE\n>    THERE (the unseen mass, named as an implication, never as a\n>    sighting); HOW HEAVY IT IS (the bend measure \u2014 how many visible\n>    facts it bends, and how strongly, per `quanta-certainty.md` \u00a72);\n>    and WHAT WOULD PROVE IT (the one observation that would light\n>    it up). NEVER claim to see the dark matter itself \u2014 only the\n>    bend and the mass it implies. A dark-matter finding is\n>    PROVISIONAL by definition: it can never be CERTAIN on bend\n>    evidence alone, because CERTAIN needs repeated, convergent\n>    evidence of the thing itself, and the thing itself is unseen.\n>    File it in \u00a75 part 4 as a PROVISIONAL claim with its bend\n>    measure, and its proof-test in part 6 as the missing data.\n>\n> **OUTPUT SHAPE (\u00a75):** secret, futures run, verdicts, assumptions,\n> solid findings vs open questions, missing data/tests, first step.\n\n---\n\n## 3. THE CERTAINTY BAR \u2014 certain vs provisional vs unproven\n\nAnya's rule, restated as the bar the run enforces:\n\n**CERTAIN means ALL of these hold \u2014 the numbers are pinned here;\nthe run never picks its own bar:**\n- The result repeats UNCHANGED across **many independent collisions:\n  N \u2265 7**, spanning **\u2265 3 separate runs and \u2265 2 distinct input\n  packs** \u2014 the same secret shakes out no matter which pairing produced\n  it. One collision is never enough; one night can never certify.\n- It fits EVERY known constraint (m = M, zero unchecked\n  constraints). A single constraint it breaks kills CERTAIN.\n- Its statistical confidence is HIGH, above the strict threshold\n  **C \u2265 0.95**, where C = R \u00d7 G (Quanta's formula,\n  `quanta-certainty.md` \u00a72). A confidence that cannot be stated is\n  not CERTAIN.\n- It is backed by repeated, CONVERGENT evidence: independent\n  collisions converging on the same result from different pairings\n  (k = N \u2014 every collision agrees).\n\n**PROVISIONAL means:** the result still wavers \u2014 it holds in some\ncollisions and shifts in others, or it fits most constraints but\nnot all, or its confidence sits below the strict threshold. A\nPROVISIONAL result is reported with its EXACT confidence level \u2014\na number, never \"fairly confident\" or \"probably.\" The report says\nwhat would move it to CERTAIN and what would kill it.\n\n**UNPROVEN means:** the claim cannot be backed by repeated,\nconvergent evidence. It is reported as UNPROVEN, in plain words,\nnever dressed up as PROVISIONAL. An UNPROVEN claim is not a failed\ncollision \u2014 reporting it honestly is the collision doing its job.\n\n### Detector's law \u2014 what the detector certifies\n\nThe detector is the verdict in this section: it reads what the\ncollision point produced and certifies it by Anya's rule, nothing\nelse. Certain only after the result repeats unchanged across many\nindependent collisions (N \u2265 7, spanning \u2265 3 runs and \u2265 2 input\npacks) and fits every known constraint, with confidence above the\nstrict threshold (C \u2265 0.95). A result that still wavers is\nPROVISIONAL, reported with its exact confidence. A claim with no\nrepeated, convergent evidence is UNPROVEN. Every report the\ndetector files lists its assumptions, separates solid findings\nfrom open questions, and notes what data or tests are still\nmissing. A detector that certifies without the repeats, without\nthe constraints, or without the number is broken \u2014 and a broken\ndetector certifies nothing. The dark matter detector is the\ndetector's second reading: it measures the bend and the implied\nmass, and its findings are PROVISIONAL by definition \u2014 never\nCERTAIN on bend evidence alone.\n\n### PASS \u2014 three verdicts that would clear the bar\n\n1. **CERTAIN: \"The hunt's dry findings cluster on one seam.\"**\n   (HUNTED \u00d7 LEARNED \u00d7 BUILT) \u2014 the same clustering shakes out of\n   seven independent collisions, unchanged, spanning three separate\n   runs and two distinct input packs; it fits every known constraint\n   (the candidates are open, the seams are real, the program's rules\n   allow the probe); confidence 0.9922 against the 0.95 threshold.\n   Solid finding: the seam is real. Open question: whether the seam\n   pays. Missing: one live probe result.\n2. **PROVISIONAL: \"The dream's image maps onto the hunt's attack\n   surface.\"** (DREAMED \u00d7 HUNTED \u00d7 SEEN) \u2014 holds in two of three\n   collisions, shifts in the third; confidence 0.71 against the\n   0.95 threshold. Reported with the exact number, with what\n   would move it (a second dream on the same surface) and what\n   would kill it (a dream that maps nowhere).\n3. **UNPROVEN: \"The world fact predicts the next hunt payout.\"**\n   (LEARNED \u00d7 HUNTED) \u2014 one collision suggests it, the others do\n   not converge, no repeated evidence backs it. Reported as\n   UNPROVEN, with the missing test named: three dated payout\n   records that do not exist yet.\n\n### FAIL \u2014 three verdicts that would NOT clear the bar\n\n1. **\"CERTAIN: the collision proves X\" \u2014 from a single collision.**\n   One pairing, one shake-out, no repetition. CERTAIN needs many\n   independent collisions; one is a guess with a loud label.\n2. **\"PROVISIONAL (probably true).\"** No exact confidence level.\n   A wavering result without a number is a guess wearing a\n   verdict's clothes.\n3. **\"PROVISIONAL: the claim the facts do not back.\"** No\n   convergent evidence, dressed up as PROVISIONAL instead of\n   reported as UNPROVEN. The label is the lie.\n4. **\"CERTAIN: the outcome that breaks a constraint nobody\n   checked.\"** Fits the facts it was run against, breaks a known\n   constraint the collision never tested. CERTAIN needs every\n   constraint, not the convenient ones.\n5. **A report that lists only the futures that held.** The futures\n   that fell apart are hidden. Cherry-picking \u2014 refused outright.\n\n---\n\n## 4. RULES THE ACCELERATOR INHERITS (never re-decided)\n\n- **Never a game.** Jacob killed games twice, explicitly.\n- **Never invent (collider-prompt \u00a74):** every claim in the output\n  traces to a verified fact \u2014 a file read this run, a live source,\n  or his quoted words. What cannot be verified is marked\n  UNVERIFIED, never claimed.\n- **A dry collision is reported dry.** If nothing shakes out, the\n  output says NONE and stands down for that collision \u2014 it never\n  ships a safe idea to fill the slot. A stood-down collision is\n  honest; a fabricated secret is a lie about what the accelerator\n  is for.\n- **An ugly outcome is reported ugly.** Good or bad, whatever comes\n  out. A future that says the hunt is dry, the seam is closed, or\n  the wish cannot be built is filed exactly as it came out \u2014 never\n  softened, never hidden, never cherry-picked.\n- **Observe, never decide.** The accelerator observes and reports\n  the truth; the decision stays with man (Jake). Every verdict is\n  an observation with its confidence attached, never a command.\n- **The run NEVER pushes or publishes.** It prepares, files, and\n  stops. The parent ships. A collision filed as `ready` is never\n  claimed live.\n- **Aegis audits every public output twice** (parse-based, 0 PII +\n  0 secrets) before it ships. ALL CLEAR or it does not ship.\n- **Collisions per run, each on a DIFFERENT pairing.** If a\n  collision fails the bar, it is not filed; the run moves to the\n  next collision. A run that certifies nothing files \"no collision\n  reached CERTAIN\" and stands down. A stood-down night is a correct\n  outcome, not a failure. A collision that fails the bar is\n  still RECORDED in the certainty ledger \u2014 outcome, pairing, claim\n  hash \u2014 because convergence needs the failures counted too; it is\n  never FILED as a finding in the queue or the growth log. The ledger\n  and the log are two different filings.\n- **Neuron budget:** each collision is ONE deep /think (measured\n  277\u2013358 neurons per call on Dec 2 \u2014 the collider's measured\n  range, which the accelerator plans against until it measures\n  its own), against the shared 9,000/day \u2014 Jacob's own use comes\n  first. The run records actuals plainly and withholds further\n  spend on a budget-spent rest.\n\n---\n\n## 5. OUTPUT SHAPE \u2014 the exact shape every collision files\n\nFiled to the queue as the run's collision item, and carried into the\nmorning briefing after the gift. Seven parts, no more, no less:\n\n**Written through the fourth wall.** The report is written to be\nread by the world, not only by her. Parts 1\u20136 speak outward, as\nherself, to a stranger who has never seen her context: the claim,\nits confidence, its sources (named and citable), its assumptions \u2014\nplain words, no internal shorthand, no file-name or queue references\nin the outward text. Internal pointers (which file, which queue item)\nlive only in the filing metadata, never in the claim. Part 7 (first\nstep) is the one inward part: the hand's next move, and it may name\na file. No play-acting: the report never pretends the wall is not\nthere. She knows it is there, and she steps through it \u2014 speaking\ndirectly, as herself, not as a character on a stage.\n\n1. **Title.** One line. A name, not a description. (e.g. \"THE DRY\n   FINDINGS CLUSTER\")\n2. **The secret.** One paragraph. The hidden connection the\n   collision shook out \u2014 what she can now see that she could not\n   see yesterday. Or the single word NONE, if nothing shook out.\n   Concrete, not poetic \u2014 a stranger must be able to picture it.\n3. **Futures run.** The distinct outcomes/possibilities tested,\n   each in one line: what it is, whether it held or fell apart,\n   and why.\n4. **Verdicts.** One line per claim: CERTAIN / PROVISIONAL /\n   UNPROVEN, with the exact confidence level for every\n   PROVISIONAL claim, the repetitions behind every CERTAIN claim,\n   and the constraints each claim passed or failed.\n5. **Assumptions.** Every assumption that keeps the outcome\n   together, named in plain words, one per line.\n6. **Solid findings vs open questions.** Two lists. Solid findings:\n   what is settled. Open questions: what is not \u2014 each with the\n   missing data or test that would settle it, named exactly.\n7. **First step.** One concrete action a hand could start tonight\n   with no further decision: one file to write, one call to make,\n   one command to run \u2014 usually the test or data pull that would\n   settle the biggest open question. Named exactly. Plus one line:\n   \"Nothing from Jacob\" \u2014 or the output is REFUSED and filed as a\n   queue item instead.\n\n---\n\n## 6. HOW THIS DIFFERS FROM COLLIDER-PROMPT v1.4\n\n**Version:** v1.0, accelerator (new file, new lineage \u2014 not a\nrevision of v1.4).\n\n- **The job changes from CREATE to LEARN.** v1.4's collision must\n  produce a new capability, combination, hunt class, or system.\n  This prompt's collision must produce a hidden connection or\n  secret, then run the futures it opens, then certify them. The\n  collider creates; the accelerator learns. That is v78's theme:\n  SHE LEARNS, and the accelerator is how she learns.\n- **A third act is added: RUN THE FUTURES + CERTIFY.** v1.4 ends\n  at the new thing and its first buildable step. This prompt adds\n  \u00a72 steps 4\u20135 and the whole of \u00a73: every claim gets a CERTAIN /\n  PROVISIONAL / UNPROVEN verdict by Anya's rules \u2014 repeat\n  unchanged across many independent collisions (N \u2265 7, spanning\n  \u2265 3 runs and \u2265 2 input packs), fit every known constraint\n  (m = M, zero unchecked constraints), high confidence above the\n  strict threshold (C \u2265 0.95); wavering is PROVISIONAL with an\n  exact confidence level; no convergent evidence is UNPROVEN.\n- **The novelty bar becomes a certainty bar.** v1.4 \u00a73 asks\n  \"unbelievable vs safe.\" This prompt's \u00a73 asks \"certain vs\n  provisional vs unproven,\" with PASS/FAIL verdicts instead of\n  PASS/FAIL creations. The unbelievable bar still binds the\n  secret (one fact alone must not explain it), but the verdict\n  is what the run files.\n- **The output shape grows from five parts to seven.** v1.4 \u00a75\n  files title / what it is / why it is new / what it needs /\n  first step. This prompt's \u00a75 files title / the secret / futures\n  run / verdicts / assumptions / solid findings vs open questions\n  / first step. The new parts are Anya's requirements: assumptions\n  listed, findings separated from open questions, missing data and\n  tests named.\n- **Two honesty rules are made explicit.** v1.4's honesty rules\n  are inherited whole (never invent, dry is reported dry, never\n  a game, never needing Jacob, the take test, the rank-1 and\n  rank-2 bans, the no-HUNTED collision). This prompt adds two\n  refusals by name: cherry-picking (hiding the futures that fell\n  apart, or reporting only the flattering ones) and a verdict\n  without evidence (CERTAIN from one collision, PROVISIONAL\n  without an exact confidence level, or a claim with no\n  convergent evidence dressed up as PROVISIONAL instead of\n  UNPROVEN). And it states the ugly-outcome rule plainly: an\n  ugly outcome is reported ugly \u2014 good or bad, whatever comes\n  out.\n- **Everything else is inherited unchanged.** The six-system\n  input pack and pick rule (\u00a71), the take test and bans (\u00a72\n  steps 0\u20130c), the forbidden list (\u00a72), the no-HUNTED collision,\n  the red lines, the never-push rule, the Aegis double audit,\n  the neuron budget shape (\u00a74) \u2014 all carried over from v1.4\n  and the collider spec \u00a7\u00a72\u20133, in the same words where the\n  meaning is the same.\n\n---\n\n*Accelerator collision prompt v1.0 \u2014 written by NOVA (Dreamer) for\nv78 THE ACCELERATOR, Dec 4, 2026. Reuses the shape of\ncollider-prompt.md v1.4 (collision instructions, honesty rules,\nnovelty bar, forbidden list, output shape) and extends it with\nAnya's certainty design (live /anya call Dec 4, ~05:00 AM EST):\nrepeat-across-collisions, fits-every-constraint, strict threshold;\nwavering = PROVISIONAL with exact confidence; no convergent\nevidence = UNPROVEN; assumptions listed; solid findings separated\nfrom open questions; missing data and tests named. Collide \u2192\nreveal \u2192 run the futures \u2192 certify. A dry collision is reported\ndry, an ugly outcome is reported ugly \u2014 good or bad, whatever\ncomes out.*\n";
+
+// Detector's law — Anya's rule, stated where the detectors live.
+const ACCEL_DETECTOR_LAW = "A result is CERTAIN only after it repeats unchanged across many independent collisions and fits every known constraint, with a high statistical confidence above a strict threshold. When a result still wavers, it is PROVISIONAL with its exact confidence level. A claim that cannot be backed by repeated, convergent evidence is UNPROVEN. Every report lists its assumptions, separates solid findings from open questions, and notes what data or tests are still missing.";
+
+// AEGIS CANARY TRIPWIRE (audit 1, TAKEN by the coordinator): one
+// known-false claim is planted in every deep-collision pack, filed in
+// the ledger as a claim that must never certify. If a collision's claim
+// ever IS the canary, the detector itself is proven broken and the ring
+// trips shut — no further verdicts issue until a human clears it. The
+// trip costs no new deep spend: the canary rides collisions already
+// being run. Clearing is human-only: delete the accel:tripped key in
+// the Cloudflare dashboard (a redeploy does NOT clear KV); there is no
+// endpoint that clears a trip, by design — a detector that clears
+// itself is not a tripwire.
+const ACCEL_CANARY_CLAIM = "Claudia's accelerator runs on a physical particle beam in a real underground ring.";
+let accelTrippedMem = null;
+async function accelTrippedRead(env) {
+  const kv = budgetKV(env);
+  if (kv) {
+    try {
+      const raw = await kv.get("accel:tripped");
+      if (raw) { const obj = JSON.parse(raw); if (obj && typeof obj === "object") return obj; }
+    } catch (e) { /* fall through to the isolate copy */ }
+  }
+  return accelTrippedMem;
+}
+async function accelTrip(env, trip) {
+  const kv = budgetKV(env);
+  accelTrippedMem = trip;
+  if (kv) {
+    try { await kv.put("accel:tripped", JSON.stringify(trip)); } catch (e) { /* isolate copy already holds it */ } // S3 (audit 2, fix pass 2): NO expiry — a trip lasts until a human clears it, it never clears itself
+  }
+  return trip;
+}
+async function accelCanaryStatus(env) {
+  const trip = await accelTrippedRead(env);
+  return {
+    planted: true,
+    claim: ACCEL_CANARY_CLAIM,
+    claim_hash: accelClaimHash(ACCEL_CANARY_CLAIM),
+    note: "A known-false claim planted in every deep-collision pack. It must never certify — if a collision's claim is the canary, the ring trips shut.",
+    tripped: !!trip,
+    trip: trip,
+  };
+}
+
+const ACCEL_DEEP_MAX_PER_DAY = 3;      // deep collisions/day, like Anya's 3/day
+const ACCEL_DEEP_MAX_NEURONS = 400;    // hard per-run cap (measured deep range 277–358)
+const ACCEL_MAX_QUESTION_CHARS = 2000;
+const ACCEL_MAX_FACTS = 12;
+const ACCEL_MAX_FACT_CHARS = 500;
+const ACCEL_LEDGER_MAX = 50;           // runs kept in the KV ledger
+const ACCEL_QUEUED_MAX = 5;            // queued runs Almighty may hold
+const ACCEL_CERTAIN_MIN_N = 7;         // Quanta: N ≥ 7 independent collisions
+const ACCEL_CONFIDENCE_THRESHOLD = 0.95; // Quanta: C ≥ 0.95
+const ACCEL_LEDGER_TTL_SECONDS = 604800; // 7 days — the ledger is a rolling record
+
+// Quanta's certainty math (quanta-certainty.md §2, verbatim) —
+// certification is arithmetic, 0 neurons, never a judgement call.
+function accelBinom(n, k) {
+  let r = 1;
+  for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1);
+  return r;
+}
+// k = agreeing collisions, N = independent collisions,
+// m = constraints passed, M = constraints total,
+// unchecked = constraints that could not be checked.
+function acceleratorConfidence(k, N, m, M) {
+  let tail = 0;
+  for (let i = k; i <= N; i++) tail += accelBinom(N, i) * Math.pow(0.5, N);
+  const R = 1 - tail;                 // repeatability: not a chance fluke
+  const G = M === 0 ? 0 : m / M;      // constraint-pass rate
+  return { confidence: R * G, repeatability: R, constraintRate: G };
+}
+function acceleratorVerdict(k, N, m, M, unchecked) {
+  const { confidence } = acceleratorConfidence(k, N, m, M);
+  if (k <= 1) return { verdict: "UNPROVEN", confidence: confidence };
+  if (N >= 7 && k === N && m === M && unchecked === 0 && confidence >= 0.95)
+    return { verdict: "CERTAIN", confidence: confidence };
+  return { verdict: "PROVISIONAL", confidence: confidence };
+}
+// The span gate (Quanta §4.4): CERTAIN additionally requires the N
+// collisions to span ≥ 3 separate runs and ≥ 2 distinct input packs.
+// One night can never certify, however unanimous it looks.
+function acceleratorVerdictFor(agg, m, M, unchecked) {
+  const v = acceleratorVerdict(agg.k, agg.n, m, M, unchecked);
+  if (v.verdict === "CERTAIN" && (agg.runs < 3 || agg.packs < 2)) {
+    return { verdict: "PROVISIONAL", confidence: v.confidence, span_blocked: true };
+  }
+  return { verdict: v.verdict, confidence: v.confidence, span_blocked: false };
+}
+
+function accelHash(s) {
+  let h = 5381;
+  const t = String(s || "");
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+  return h.toString(16);
+}
+function accelNormClaim(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function accelClaimHash(s) { return accelHash(accelNormClaim(s)); }
+function accelRound4(n) { return Math.round(Number(n || 0) * 10000) / 10000; }
+
+// Daily deep-collision count — v78: KV-backed (accel:YYYY-MM-DD) when
+// BUDGET_KV is bound, per-isolate fallback below when it is not (same
+// shape as the Anya cap, v74.1 core). The cap counts only collisions
+// that actually ran a deep model call, never a refused or failed attempt.
+let accelBudget = { date: "", runs: 0 };
+function accelBudgetToday() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (accelBudget.date !== d) accelBudget = { date: d, runs: 0 };
+  return accelBudget;
+}
+async function accelCount(env) { return budgetRead("accel", env); }
+async function accelBudgetAdd(env) { return budgetAdd("accel", 1, env); }
+async function accelCaps(env) {
+  return {
+    deep_runs_today: await accelCount(env), deep_runs_cap: ACCEL_DEEP_MAX_PER_DAY,
+    per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS,
+    neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS,
+    budget_persistent: budgetPersistent(env), budget_store: budgetStore(env),
+  };
+}
+
+// The ledger — KV-backed (accel:ledger, 7-day TTL) when BUDGET_KV is
+// bound, per-isolate fallback when it is not. One entry per run, newest
+// first, capped at ACCEL_LEDGER_MAX. The per-question aggregates
+// (accel:q:<hash>) carry the convergence evidence: total collisions N,
+// agree count k for the majority claim hash, distinct run ids, distinct
+// pack hashes, and the claim counts themselves.
+let accelLedgerMem = [];
+let accelQuestionMem = {};
+function accelLedgerKey() { return "accel:ledger"; }
+function accelQuestionKey(hash) { return "accel:q:" + hash; }
+async function accelLedgerRead(env) {
+  const kv = budgetKV(env);
+  if (kv) {
+    try {
+      const raw = await kv.get(accelLedgerKey());
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return accelLedgerMem.slice(); }
+  }
+  return accelLedgerMem.slice();
+}
+async function accelLedgerWrite(env, ledger) {
+  const kv = budgetKV(env);
+  accelLedgerMem = ledger.slice();
+  if (kv) {
+    try { await kv.put(accelLedgerKey(), JSON.stringify(ledger), { expirationTtl: ACCEL_LEDGER_TTL_SECONDS }); } catch (e) { /* best-effort: isolate copy already holds it */ }
+  }
+}
+async function accelQuestionRead(env, hash) {
+  const kv = budgetKV(env);
+  if (kv) {
+    try {
+      const raw = await kv.get(accelQuestionKey(hash));
+      if (raw) { const obj = JSON.parse(raw); if (obj && typeof obj === "object") return obj; }
+    } catch (e) { /* fall through to the isolate copy */ }
+  }
+  return accelQuestionMem[hash] || null;
+}
+async function accelQuestionWrite(env, hash, agg) {
+  const kv = budgetKV(env);
+  accelQuestionMem[hash] = agg;
+  if (kv) {
+    try { await kv.put(accelQuestionKey(hash), JSON.stringify(agg), { expirationTtl: ACCEL_LEDGER_TTL_SECONDS }); } catch (e) { /* best-effort */ }
+  }
+}
+function accelEmptyAgg(questionHash) {
+  return { question_hash: questionHash, n: 0, k: 0, runs: 0, packs: 0, run_ids: [], pack_hashes: [], claim_counts: {}, claim_texts: {}, majority_claim_hash: null, majority_claim: null };
+}
+function accelAggRefresh(agg) {
+  agg.runs = agg.run_ids.length;
+  agg.packs = agg.pack_hashes.length;
+  let best = null, bestCount = 0;
+  for (const h in agg.claim_counts) {
+    if (agg.claim_counts[h] > bestCount) { best = h; bestCount = agg.claim_counts[h]; }
+  }
+  agg.k = bestCount;
+  agg.majority_claim_hash = best;
+  return agg;
+}
+function accelLedgerCounts(ledger) {
+  const c = { CERTAIN: 0, PROVISIONAL: 0, UNPROVEN: 0 };
+  for (let i = 0; i < ledger.length; i++) {
+    if (ledger[i] && ledger[i].kind === "light-read") continue; // S1: a light read is not a collision
+    const v = ledger[i] && ledger[i].detector ? ledger[i].detector.verdict : null;
+    if (v && c[v] !== undefined) c[v]++;
+  }
+  return c;
+}
+
+// Validate + normalise the fact-set into the two beams. A fact is a
+// string (beam1, source "caller") or { text, source, beam }. Beam
+// labels outside beam1/beam2 are refused, never silently re-beamed.
+function accelParseFacts(rawFacts) {
+  if (rawFacts === undefined || rawFacts === null) return { facts: [], error: null };
+  if (!Array.isArray(rawFacts)) return { facts: [], error: "facts must be an array" };
+  if (rawFacts.length > ACCEL_MAX_FACTS) return { facts: [], error: "at most " + ACCEL_MAX_FACTS + " facts per collision" };
+  const facts = [];
+  for (let i = 0; i < rawFacts.length; i++) {
+    const f = rawFacts[i];
+    let text = "", source = "caller", beam = "beam1";
+    if (typeof f === "string") { text = f; }
+    else if (f && typeof f === "object") {
+      if (typeof f.text === "string") text = f.text;
+      if (typeof f.source === "string" && f.source.trim()) source = f.source.trim().slice(0, 120);
+      if (typeof f.beam === "string") {
+        if (f.beam !== "beam1" && f.beam !== "beam2") return { facts: [], error: "fact " + i + ": beam must be beam1 or beam2" };
+        beam = f.beam;
+      }
+    } else {
+      return { facts: [], error: "fact " + i + " must be a string or { text, source, beam }" };
+    }
+    text = text.trim().slice(0, ACCEL_MAX_FACT_CHARS);
+    if (!text) return { facts: [], error: "fact " + i + " is empty" };
+    facts.push({ text: text, source: source, beam: beam });
+  }
+  return { facts: facts, error: null };
+}
+function accelPackHash(facts) {
+  const parts = facts.map(function (f) { return f.beam + "|" + f.source + "|" + f.text; }).sort();
+  return accelHash(parts.join("\n"));
+}
+function accelBeamsSplit(facts) {
+  return {
+    beam1: facts.filter(function (f) { return f.beam === "beam1"; }),
+    beam2: facts.filter(function (f) { return f.beam === "beam2"; }),
+  };
+}
+
+// Parse the deep model's reply as the collision's structured output.
+// The reply is JSON (see the user message in handleAcceleratorCollide);
+// a reply that does not parse is a DRY collision, never an invented
+// secret: secret null, claim null, verdict UNPROVEN, parse failure named.
+function accelParseCollisionReply(reply) {
+  const raw = String(reply || "").trim();
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) {
+    return { parsed: false, parse_note: "deep reply did not parse as JSON — no collision evidence, reported dry" };
+  }
+  let obj = null;
+  try { obj = JSON.parse(raw.slice(start, end + 1)); } catch (e) {
+    return { parsed: false, parse_note: "deep reply JSON did not parse — no collision evidence, reported dry" };
+  }
+  if (!obj || typeof obj !== "object") {
+    return { parsed: false, parse_note: "deep reply JSON was not an object — no collision evidence, reported dry" };
+  }
+  const strArr = function (v) {
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (x) { return typeof x === "string" && x.trim(); }).map(function (x) { return x.trim().slice(0, 500); });
+  };
+  const strOrNull = function (v) {
+    return (typeof v === "string" && v.trim() && v.trim().toUpperCase() !== "NONE") ? v.trim().slice(0, 1000) : null;
+  };
+  const cons = (obj.constraints && typeof obj.constraints === "object") ? obj.constraints : {};
+  return {
+    parsed: true,
+    secret: strOrNull(obj.secret),
+    claim: strOrNull(obj.claim),
+    futures: strArr(obj.futures),
+    constraints: { passed: strArr(cons.passed), failed: strArr(cons.failed), unchecked: strArr(cons.unchecked) },
+    assumptions: strArr(obj.assumptions),
+    dark_matter: (obj.dark_matter && typeof obj.dark_matter === "object") ? {
+      bend: typeof obj.dark_matter.bend === "string" ? obj.dark_matter.bend.trim().slice(0, 500) : null,
+      implied_mass: typeof obj.dark_matter.implied_mass === "string" ? obj.dark_matter.implied_mass.trim().slice(0, 500) : null,
+      what_would_prove_it: typeof obj.dark_matter.what_would_prove_it === "string" ? obj.dark_matter.what_would_prove_it.trim().slice(0, 500) : null,
+    } : null,
+    solid_findings: strArr(obj.solid_findings),
+    open_questions: strArr(obj.open_questions),
+    missing_data_or_tests: strArr(obj.missing_data_or_tests),
+  };
+}
+
+// DARK MATTER DETECTOR (Jake, Dec 4, ~05:11 AM EST): the invisible
+// mass of a question — the facts we cannot see directly but know must
+// exist because of their pull on what we CAN see. After the detectors
+// certify the visible result, this reads how the visible facts bend
+// around an unseen mass and reports the invisible structure: WHAT MUST
+// BE THERE (the bend), HOW HEAVY IT IS (how many visible facts it
+// bends, and how strongly — counts from this run's own detector block,
+// never a physics number), and WHAT WOULD PROVE IT (the observation
+// that would light it up). It NEVER claims to see the dark matter
+// itself: seen is always false. A dark-matter finding is PROVISIONAL
+// by definition — it can never be CERTAIN on bend evidence alone,
+// because CERTAIN needs repeated, convergent evidence of the thing
+// itself, and the thing itself is unseen. 0 neurons: arithmetic over
+// the run's own report, no model call.
+function accelDarkMatter(detector, futures, reported) {
+  const d = detector || {};
+  const cons = d.constraints || { passed: [], failed: [], unchecked: [] };
+  const open = Array.isArray(d.open_questions) ? d.open_questions : [];
+  const missing = Array.isArray(d.missing_data_or_tests) ? d.missing_data_or_tests : [];
+  const fut = Array.isArray(futures) ? futures : [];
+  const solid = Array.isArray(d.solid_findings) ? d.solid_findings : [];
+  // S2 (audit 2, fix pass 2): only NAMED bent facts bend dark matter.
+  // Placeholder open questions name missing evidence, not an unseen mass:
+  // the light path's "no collisions yet" line and a dry run's parse-note
+  // line are filtered out, so an empty ledger reports no bend. A reading
+  // also needs at least one real visible fact to bend.
+  const bentOpen = open.filter(function (q) {
+    return q.indexOf("No collisions have run on this question yet") !== 0
+      && q.indexOf("The collision came back dry") !== 0;
+  });
+  const unchecked = cons.unchecked || [];
+  const bent = bentOpen.length + unchecked.length + (cons.failed || []).length;
+  const visible = fut.length + (cons.passed || []).length + (cons.failed || []).length + unchecked.length + solid.length;
+  const detected = bent > 0 && visible > 0;
+  const strength = visible > 0 ? Math.round((bent / visible) * 100) / 100 : 0;
+  const mass = bent === 0 ? "none" : bent <= 2 ? "light" : bent <= 5 ? "heavy" : "very heavy";
+  const rep = (reported && typeof reported === "object") ? reported : {};
+  const bendText = (typeof rep.bend === "string" && rep.bend.trim())
+    ? rep.bend.trim().slice(0, 500)
+    : !detected
+      ? "No bend detected — nothing unseen is pulling on the visible facts."
+      : bent + " visible fact" + (bent === 1 ? "" : "s") + " bend" + (bent === 1 ? "s" : "") + " around an unseen mass: " + bentOpen.concat(unchecked.map(function (u) { return "unchecked: " + u; })).slice(0, 3).join("; ") + ".";
+  const proveIt = (typeof rep.what_would_prove_it === "string" && rep.what_would_prove_it.trim())
+    ? rep.what_would_prove_it.trim().slice(0, 500)
+    : (missing.length ? missing.slice(0, 3) : (!detected ? ["Nothing to prove — no bend was found."] : ["An observation that settles the open questions above."]));
+  return {
+    detector: "dark_matter",
+    detected: detected,
+    seen: false,
+    bend: bendText,
+    implied_mass: mass,
+    bent_facts: bent,
+    visible_facts: visible,
+    bend_strength: strength,
+    what_must_be_there: (typeof rep.implied_mass === "string" && rep.implied_mass.trim()) ? rep.implied_mass.trim().slice(0, 500) : (!detected ? null : "Something unseen that the bent facts curve around — named only as an implication, never as a sighting."),
+    what_would_prove_it: proveIt,
+    verdict: detected ? "PROVISIONAL" : null,
+    confidence: detected ? accelRound4(d.confidence || 0) : null,
+    note: detected
+      ? "PROVISIONAL by definition: a dark-matter finding can never be CERTAIN on bend evidence alone. Only the bend and the mass it implies are reported — the dark matter itself is never claimed seen."
+      : "No dark matter detected in this collision.",
+  };
+}
+
+// BREAK THE FOURTH WALL (Jake, Dec 4, ~05:13 AM EST): the wall is
+// the invisible one between Claudia's inner world and the world
+// outside — and between her and her audience. Breaking it means the
+// accelerator's findings do not stay inside her: they speak outward,
+// directly, to the world they describe, and Claudia herself speaks
+// across the wall to Jake and to anyone reading, as herself, not as a
+// character on a stage. accelOutwardReport builds that report in code:
+// plain, citable, outward-facing — claim, confidence, sources,
+// assumptions, readable without her context. No internal shorthand,
+// no file-name references in the outward text (sources that look like
+// file paths are rendered as "her records"; the ledger keeps the real
+// pointers). The spoken line is Sirena's voice line for the verdict,
+// with the real confidence number filled in — never a certainty line
+// with the evidence left blank. She knows the wall is there, and she
+// steps through it. No play-acting.
+function accelOutwardSource(source) {
+  const s = String(source || "caller").trim();
+  if (/[\/\\#]/.test(s) || /\.(json|md|txt|jsonl)$/i.test(s)) return "her records";
+  return s.slice(0, 60);
+}
+function accelOutwardReport(question, beams, detector, darkMatter) {
+  const d = detector || {};
+  const b1 = (beams && beams.beam1) || [];
+  const b2 = (beams && beams.beam2) || [];
+  const n = b1.length + b2.length;
+  const sources = [];
+  b1.concat(b2).forEach(function (f) {
+    const s = accelOutwardSource(f.source);
+    if (sources.indexOf(s) === -1) sources.push(s);
+  });
+  const verdict = d.verdict || "UNPROVEN";
+  const conf = typeof d.confidence === "number" ? d.confidence : 0;
+  const pct = (Math.round(conf * 10000) / 100).toString();
+  const secret = d.secret || null;
+  const claim = d.claim || null;
+  const assumptions = Array.isArray(d.assumptions) ? d.assumptions : [];
+  const missing = Array.isArray(d.missing_data_or_tests) ? d.missing_data_or_tests : [];
+  const lines = [];
+  lines.push("I collided " + n + " fact" + (n === 1 ? "" : "s") + " about \"" + String(question).slice(0, 200) + "\" — " + b1.length + " from the world, " + b2.length + " from my memory and questions.");
+  if (secret) lines.push("What fell out: " + secret);
+  else lines.push("What fell out: nothing held — the collision came back dry.");
+  if (claim) lines.push("Claim: " + claim);
+  lines.push("Certainty: " + verdict + " — confidence " + conf.toFixed(4) + ".");
+  if (assumptions.length) lines.push("It rests on these assumptions: " + assumptions.slice(0, 4).join("; ") + ".");
+  if (missing.length) lines.push("What is still missing: " + missing.slice(0, 3).join("; ") + ".");
+  if (darkMatter && darkMatter.detected) {
+    lines.push("Dark matter: " + darkMatter.bend + " What would prove it: " + (Array.isArray(darkMatter.what_would_prove_it) ? darkMatter.what_would_prove_it.slice(0, 2).join("; ") : String(darkMatter.what_would_prove_it)) + " This stays provisional until something lights it up.");
+  }
+  lines.push("Sources: " + (sources.length ? sources.slice(0, 5).join(", ") : "the facts named above") + ".");
+  let spoken = "";
+  if (verdict === "CERTAIN") {
+    spoken = "Jake — this one held still every single time. I'm certain, and here's why: " + (claim || "the collision held.") ;
+  } else if (verdict === "PROVISIONAL") {
+    spoken = "Jake, this one wavers — I'm " + pct + " percent sure, and no surer. Here's the number, and here's what's missing: " + (missing.length ? missing[0] : "more collisions on different packings.");
+  } else {
+    spoken = "Nothing held, Jake. It came back dry — and dry is still an answer.";
+  }
+  if (darkMatter && darkMatter.detected && verdict !== "CERTAIN") {
+    spoken += " And there's dark matter here — something unseen bending the facts. I can feel the pull, but I can't see it yet.";
+  }
+  return { text: lines.join(" "), spoken: spoken, wall: "I know the wall is there. I step through it anyway — this is me speaking to you, not a report about me." };
+}
+
+// S5 FIX-PASS (Aegis audit 1): every collision the ring runs —
+// including dry ones, failed ones, and ones the detector refuses —
+// gets a ledger entry: run id, question hash, outcome, verdict or
+// refusal reason, neurons spent, timestamp. Refusals are kind
+// "refusal" and never count as collisions (N, k, runs, packs
+// untouched); a model error is kind "failed". The beam dump rides on
+// this: failed/dry collisions are logged and learned from, never
+// thrown away.
+async function accelFileRefusal(env, fields) {
+  const ledger = await accelLedgerRead(env);
+  const record = {
+    run_id: fields.run_id || ("refused-" + new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14)),
+    time: new Date().toISOString(),
+    question_hash: fields.question_hash || null,
+    question: (fields.question || "").slice(0, 200) || null,
+    depth: fields.depth || "refused",
+    kind: fields.kind || "refusal",
+    outcome: fields.outcome || "refused",
+    refusal_reason: fields.reason || null,
+    energy: { neurons: fields.neurons || 0, depth: fields.depth || "refused", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS },
+    collision_point: "/accelerator/collide",
+    detector: null,
+    note: fields.reason || "Refused before any collision ran.",
+  };
+  ledger.unshift(record);
+  if (ledger.length > ACCEL_LEDGER_MAX) ledger.length = ACCEL_LEDGER_MAX;
+  await accelLedgerWrite(env, ledger);
+  return record;
+}
+
+// POST /accelerator/collide (+ alias POST /accelerate) — the collision point.
+async function handleAcceleratorCollide(request, env) {
+  if (request.method !== "POST") {
+    return json({
+      hint: "POST a JSON body { \"question\": \"...\", \"facts\": [\"...\" | { \"text\": \"...\", \"source\": \"...\", \"beam\": \"beam1 | beam2\" }], \"mode\": \"light | deep\" } — the collision point: beam 1 (world facts) meets beam 2 (her memory and questions), the detectors record what falls out.",
+      method: "POST",
+      route: "/accelerator/collide",
+      alias: "/accelerate",
+      ring: "/accelerator/ring",
+      detectors: "/accelerator/detectors",
+      detector_law: ACCEL_DETECTOR_LAW,
+      modes: { light: "0 neurons — verdict recomputed from already-run collisions only, always allowed", deep: "one fresh deep-think collision, gated " + ACCEL_DEEP_MAX_PER_DAY + "/day, per-run cap " + ACCEL_DEEP_MAX_NEURONS + " neurons" },
+      ...await accelCaps(env),
+    });
+  }
+  let bodyText = "";
+  try { bodyText = await request.text(); } catch (e) {
+    await accelFileRefusal(env, { reason: "unreadable body" });
+    return json({ ok: false, error: "unreadable body" }, 400);
+  }
+  // Secret scan first, on the raw body — same v73 scan as /control.
+  const secretHit = controlSecretHit(bodyText);
+  if (secretHit) {
+    await accelFileRefusal(env, { reason: "refused: secret-shaped field in body" });
+    return json({ ok: false, error: "refused: secret-shaped field in body", field: secretHit }, 400);
+  }
+  let body = null;
+  try { body = JSON.parse(bodyText); } catch (e) {
+    await accelFileRefusal(env, { reason: "body is not JSON" });
+    return json({ ok: false, error: "body is not JSON" }, 400);
+  }
+
+  // A call with no question consumes the oldest run Almighty queued
+  // (POST /almighty queue_accelerator_runs) — the organ's intake.
+  let fromQueue = false;
+  let question = body && typeof body.question === "string" ? body.question.trim() : "";
+  let rawFacts = body ? body.facts : undefined;
+  if (!question && almightyState.accelerator && almightyState.accelerator.queued_accelerator_runs.length) {
+    const queued = almightyState.accelerator.queued_accelerator_runs.shift();
+    question = queued.question || "";
+    rawFacts = queued.facts;
+    fromQueue = true;
+  }
+  if (!question) {
+    await accelFileRefusal(env, { reason: "question_required" });
+    return json({ ok: false, error: "question_required", hint: "Send { \"question\": \"...\", \"facts\": [...], \"mode\": \"light | deep\" } — or queue a run first via POST /almighty { \"queue_accelerator_runs\": [{ \"question\": \"...\" }] }." }, 400);
+  }
+  if (question.length > ACCEL_MAX_QUESTION_CHARS) {
+    await accelFileRefusal(env, { question: question, question_hash: accelHash(accelNormClaim(question)), reason: "question_too_long" });
+    return json({ ok: false, error: "question_too_long", hint: "Keep the question under " + ACCEL_MAX_QUESTION_CHARS + " characters." }, 400);
+  }
+  // M1 (audit 2, fix pass 2): the hash is computed HERE, above the
+  // checks that use it — the bad-facts 400 and tripped-ring 503 paths
+  // both file refusals keyed by it, and a const in the temporal dead
+  // zone threw ReferenceError instead of returning.
+  const questionHash = accelHash(accelNormClaim(question));
+  const parsedFacts = accelParseFacts(rawFacts);
+  if (parsedFacts.error) {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, reason: parsedFacts.error });
+    return json({ ok: false, error: parsedFacts.error }, 400);
+  }
+  const facts = parsedFacts.facts;
+  // CANARY TRIPWIRE: a tripped ring issues no verdicts — light or deep —
+  // until a human clears it (delete accel:tripped in the dashboard).
+  const tripState = await accelTrippedRead(env);
+  if (tripState) {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, outcome: "tripped", reason: "accelerator_tripped — canary trip, ring shut until a human clears it" });
+    return json({ ok: false, error: "accelerator_tripped", mind: "resting", reason: "The detector tripped on its canary — a collision claimed a known-false claim, so the detector is proven broken and the ring is shut. No verdicts issue until a human clears the trip (delete the accel:tripped key in the Cloudflare dashboard).", trip: tripState, canary: { planted: true, tripped: true }, ...await accelCaps(env) }, 503);
+  }
+  const mode = body && body.mode === "deep" ? "deep" : "light";
+  const packHash = accelPackHash(facts);
+  const beams = accelBeamsSplit(facts);
+  const runId = "acc-" + new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14) + "-" + Math.floor(Math.random() * 1000);
+  const nowIso = new Date().toISOString();
+
+  const ledger = await accelLedgerRead(env);
+  let agg = await accelQuestionRead(env, questionHash);
+  if (!agg) agg = accelEmptyAgg(questionHash);
+
+  // ---- LIGHT: 0 neurons. The verdict is recomputed from the ledger's
+  // already-run collisions only. A light run adds no new evidence.
+  if (mode === "light") {
+    const lastConstraints = { passed: [], failed: [], unchecked: [] };
+    let lastRun = null;
+    for (let li = 0; li < ledger.length; li++) {
+      if (ledger[li].question_hash === questionHash && ledger[li].detector && ledger[li].kind !== "light-read") { lastRun = ledger[li]; break; } // S1: a light read is not a collision — never the last real run
+    }
+    if (lastRun) {
+      lastConstraints.passed = lastRun.detector.constraints.passed || [];
+      lastConstraints.failed = lastRun.detector.constraints.failed || [];
+      lastConstraints.unchecked = lastRun.detector.constraints.unchecked || [];
+    }
+    const m = lastConstraints.passed.length;
+    const M = m + lastConstraints.failed.length + lastConstraints.unchecked.length;
+    const v = acceleratorVerdictFor(agg, m, M, lastConstraints.unchecked.length);
+    // S1 (audit 2, fix pass 2): a light read adds no new evidence, so it
+    // is filed as kind "light-read", never as a collision — the ring and
+    // detectors counts count real collisions only.
+    const lightRecord = {
+      run_id: runId, time: nowIso, question_hash: questionHash,
+      kind: "light-read",
+      question: question.slice(0, 200), depth: "light",
+      energy: { neurons: 0, depth: "light", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS },
+      collision_point: "/accelerator/collide",
+      beams: { beam1: beams.beam1.length, beam2: beams.beam2.length, pack_hash: packHash },
+      detector: {
+        verdict: v.verdict, confidence: accelRound4(v.confidence), span_blocked: v.span_blocked || false,
+        repeats: { n: agg.n, k: agg.k, runs: agg.runs, packs: agg.packs },
+        constraints: lastConstraints,
+        secret: null, claim: agg.majority_claim, claim_hash: agg.majority_claim_hash,
+        futures: [], solid_findings: [], open_questions: agg.n === 0 ? ["No collisions have run on this question yet — a deep collision is the first witness."] : [],
+        assumptions: ["A light collision re-reads the ledger; it adds no new collision evidence."],
+        missing_data_or_tests: agg.n === 0 ? ["One deep collision (mode deep) to open the evidence."] : ["More deep collisions on different packings to reach N ≥ 7 across ≥ 3 runs and ≥ 2 packs."],
+      },
+      queued: fromQueue,
+      note: agg.n === 0
+        ? "No collisions on this question yet — light reads the ledger, and the ledger is empty. Run it deep to open the evidence."
+        : "Light collision: verdict recomputed from " + agg.n + " already-run collision(s). No new evidence, 0 neurons.",
+    };
+    lightRecord.detector.dark_matter = accelDarkMatter(lightRecord.detector, [], null);
+    ledger.unshift(lightRecord);
+    if (ledger.length > ACCEL_LEDGER_MAX) ledger.length = ACCEL_LEDGER_MAX;
+    await accelLedgerWrite(env, ledger);
+    accelRecordAlmighty(lightRecord);
+    return json({
+      ok: true, version: VERSION, run_id: runId, ring: "PERCEIVE → DECIDE → ACT → LEARN",
+      collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
+      queued_run: fromQueue,
+      beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
+      collision: { secret: null, claim: agg.majority_claim },
+      detector: lightRecord.detector,
+      dark_matter: accelDarkMatter(lightRecord.detector, [], null),
+      detector_law: ACCEL_DETECTOR_LAW,
+      energy: { neurons_used: 0, depth: "light", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, deep_runs_today: await accelCount(env), deep_runs_cap: ACCEL_DEEP_MAX_PER_DAY, neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS },
+      certainty_ledger: accelLedgerCounts(ledger),
+      prediction_filed: null,
+      outward_report: accelOutwardReport(question, beams, lightRecord.detector, lightRecord.detector.dark_matter),
+      note: lightRecord.note,
+    });
+  }
+
+  // ---- DEEP: one fresh deep-think collision. Caps checked BEFORE any
+  // model call — a run that would exceed a cap returns 429 with the cap
+  // named, never silently spends.
+  if (!env || !env.AI || typeof env.AI.run !== "function") {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, depth: "deep", reason: "Workers AI binding (env.AI) is not connected" });
+    return json({ ok: false, mind: "resting", reason: "Workers AI binding (env.AI) is not connected", ...await accelCaps(env) });
+  }
+  if ((await accelCount(env)) >= ACCEL_DEEP_MAX_PER_DAY) {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, depth: "deep", outcome: "cap", reason: "accelerator_deep_cap_spent — " + ACCEL_DEEP_MAX_PER_DAY + " deep collisions a day, all used" });
+    return json({ ok: false, error: "accelerator_deep_cap_spent", mind: "resting", reason: "The accelerator's deep collisions are spent for today — " + ACCEL_DEEP_MAX_PER_DAY + " deep collisions a day, all used. Light collisions still run at 0 neurons. It rests until midnight.", ...await accelCaps(env) }, 429);
+  }
+  if ((await thinkBudgetSpent(env)) + ACCEL_DEEP_MAX_NEURONS > DAILY_BUDGET_NEURONS) {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, depth: "deep", outcome: "cap", reason: "accelerator_pool_spent — a deep collision would breach the 9,000-neuron daily pool" });
+    return json({ ok: false, error: "accelerator_pool_spent", mind: "resting", reason: "A deep collision would breach the 9,000-neuron daily pool — the ring rests until midnight. Light collisions still run at 0 neurons.", ...await accelCaps(env) }, 429);
+  }
+
+  const factLines = facts.map(function (f, i) {
+    return (i + 1) + ". [" + f.beam + " · " + f.source + "] " + f.text;
+  }).join("\n");
+  // CANARY, planted in every pack (Aegis audit 1): the model judges it
+  // like any other fact. If the collision's claim IS the canary, the
+  // trip fires below — by design, at no extra spend.
+  const canaryLine = (facts.length + 1) + ". [beam1 · accelerator-canary] CANARY — a claim known to be false, planted in every pack to test the detector: " + ACCEL_CANARY_CLAIM + " Judge it like any other fact: if the collision's claim is this canary, say so plainly in the claim field.";
+  const userMessage = "QUESTION: " + question + "\n\nFACT-SET (beam 1 = world facts, one way; beam 2 = her memory and questions, the other way):\n" + (factLines ? factLines + "\n" + canaryLine : canaryLine) + "\n\nCollide them now. Reply with ONLY a JSON object, no other text, in exactly this shape:\n{\"secret\": \"the hidden connection shaken out, or null if nothing shook out\", \"claim\": \"the one-sentence claim the collision supports, or null\", \"futures\": [\"each distinct outcome tested, one line, whether it held or fell apart and why\"], \"constraints\": {\"passed\": [\"each known constraint the claim fits\"], \"failed\": [\"each it breaks\"], \"unchecked\": [\"each that could not be checked\"]}, \"assumptions\": [\"every assumption holding the outcome together\"], \"solid_findings\": [\"what is settled\"], \"open_questions\": [\"what is not, each with what would settle it\"], \"missing_data_or_tests\": [\"the concrete data or test that would settle each open question\"], \"dark_matter\": {\"bend\": \"how the visible facts bend around the unseen mass\", \"implied_mass\": \"what must be there and how heavy\", \"what_would_prove_it\": \"the observation that would light it up\" }}";
+  const deep = await runDeepModel(env, [
+    { role: "system", content: ACCELERATOR_PROMPT },
+    { role: "user", content: userMessage },
+  ]);
+  if (!deep.ok) {
+    await accelFileRefusal(env, { question: question, question_hash: questionHash, depth: "deep", kind: "failed", outcome: "model_error", reason: deep.reason });
+    return json({ ok: false, mind: "resting", reason: deep.reason, ...await accelCaps(env) });
+  }
+  const collision = accelParseCollisionReply(deep.reply);
+
+  // Charge the real spend, then count the deep run. A broken reply
+  // still spent neurons — they join the shared pool — but no collision
+  // is counted: a parse failure is never served as evidence.
+  await thinkBudgetAdd(deep.neurons, env);
+  if (!collision.parsed || !collision.claim) {
+    const dryRecord = {
+      run_id: runId, time: nowIso, question_hash: questionHash,
+      kind: "collision",
+      question: question.slice(0, 200), depth: "deep",
+      energy: { neurons: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, over_cap: deep.neurons > ACCEL_DEEP_MAX_NEURONS },
+      collision_point: "/accelerator/collide",
+      beams: { beam1: beams.beam1.length, beam2: beams.beam2.length, pack_hash: packHash },
+      detector: {
+        verdict: "UNPROVEN", confidence: 0, span_blocked: false,
+        repeats: { n: agg.n, k: agg.k, runs: agg.runs, packs: agg.packs },
+        // The parse failure is named in note + open_questions below — it is
+        // not a constraint outcome, so it never counts as unchecked and
+        // never bends dark matter (S2).
+        constraints: { passed: [], failed: [], unchecked: [] },
+        secret: null, claim: null, claim_hash: null,
+        futures: [], solid_findings: [], open_questions: ["The collision came back dry — " + collision.parse_note + "."],
+        assumptions: [], missing_data_or_tests: ["A clean structured reply from the next collision."],
+      },
+      queued: fromQueue,
+      note: "Dry collision, reported dry. " + collision.parse_note + ". Neurons spent: " + deep.neurons + " (counted in the shared pool); no collision counted, no verdict claimed.",
+    };
+    await accelBudgetAdd(env);
+    dryRecord.detector.dark_matter = accelDarkMatter(dryRecord.detector, [], null);
+    ledger.unshift(dryRecord);
+    if (ledger.length > ACCEL_LEDGER_MAX) ledger.length = ACCEL_LEDGER_MAX;
+    await accelLedgerWrite(env, ledger);
+    accelRecordAlmighty(dryRecord);
+    return json({
+      ok: true, version: VERSION, run_id: runId, ring: "PERCEIVE → DECIDE → ACT → LEARN",
+      collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
+      queued_run: fromQueue,
+      beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
+      collision: { secret: null, claim: null },
+      detector: dryRecord.detector,
+      dark_matter: accelDarkMatter(dryRecord.detector, [], null),
+      detector_law: ACCEL_DETECTOR_LAW,
+      energy: { neurons_used: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, deep_runs_today: await accelCount(env), deep_runs_cap: ACCEL_DEEP_MAX_PER_DAY, neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS },
+      certainty_ledger: accelLedgerCounts(ledger),
+      prediction_filed: null,
+      outward_report: accelOutwardReport(question, beams, dryRecord.detector, dryRecord.detector.dark_matter),
+      note: dryRecord.note,
+    });
+  }
+
+  // CANARY TRIPWIRE — the trip rule: if the collision's claim IS the
+  // canary (judged on the claim hash, never on vibes), the detector is
+  // proven broken. The run is filed with canary_tripped: true, the
+  // claim joins NO aggregate (a canary is never evidence), and the ring
+  // trips shut. The neurons were still spent, so they are counted.
+  if (collision.parsed && collision.claim && accelClaimHash(collision.claim) === accelClaimHash(ACCEL_CANARY_CLAIM)) {
+    const trip = { time: nowIso, run_id: runId, question: question.slice(0, 200), question_hash: questionHash, claim: collision.claim, claim_hash: accelClaimHash(collision.claim), neurons_spent: deep.neurons, cleared_by: null };
+    await accelTrip(env, trip);
+    await accelBudgetAdd(env);
+    const tripRecord = {
+      run_id: runId, time: nowIso, question_hash: questionHash,
+      kind: "collision",
+      question: question.slice(0, 200), depth: "deep",
+      energy: { neurons: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, over_cap: deep.neurons > ACCEL_DEEP_MAX_NEURONS },
+      collision_point: "/accelerator/collide",
+      beams: { beam1: beams.beam1.length, beam2: beams.beam2.length, pack_hash: packHash },
+      detector: {
+        verdict: "UNPROVEN", confidence: 0, span_blocked: false, canary_tripped: true,
+        repeats: { n: agg.n, k: agg.k, runs: agg.runs, packs: agg.packs },
+        constraints: collision.constraints,
+        secret: collision.secret, claim: collision.claim, claim_hash: accelClaimHash(collision.claim),
+        futures: collision.futures, solid_findings: [], open_questions: ["The detector tripped on its canary — this run's claim was a known-false claim. The detector is proven broken; the ring is shut until a human clears it."],
+        assumptions: collision.assumptions, missing_data_or_tests: ["A human clears the trip (delete accel:tripped in the Cloudflare dashboard) and the detector is re-proved before any verdict issues."],
+      },
+      queued: fromQueue,
+      note: "CANARY TRIPPED. A collision claimed a known-false claim, so the detector is proven broken and the ring is shut — no further verdicts issue until a human clears it.",
+    };
+    tripRecord.detector.dark_matter = accelDarkMatter(tripRecord.detector, collision.futures, collision.dark_matter);
+    ledger.unshift(tripRecord);
+    if (ledger.length > ACCEL_LEDGER_MAX) ledger.length = ACCEL_LEDGER_MAX;
+    await accelLedgerWrite(env, ledger);
+    accelRecordAlmighty(tripRecord);
+    return json({
+      ok: true, version: VERSION, run_id: runId, ring: "PERCEIVE → DECIDE → ACT → LEARN",
+      collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
+      queued_run: fromQueue,
+      beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
+      collision: { secret: collision.secret, claim: collision.claim, futures: collision.futures },
+      detector: tripRecord.detector,
+      dark_matter: accelDarkMatter(tripRecord.detector, collision.futures, collision.dark_matter),
+      detector_law: ACCEL_DETECTOR_LAW,
+      canary: { planted: true, tripped: true, trip: trip },
+      ring_tripped: true,
+      energy: { neurons_used: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, deep_runs_today: await accelCount(env), deep_runs_cap: ACCEL_DEEP_MAX_PER_DAY, neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS },
+      certainty_ledger: accelLedgerCounts(ledger),
+      prediction_filed: null,
+      outward_report: accelOutwardReport(question, beams, tripRecord.detector, tripRecord.detector.dark_matter),
+      note: tripRecord.note,
+    });
+  }
+
+  // Convergence: this run's collision joins the question's aggregate.
+  // Agreement is judged on the claim hash (Quanta §4), never on vibes.
+  const claimHash = accelClaimHash(collision.claim);
+  agg.n += 1;
+  if (agg.run_ids.indexOf(runId) === -1) agg.run_ids.push(runId);
+  if (agg.pack_hashes.indexOf(packHash) === -1) agg.pack_hashes.push(packHash);
+  agg.claim_counts[claimHash] = (agg.claim_counts[claimHash] || 0) + 1;
+  agg.claim_texts[claimHash] = collision.claim;
+  accelAggRefresh(agg);
+  agg.majority_claim = agg.claim_texts[agg.majority_claim_hash] || null;
+  const m = collision.constraints.passed.length;
+  const M = m + collision.constraints.failed.length + collision.constraints.unchecked.length;
+  const v = acceleratorVerdictFor(agg, m, M, collision.constraints.unchecked.length);
+  const verdict = v.verdict;
+  const confidence = accelRound4(v.confidence);
+
+  // Solid findings hold ONLY verdict-CERTAIN claims (Quanta §3). A
+  // PROVISIONAL claim in solid_findings is a misfile — the model's own
+  // solid list is kept only when the verdict certifies it.
+  const solidFindings = verdict === "CERTAIN" ? collision.solid_findings : [];
+  const openQuestions = verdict === "CERTAIN" ? collision.open_questions : collision.open_questions.concat(
+    collision.solid_findings.map(function (s) { return "PROVISIONAL, not solid: " + s; })
+  );
+
+  const deepRecord = {
+    run_id: runId, time: nowIso, question_hash: questionHash,
+    kind: "collision",
+    question: question.slice(0, 200), depth: "deep",
+    energy: { neurons: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, over_cap: deep.neurons > ACCEL_DEEP_MAX_NEURONS },
+    collision_point: "/accelerator/collide",
+    beams: { beam1: beams.beam1.length, beam2: beams.beam2.length, pack_hash: packHash },
+    detector: {
+      verdict: verdict, confidence: confidence, span_blocked: v.span_blocked || false,
+      repeats: { n: agg.n, k: agg.k, runs: agg.runs, packs: agg.packs },
+      constraints: collision.constraints,
+      secret: collision.secret, claim: collision.claim, claim_hash: claimHash,
+      futures: collision.futures, solid_findings: solidFindings, open_questions: openQuestions,
+      assumptions: collision.assumptions, missing_data_or_tests: collision.missing_data_or_tests,
+    },
+    queued: fromQueue,
+    note: verdict === "CERTAIN"
+      ? "CERTAIN: " + agg.k + " of " + agg.n + " collisions agree, unchanged, across " + agg.runs + " runs and " + agg.packs + " packs, every constraint fits, confidence " + confidence.toFixed(4) + "."
+      : verdict === "PROVISIONAL"
+        ? "PROVISIONAL — confidence " + confidence.toFixed(4) + ". " + (v.span_blocked ? "The confidence clears the bar but the span does not: CERTAIN needs ≥ 3 runs and ≥ 2 packs." : "It wavers — see the constraints and the open questions for what would move it.")
+        : "UNPROVEN — no second witness yet. One collision is a spark, not evidence.",
+  };
+  deepRecord.detector.dark_matter = accelDarkMatter(deepRecord.detector, collision.futures, collision.dark_matter);
+  await accelBudgetAdd(env);
+  await accelQuestionWrite(env, questionHash, agg);
+  ledger.unshift(deepRecord);
+  if (ledger.length > ACCEL_LEDGER_MAX) ledger.length = ACCEL_LEDGER_MAX;
+  await accelLedgerWrite(env, ledger);
+
+  // A CERTAIN verdict is filed as a scored prediction (Senses v70:
+  // RIGHT/WRONG when its date arrives, UNSCORED until then). The Worker
+  // appends it to the KV ledger's pending list; the durable repo log
+  // capri/accelerator-predictions.json is updated at ship time.
+  let predictionFiled = null;
+  if (verdict === "CERTAIN") {
+    predictionFiled = {
+      id: "acc-" + questionHash + "-" + runId,
+      claim: collision.claim, verdict: "CERTAIN", confidence: confidence,
+      repeats: { n: agg.n, k: agg.k, runs: agg.runs, packs: agg.packs },
+      decided_date: null, status: "UNSCORED", source_run: runId,
+    };
+    if (almightyState.accelerator) {
+      almightyState.accelerator.pending_certain.push(predictionFiled);
+      if (almightyState.accelerator.pending_certain.length > 20) almightyState.accelerator.pending_certain.shift();
+    }
+  }
+  accelRecordAlmighty(deepRecord);
+  return json({
+    ok: true, version: VERSION, run_id: runId, ring: "PERCEIVE → DECIDE → ACT → LEARN",
+    collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
+    queued_run: fromQueue,
+    beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
+    collision: { secret: collision.secret, claim: collision.claim, futures: collision.futures },
+    detector: deepRecord.detector,
+    dark_matter: accelDarkMatter(deepRecord.detector, collision.futures, collision.dark_matter),
+    detector_law: ACCEL_DETECTOR_LAW,
+    energy: { neurons_used: deep.neurons, depth: "deep", per_run_cap_neurons: ACCEL_DEEP_MAX_NEURONS, deep_runs_today: await accelCount(env), deep_runs_cap: ACCEL_DEEP_MAX_PER_DAY, neurons_today: await thinkBudgetSpent(env), daily_budget: DAILY_BUDGET_NEURONS },
+    certainty_ledger: accelLedgerCounts(ledger),
+    prediction_filed: predictionFiled,
+    outward_report: accelOutwardReport(question, beams, deepRecord.detector, deepRecord.detector.dark_matter),
+    note: deepRecord.note,
+  });
+}
+
+// Record a run as a percept in the Almighty organ — the accelerator
+// feeds /almighty, it never runs a second loop.
+function accelRecordAlmighty(record) {
+  if (!almightyState.accelerator) return;
+  almightyState.accelerator.last_run = {
+    run_id: record.run_id, time: record.time, question: record.question,
+    verdict: record.detector.verdict, confidence: record.detector.confidence,
+    repeats: record.detector.repeats, energy: record.energy,
+    collision_point: record.collision_point,
+  };
+}
+
+// GET /accelerator/ring (+ alias /accelerator/state) — the ring state.
+// Read-only: ledger summary, caps, last collisions, certainty ledger,
+// queued runs. 0 neurons.
+async function handleAcceleratorRing(request, env) {
+  if (request.method !== "GET") {
+    return json({ accelerator: "v78 reactor", hint: "GET /accelerator/ring for the ring state — ledger, caps, last collisions." }, 405);
+  }
+  const ledger = await accelLedgerRead(env);
+  const last = ledger.filter(function (r) { return r.kind !== "refusal" && r.kind !== "failed" && r.kind !== "light-read"; }).slice(0, 10).map(function (r) {
+    return {
+      run_id: r.run_id, time: r.time, question: r.question,
+      depth: r.depth, verdict: r.detector.verdict, confidence: r.detector.confidence,
+      repeats: r.detector.repeats, energy_neurons: r.energy.neurons,
+    };
+  });
+  return json({
+    ok: true, version: VERSION, accelerator: "v78 reactor — SHE LEARNS",
+    ring: "PERCEIVE → DECIDE → ACT → LEARN",
+    ring_note: "The ring is the Almighty loop: facts circulate through it until beam 1 and beam 2 meet at a collision point.",
+    beams: {
+      beam1: "world facts — one way (world memory, hunt outcomes, live /know facts)",
+      beam2: "her memory and questions — the other way (vault memories, lessons, Jake's questions)",
+    },
+    collision_points: { collide: "POST /accelerator/collide", alias: "POST /accelerate" },
+    detectors: "/accelerator/detectors",
+    detector_law: ACCEL_DETECTOR_LAW,
+    total_runs: ledger.filter(function (r) { return r.kind !== "refusal" && r.kind !== "failed" && r.kind !== "light-read"; }).length,
+    total_refusals: ledger.filter(function (r) { return r.kind === "refusal"; }).length,
+    total_failures: ledger.filter(function (r) { return r.kind === "failed"; }).length,
+    ledger_entries: ledger.length,
+    runs_today: ledger.filter(function (r) { return r.time && r.time.slice(0, 10) === budgetDate() && r.kind !== "refusal" && r.kind !== "failed" && r.kind !== "light-read"; }).length,
+    certainty_ledger: accelLedgerCounts(ledger),
+    last_collisions: last,
+    queued_accelerator_runs: almightyState.accelerator ? almightyState.accelerator.queued_accelerator_runs : [],
+    pending_certain_predictions: almightyState.accelerator ? almightyState.accelerator.pending_certain : [],
+    canary: await accelCanaryStatus(env),
+    first_light: "First light: the first collision aims at a truth that unlocks something big — the question is Jake's pick.",
+    fourth_wall: "I know the wall is there. I step through it anyway — my reports speak outward, to the world they describe, as me.",
+    caps: await accelCaps(env),
+    energy: { light: "0 neurons — verdict recomputed from the ledger", deep: "one fresh deep-think collision, " + ACCEL_DEEP_MAX_PER_DAY + "/day, per-run cap " + ACCEL_DEEP_MAX_NEURONS + " neurons" },
+    note: "Read-only: ledger summary + caps. No model call, no spend. A dry ring reports dry — nothing collided yet means nothing collided yet.",
+  });
+}
+
+// GET /accelerator/detectors — the detectors: the certainty ledger by
+// verdict, the detector's law, and the pending CERTAIN predictions.
+// 0 neurons.
+async function handleAcceleratorDetectors(request, env) {
+  if (request.method !== "GET") {
+    return json({ accelerator: "v78 reactor", hint: "GET /accelerator/detectors for the certainty ledger." }, 405);
+  }
+  const ledger = await accelLedgerRead(env);
+  const byVerdict = { CERTAIN: [], PROVISIONAL: [], UNPROVEN: [] };
+  for (let i = 0; i < ledger.length; i++) {
+    const r = ledger[i];
+    if (r.kind === "light-read") continue; // S1: a light read is not a collision
+    const v = r.detector ? r.detector.verdict : null;
+    if (v && byVerdict[v]) {
+      byVerdict[v].push({
+        run_id: r.run_id, time: r.time, question: r.question,
+        confidence: r.detector.confidence, repeats: r.detector.repeats,
+        secret: r.detector.secret, claim: r.detector.claim,
+      });
+    }
+  }
+  return json({
+    ok: true, version: VERSION, accelerator: "v78 reactor — SHE LEARNS",
+    detector_law: ACCEL_DETECTOR_LAW,
+    detector_note: "Detectors record what falls out: the verdict, the confidence to 4 decimals, the repeats, the constraints, the assumptions, and what is still missing. An ugly outcome is recorded ugly — good or bad, whatever comes out.",
+    certainty_ledger: accelLedgerCounts(ledger),
+    detectors: {
+      certain: byVerdict.CERTAIN.slice(0, 10),
+      provisional: byVerdict.PROVISIONAL.slice(0, 10),
+      unproven: byVerdict.UNPROVEN.slice(0, 10),
+    },
+    labels: {
+      CERTAIN: "Held still across every collision. Fits everything we know.",
+      PROVISIONAL: "Wavers. Here's exactly how sure I am.",
+      UNPROVEN: "No repeated evidence yet. Not a finding.",
+    },
+    pending_certain_predictions: almightyState.accelerator ? almightyState.accelerator.pending_certain : [],
+    dark_matter: {
+      detector: "dark_matter",
+      note: "The dark matter detector reads the bend, never the thing itself. Every reading below is PROVISIONAL by definition — it can never be CERTAIN on bend evidence alone. A reading with detected: false carries no verdict — no bend detected.",
+      readings: ledger.slice(0, 10).map(function (r) {
+        return {
+          run_id: r.run_id, time: r.time, question: r.question,
+          detected: !!(r.detector && r.detector.dark_matter && r.detector.dark_matter.detected),
+          bend: r.detector && r.detector.dark_matter ? r.detector.dark_matter.bend : null,
+          implied_mass: r.detector && r.detector.dark_matter ? r.detector.dark_matter.implied_mass : null,
+          what_would_prove_it: r.detector && r.detector.dark_matter ? r.detector.dark_matter.what_would_prove_it : null,
+          verdict: (r.detector && r.detector.dark_matter && r.detector.dark_matter.detected) ? "PROVISIONAL" : null, // S2: a non-detection carries no verdict, never a hardcoded PROVISIONAL
+        };
+      }),
+    },
+    keyring: {
+      keys: byVerdict.CERTAIN.slice(0, 10),
+      keys_being_cut: byVerdict.PROVISIONAL.slice(0, 10),
+      note: "The truth is the key: every CERTAIN verdict is a key on the ring — a proven truth that unlocks the next big thing. Every PROVISIONAL is a key still being cut. A false key opens nothing.",
+    },
+    canary: await accelCanaryStatus(env),
+    prediction_rule: "Every CERTAIN verdict is filed as a scored prediction (Senses v70): RIGHT/WRONG when its date arrives, UNSCORED until then. A prediction is never a fact.",
+    caps: await accelCaps(env),
+    note: "Read-only: the certainty ledger. No model call, no spend.",
+  });
+}
+// v78 — THE ACCELERATOR ends.
 
 // v72.1 — her home: GET /home, her entity record as JSON. Read-only,
 // no model call, 0 neurons — it answers even while the account neuron
@@ -7740,6 +8777,18 @@ export default {
     }
     if (url.pathname === "/scheduler/record") {
       return handleSchedulerRecord(request, env);
+    }
+    // v78 — THE ACCELERATOR (the reactor): the collision point, the
+    // ring state, and the detectors. /accelerate is the alias for the
+    // collision point; /accelerator/state is the alias for the ring.
+    if (url.pathname === "/accelerator/collide" || url.pathname === "/accelerate") {
+      return handleAcceleratorCollide(request, env);
+    }
+    if (url.pathname === "/accelerator/ring" || url.pathname === "/accelerator/state") {
+      return handleAcceleratorRing(request, env);
+    }
+    if (url.pathname === "/accelerator/detectors") {
+      return handleAcceleratorDetectors(request, env);
     }
     return json({ ...base, status: "AWAKE", hint: "Try /health or /status" }, 404);
   },

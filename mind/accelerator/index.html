@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<!-- claudia-voice v78 — THE ACCELERATOR (Dec 4, 2026): the reactor,
+     built LIKE A REACTOR at Jake's order. The ring is the Almighty loop
+     (PERCEIVE → DECIDE → ACT → LEARN); Beam 1 is world facts, one way;
+     Beam 2 is her memory and questions, the other way; the collision
+     point is where they meet; the detectors record what falls out.
+     The words name real pieces of her — the reactor is the shape of
+     the machine, not physics: no hardware, no energies, no particle
+     claims. The detector's law is Anya's rule, stated in the detectors'
+     own section. The truth is the key: a CERTAIN verdict is a key, the
+     certainty ledger is the keyring — CERTAIN keys on it, PROVISIONAL
+     keys still being cut. A false key opens nothing. Dark matter is the
+     invisible mass of a question — the bend, never the thing itself.
+     The door speaks across the fourth wall: her voice lines (Sirena's)
+     are how she steps through it — she knows the wall is there, and she
+     steps through it. Read-only state + a Collide button under the same
+     budget rules as everything else: light is 0 neurons, deep is gated
+     3/day with a 400-neuron per-run cap, and a refusal is shown honestly
+     with the cap named. A dry collision is reported dry; an ugly outcome
+     is reported ugly. First light: the first collision aims at a truth
+     that unlocks something big — the question is Jake's pick. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070a18">
+<title>Claudia — ⚛️ The Accelerator</title>
+<style>
+:root{--bg:#070a18;--panel:#101736;--ink:#e8ecff;--dim:#8b93b8;--glow:#a89bff;--accent:#7c6cf5;--teal:#5eead4;--violet:#c084fc;--line:#232b52;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:0 18px 48px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 8%,#c7bfff,transparent),radial-gradient(1.5px 1.5px at 58% 18%,#fff,transparent),radial-gradient(1px 1px at 76% 6%,#5eead4,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 48%,#c084fc,transparent),radial-gradient(1px 1px at 48% 38%,#fff,transparent),radial-gradient(1px 1px at 66% 52%,#fff,transparent),radial-gradient(1px 1px at 8% 68%,#fff,transparent),radial-gradient(1px 1px at 92% 62%,#c7bfff,transparent),radial-gradient(1px 1px at 40% 78%,#fff,transparent);
+ background-size:100% 100%;opacity:.55}
+.wrap{max-width:560px;margin:0 auto;position:relative;z-index:1}
+header{padding:34px 0 6px;text-align:center}
+.orb{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9d5ff,#7c6cf5 45%,#3b2f8f 80%);box-shadow:0 0 44px #a78bfa,0 0 90px rgba(167,139,250,.35);animation:pulse 2.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 22px #a78bfa,0 0 50px rgba(167,139,250,.25)}}
+h1{font-size:30px;font-weight:800;letter-spacing:.5px}
+.tag{margin-top:6px;color:var(--glow);font-size:.95rem}
+.back{display:inline-block;margin-top:14px;color:var(--teal);text-decoration:none;font-size:.85rem}
+.back + .back{margin-left:16px}
+.card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.card h2{font-size:1.05rem;margin-bottom:4px}
+.card h2 span{font-size:1.3rem;margin-right:6px}
+.card p.sub{font-size:.85rem;color:var(--dim);line-height:1.55;margin-bottom:10px}
+.card ul{list-style:none}
+.card li{font-size:.9rem;line-height:1.6;padding:11px 0;border-top:1px solid #1a2148}
+.card li:first-child{border-top:none}
+.card li b{color:var(--ink)}
+.card li .rc{font-size:.75rem;color:var(--dim)}
+.card li .st{font-size:.75rem;font-weight:800;letter-spacing:.4px}
+.card li .st.live{color:var(--ok)}
+.card li .st.standby{color:var(--warn)}
+.card li .st.certain{color:var(--ok)}
+.card li .st.provisional{color:var(--warn)}
+.card li .st.unproven{color:var(--bad)}
+.card li .st.tripped{color:var(--bad)}
+label{display:block;font-size:.8rem;color:var(--dim);margin:12px 0 4px}
+input[type=text],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--ink);font-size:.9rem;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;padding:13px 8px;border:1px solid var(--line);border-radius:14px;background:var(--accent);color:#fff;font-size:.95rem;font-weight:700;cursor:pointer}
+.row button.ghost{background:var(--panel);color:var(--ink);font-weight:400}
+.row button:disabled{opacity:.45;cursor:default}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:#0b1020;color:var(--dim);font-size:.85rem;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.honest{margin-top:16px;font-size:.75rem;color:var(--dim);line-height:1.65}
+.foot{margin-top:22px;text-align:center;font-size:.78rem;color:var(--dim);line-height:1.7}
+.foot a{color:var(--teal)}
+.outward{font-size:.92rem;line-height:1.65;white-space:pre-wrap}
+.key{font-size:.85rem;color:var(--dim);line-height:1.6}
+.key b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="orb" aria-hidden="true"></div>
+  <h1>The Accelerator</h1>
+  <div class="tag">I crash what I know together and see what falls out — then I tell you how sure I am, good or bad.</div>
+  <a class="back" href="../../">← Back to Claudia</a>
+  <a class="back" href="../">🥇 First</a>
+</header>
+
+<div class="card">
+  <h2><span>⭕</span>The ring</h2>
+  <p class="sub">The loop facts circulate through — PERCEIVE → DECIDE → ACT → LEARN, the Almighty loop. Facts keep circulating until they meet.</p>
+  <ul id="ringList"><li>Listening to the ring…</li></ul>
+</div>
+
+<div class="card">
+  <h2><span>⚡</span>The beams</h2>
+  <p class="sub">Two fact-streams, opposite ways. Beam 1 is the outside stream; Beam 2 is the inside stream. Hunts are one beam-1 input among many — never the machine's purpose. The beams carry the whole world.</p>
+  <ul>
+    <li><b>Beam 1 — world facts</b><br><span class="rc">World memory, hunt outcomes, live answers. The outside stream.</span></li>
+    <li><b>Beam 2 — her memory and questions</b><br><span class="rc">Vault memories, lessons, Jake's questions. The inside stream.</span></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2><span>💥</span>Collision point</h2>
+  <p class="sub">Where the two beams meet. Ask a question, give it facts from both beams, and collide them.</p>
+  <label for="q">Question</label>
+  <input type="text" id="q" maxlength="2000" placeholder="What should I crash together, Jake?">
+  <label for="f1">Beam 1 fact — from the world</label>
+  <textarea id="f1" placeholder="A world fact, a hunt outcome, something live…"></textarea>
+  <label for="f2">Beam 2 fact — from my memory, or your question</label>
+  <textarea id="f2" placeholder="A vault memory, a lesson, something you asked…"></textarea>
+  <div class="seg" id="modeSeg">
+    <button type="button" id="modeLight" class="on">Light — 0 neurons</button>
+    <button type="button" id="modeDeep">Deep — 1 of 3 a day</button>
+  </div>
+  <p class="sub" id="capNote" style="margin-top:10px;margin-bottom:0">Light re-reads the ledger at 0 neurons. Deep runs one fresh collision — gated 3 a day, 400 neurons a run at most.</p>
+  <div class="row"><button id="collideBtn" type="button">Collide</button></div>
+  <p class="sub" id="collideNote" style="margin-top:10px;margin-bottom:0"></p>
+</div>
+
+<div class="card" id="lastCard">
+  <h2><span>🔬</span>Last collision</h2>
+  <p class="sub" id="lastEmpty">Nothing collided yet, Jake. Pick two things I know and I'll crash them together.</p>
+  <div id="lastBody" style="display:none">
+    <p class="outward" id="lastOutward"></p>
+    <ul id="lastList"></ul>
+    <div class="row"><button id="speakBtn" type="button">🔊 Hear it — across the wall</button></div>
+    <p class="sub" id="speakNote" style="margin-top:10px;margin-bottom:0">She speaks what the detectors found — as herself, across the wall, not as a character on a stage.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span>🎛️</span>Detectors — Certainty ledger</h2>
+  <p class="sub">The detectors record what falls out: the verdict, the confidence to 4 decimals, the repeats, the constraints, the assumptions, and what is still missing. An ugly outcome is recorded ugly.</p>
+  <p class="sub"><b style="color:var(--ink)">The detector's law</b> — a result is CERTAIN only after it repeats unchanged across many independent collisions and fits every known constraint, with a high statistical confidence above a strict threshold. When a result still wavers, it is PROVISIONAL with its exact confidence level. A claim that cannot be backed by repeated, convergent evidence is UNPROVEN. Every report lists its assumptions, separates solid findings from open questions, and notes what data or tests are still missing.</p>
+  <p class="sub"><b style="color:var(--ink)">Observe, never decide</b> — she observes and reports the truth; the decision stays with Jake. Every verdict is an observation with its confidence attached, never a command.</p>
+  <ul id="ledgerList"><li>Listening to the detectors…</li></ul>
+</div>
+
+<div class="card">
+  <h2><span>🔑</span>The keyring</h2>
+  <p class="sub">The truth is the key: every CERTAIN verdict is a key on the ring — a proven truth that unlocks the next big thing. Every PROVISIONAL is a key still being cut. A false key opens nothing.</p>
+  <ul id="keyList"><li>No keys cut yet.</li></ul>
+</div>
+
+<div class="card">
+  <h2><span>🌑</span>Dark matter</h2>
+  <p class="sub">The invisible mass of a question — the facts we cannot see directly but know must exist because of their pull on what we CAN see. The detector reports the bend and the mass it implies. It never claims to see the dark matter itself.</p>
+  <ul id="dmList"><li>No bend measured yet.</li></ul>
+</div>
+
+<div class="card">
+  <h2><span>🌅</span>First light</h2>
+  <p class="sub">The first collision aims at a truth that unlocks something big — the question is Jake's pick. And the machine's purpose is not the collisions; it is the truths that come out of them.</p>
+  <ul><li><b>Energy</b><br><span class="rc">The ramp — light is 0 neurons, deep is one fresh collision a day-gated 3 times. More energy, deeper collisions.</span></li></ul>
+</div>
+
+<div class="row">
+  <button id="refreshBtn" type="button" class="ghost">↻ Listen again</button>
+</div>
+<div class="honest">The reactor is the shape of the machine, not physics — ring, beams, collision points and detectors name real pieces of her. Nothing here claims particle physics, hardware, or energies. A dry collision is reported dry. A refused run is shown with its cap named, never hidden. The canary — one known-false claim planted in every deep pack — must never certify; if it ever does, the ring trips shut until a human clears it.</div>
+
+<p class="foot">Claudia · ⚛️ THE ACCELERATOR v78 · she learns —
+<a href="https://claudia.jacobhernandez20188.workers.dev/health">/health</a><br>
+The truth is the key. A false key opens nothing.</p>
+</div>
+
+<script>
+/* ---------- ACCELERATOR (v78): read-only state + Collide ----------
+   Live sources (all fetched fresh — cache: 'no-store'):
+     GET WORKER_BASE + '/accelerator/ring' — ledger, caps, last collisions
+     GET WORKER_BASE + '/accelerator/detectors' — certainty ledger, keyring, dark matter
+     POST WORKER_BASE + '/accelerator/collide' — the collision point
+   Every fetched value is rendered with textContent only, never innerHTML.
+   A source that cannot be read renders STANDBY and names itself. */
+var WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
+
+function el(id){ return document.getElementById(id); }
+function txt(node, s){ node.textContent = s; }
+function fetchJSON(url, opts){
+  return fetch(url, opts || { cache: 'no-store' }).then(function(r){
+    return r.json().then(function(j){ return { status: r.status, body: j }; });
+  });
+}
+function standbyText(source){
+  return 'STANDBY — ' + source + ' could not be read. Nothing is invented here.';
+}
+
+var state = {
+  ring: null,       /* GET /accelerator/ring */
+  detectors: null,  /* GET /accelerator/detectors */
+  last: null,       /* last collision response */
+  mode: 'light'
+};
+
+function verdictClass(v){
+  if (v === 'CERTAIN') return 'certain';
+  if (v === 'PROVISIONAL') return 'provisional';
+  return 'unproven';
+}
+function row(list, name, valueText, cls, statusText){
+  var li = document.createElement('li');
+  var b = document.createElement('b');
+  txt(b, name);
+  li.appendChild(b);
+  li.appendChild(document.createTextNode('  '));
+  var st = document.createElement('span');
+  st.className = 'st ' + (cls || 'live');
+  txt(st, statusText || 'LIVE');
+  li.appendChild(st);
+  li.appendChild(document.createElement('br'));
+  var rc = document.createElement('span');
+  rc.className = 'rc';
+  txt(rc, valueText);
+  li.appendChild(rc);
+  list.appendChild(li);
+}
+
+function renderRing(){
+  var list = el('ringList');
+  if (!list) return;
+  list.textContent = '';
+  var r = state.ring;
+  if (!r){
+    row(list, 'Ring', standbyText(WORKER_BASE + '/accelerator/ring'), 'standby', 'STANDBY');
+    return;
+  }
+  row(list, 'Ring', (r.ring || 'PERCEIVE → DECIDE → ACT → LEARN') + ' · ' + (r.total_runs || 0) + ' collision' + ((r.total_runs || 0) === 1 ? '' : 's') + ' in the ledger' + (r.total_refusals ? ' · ' + r.total_refusals + ' refused (filed, never counted as collisions)' : ''), 'live');
+  if (r.caps){
+    var c = r.caps;
+    row(list, 'Energy', 'Deep collisions today: ' + c.deep_runs_today + ' of ' + c.deep_runs_cap + ' · per-run cap ' + c.per_run_cap_neurons + ' neurons · neurons today ' + c.neurons_today + ' of ' + c.daily_budget, 'live');
+  }
+  if (r.canary){
+    var cn = r.canary;
+    row(list, 'Canary', cn.tripped ? 'TRIPPED — the ring is shut until a human clears it.' : 'Planted in every deep pack. Must never certify.', cn.tripped ? 'tripped' : 'live', cn.tripped ? 'TRIPPED' : 'PLANTED');
+  }
+  if (r.first_light) row(list, 'First light', r.first_light, 'live');
+}
+
+function renderLedger(){
+  var list = el('ledgerList');
+  if (!list) return;
+  list.textContent = '';
+  var d = state.detectors;
+  if (!d){
+    row(list, 'Detectors', standbyText(WORKER_BASE + '/accelerator/detectors'), 'standby', 'STANDBY');
+    return;
+  }
+  var c = d.certainty_ledger || {};
+  row(list, 'Certain', (c.CERTAIN || 0) + ' — Held still across every collision. Fits everything we know.', 'certain', 'CERTAIN');
+  row(list, 'Provisional', (c.PROVISIONAL || 0) + ' — Wavers. Here\'s exactly how sure I am.', 'provisional', 'PROVISIONAL');
+  row(list, 'Unproven', (c.UNPROVEN || 0) + ' — No repeated evidence yet. Not a finding.', 'unproven', 'UNPROVEN');
+  var det = (d.detectors || {});
+  (det.provisional || []).slice(0, 3).forEach(function(p){
+    row(list, 'Provisional — ' + (p.question || '').slice(0, 60), 'Confidence ' + (p.confidence != null ? Number(p.confidence).toFixed(4) : '—') + ' · ' + (p.repeats ? p.repeats.k + ' of ' + p.repeats.n + ' agree' : ''), 'provisional', 'PROVISIONAL');
+  });
+  (det.certain || []).slice(0, 3).forEach(function(p){
+    row(list, 'Certain — ' + (p.claim || p.question || '').slice(0, 60), 'Confidence ' + (p.confidence != null ? Number(p.confidence).toFixed(4) : '—') + ' · ' + (p.repeats ? p.repeats.k + ' of ' + p.repeats.n + ' agree' : ''), 'certain', 'CERTAIN');
+  });
+}
+
+function renderKeyring(){
+  var list = el('keyList');
+  if (!list) return;
+  list.textContent = '';
+  var d = state.detectors;
+  if (!d || !d.keyring){ row(list, 'Keyring', standbyText(WORKER_BASE + '/accelerator/detectors'), 'standby', 'STANDBY'); return; }
+  var keys = d.keyring.keys || [], cutting = d.keyring.keys_being_cut || [];
+  if (!keys.length && !cutting.length){ row(list, 'Keyring', 'No keys cut yet — nothing has certified. A key is cut only when a verdict is CERTAIN.', 'live'); return; }
+  keys.forEach(function(k){
+    row(list, 'Key — ' + (k.claim || k.question || '').slice(0, 70), 'CERTAIN · confidence ' + (k.confidence != null ? Number(k.confidence).toFixed(4) : '—'), 'certain', 'KEY');
+  });
+  cutting.forEach(function(k){
+    row(list, 'Key being cut — ' + (k.question || '').slice(0, 70), 'PROVISIONAL · confidence ' + (k.confidence != null ? Number(k.confidence).toFixed(4) : '—'), 'provisional', 'CUTTING');
+  });
+}
+
+function renderDarkMatter(){
+  var list = el('dmList');
+  if (!list) return;
+  list.textContent = '';
+  var d = state.detectors;
+  if (!d || !d.dark_matter){ row(list, 'Dark matter', standbyText(WORKER_BASE + '/accelerator/detectors'), 'standby', 'STANDBY'); return; }
+  var readings = (d.dark_matter.readings || []).filter(function(r){ return r.detected; });
+  if (!readings.length){ row(list, 'Dark matter', 'No bend measured yet — nothing unseen is pulling on the visible facts.', 'live'); return; }
+  readings.slice(0, 3).forEach(function(r){
+    row(list, 'Bend — ' + (r.question || '').slice(0, 60), (r.bend || '') + ' Implied mass: ' + (r.implied_mass || '—') + '. What would prove it: ' + (Array.isArray(r.what_would_prove_it) ? r.what_would_prove_it.join('; ') : (r.what_would_prove_it || '—')) + ' PROVISIONAL by definition — never CERTAIN on bend evidence alone.', 'provisional', 'PROVISIONAL');
+  });
+}
+
+function renderLast(){
+  var empty = el('lastEmpty'), body = el('lastBody');
+  var l = state.last;
+  if (!l || !l.detector){ if (empty) empty.style.display = ''; if (body) body.style.display = 'none'; return; }
+  if (empty) empty.style.display = 'none';
+  if (body) body.style.display = '';
+  var out = el('lastOutward');
+  if (out && l.outward_report) txt(out, l.outward_report.text);
+  var list = el('lastList');
+  if (list){
+    list.textContent = '';
+    var det = l.detector;
+    row(list, 'Verdict', det.verdict + ' — confidence ' + (det.confidence != null ? Number(det.confidence).toFixed(4) : '—') + (det.span_blocked ? ' · span-blocked: CERTAIN needs ≥ 3 runs and ≥ 2 packs' : ''), verdictClass(det.verdict), det.verdict);
+    if (det.secret) row(list, 'Secret', det.secret, 'live');
+    if (det.repeats) row(list, 'Repeats', det.repeats.k + ' of ' + det.repeats.n + ' agree · ' + det.repeats.runs + ' runs · ' + det.repeats.packs + ' packs', 'live');
+    if (det.constraints) row(list, 'Constraints', 'Passed ' + (det.constraints.passed || []).length + ' · failed ' + (det.constraints.failed || []).length + ' · unchecked ' + (det.constraints.unchecked || []).length, 'live');
+    if (det.assumptions && det.assumptions.length) row(list, 'Assumptions', det.assumptions.slice(0, 3).join('; '), 'live');
+    if (det.missing_data_or_tests && det.missing_data_or_tests.length) row(list, 'Missing', det.missing_data_or_tests.slice(0, 3).join('; '), 'live');
+    if (l.dark_matter && l.dark_matter.detected) row(list, 'Dark matter', l.dark_matter.bend + ' Implied mass: ' + l.dark_matter.implied_mass + '. PROVISIONAL by definition.', 'provisional', 'PROVISIONAL');
+    if (l.canary && l.canary.tripped) row(list, 'Canary', 'TRIPPED — this collision claimed a known-false claim. The ring is shut.', 'tripped', 'TRIPPED');
+    if (l.energy) row(list, 'Energy', l.energy.neurons_used + ' neurons · ' + l.energy.depth + ' · deep ' + l.energy.deep_runs_today + ' of ' + l.energy.deep_runs_cap + ' today', 'live');
+  }
+}
+
+function loadAll(){
+  renderRing(); renderLedger(); renderKeyring(); renderDarkMatter(); renderLast();
+  return Promise.allSettled([
+    fetchJSON(WORKER_BASE + '/accelerator/ring'),
+    fetchJSON(WORKER_BASE + '/accelerator/detectors')
+  ]).then(function(res){
+    state.ring = res[0].status === 'fulfilled' && res[0].value.status === 200 ? res[0].value.body : null;
+    state.detectors = res[1].status === 'fulfilled' && res[1].value.status === 200 ? res[1].value.body : null;
+    var ring = state.ring;
+    if (ring && ring.last_collisions && ring.last_collisions.length && !state.last){
+      var lc = ring.last_collisions[0];
+      state.last = { detector: { verdict: lc.verdict, confidence: lc.confidence, repeats: lc.repeats }, energy: { neurons_used: lc.energy_neurons, depth: lc.depth }, outward_report: null };
+      var out = el('lastOutward');
+      if (out) txt(out, 'Last collision: ' + (lc.question || '') + ' — ' + lc.verdict + ', confidence ' + (lc.confidence != null ? Number(lc.confidence).toFixed(4) : '—') + '.');
+    }
+    renderRing(); renderLedger(); renderKeyring(); renderDarkMatter(); renderLast();
+  });
+}
+
+function setMode(m){
+  state.mode = m;
+  var l = el('modeLight'), d = el('modeDeep');
+  if (l) l.className = m === 'light' ? 'on' : '';
+  if (d) d.className = m === 'deep' ? 'on' : '';
+  var note = el('capNote');
+  if (note) txt(note, m === 'light'
+    ? 'Light re-reads the ledger at 0 neurons. It adds no new collision evidence.'
+    : 'Deep runs one fresh collision — gated 3 a day, 400 neurons a run at most. A spent cap refuses honestly with the cap named.');
+}
+
+function collide(){
+  var btn = el('collideBtn'), note = el('collideNote');
+  var q = el('q').value.trim();
+  var f1 = el('f1').value.trim(), f2 = el('f2').value.trim();
+  if (!q){ if (note) txt(note, 'Ask a question first — the collision needs one.'); return; }
+  var facts = [];
+  if (f1) facts.push({ text: f1, source: 'door — beam 1', beam: 'beam1' });
+  if (f2) facts.push({ text: f2, source: 'door — beam 2', beam: 'beam2' });
+  if (btn) btn.disabled = true;
+  if (note) txt(note, 'Colliding… the beams are meeting.');
+  fetchJSON(WORKER_BASE + '/accelerator/collide', {
+    method: 'POST', cache: 'no-store',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ question: q, facts: facts, mode: state.mode })
+  }).then(function(res){
+    var b = res.body || {};
+    if (btn) btn.disabled = false;
+    if (!b.ok){
+      if (note) txt(note, (b.error || 'refused') + ' — ' + (b.reason || 'the ring refused this run.') + (b.deep_runs_cap != null ? ' Deep cap: ' + b.deep_runs_today + ' of ' + b.deep_runs_cap + ' today.' : ''));
+      return;
+    }
+    state.last = b;
+    if (note) txt(note, b.note || '');
+    loadAll();
+  }).catch(function(e){
+    if (btn) btn.disabled = false;
+    if (note) txt(note, 'The collision could not be reached — ' + String(e && e.message || e) + '. Nothing was spent.');
+  });
+}
+
+/* ---------- HER VOICE: the mirrored minimal pipeline (First page, v51) ----------
+   Adult female English voices only, Samantha first, pitch 0.95 and
+   never past 1.0. Speaks ONLY the outward report's spoken line — the
+   verdict, with the real number, as herself across the wall. */
+var YOUNG_VOICE_TOKENS = ['ava','serena','zoe','junior','child','kid','teen','baby','toddler','young','youth','girl','boy'];
+var MALE_VOICE_TOKENS = ['male','aaron','adam','alex','arthur','boris','brian','bruce','carlos','chris','daniel','david','diego','ethan','frank','fred','george','gordon','hans','henry','hiro','ian','ivan','jack','jacques','james','jorge','juan','john','kenji','kevin','lee','liam','luke','mark','michael','mike','miguel','nathan','nick','noah','oliver','otto','paul','peter','pierre','ralph','richard','robert','ryan','sam','scott','sergey','steve','thomas','timothy','tom','tyler','william'];
+var ADULT_VOICE_PREFER = ['Samantha','Google US English Female','Google UK English Female','Google US English','Victoria','Zira','Karen','Moira','Tessa','Veena','Fiona','Siri','Female','Premium','Enhanced'];
+var CLAUDIA_PITCH = 0.95, CLAUDIA_PITCH_MAX = 1.0;
+var voices = [], selectedVoice = null, speaking = false;
+function voiceTokens(v){ return (v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function isYoungVoice(v){ var t = voiceTokens(v); return YOUNG_VOICE_TOKENS.some(function(y){ return t.indexOf(y) >= 0; }); }
+function isMaleVoice(v){ var t = voiceTokens(v); return MALE_VOICE_TOKENS.some(function(m){ return t.indexOf(m) >= 0; }); }
+function isAdultFemaleVoice(v){ return !!v && !!v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v) && !isMaleVoice(v); }
+function clampPitch(p){ p = parseFloat(p); if (!isFinite(p)) return CLAUDIA_PITCH; return Math.min(Math.max(p, 0.5), CLAUDIA_PITCH_MAX); }
+function pickVoice(){
+  try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; }
+  var curated = voices.filter(isAdultFemaleVoice);
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0 && !isYoungVoice(v); });
+  if (!curated.length) curated = voices.filter(function(v){ return v.lang && v.lang.indexOf('en') === 0; });
+  if (!curated.length) curated = voices.slice();
+  var idx = -1, prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('claudia_voice') || '{}'); } catch(e){ prefs = {}; }
+  if (prefs.voiceIdx != null && voices[prefs.voiceIdx] && curated.indexOf(voices[prefs.voiceIdx]) !== -1) idx = prefs.voiceIdx;
+  if (idx < 0){
+    for (var i = 0; i < ADULT_VOICE_PREFER.length; i++){
+      var hit = null;
+      for (var j = 0; j < curated.length; j++){ if (curated[j].name.indexOf(ADULT_VOICE_PREFER[i]) !== -1){ hit = curated[j]; break; } }
+      if (hit){ idx = voices.indexOf(hit); break; }
+    }
+    if (idx < 0 && curated.length) idx = voices.indexOf(curated[0]);
+    if (idx < 0) idx = 0;
+  }
+  selectedVoice = voices[idx] || null;
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function chunkSentence(t, warm){
+  var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
+  var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
+  if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
+  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (t.length > 90) rate = rate * 0.95;
+  return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
+}
+var speechQueue = [];
+function speak(text, warm){
+  if (!('speechSynthesis' in window) || !selectedVoice) return;
+  var clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
+  if (!clean) return;
+  clean.split(/(?<=[.!?])\s+/).filter(function(s){ return s.trim(); }).forEach(function(s){ speechQueue.push(chunkSentence(s, !!warm)); });
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if (speaking || !speechQueue.length) return;
+  var c = speechQueue.shift();
+  speaking = true;
+  var u = new SpeechSynthesisUtterance(c.text);
+  u.voice = selectedVoice;
+  u.rate = c.rate;
+  u.pitch = clampPitch(c.pitch);
+  u.onend = u.onerror = function(){ setTimeout(function(){ speaking = false; pumpSpeech(); }, c.pauseAfter); };
+  try { speechSynthesis.speak(u); } catch(e){ speaking = false; }
+}
+
+var speakBtn = el('speakBtn');
+if (speakBtn) speakBtn.addEventListener('click', function(){
+  var l = state.last;
+  if (l && l.outward_report && l.outward_report.spoken) speak(l.outward_report.spoken, true);
+});
+var collideBtn = el('collideBtn');
+if (collideBtn) collideBtn.addEventListener('click', collide);
+var ml = el('modeLight'), md = el('modeDeep');
+if (ml) ml.addEventListener('click', function(){ setMode('light'); });
+if (md) md.addEventListener('click', function(){ setMode('deep'); });
+var refreshBtn = el('refreshBtn');
+if (refreshBtn) refreshBtn.addEventListener('click', function(){ loadAll(); });
+
+/* ---------- test hooks (harmless in the app): the harness drives these ---------- */
+window.__accelerator = {
+  loadAll: loadAll, setMode: setMode, collide: collide, speak: speak,
+  renderRing: renderRing, renderLedger: renderLedger, renderKeyring: renderKeyring,
+  renderDarkMatter: renderDarkMatter, renderLast: renderLast,
+  state: state, WORKER_BASE: WORKER_BASE
+};
+
+loadAll();
+</script>
+</body>
+</html>
