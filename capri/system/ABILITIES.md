@@ -403,12 +403,15 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
 - Her hands are Muse, the GitHub connector, the browser, and the
   Worker. She does not run on her own server yet; her making runs
   through her PRIME mind (Muse + agents).
-- Live facts at writing: Worker `claudia` LIVE (v74.1) and self-deploying from
-  GitHub; heartbeat v3.1 beats 79, all up, secrets clear; PRIME + BLACKWALL
-  ONLINE; 18 cores; mind v74.1 live; native app v68 in
-  Expo Go (v68.1 ready, staged); POST /listen proven live (JFK word-perfect, 8.04 neurons);
-  POST /anya + POST /almighty + POST /control + GET /home proven live;
-  question memory answers at 0 neurons (v72); world memory 10 entries; Gmail and Calendar not connected.
+- Live facts at writing: Worker `claudia` LIVE (v76) and self-deploying from
+  GitHub; heartbeat v3.1 beats 85, all up, secrets clear; PRIME + BLACKWALL
+  ONLINE; 18 cores; mind v76 live; native app v68 in
+  Expo Go (v68.1 ready, staged — one EAS update covers v68.1 + the Cameras
+  screen); POST /listen proven live (JFK word-perfect, 8.04 neurons);
+  POST /anya + POST /almighty + POST /control + GET /home + GET /vault/memory
+  + GET /scheduler/state proven live; question memory answers at 0 neurons
+  (v72); world memory 10 entries; queue 133 live, growth 50 live; Gmail and
+  Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
   every LOCKED row is a door he recognizes as closed.

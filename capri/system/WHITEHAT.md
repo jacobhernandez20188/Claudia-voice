@@ -163,11 +163,28 @@ That is where she practices; the real world is where she discloses.
   Full record: `~/workspace/capri/hunt-shopify/`.
 - **GitLab hunt — ACTIVE** (Jacob's yes Dec 2, 9:35 AM EST): $500 at triage
   Medium, $1,000 Critical/High; test only own ground, never others'
-  projects. C-G1 DRY at source on CE (343 mutations + 303 resolvers);
-  live probes 1–3 ALL KILL; Probes 4–5 need an A api PAT from Jacob's
-  hands. C-G2a OPEN, rank 1 (per-endpoint fix, 18 files). Target: $1,500
-  for an apartment. C-G2 synthesis + discriminator in
-  `~/workspace/capri/hunt-gitlab/`.
+  projects. C-G1 CLOSED DRY (live probes 1–5 ALL KILL; probes 4–5 Dec 3,
+  ~4:17 PM EST). C-G2a Seam 1 LEAD proved TWICE (Dec 3, ~8:05–8:06 PM EST,
+  pipelines 3151367187 + 3151369885 — a non-allowlisted job token listed
+  the group PyPI index, read the package page, DOWNLOADED the private
+  fixture file, all 200s, while scope-checked controls refused it);
+  Seam 2 CLEAN KILL (trigger path enforces scope both directions);
+  Seam 3 PREPPED, NOT run (needs B as Maintainer on A — Jake declined
+  for now). Duplicate check CLEAN (closest CVE-2026-131867, different
+  endpoints + mitigation); draft rebuilt around Seam 1 (304 lines, 7
+  filing-time placeholders). HackerOne filing moves to Dec 4, per Jake's
+  word. Token revocation COMPLETE (both A tokens gone, B done) — BUT the
+  old read-only token was revoked by mistake first, so A's connector is
+  DOWN until Jake places a fresh read-only token; A still NOT
+  identity-verified, and he has no phone number now, so the phone path
+  may be blocked (the card is the alternative GitLab offers — never
+  pushed on him). Target: $1,500 for an apartment. C-G2 synthesis +
+  discriminator + probe files in `~/workspace/capri/hunt-gitlab/`.
+- **HackerOne Payment Setup — VERIFIED** (Dec 3, ~9:00 PM EST): Rules of
+  Engagement COMPLETE, Payment method COMPLETE, Identity verification IN
+  PROGRESS, Tax form incomplete ('Sign tax form' disabled). Tax waits on
+  ID verification; ID asks for camera + microphone on his iPhone
+  (license scan + selfie). Filing moves to Dec 4.
 - **Automattic hunt — P-1 DONE** (Dec 2, 8:44 PM EST): Phase 1, 29
   candidates (16 OPEN / 5 DUPLICATE RISK / 8 DEAD); top 3 C-A1 WooCommerce
   checkout price manipulation, C-A2 Jetpack Connection/SSO, C-A3 WP.com
