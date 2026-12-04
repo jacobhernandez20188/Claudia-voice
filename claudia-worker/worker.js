@@ -88,7 +88,26 @@
 // 03:00 -> 03:30, Collider 05:00 -> 05:30, and the hourly jobs run a
 // light path while a long nightly job is running (guard reads
 // /scheduler/state). 0 neurons — the spine is code-only, no AI calls.
-const VERSION = "v76 — THE SCHEDULER";
+// v77 — THE HUNT MASTER: live hunt telemetry feeds the Almighty loop.
+// POST /webhook-capture is the Step 0 receiver (the hunt's ears — raw
+// body + headers in BUDGET_KV under unguessable keys, HMAC verified when
+// Jake places WEBHOOK_SECRET, unverified captures marked, never usable
+// for replay without an offline HMAC check); GET /webhook-capture lists
+// summaries (public, no bodies); GET /webhook-capture/latest returns the
+// newest VERIFIED capture, GATED behind the HUNT_READ_KEY secret (404
+// until placed, 403 on a wrong key) — full captures are never served to
+// the world. GET /webhook-capture/reconcile (keyed, same gate) re-adds
+// records the concurrent-write race orphaned. capri/hunt-telemetry.json is the curated hunt feed (30
+// percepts, Dec 3 state; dead/closed items live in `excluded` and never
+// flow); PERCEIVE merges a hunt slice of 6 (round-robin by hunt — one
+// per hunt, then a second, then by rank) after the caller and before the
+// repo files, and the decide template gains an optional HUNT line — the
+// next hunt step to QUEUE (text only, content-validated, never executed;
+// filing is PRIME's decision, never the loop's). GET /almighty/state
+// gains a hunt block (feed / next / webhooks, KV-backed). 0 neurons in
+// the build; the live pilot is one routine think. Filing is NEVER part
+// of this version (see v83).
+const VERSION = "v77 — THE HUNT MASTER";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -334,6 +353,17 @@ async function budgetRead(kind, env) {
   if (kv) return budgetReadKV(kv, budgetKey(kind));
   return budgetFallbackRead(kind);
 }
+// v77 fix pass 3 (Aegis 3, S6) — strict counter read for STATE: a KV
+// read error THROWS (the true count is unknown), so the caller can
+// report null instead of a false 0. budgetRead swallows the error as
+// 0 — right for caps (a cap must never eat a delivery) but wrong for
+// a state display, where 0 means "nothing received". Reuses the v74.1
+// strict primitive (budgetReadKVStrict) built for writes.
+async function budgetReadStrict(kind, env) {
+  const kv = budgetKV(env);
+  if (kv) return budgetReadKVStrict(kv, budgetKey(kind));
+  return budgetFallbackRead(kind);
+}
 async function budgetAdd(kind, delta, env) {
   const kv = budgetKV(env);
   if (kv) {
@@ -358,19 +388,28 @@ async function budgetAdd(kind, delta, env) {
 // Fallback path — the v74 per-isolate objects, untouched in shape.
 // These are the ONLY places the sync *BudgetToday() accessors are
 // still called from; every other call site goes through budgetRead/Add.
+// v77 (Aegis 1, S6) — the fallback also tracks arbitrary counter kinds
+// (huntrec, schedrec) in a per-isolate day-scoped map, so daily caps
+// enforce even when KV is unbound (before this, an unknown kind read 0
+// and its cap never fired without KV). The four known kinds behave
+// exactly as before.
+const budgetFallbackCounters = {};
+function budgetFallbackKey(kind) { return kind + ":" + budgetDate(); }
 function budgetFallbackRead(kind) {
   if (kind === "neurons") return thinkBudgetToday().spent;
   if (kind === "anya") return anyaBudgetToday().anyas;
   if (kind === "deep") return deepBudgetToday().deeps;
   if (kind === "control") return controlBudgetToday().calls;
-  return 0;
+  return budgetFallbackCounters[budgetFallbackKey(kind)] || 0;
 }
 function budgetFallbackAdd(kind, delta) {
   if (kind === "neurons") { thinkBudgetToday().spent += delta; return thinkBudgetToday().spent; }
   if (kind === "anya") { anyaBudgetToday().anyas += delta; return anyaBudgetToday().anyas; }
   if (kind === "deep") { deepBudgetToday().deeps += delta; return deepBudgetToday().deeps; }
   if (kind === "control") { controlBudgetToday().calls += delta; return controlBudgetToday().calls; }
-  return 0;
+  const k = budgetFallbackKey(kind);
+  budgetFallbackCounters[k] = (budgetFallbackCounters[k] || 0) + delta;
+  return budgetFallbackCounters[k];
 }
 // Async accessors — the only way the rest of the Worker reads or
 // writes a counter now. Every caller awaits them.
@@ -3849,6 +3888,859 @@ async function handleThink(request, env) {
 
 // Fetch one of her own GitHub Pages files, live, with a 5s timeout.
 // Returns the parsed JSON, or null when it cannot be read.
+
+// ---- v77 — THE HUNT MASTER: the hunt's ears + the hunt's voice --------
+// Step 0 receiver (POST /webhook-capture) + hunt telemetry feed
+// (capri/hunt-telemetry.json) + the hunt slice in PERCEIVE + the HUNT
+// line in DECIDE. Anya's order, Dec 3: receiver FIRST, then verify the
+// Almighty loop can handle the extra data flow (scaling + back-pressure)
+// BEFORE the telemetry flows in, then telemetry + a small pilot hunt.
+//
+// STORE: the same BUDGET_KV namespace as the v74.1 budget and the v76
+// scheduler (same helpers, same binding, no second store). Keys:
+//   hunt:webhook:<topic>:<id>:<rand>  one captured delivery (raw body +
+//                                     headers; the random suffix makes
+//                                     the key unguessable — a forged POST
+//                                     under a genuine id cannot overwrite
+//                                     the genuine capture)
+//   hunt:webhook:index         summaries, newest first, max 20 (FIFO;
+//                              eviction deletes the underlying keys too)
+//   hunt:next                  the queued next hunt step (HUNT line)
+//   huntrec:YYYY-MM-DD         daily ingest counter (budgetAdd family)
+// Hunt keys are 7-day TTL — EXCEPT the huntrec counter, which goes
+// through budgetAdd and gets the 48 h budget TTL (BUDGET_KEY_TTL_SECONDS
+// = 172800). Per-isolate fallback when unbound (the receiver still
+// answers; /almighty/state says the store is isolate, never a lie).
+//
+// READ GATE (fix pass, Aegis 1 M1): a captured orders/create body carries
+// real customer PII once the subscription is repointed, so full records
+// are never served to the world. GET /latest requires the `x-hunt-key`
+// header to equal env.HUNT_READ_KEY (a Worker secret, placed by the
+// parent at ship time alongside WEBHOOK_SECRET; the Run 2 executor reads
+// it from forge/config.json). Without the secret placed the endpoint
+// answers 404; with it placed, a missing or wrong key answers 403. The
+// index stays public (summaries only — no body, no PII). /latest returns
+// the newest VERIFIED capture when the secret is placed, so a forgery
+// can never displace a genuine verified capture — and falls back to the
+// newest capture overall when NO verified capture exists yet, so
+// pre-secret captures are not stranded forever (the executor re-verifies
+// HMAC offline before replaying anything, so the fallback cannot smuggle
+// a forgery into a replay). The executor still verifies HMAC offline
+// from forge/config.json before replaying.
+//
+// BACK-PRESSURE (all enforced, all tested in harness-v77):
+//   receiver body > 64 KB -> 413 (Content-Length pre-check first, so an
+//   oversized body is refused without buffering it); the ingest cap is
+//   READ first and counts only what was STORED (a refused body never
+//   burns quota, and a 429-refused attempt is never counted); ingest
+//   > 100/day -> 429; store > 20 events -> the OLDEST UNVERIFIED drops
+//   first (a junk flood can never evict a genuine verified capture),
+//   keys deleted; non-POST -> 405; no capture yet -> 404 on /latest;
+//   a capture that cannot be stored answers 503 (Shopify retries on
+//   5xx) — never a lying 200; feed text > 64 KB or > 100 percepts ->
+//   skipped + noted, run proceeds; hunt slice max 6, round-robin by hunt
+//   (one per hunt, then a second, then by rank); decide message built
+//   from capped pieces only (prompt <= 2000, 12 percepts x (120 + 300)).
+// A bad feed never blocks the loop: 0 hunt percepts + a note, and the
+// run proceeds — the loop survives a bad feed.
+//
+// SECRET SCAN — MARKING ONLY (fix pass, Aegis 1 S2; fix pass 2, Aegis 2
+// S2/S7): the first build skipped the v73 scan on the webhook body and
+// claimed a v76 equivalence that was false (/scheduler/record scans,
+// allowlists, and never stores or serves arbitrary bodies). The body is
+// still stored byte-exact — the replay needs the exact bytes — but a
+// secret-shaped field is now FLAGGED in the record and the index (field
+// NAME only, never the value), so it is never forwarded or published
+// unnoticed. Shopify's own Order fields ("token", "session_hash") are
+// stripped from a SCAN COPY only, or the flag would fire on every
+// genuine order; the verbatim-stored headers are scanned too (the
+// Shopify protocol headers don't trip the scan, so no carve-out is
+// needed there). Layered with the read gate (M1) and the unguessable
+// keys (M2), a stored secret is visible only to the key holder, flagged,
+// and never usable for replay without a valid HMAC.
+const HUNT_FEED_PATH = "capri/hunt-telemetry.json";
+const HUNT_FEED_MAX_BYTES = 65536;
+const HUNT_FEED_MAX_PERCEPTS = 100;
+const HUNT_FEED_STALE_DAYS = 7;
+const HUNT_SLICE_MAX = 6;
+const HUNT_SLICE_PER_HUNT = 2;
+const HUNT_WEBHOOK_MAX_BODY_BYTES = 65536;
+const HUNT_WEBHOOK_MAX_PER_DAY = 100;
+const HUNT_WEBHOOK_MAX_EVENTS = 20;
+const HUNT_KEY_TTL_SECONDS = 604800; // 7 days, same as the scheduler keys
+
+async function huntKVGet(env, key) {
+  const kv = budgetKV(env);
+  if (!kv) return null;
+  try {
+    const raw = await kv.get(key);
+    if (raw === null || raw === undefined) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; } // a corrupt value reads as null, never throws
+}
+
+async function huntKVPut(env, key, value) {
+  const kv = budgetKV(env);
+  if (!kv) return false;
+  try {
+    await kv.put(key, JSON.stringify(value), { expirationTtl: HUNT_KEY_TTL_SECONDS });
+    return true;
+  } catch (e) { return false; } // put failed: not persisted, say so, never throw
+}
+
+// Fix pass 3 (Aegis 3, S7) — strict get: throws on a KV read error or a
+// corrupt value, returns null ONLY when the key is genuinely absent.
+// The lenient huntKVGet swallows errors as "missing", so a transient
+// get error on the index made the next POST overwrite the index with a
+// one-entry array, orphaning every prior capture. Index reads use this.
+async function huntKVGetStrict(env, key) {
+  const kv = budgetKV(env);
+  if (!kv) return null;
+  const raw = await kv.get(key); // throws on a KV error — the caller decides
+  if (raw === null || raw === undefined) return null;
+  return JSON.parse(raw); // throws on corrupt JSON — the caller decides
+}
+
+// v77 fix pass (Aegis 1, S5) — delete a key (FIFO eviction must remove
+// the underlying capture, not just its index entry).
+async function huntKVDelete(env, key) {
+  const kv = budgetKV(env);
+  if (!kv) return false;
+  try { await kv.delete(key); return true; }
+  catch (e) { return false; }
+}
+
+// A hunt-feed percept: the almightyValidPercept base shape plus the
+// feed's own fields — status (open|paused|held|failed-bars|lead;
+// "filed" / "closed" / "dead" / "duplicate-risk" never flow — they are
+// not live work), rank (global order), hunt (which hunt:
+// gitlab|shopify|automattic|collider). Rank and hunt are used ONLY for
+// the slice; the percept that flows into the run is the
+// {source, kind, text} shape.
+function huntValidPercept(p) {
+  if (!p || typeof p !== "object") return null;
+  const base = almightyValidPercept(p);
+  if (!base || base.kind !== "hunt") return null;
+  const status = String(p.status || "open");
+  if (status !== "open" && status !== "paused" && status !== "held" && status !== "failed-bars" && status !== "lead") return null;
+  const rank = parseInt(p.rank, 10);
+  const hunt = String(p.hunt || "");
+  if (!hunt) return null;
+  return { source: base.source, kind: base.kind, text: base.text, status: status, rank: isNaN(rank) ? 999 : rank, hunt: hunt };
+}
+
+// The hunt slice: at most HUNT_SLICE_MAX percepts, from the slots left
+// after the caller percepts. Round-robin by hunt — one per hunt first
+// (groups ordered by their top percept's rank), then a second per hunt,
+// then fill by global rank — so the mind always sees every hunt's live
+// edge (with four hunts and six slots, the lowest-ranked hunts' second
+// items are the first to drop; the dropped count is logged, never
+// silent). Deterministic.
+function huntSlice(valid, usedCount) {
+  const remaining = ALMIGHTY_MAX_PERCEPTS - usedCount;
+  if (remaining <= 0) return [];
+  const sorted = valid.slice().sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
+  const groups = {};
+  const order = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const h = sorted[i].hunt || "unknown";
+    if (!groups[h]) { groups[h] = []; order.push(h); }
+    groups[h].push(sorted[i]);
+  }
+  order.sort(function (a, b) { return (groups[a][0].rank || 999) - (groups[b][0].rank || 999); });
+  const out = [];
+  // Round 0: one per hunt. Round 1: a second per hunt. Both in group
+  // order, both bounded by the remaining slots and the slice cap.
+  for (let round = 0; round < HUNT_SLICE_PER_HUNT && out.length < remaining; round++) {
+    for (let g = 0; g < order.length && out.length < remaining; g++) {
+      const grp = groups[order[g]];
+      if (grp.length > round) out.push(grp[round]);
+    }
+  }
+  // Round 2: fill remaining slots by global rank from what is left.
+  if (out.length < remaining) {
+    for (let i = 0; i < sorted.length && out.length < remaining; i++) {
+      if (out.indexOf(sorted[i]) === -1) out.push(sorted[i]);
+    }
+  }
+  // The slice is capped at HUNT_SLICE_MAX even when the prompt has room
+  // (the hunt is one input among many — the repo files still get slots).
+  return out.slice(0, Math.min(remaining, HUNT_SLICE_MAX));
+}
+
+// Read + validate the hunt feed. Raw fetch (not fetchOwn — the size cap
+// needs the raw text): 5 s timeout, 64 KB cap, JSON shape validated.
+// Never throws; a bad feed is { ok: false, reason } and the loop
+// proceeds with 0 hunt percepts.
+async function huntFeedRead() {
+  let text = null;
+  try {
+    const res = await fetch(HOME + HUNT_FEED_PATH, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return { ok: false, reason: "http " + res.status };
+    text = await res.text();
+  } catch (e) {
+    return { ok: false, reason: "fetch failed" };
+  }
+  if (text.length > HUNT_FEED_MAX_BYTES) return { ok: false, reason: "oversized (" + text.length + " chars > " + HUNT_FEED_MAX_BYTES + ")" };
+  let feed = null;
+  try { feed = JSON.parse(text); } catch (e) { return { ok: false, reason: "not JSON" }; }
+  return huntFeedValidate(feed);
+}
+
+function huntFeedValidate(feed) {
+  if (!feed || typeof feed !== "object" || !Array.isArray(feed.percepts)) return { ok: false, reason: "bad shape (no percepts array)" };
+  const updated = typeof feed.updated_utc === "string" ? feed.updated_utc : null;
+  let stale = false;
+  if (updated) {
+    const t = Date.parse(updated);
+    if (isNaN(t) || Date.now() - t > HUNT_FEED_STALE_DAYS * 86400000) stale = true;
+  } else {
+    stale = true; // no date at all: treat as stale, percepts still flow
+  }
+  const over = Math.max(0, feed.percepts.length - HUNT_FEED_MAX_PERCEPTS);
+  const raw = feed.percepts.slice(0, HUNT_FEED_MAX_PERCEPTS);
+  const valid = [];
+  let droppedShape = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const v = huntValidPercept(raw[i]);
+    if (v) valid.push(v); else droppedShape++;
+  }
+  valid.sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
+  const reasons = [];
+  if (over > 0) reasons.push(over + " over the " + HUNT_FEED_MAX_PERCEPTS + "-percept cap");
+  if (droppedShape > 0) reasons.push(droppedShape + " failed validation");
+  return { ok: true, updated_utc: updated, percepts: valid, stale: stale, reason: reasons.length ? reasons.join("; ") : null };
+}
+
+// Fix pass 3 (Aegis 3, S2/S3) — strip Shopify's own identifier fields
+// from a SCAN COPY only, at any depth. A key whose segments contain
+// "token" (token, cart_token, checkout_token) or "session"
+// (session_hash) is a Shopify identifier — UNLESS its value is
+// credential-shaped (a prefixed credential like sk-/ghp_/glpat-, or a
+// 200+ char spaceless blob), in which case it is kept so the scan still
+// trips. The blind spot audit 3 verified (a real secret under exact
+// "token" is invisible) is closed for prefixed credentials and blobs;
+// a bare 65–199 char unprefixed random string under "token" remains
+// indistinguishable from Shopify's own token format and is not flagged
+// (documented in the build note).
+function huntIsCredentialValue(val) {
+  if (typeof val !== "string") return false;
+  // Fix pass 7 (Aegis 7, S2): a PEM private-key block is a credential
+  // shape even though it has no token prefix — the newlines break the
+  // \S{200,} blob rule, so it needs its own shape.
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(val)) return true;
+  // Fix pass 4 (Aegis 4, S3): the blob bound is >= 200 (the old
+  // `length > 200` missed an exactly-200-char blob — off-by-one vs the
+  // build note's "200+ char spaceless blob").
+  if (val.length >= 200 && /\S{200,}/.test(val)) return true;
+  // Fix pass 3 harness re-run: the sk- tail must allow hyphens — a
+  // live-style key like sk-live-… has a hyphen after 4 chars, and the
+  // old [A-Za-z0-9]{8,} needed 8 CONSECUTIVE alphanumerics, so the
+  // strip dropped a real credential from the scan copy (B11d).
+  // Fix pass 4 (Aegis 4, S3): Stripe's sk_live_/sk_test_ (underscore,
+  // not hyphen) and AWS AKIA… (20 chars) were invisible — both are
+  // well-known prefixed formats, not bare random strings.
+  // Fix pass 6 (Aegis 6, S2): Slack user/app/session/refresh tokens,
+  // Shopify access tokens, Stripe webhook secrets + restricted keys,
+  // GitHub server-to-server/user tokens, AWS session tokens — the
+  // receiver's own platform (Shopify) included.
+  return HUNT_CRED_PREFIX_RE.test(val);
+}
+// Fix pass 6 (Aegis 6, S2): the prefixed-credential shapes, factored out
+// so the hunt-side value check can run them over bare strings and raw
+// text too (not only "key": "value" pairs).
+// Fix pass 7 (Aegis 7, S2): nine further prefixed shapes — Slack
+// enterprise, Google API, DigitalOcean, SendGrid, npm, PyPI, Square,
+// Groq, HuggingFace. Same {8,} tail as the rest of the list: these are
+// well-known token prefixes, not bare random strings.
+// Fix pass 8 (Aegis 8, S2): six further prefixes — Slack session/legacy
+// (xoxc-/xoxo-), xAI, Square OAuth secret, DigitalOcean OAuth token,
+// HashiCorp Vault — plus the JWT SHAPE itself (eyJ + two dot-separated
+// base64url segments). A JWT is a shape, not a length: most real JWTs
+// are 150–250 chars, so the 200-char blob bound missed the common case.
+// The shape lives in this shared regex so the whole-text stage of
+// huntCredentialValueHit catches a raw JWT body too.
+// Fix pass 9 (Aegis 9, S4): Google OAuth (ya29.) and the rest of
+// Shopify's own token prefixes — legacy private apps (shppa_), app
+// shared/client secrets (shpss_), custom apps (shpca_), Shopify tokens
+// (shpua_) — only shpat_ was listed, on the receiver's home platform.
+const HUNT_CRED_PREFIX_RE = /\b(sk_(live|test)_[A-Za-z0-9]{8,}|rk_(live|test)_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{8,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|ghs_[A-Za-z0-9]{8,}|ghu_[A-Za-z0-9]{8,}|xox[baprseco]-[A-Za-z0-9-]{8,}|shpat_[A-Za-z0-9]{8,}|shppa_[A-Za-z0-9]{8,}|shpss_[A-Za-z0-9]{8,}|shpca_[A-Za-z0-9]{8,}|shpua_[A-Za-z0-9]{8,}|ya29\.[A-Za-z0-9_-]{8,}|1\/\/[A-Za-z0-9_-]{8,}|GOCSPX-[A-Za-z0-9_-]{8,}|whsec_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{8,}|dop_v1_[A-Za-z0-9]{8,}|doo_v1_[A-Za-z0-9]{8,}|SG\.[A-Za-z0-9_-]{8,}|npm_[A-Za-z0-9]{8,}|pypi-[A-Za-z0-9_-]{8,}|sq0atp-[A-Za-z0-9_-]{8,}|sq0csp-[A-Za-z0-9_-]{8,}|gsk_[A-Za-z0-9]{8,}|hf_[A-Za-z0-9]{8,}|xai-[A-Za-z0-9_-]{8,}|hvs\.[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b/;
+// Fix pass 5 (Aegis 5, S1): the v73 shared scanner controlSecretHit was
+// never extended for Stripe/AWS shapes, so a sk_live_ / AKIA /
+// exactly-200-char blob under an ORDINARY key ("note") is invisible to
+// the flag — the audit-4 rows only flagged because "token"/"session" are
+// secret key names. The v73 detector fix stays filed for v79 (do not
+// touch v73 code inside a v77 diff); the v77-local answer is a hunt-side
+// value check on the scan copy, using huntIsCredentialValue (which
+// already knows sk_live_/sk_test_/AKIA and the >= 200 blob bound): any
+// string value that is credential-shaped returns its field name.
+// Fix pass 6 (Aegis 6, S2): the check saw only "key": "value" pairs —
+// array elements have no key, and a non-JSON body has no pairs at all.
+// It now runs in three stages: (1) pairs → the field name; (2) bare
+// quoted strings (mirroring controlBlobHit's fallback) → a generic flag;
+// (3) the whole text, prefixed shapes only (a raw body that IS a
+// credential, or a key=value body — never the blob rule on whole text,
+// a long JSON body is not a blob).
+function huntCredentialValueHit(scanText) {
+  const text = String(scanText || "");
+  const pairRe = /"([^"]*)"\s*:\s*"((?:\\.|[^"\\])*)"/g;
+  let m;
+  while ((m = pairRe.exec(text)) !== null) {
+    let value = m[2];
+    try { value = JSON.parse('"' + value + '"'); } catch (e) { /* keep raw */ }
+    if (huntIsCredentialValue(value)) return m[1];
+  }
+  const strRe = /"((?:\\.|[^"\\])*)"/g;
+  while ((m = strRe.exec(text)) !== null) {
+    let value = m[1];
+    try { value = JSON.parse('"' + value + '"'); } catch (e) { /* keep raw */ }
+    if (huntIsCredentialValue(value)) return "credential-shaped value";
+  }
+  if (HUNT_CRED_PREFIX_RE.test(text)) return "credential-shaped value";
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) return "credential-shaped value";
+  // Fix pass 7 (Aegis 7, S2): a raw body that IS a single spaceless
+  // token — a 250-char JWT or blob as the whole body, or a form body
+  // "token=<blob>" — trips the blob rule. Only when the text is not
+  // JSON (a long JSON body is not a blob; its values are tested in
+  // stages 1–2 above, and the header JSON starts with "{" too).
+  const trimmed = text.trim();
+  if (trimmed && trimmed[0] !== "{" && trimmed[0] !== "[" && /\S{200,}/.test(text)) return "credential-shaped value";
+  return null;
+}
+function huntStripKnownFields(v) {
+  if (Array.isArray(v)) return v.map(huntStripKnownFields);
+  if (v && typeof v === "object") {
+    const out = {};
+    for (const k of Object.keys(v)) {
+      const segs = controlKeySegments(k);
+      const known = segs.indexOf("token") !== -1 || segs.indexOf("session") !== -1;
+      // Fix pass 4 (Aegis 4, S3): a known key whose value is an OBJECT
+      // is recursed into, not dropped — the old code dropped the whole
+      // subtree because huntIsCredentialValue is false for objects, so a
+      // credential nested under "token"/"session" never reached the scan.
+      if (known && v[k] && typeof v[k] === "object") { out[k] = huntStripKnownFields(v[k]); continue; }
+      if (known && typeof v[k] !== "string") continue; // non-string leaf (number/bool/null): a benign Shopify identifier, drop
+      if (known && !huntIsCredentialValue(v[k])) continue; // benign Shopify identifier string: drop from the scan copy
+      out[k] = huntStripKnownFields(v[k]);
+    }
+    return out;
+  }
+  return v;
+}
+
+// Fix pass 3 (Aegis 3, S9) — bounded body read. The Content-Length
+// pre-check only binds honest headers; a headerless or lying oversized
+// body was fully buffered by arrayBuffer() before the 413. This reads
+// at most maxBytes + 1 and cancels the stream past it, so no caller can
+// force the Worker to buffer an unbounded body.
+async function huntReadBodyBounded(request, maxBytes) {
+  if (!request.body) return { ok: true, bytes: new ArrayBuffer(0) };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const res = await reader.read();
+      if (res.done) break;
+      total += res.value.byteLength;
+      if (total > maxBytes) { try { await reader.cancel(); } catch (e) {} return { ok: false, reason: "too large" }; }
+      chunks.push(res.value);
+    }
+  } catch (e) {
+    return { ok: false, reason: "unreadable body" };
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (let i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+  return { ok: true, bytes: out.buffer };
+}
+
+// Constant-time string compare for the read key (same pattern as the
+// HMAC compare — a timing leak on a 128-bit random key is impractical
+// over the network, but the cost of doing it right is nil).
+function huntSecretEqual(a, b) {
+  const x = String(a || ""), y = String(b || "");
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+
+// HMAC-SHA256 over the RAW body, base64, constant-time compare against
+// X-Shopify-Hmac-Sha256 (Shopify's documented algorithm). Returns
+// false on any failure — never throws.
+async function huntHmacVerify(secret, rawBody, header) {
+  try {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", key, rawBody);
+    const expected = btoa(String.fromCharCode.apply(null, new Uint8Array(sig)));
+    if (expected.length !== header.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ header.charCodeAt(i);
+    return diff === 0;
+  } catch (e) { return false; }
+}
+
+// The Step 0 receiver. POST captures a delivery (raw body + headers,
+// HMAC verified when WEBHOOK_SECRET is placed, unverified marked);
+// GET lists summaries (public — no bodies, no PII); GET /latest returns
+// the newest capture, GATED behind the HUNT_READ_KEY secret (see below).
+// 0 neurons.
+//
+// READ GATE (v77 fix pass, Aegis 1 M1): a captured orders/create body
+// carries real customer PII once the subscription is repointed, so full
+// records are never served to the world. GET /latest requires the
+// `x-hunt-key` header to equal env.HUNT_READ_KEY (a Worker secret, placed
+// by the parent at ship time alongside WEBHOOK_SECRET; the Run 2
+// executor reads it from forge/config.json). Without the secret placed
+// the endpoint answers 404 (not configured); with it placed, a missing
+// or wrong key answers 403. The index stays public: summaries only
+// (topic, shop domain, webhook id, hmac_valid, received time) — no body,
+// no PII — so the receiver's liveness is still checkable without a key.
+//
+// KEY (v77 fix pass, Aegis 1 M2): the KV key carries a server-side
+// random suffix, so a forged POST under a genuine delivery's topic +
+// webhook id lands under a DIFFERENT key and can never overwrite the
+// genuine capture. /latest walks the index and returns the newest
+// VERIFIED capture when the secret is placed (a forgery can never
+// displace a genuine verified capture); when no secret is placed it
+// returns the newest capture. The old `hunt:webhook:latest` pointer is
+// gone — the index is the one source of truth.
+// The executor still verifies HMAC offline from forge/config.json before
+// replaying any capture; the Worker-side check is a convenience.
+async function handleWebhookCapture(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname === "/webhook-capture/latest") {
+    if (request.method !== "GET") return json({ ok: false, error: "GET only — the latest capture, full record." }, 405);
+    if (!env.HUNT_READ_KEY) return json({ ok: false, error: "read key not placed — full captures are not served until HUNT_READ_KEY is set" }, 404);
+    if (!huntSecretEqual(request.headers.get("x-hunt-key"), env.HUNT_READ_KEY)) return json({ ok: false, error: "wrong or missing x-hunt-key" }, 403);
+    let index;
+    try { index = await huntKVGetStrict(env, "hunt:webhook:index"); }
+    catch (e) { return json({ ok: false, error: "index unreadable — retry" }, 503); }
+    if (!Array.isArray(index) || index.length === 0) return json({ ok: false, error: "no capture yet" }, 404);
+    // Pick order (fix pass 3, Aegis 3 S1): newest VERIFIED first; then
+    // the newest NEVER-CHECKED (hmac_valid null — a pre-secret capture);
+    // then the newest FAILED (false) — a forgery can only be returned
+    // when nothing else exists, and the executor re-verifies HMAC
+    // offline before replaying anything.
+    // Fix pass 3 (Aegis 3, S5): fall through when the chosen entry's
+    // record is missing (a deleted key, a race orphan) instead of
+    // 404ing — the next entry is tried.
+    // Fix pass 3 (Aegis 3, S1 rotation): when the secret is placed, a
+    // null entry is re-verified on read (at most 5 attempts, newest
+    // first) and upgraded in KV when it verifies — pre-secret captures
+    // become verified instead of staying stranded. The write is a
+    // verification upgrade, documented, and bounded.
+    const order = [];
+    if (env.WEBHOOK_SECRET) {
+      for (let i = 0; i < index.length; i++) if (index[i].hmac_valid === true) order.push(index[i]);
+      for (let i = 0; i < index.length; i++) if (index[i].hmac_valid === null) order.push(index[i]);
+    }
+    for (let i = 0; i < index.length; i++) if (order.indexOf(index[i]) === -1) order.push(index[i]);
+    let indexChanged = false;
+    let reverifyLeft = 5;
+    // Fix pass 4 (Aegis 4, S2): a null entry that FAILS re-verification is
+    // the last-resort fallback, served as false — the old code skipped it
+    // entirely, so a lone pre-secret capture 404'd while the index listed
+    // it (and the downgrade was half-persisted: record false, index
+    // still null, so every later read re-verified and 404'd again).
+    let fallbackFalse = null;
+    for (let i = 0; i < order.length; i++) {
+      const entry = order[i];
+      if (!entry || !entry.key) continue;
+      let record = null;
+      try { record = await huntKVGetStrict(env, entry.key); } catch (e) { continue; }
+      // Fix pass 4 (Aegis 4, S1): a valid-JSON non-object (5, "x") is
+      // not a record — fall through like a missing one. The old code
+      // reached the re-verify block and threw assigning record.hmac_valid
+      // on a primitive, 500ing the whole endpoint. Fix pass 5 (Aegis 5,
+      // S4): an array is typeof "object" too, so a JSON [] record passed
+      // the old guard and was served as the latest capture — it falls
+      // through like a missing one as well.
+      if (!record || typeof record !== "object" || Array.isArray(record)) continue;
+      if (env.WEBHOOK_SECRET && entry.hmac_valid === null && reverifyLeft > 0) {
+        reverifyLeft--;
+        const hmacHeader = (record.headers && record.headers["x-shopify-hmac-sha256"]) || null;
+        const verified = hmacHeader ? await huntHmacVerify(env.WEBHOOK_SECRET, new TextEncoder().encode(record.body || ""), hmacHeader) : false;
+        record.hmac_valid = verified;
+        record.hmac_note = verified ? "verified on read after WEBHOOK_SECRET was placed" : "re-verified on read: HMAC does not match";
+        // Fix pass 6 (Aegis 6, S3): the record put is checked — the old
+        // code ignored it, so a failed put left the index entry upgraded
+        // to true while the stored record stayed null, and no later read
+        // ever re-verified (the trigger keys off the index entry). The
+        // index entry upgrades ONLY when the record put has succeeded;
+        // on failure the served record notes it and the next read
+        // re-verifies instead of serving a stale record under a true
+        // index entry.
+        const recOk = await huntKVPut(env, entry.key, record);
+        if (recOk) {
+          entry.hmac_valid = verified;
+          indexChanged = true;
+        } else {
+          record.hmac_note = (record.hmac_note || "") + " (record update did not persist — will re-verify on next read)";
+        }
+        if (!verified) { if (!fallbackFalse) fallbackFalse = record; continue; } // failed on re-verify: keep as last-resort fallback, try the next entry
+      }
+      // Fix pass 4 (Aegis 4, N14): the index-put result is checked — on
+      // failure the returned record notes that the index update did not
+      // persist (the next read re-verifies and retries; the verification
+      // itself is sound).
+      if (indexChanged) {
+        const idxOk = await huntKVPut(env, "hunt:webhook:index", index);
+        if (!idxOk) record.hmac_note = (record.hmac_note || "") + " (index update did not persist — will re-verify on next read)";
+        indexChanged = false;
+      }
+      return json(record);
+    }
+    if (fallbackFalse) {
+      // Fix pass 5 (Aegis 5, S3 — the N14 residual): the fallback path
+      // ignored the index-put result, so a failed downgrade meant every
+      // later read re-verified the same entry. Check it like the return
+      // path does and note it on the served record (it self-heals the
+      // moment a put succeeds).
+      if (indexChanged) {
+        const idxOk = await huntKVPut(env, "hunt:webhook:index", index);
+        if (!idxOk) fallbackFalse.hmac_note = (fallbackFalse.hmac_note || "") + " (index update did not persist — will re-verify on next read)";
+      }
+      return json(fallbackFalse);
+    }
+    return json({ ok: false, error: "no capture yet" }, 404);
+  }
+  // Fix pass 4 (Aegis 4, S5) — GET /webhook-capture/reconcile: the
+  // index read-modify-write race can orphan a record (two concurrent
+  // POSTs both read the same index; the last writer wins and the
+  // other's entry is lost — demonstrated live, and the old "the next
+  // write heals it" claim was false for entries: only length heals).
+  // KV has no transaction, so the race cannot be fixed by retry — it is
+  // HEALED here: list the stored record keys, re-add any missing from
+  // the index (newest first, capped at 20), and report what could not
+  // be re-added (index full) or recovered (unreadable record). Keyed
+  // like /latest (it serves capture summaries and mutates the index);
+  // summaries only, never bodies.
+  if (url.pathname === "/webhook-capture/reconcile") {
+    if (request.method !== "GET") return json({ ok: false, error: "GET only — reconcile the webhook index against stored records." }, 405);
+    if (!env.HUNT_READ_KEY) return json({ ok: false, error: "read key not placed — reconcile is not served until HUNT_READ_KEY is set" }, 404);
+    if (!huntSecretEqual(request.headers.get("x-hunt-key"), env.HUNT_READ_KEY)) return json({ ok: false, error: "wrong or missing x-hunt-key" }, 403);
+    const kv = budgetKV(env);
+    if (!kv || typeof kv.list !== "function") return json({ ok: false, received: false, error: "reconcile needs a KV list — unavailable here" }, 503);
+    let index;
+    try { index = await huntKVGetStrict(env, "hunt:webhook:index"); }
+    catch (e) { return json({ ok: false, received: false, error: "index unreadable — retry" }, 503); }
+    if (index !== null && !Array.isArray(index)) return json({ ok: false, received: false, error: "index corrupt — not an array" }, 503);
+    if (!Array.isArray(index)) index = [];
+    let listed;
+    try { listed = await kv.list({ prefix: "hunt:webhook:" }); }
+    catch (e) { return json({ ok: false, received: false, error: "KV list failed — retry" }, 503); }
+    const keys = (listed && Array.isArray(listed.keys) ? listed.keys : []).map(function (k) { return typeof k === "string" ? k : k.name; }).filter(function (k) { return k && k !== "hunt:webhook:index"; });
+    const indexed = {};
+    for (let i = 0; i < index.length; i++) if (index[i] && index[i].key) indexed[index[i].key] = true;
+    const orphans = [];
+    const unrecovered = [];
+    for (let i = 0; i < keys.length; i++) {
+      if (indexed[keys[i]]) continue;
+      let rec = null;
+      try { rec = await huntKVGetStrict(env, keys[i]); } catch (e) { rec = null; }
+      if (!rec || typeof rec !== "object" || Array.isArray(rec)) { unrecovered.push(keys[i]); continue; }
+      orphans.push({ received_utc: rec.received_utc, topic: rec.topic, shop_domain_header: rec.shop_domain_header, webhook_id: rec.webhook_id, hmac_valid: rec.hmac_valid, secret_flag: rec.secret_flag, key: keys[i] });
+    }
+    orphans.sort(function (a, b) { return String(b.received_utc || "").localeCompare(String(a.received_utc || "")); });
+    const merged = index.concat(orphans).sort(function (a, b) { return String(b.received_utc || "").localeCompare(String(a.received_utc || "")); });
+    // Fix pass 5 (Aegis 5, S2): the trim was verification-blind — it
+    // sorted by time and sliced, dropping the oldest entries whatever
+    // they were, so a 21-entry index lost its only VERIFIED capture
+    // while newer unverified ones stayed. Mirror the POST eviction
+    // policy: drop the oldest UNVERIFIED first, and only the oldest
+    // verified when nothing unverified remains. Trimmed-out entries are
+    // reported (they are orphans again), not silently dropped.
+    let trimmedOut = 0;
+    while (merged.length > HUNT_WEBHOOK_MAX_EVENTS) {
+      let dropAt = -1;
+      for (let i = merged.length - 1; i >= 0; i--) {
+        if (merged[i].hmac_valid !== true) { dropAt = i; break; }
+      }
+      if (dropAt === -1) dropAt = merged.length - 1;
+      merged.splice(dropAt, 1);
+      trimmedOut++;
+    }
+    let reAdded = 0;
+    for (let i = 0; i < merged.length; i++) for (let j = 0; j < orphans.length; j++) if (merged[i].key === orphans[j].key) { reAdded++; break; }
+    const leftOut = orphans.length - reAdded;
+    if (orphans.length > 0 || trimmedOut > 0) {
+      const ok = await huntKVPut(env, "hunt:webhook:index", merged);
+      if (!ok) return json({ ok: false, received: false, error: "reconciled index write failed — retry" }, 503);
+    }
+    return json({ ok: true, reconciled: reAdded, left_out: leftOut, unrecovered: unrecovered.length, stored: merged.length, trimmed_out: trimmedOut });
+  }
+  if (url.pathname === "/webhook-capture") {
+    if (request.method === "GET") {
+      // Fix pass 4 (Aegis 4, S7): the index read is STRICT — a corrupt
+      // or unreadable index is a 503, never a 200 claiming "nothing
+      // captured" when captures exist but the index cannot be read.
+      let index;
+      try { index = await huntKVGetStrict(env, "hunt:webhook:index"); }
+      catch (e) { return json({ ok: false, received: false, error: "index unreadable — retry" }, 503); }
+      if (index !== null && !Array.isArray(index)) return json({ ok: false, received: false, error: "index corrupt — not an array" }, 503);
+      if (!Array.isArray(index)) index = [];
+      // Served sliced to the cap: two concurrent POSTs can each leave
+      // the stored index a hair over 20 (read-modify-write race — KV has
+      // no transaction, so retry cannot fix it; a lost entry is healed
+      // by GET /webhook-capture/reconcile, orphans expire with the
+      // 7-day TTL, and the index is the only thing ever served).
+      const list = index.slice(0, HUNT_WEBHOOK_MAX_EVENTS);
+      return json({ ok: true, stored: index.length, deliveries: list });
+    }
+    if (request.method !== "POST") return json({ ok: false, error: "POST a delivery to capture it, or GET to list." }, 405);
+    // v77 fix pass (Aegis 1, S1) — validate BEFORE the cap, so refused
+    // bodies never burn quota. Content-Length pre-check refuses an
+    // oversized body without buffering it; the byteLength check after
+    // buffering catches a missing or lying header.
+    const clen = parseInt(request.headers.get("content-length") || "", 10);
+    if (!isNaN(clen) && clen > HUNT_WEBHOOK_MAX_BODY_BYTES) {
+      return json({ ok: false, error: "body too large (content-length " + clen + " > " + HUNT_WEBHOOK_MAX_BODY_BYTES + ")" }, 413);
+    }
+    // Fix pass 3 (Aegis 3, S9) — bounded read: at most 64 KB + 1 is ever
+    // buffered, even when the Content-Length header lies or is absent.
+    // (The pre-check above is the fast path for honest headers.)
+    const readBody = await huntReadBodyBounded(request, HUNT_WEBHOOK_MAX_BODY_BYTES);
+    if (!readBody.ok) {
+      if (readBody.reason === "too large") return json({ ok: false, error: "body too large (> " + HUNT_WEBHOOK_MAX_BODY_BYTES + " bytes)" }, 413);
+      return json({ ok: false, error: "unreadable body" }, 400);
+    }
+    const rawBody = readBody.bytes;
+    // Daily ingest cap — fix pass 2 (Aegis 2, S6): READ first, count
+    // only what was STORED. The old code incremented first, so the
+    // counter counted attempts (a 429-refused attempt included) and the
+    // 101st attempt consumed a slot. A read error fails OPEN (the count
+    // is unknown — a cap must never eat a genuine delivery). Two
+    // concurrent POSTs can both read under the cap and both store — the
+    // cap is approximate under concurrency, same class as the index race
+    // (S5); the 20-event store cap is the hard backstop.
+    let receivedSoFar = 0;
+    try { receivedSoFar = await budgetRead("huntrec", env); } catch (e) { receivedSoFar = 0; }
+    if (receivedSoFar >= HUNT_WEBHOOK_MAX_PER_DAY) {
+      return json({ ok: false, received: false, error: "ingest cap reached for today (" + HUNT_WEBHOOK_MAX_PER_DAY + "/day)" }, 429);
+    }
+    const bodyText = new TextDecoder().decode(rawBody);
+    const headers = {};
+    for (const [k, v] of request.headers.entries()) headers[k] = v;
+    const hmacHeader = headers["x-shopify-hmac-sha256"] || null;
+    // v77 fix pass (Aegis 1, S4): a secret placed + no HMAC header is
+    // false (cannot verify), not null — null means "no secret placed,
+    // unverifiable", never "no header".
+    let hmacValid = null;
+    let hmacNote = null;
+    if (env.WEBHOOK_SECRET) {
+      if (hmacHeader) {
+        hmacValid = await huntHmacVerify(env.WEBHOOK_SECRET, rawBody, hmacHeader);
+      } else {
+        hmacValid = false;
+        hmacNote = "no HMAC header present — cannot verify";
+      }
+    } else {
+      hmacNote = "no WEBHOOK_SECRET placed — unverified, stored as captured; the replay verifies HMAC offline";
+    }
+    // v77 fix pass (Aegis 1, S2) + fix pass 2 (Aegis 2, S2/S7) —
+    // MARKING-ONLY secret scan. The body is still stored byte-exact —
+    // the replay needs the exact bytes — but a secret-shaped field is
+    // FLAGGED in the record and the index (field NAME only, never the
+    // value), so it is never forwarded or published unnoticed. Shopify's
+    // own Order fields ("token", "session_hash" — the order's own
+    // identifiers, not secrets) are stripped from a SCAN COPY only, or
+    // the flag would fire on every genuine order. The verbatim-stored
+    // headers are scanned too (the Shopify protocol headers don't trip
+    // the scan — "x-shopify-hmac-sha256" splits to words none of which
+    // is a secret key — so no carve-out is needed there).
+    let scanText = bodyText;
+    try {
+      const parsedBody = JSON.parse(bodyText);
+      if (parsedBody && typeof parsedBody === "object") scanText = JSON.stringify(huntStripKnownFields(parsedBody));
+    } catch (e) { /* not JSON: scan the raw text */ }
+    // Fix pass 6 (Aegis 6, S2): the v77-local value check runs on the
+    // headers too — a credential under an ordinary header name was
+    // invisible (headers reached controlSecretHit alone).
+    // Fix pass 7 (Aegis 7, S2): the value check also runs on the RAW body
+    // text, not only the re-stringified scan copy — JSON.parse keeps the
+    // last value of a duplicate key, so a credential under the FIRST
+    // "note" was invisible to the scan.
+    const secretHit = controlSecretHit(scanText) || huntCredentialValueHit(scanText) || huntCredentialValueHit(bodyText) || controlSecretHit(JSON.stringify(headers)) || huntCredentialValueHit(JSON.stringify(headers));
+    const record = {
+      received_utc: new Date().toISOString(),
+      path: url.pathname,
+      headers: headers,
+      shop_domain_header: headers["x-shopify-shop-domain"] || null,
+      topic: headers["x-shopify-topic"] || null,
+      webhook_id: headers["x-shopify-webhook-id"] || null,
+      hmac_header_present: !!hmacHeader,
+      hmac_valid: hmacValid,
+      hmac_note: hmacNote,
+      secret_flag: secretHit,
+      secret_note: secretHit ? "body or headers contain a secret-shaped field (" + secretHit + "); stored byte-exact for replay, flagged — never forward or publish this capture" : null,
+      body: bodyText,
+    };
+    // Random suffix: the key is unguessable, so a forged POST under a
+    // genuine topic + webhook id cannot overwrite the genuine capture.
+    // (A Shopify retry of the same delivery creates a second record
+    // under a new suffix; the executor uses the newest verified one.)
+    const rand = new Uint8Array(8);
+    crypto.getRandomValues(rand);
+    const suffix = Array.prototype.map.call(rand, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    const id = record.webhook_id || ("no-id-" + Date.now());
+    const key = "hunt:webhook:" + (record.topic || "unknown") + ":" + id + ":" + suffix;
+    // Fix pass 3 (Aegis 3, M2) — the full-verified check runs BEFORE the
+    // record put, so a refused delivery leaves no orphaned record behind.
+    // (The insert loop below re-checks — the index may have changed in
+    // between — but a refusal there can still orphan one record in the
+    // race; bounded, expires in 7 days.)
+    let preIndex;
+    try { preIndex = await huntKVGetStrict(env, "hunt:webhook:index"); }
+    catch (e) {
+      return json({ ok: false, received: false, error: "index unreadable — retry" }, 503);
+    }
+    if (Array.isArray(preIndex) && preIndex.length >= HUNT_WEBHOOK_MAX_EVENTS && !preIndex.some(function (e) { return e && e.hmac_valid !== true; })) {
+      return json({ ok: false, received: false, error: "store full of verified captures — retry later" }, 429);
+    }
+    // Fix pass 3 (Aegis 3, M3) — store, THEN acknowledge. A 503 tells
+    // Shopify to retry (webhooks retry on 5xx) — a lost event is never
+    // silently confirmed. Both 503 bodies carry received: false.
+    const stored = await huntKVPut(env, key, record);
+    if (!stored) {
+      return json({ ok: false, received: false, error: "capture not stored — no KV bound or KV error; retry" }, 503);
+    }
+    // Index: newest first, max 20 — summaries only, never the body.
+    // Fix pass 3 (Aegis 3, M2/S5): the order is compute → put index →
+    // delete keys. The old code deleted evicted keys BEFORE the index
+    // put persisted, so a 503 index-put failure had already destroyed a
+    // genuine capture and left a ghost entry in the stored index. And
+    // the old eviction ran AFTER unshifting, so a new capture into a
+    // full verified store evicted ITSELF. Now: the store-full check runs
+    // BEFORE inserting (a full store of verified captures refuses the
+    // new delivery with 429 — Shopify retries it later — instead of
+    // destroying an older genuine capture to make room); eviction takes
+    // the oldest UNVERIFIED first; keys are deleted only after the index
+    // put succeeds. A concurrent writer can still orphan a record (the
+    // index read-modify-write race — two POSTs in the same millisecond):
+    // the write is verified by re-reading the index, and retried up to
+    // 3 times if our key is missing. An orphan that survives expires
+    // with the 7-day TTL; the delivery is not retried (the POST already
+    // answered 200) — documented, bounded, and now rare.
+    const entry = { received_utc: record.received_utc, topic: record.topic, shop_domain_header: record.shop_domain_header, webhook_id: record.webhook_id, hmac_valid: record.hmac_valid, secret_flag: record.secret_flag, key: key };
+    let indexOk = false;
+    let evictedKeys = [];
+    for (let attempt = 0; attempt < 3 && !indexOk; attempt++) {
+      evictedKeys = []; // per-attempt: a failed attempt's eviction never persisted, so its keys must not be deleted later
+      let index;
+      try { index = await huntKVGetStrict(env, "hunt:webhook:index"); }
+      catch (e) {
+        // Fix pass 3 (Aegis 3, S7) — a transient index read error is a
+        // 503, never a silent overwrite with a one-entry array.
+        return json({ ok: false, received: false, error: "index unreadable — retry" }, 503);
+      }
+      if (!Array.isArray(index)) index = [];
+      // Fix pass 4 (Aegis 4, M2) — the already-indexed check runs BEFORE
+      // any eviction is computed in this attempt. The old order spliced
+      // an eviction out of the in-memory copy and then broke on
+      // already-indexed, and the post-loop delete destroyed a capture
+      // whose eviction never persisted (a ghost entry: listed in the
+      // stored index, key gone). With the check first, a break leaves
+      // evictedKeys empty (reset at the top of the attempt) — nothing is
+      // deleted that this attempt did not persist.
+      if (index.some(function (e) { return e && e.key === key; })) { indexOk = true; break; } // already indexed by a retried attempt
+      if (index.length >= HUNT_WEBHOOK_MAX_EVENTS) {
+        let dropIdx = -1;
+        for (let i = index.length - 1; i >= 0; i--) {
+          if (index[i].hmac_valid !== true) { dropIdx = i; break; }
+        }
+        if (dropIdx === -1) {
+          return json({ ok: false, received: false, error: "store full of verified captures — retry later" }, 429);
+        }
+        evictedKeys = [index[dropIdx].key];
+        index.splice(dropIdx, 1);
+      }
+      index.unshift(entry);
+      // Evict down to the cap only when the insert pushed past it (the
+      // full-store case above already made room; this covers a raced
+      // index that grew past 20 between our read and write). The scan
+      // starts at index 1 — index 0 is the entry being inserted and is
+      // never evicted.
+      while (index.length > HUNT_WEBHOOK_MAX_EVENTS) {
+        let dropIdx = -1;
+        for (let i = index.length - 1; i >= 1; i--) {
+          if (index[i].hmac_valid !== true) { dropIdx = i; break; }
+        }
+        if (dropIdx === -1) dropIdx = index.length - 1; // all others verified: drop the oldest verified
+        if (index[dropIdx].key === key) break; // safety: never evict our own entry
+        evictedKeys.push(index[dropIdx].key);
+        index.splice(dropIdx, 1);
+      }
+      const indexStored = await huntKVPut(env, "hunt:webhook:index", index);
+      if (!indexStored) {
+        // The record IS stored but unindexed (it expires with the 7-day
+        // TTL, invisible to the executor). Still a 503 — Shopify
+        // retries, and the retry lands as a second record under a new
+        // suffix. No keys were deleted yet, so nothing is destroyed.
+        return json({ ok: false, received: false, error: "capture stored but index write failed; retry" }, 503);
+      }
+      // Verify the write survived (a concurrent writer may have
+      // overwritten it): re-read and confirm our key is present.
+      let check;
+      try { check = await huntKVGetStrict(env, "hunt:webhook:index"); } catch (e) { check = null; }
+      if (Array.isArray(check) && check.some(function (e) { return e && e.key === key; })) indexOk = true;
+    }
+    if (!indexOk) {
+      return json({ ok: false, received: false, error: "index write did not stick after retries; retry" }, 503);
+    }
+    for (let i = 0; i < evictedKeys.length; i++) {
+      if (evictedKeys[i]) await huntKVDelete(env, evictedKeys[i]);
+    }
+    // Fix pass 3 (Aegis 3, S6) — count only what was stored. A counter
+    // failure is reported, not swallowed: the capture IS stored (200 is
+    // honest), but the count did not persist.
+    const counted = await budgetAdd("huntrec", 1, env);
+    const reply = { received: true, hmac_valid: hmacValid, key: key };
+    if (counted === null) reply.counter_unknown = true;
+    return json(reply);
+  }
+  return json({ ok: false, error: "unknown webhook path" }, 404);
+}
+
+// The hunt block for GET /almighty/state — read from KV (not the
+// in-isolate run state), so the queued step and the webhook counts
+// survive an isolate restart. The feed summary comes from the last
+// run and is null until the first run after a recycle.
+async function huntStateRead(env) {
+  const next = await huntKVGet(env, "hunt:next");
+  // Fix pass 4 (Aegis 4, S7): the index read is STRICT — an unreadable
+  // index reports stored: null (unknown), never a false 0. `stored`
+  // counts INDEX ENTRIES, not records (a race orphan is unlisted; a
+  // ghost is listed but gone — see the reconcile route).
+  let index = null, indexError = false;
+  try { index = await huntKVGetStrict(env, "hunt:webhook:index"); }
+  catch (e) { indexError = true; }
+  if (index !== null && !Array.isArray(index)) indexError = true;
+  const indexOk = !indexError && (index === null || Array.isArray(index));
+  // v77 fix pass (Aegis 1, S6) — budgetRead is read-only; the old
+  // budgetAdd("huntrec", 0) wrote the same value back on every state
+  // read, contradicting "read-only". (The daily ingest counter is
+  // read-modify-write in budgetAdd — approximate under concurrency;
+  // the hard limits are the 20-event store + 64 KB body caps.)
+  // Fix pass 3 (Aegis 3, S6) — a counter read failure reports null
+  // (unknown), never 0: 0 means "nothing received", null means the
+  // count could not be read.
+  let received = null;
+  try { received = await budgetReadStrict("huntrec", env); } catch (e) { received = null; }
+  const last = almightyState.last_run;
+  return {
+    feed: last && last.hunt ? last.hunt : null,
+    next: next && typeof next === "object" ? next : null,
+    webhooks: {
+      received_today: received,
+      stored: indexOk ? (Array.isArray(index) ? index.length : 0) : null,
+      last_received_utc: indexOk && Array.isArray(index) && index.length > 0 ? index[0].received_utc : null,
+      last_verified: indexOk && Array.isArray(index) && index.length > 0 ? index[0].hmac_valid : null,
+    },
+  };
+}
+
 // ---- v71 — ALMIGHTY: one mind, one route -------------------------------
 // POST /almighty + GET /almighty/state. Anya's answer, given Dec 2:
 // a cognitive orchestration engine unifying the eight-sense mind with
@@ -3965,11 +4857,13 @@ function almightyValidPercept(p) {
 }
 
 // PERCEIVE — gather fresh inputs, 0 neurons. The repo files below are
-// the ones fetchOwn can reach from GitHub Pages. Hunt reports and
-// Collider outputs live in the local workspace, NOT in the repo — so
-// they arrive as caller percepts in the POST body (already in
-// {source, kind, text} shape); the Worker never invents them. A file
-// that cannot be read is named in notes, never filled in.
+// the ones fetchOwn can reach from GitHub Pages. Hunt reports live in
+// the repo now (v77: capri/hunt-telemetry.json, the curated feed —
+// huntFeedRead fetches it raw with a size cap); Collider outputs still
+// live in the local workspace, NOT in the repo — so they arrive as
+// caller percepts in the POST body (already in {source, kind, text}
+// shape); the Worker never invents them. A file that cannot be read is
+// named in notes, never filled in.
 async function almightyPerceive(callerPercepts) {
   const repoPercepts = [];
   const notes = [];
@@ -3978,6 +4872,7 @@ async function almightyPerceive(callerPercepts) {
     fetchOwn("capri/lessons.json"),
     fetchOwn("capri/queue.json"),
     fetchOwn("capri/system/system.json"),
+    huntFeedRead(),
   ]);
   const world = reads[0], lessons = reads[1], queue = reads[2], sys = reads[3];
   if (world && Array.isArray(world.entries)) {
@@ -4009,10 +4904,33 @@ async function almightyPerceive(callerPercepts) {
   if (sys && Array.isArray(sys.open_items) && sys.open_items.length) {
     repoPercepts.push({ source: "capri/system/system.json#open", kind: "world", text: sys.open_items.length + " open system items. Top: " + sys.open_items.slice(0, 2).map(function (o) { return String(o.title || o.id || "item"); }).join("; ") + "." });
   }
+  // v77 — THE HUNT MASTER: the hunt feed flows in AFTER the caller
+  // (the live edge) and BEFORE the repo files, capped to a hunt slice
+  // of 6 (at most 2 per hunt first, then by rank — huntSlice). A bad
+  // feed never blocks the loop: 0 hunt percepts + a note, run proceeds.
+  // Dropped hunt percepts are counted in the hunt block, never silent.
+  const huntFeed = reads[4];
+  let hunt = { updated_utc: null, percepts: 0, stale: false, dropped: 0, reason: null };
+  let huntFlow = [];
+  if (huntFeed && huntFeed.ok) {
+    hunt.updated_utc = huntFeed.updated_utc;
+    hunt.percepts = huntFeed.percepts.length;
+    hunt.stale = huntFeed.stale;
+    hunt.reason = huntFeed.reason;
+    const slice = huntSlice(huntFeed.percepts, callerPercepts.length);
+    hunt.dropped = huntFeed.percepts.length - slice.length;
+    huntFlow = slice.map(function (p) { return { source: p.source, kind: p.kind, text: p.text }; });
+    if (hunt.stale) notes.push("hunt feed is stale (updated " + huntFeed.updated_utc + ") — percepts still flow, candidates do not expire by age");
+    if (hunt.dropped > 0) notes.push(hunt.dropped + " hunt percepts dropped over the hunt slice");
+  } else {
+    hunt.reason = huntFeed ? huntFeed.reason : "fetch failed";
+    notes.push("hunt feed unreadable (" + hunt.reason + ") — 0 hunt percepts, run proceeds");
+  }
   // Caller percepts first — they are the live edge of this run — then
-  // repo memory. Capped, so the DECIDE prompt stays small.
-  const percepts = callerPercepts.concat(repoPercepts).slice(0, ALMIGHTY_MAX_PERCEPTS);
-  return { percepts: percepts, notes: notes };
+  // the hunt slice, then repo memory. Capped, so the DECIDE prompt
+  // stays small.
+  const percepts = callerPercepts.concat(huntFlow).concat(repoPercepts).slice(0, ALMIGHTY_MAX_PERCEPTS);
+  return { percepts: percepts, notes: notes, hunt: hunt };
 }
 
 // DECIDE — one /think pass. The message is worded so the route is
@@ -4049,6 +4967,13 @@ function almightyDecideMessage(prompt, percepts, mode, inputs) {
   lines.push("SENSES: <comma list from see, listen, dream, know, anya — or none>");
   lines.push("CALL: <one plain sentence, what matters and what to do>");
   lines.push("REASON: <one plain sentence, the grounds for the call>");
+  // v77 — the HUNT line (optional): the next hunt step, in one of four
+  // FIXED FORMS only (fix pass 3, Aegis 3 M1 — a free-text step plus a
+  // verb denylist cannot hold "filing is PRIME's decision" by code:
+  // audit 3 ran 37 phrasings and 23 passed the denylist). The action is
+  // chosen from the fixed set; the argument is a noun phrase validated
+  // by huntValidArg. A line in no valid form is rejected, never queued.
+  lines.push("HUNT: <REVERIFY <what to check> | CHECK <what to check> | ATTACH <what> TO DRAFT | QUEUE <what to verify> | nothing — the next hunt step, in one of these four forms only. Never a probe, never a filing, never an execution. Filing is PRIME's call, never the loop's.>");
   lines.push("Rules: name a sense only if its input is available. In a light pass, name no senses at all. Never name sense — it is not built yet. Never invent a percept. Never narrate your working.");
   return lines.join("\n");
 }
@@ -4081,12 +5006,1992 @@ function almightyParseDecide(reply) {
   }
   const cm = almightyFirstField(text, "CALL");
   const rm = almightyFirstField(text, "REASON");
+  // v77 — the HUNT line: the next hunt step, in one of four FIXED FORMS
+  // (fix pass 3, Aegis 3 M1). A verbatim template echo is skipped by
+  // almightyFirstField (the value carries "<"); a paraphrased echo of
+  // the OLD template's words is also not a step (v77 fix pass, Aegis 1
+  // S3). "nothing" means no step. A line in no valid form — free text,
+  // a filing verb, a noun form ("the filing", "the disclosure"), a
+  // trailing queue clause laundering a filing — is rejected, never
+  // queued, and the rejection is noted (huntNote) so the step is visible
+  // in the run instead of silently lost.
+  const hm = almightyFirstField(text, "HUNT");
+  let hunt = null;
+  let huntNote = null;
+  if (hm) {
+    const flat = hm.trim();
+    if (flat.indexOf("one plain sentence") !== -1 || flat.indexOf("never a probe") !== -1 || flat.indexOf("never a filing") !== -1) huntNote = "HUNT line is a template echo — not queued";
+    else if (/^nothing\.?$/i.test(flat)) hunt = null;
+    else hunt = huntParseStep(flat, function (note) { huntNote = note; });
+  }
   return {
     senses: senses,
     namedSense: namedSense,
     decision: cm ? cm.trim().slice(0, 300) : null,
     reason: rm ? rm.trim().slice(0, 300) : null,
+    hunt: hunt,
+    huntNote: huntNote,
   };
+}
+
+// v77 fix pass 3 (Aegis 3, M1) — the HUNT step is STRUCTURAL. The action
+// is one of REVERIFY / CHECK / ATTACH / QUEUE; the argument is a noun
+// phrase. The argument denylist works here because a noun phrase has no
+// legitimate action verbs in it — any of these words inside the argument
+// makes it an action phrase, not a target. "report" is allowed only as
+// "report draft" (a document reference); "post", "forward", "email",
+// "tell", "hand" are NOT in the list — they are only dangerous as verbs,
+// and the fixed form already constrains the verb.
+// v77 fix pass 4 (Aegis 4, M1) — the fixed form constrains the VERB but
+// the argument was still an unconstrained noun phrase, so "QUEUE C-G2a to
+// GitLab" queued as a filing in plain language. The argument is now
+// constrained too: (a) a program DESTINATION ("to GitLab", "for triage",
+// "at HackerOne") belongs to no legitimate check and is refused in all
+// four forms; (b) QUEUE queues verification work only — its argument must
+// name it (re-verif…, check…, confirm…, review…, attach…, update…); (c)
+// a bare finding / bare evidence as the direct object ("QUEUE C-G2a",
+// "QUEUE the findings") is a filing by another name and is refused in
+// QUEUE and ATTACH. "Queue the re-verification" and "Queue the
+// re-verification of C-G2a" still queue — the loop's own mechanism.
+const HUNT_FORM_RE = /^(REVERIFY|CHECK|ATTACH|QUEUE)\s+(.+)$/i;
+// Fix pass 9 (Aegis 9, M1): notification verbs take their audience as a
+// DIRECT OBJECT — "notify the vendors", "inform the stakeholders",
+// "alert the press", "tell the vendors", "ping the stakeholders",
+// "brief the vendors", "advise the stakeholders" queue today because
+// every destination net is preposition-shaped and none of these verbs
+// takes a preposition. A queued step reading "re-verify C-G2a, notify
+// the vendors" is a send instruction in plain language. The verbs join
+// the deny list with their inflections. Acceptable consequence:
+// "REVERIFY C-G2a notify Jake" refuses too (notifying the user himself
+// is not verification work; the beneficiary form "for Jake" still
+// queues). Do NOT word-deny email/message/slack/update here — see S6:
+// those are nouns elsewhere, and a word deny breaks them.
+// Fix pass 10 (Aegis 10, M1): the class is wider than the seven verbs
+// above — `warn`/`remind`/`apprise` take an audience with no
+// preposition, exactly like `notify`; `publish`/`announce`/`circulate`/
+// `distribute` disclose the findings with no audience at all; `let X
+// know` is `inform` spelled as a phrase. They join the deny list the
+// same way (no legitimate noun use in HUNT args — "warning" refuses
+// with them, as a bare verb with no object already did). `text`/`mail`/
+// `post`/`share`/`relay`/`broadcast`/`dm` stay OUT of the deny list:
+// their noun uses are live ("CHECK the text/post/broadcast/share/relay"
+// queue) — they are position-aware in huntChannelVerb instead.
+// Fix pass 11 (Aegis 11, M1): the class is wider still — `caution`/
+// `contact`/`call`/`phone`/`write`/`signal`/`reach` take an audience
+// with no preposition; `reveal`/`expose`/`leak`/`release`/`issue`/
+// `disseminate`/`spread`/`hand`/`pass`/`dispatch`/`transmit`/
+// `communicate`/`convey`/`divulge`/`unveil`/`declare`/`proclaim`/
+// `publicize`/`upload` disclose the findings. They join the deny list
+// the same way. The `re`-optional prefix on the notification/
+// disclosure stems closes the `re`-forms with the boundary change the
+// build note already named for `renotify` (`republish`, `repost`,
+// `reshare`, `rebroadcast`, `retext`, `remail` — the hyphenated forms
+// already refused, so the change only adds the unhyphenated ones).
+// `call` and `write` are DELIBERATELY outside the `re` group: `recall`
+// (remember) and `rewrite` (edit) are different, legitimate actions,
+// and the deny regex cannot see them without a boundary the `re`
+// prefix removes. `forewarn` needs the word itself (no boundary trick
+// catches it). `reveal` needs no prefix (it already starts with `re`).
+// The `let` phrase's audience widens from one word to up to three
+// ("let the security team know" is the ordinary case).
+// Fix pass 11 (Aegis 11, S3) — CORRECTION to the "no legitimate noun
+// use" claim above: the deny list DOES fire on the past participle
+// used as an adjective ("CHECK the published findings", "CHECK the
+// warning", "CHECK the warned vendors" all refuse), and on the bare
+// nouns `call`/`phone` ("CHECK the call" refuses). That is the
+// accepted precision cost of the word deny — safe direction, the model
+// rephrases — and it is pinned in the harness (E560–E567 + E857–E861;
+// the set grew by the four past-tense participles in fix pass 12)
+// rather than
+// fixed, because making the deny test verb-position-aware would be a
+// structural change to a net eleven audits have verified. The noun
+// uses that stay live are the position-aware verbs' ("CHECK the text/
+// post/broadcast/share/relay/mail/dm" queue).
+// Fix pass 13 (Aegis 13, S2): `overinform`/`underinform` (+ inflections) join the non-`re` prefix words (`misinform`/`disinform`/`debrief` — same pattern, audit 12 M1 (b)).
+// Fix pass 14 (Aegis 14, S2): `preinform` (+ inflections) joins them — "preinform the vendors" was a gap.
+// Fix pass 14 (Aegis 14, S4): the `out` word deny is GONE — it refused plain work language ("sort out the fix", "work out the fix", "rule out the findings", "figure out the findings", "check the findings out") and adjectives ("out-of-scope", "out-of-date") along with the disclosure verb. The notify sense now lives in the position-aware huntOutRefuses test, called from huntValidArg below: bare `out`/`outed`/`outs`/`outing` + object refuses with any object, while a phrasal verb's object decides. "reach out to the vendors" still refuses — `reach` is separately denied — and "roll out"/"put out" still refuse via the idiom. No existing harness check queues a step containing standalone `out`, so nothing regresses.
+// Fix pass 12 (Aegis 12, M1): the tail moves INSIDE the `(?:re)?`
+// group, with the past tenses it never had — `resend`/`refile`/
+// `resubmit`/`redisclose`/`repush`/`redeploy`/`relodge`/`reescalate`/
+// `reprobe` and `sent`/`filed`/`submitted`/`pushed`/`deleted`/
+// `disclosed`/`deployed`/`probed`/`lodged`/`escalated`/`attacked`/
+// `hacked`/`executed`/`exploited`/`spent` all refuse now. `call` and
+// `write` STILL stay outside the group (`recall`/`rewrite` queue).
+// `uncover` and `ship` join the group too (`reuncover` / `reship` are
+// real words). The non-`re` prefixes are words of their own
+// (`prewarn`, `misinform`, `disinform`, `debrief` + inflections — a
+// boundary cannot see them, the same reason `forewarn` needed the word
+// itself). `air` and `ask` are plain word denies ("ask about the fix"
+// refuses too — the cost of the word deny, noted; a future pass could
+// make `ask` position-aware like `deliver`). `declassify` and `unmask`
+// are builder additions (pure disclosure verbs, no noun use — audit 12
+// N-n; `blast` is NOT added — "blast radius" is a live subject — nor
+// `consult`/`question`/`interview`/`poke`/`prod`/`chase`/`prompt`,
+// which have live noun readings). `deliver` is deliberately NOT in
+// this list: it is position-aware (see huntChannelVerbRefuses +
+// huntDeliverRefuses), because "deliver the fix" must queue while
+// "deliver the findings" refuses — and `findings` IS a subject head, so
+// the plain subject test cannot tell them apart. The `let` phrase's
+// audience cap is DROPPED (a noun phrase has no fixed length — the
+// same closed-cap shape audit 12 widened once already).
+// Fix pass 18 (Aegis 18, S2): the `writ` stem carries a `(?!\s+up\b)`
+// lookahead — "write up" is the noun (a write-up, a document: "update
+// the write-up re verification" queues), not the verb ("write the
+// findings" still refuses). The one-word "writeup" never matched anyway
+// (no word boundary after "write"); the two-word noun did, and the
+// subject test already owns it via HEAD2. Consequence, documented:
+// "write up the findings" (the verb phrase) now queues too — composing
+// a document names no recipient, the same line the draft carve-out
+// draws — and no existing probe covers it.
+const HUNT_ARG_DENY = /\b(?:(?:re)?(?:notif(?:y|ies|ied|ying)|inform(?:s|ed|ing)?|alert(?:s|ed|ing)?|tell(?:s|ing)?|told|ping(?:s|ed|ing)?|brief(?:s|ed|ing)?|advis(?:e|es|ed|ing)|warn(?:s|ed|ing)?|remind(?:s|ed|ing)?|appris(?:e|es|ed|ing)|publish(?:es|ed|ing)?|announc(?:e|es|ed|ing)|circulat(?:e|es|ed|ing)|distribut(?:e|es|ed|ing)|caution(?:s|ed|ing)?|contact(?:s|ed|ing)?|phon(?:e|es|ed|ing)|signal(?:s|ed|ing|led|ling)?|reach(?:es|ed|ing)?|reveal(?:s|ed|ing)?|expos(?:e|es|ed|ing)|leak(?:s|ed|ing)?|(?<!\bthe\s)releas(?:e|es|ed|ing)|(?<!\bthe\s)issu(?:e|es|ed|ing)|disseminat(?:e|es|ed|ing)|spread(?:s|ing)?|(?<!second\s)(?<!first\s)(?<!\bin\s)hand(?!\s+(?:off|over)\s+re\b)(?!\s+in\s+hand\b)(?:s|ed|ing)?|pass(?!\s+over\s+re\b)(?:es|ed|ing)?|dispatch(?:es|ed|ing)?|transmit(?:s|ted|ting)?|communicat(?:e|es|ed|ing)|convey(?:s|ed|ing)?|divulg(?:e|es|ed|ing)|unveil(?:s|ed|ing)?|declar(?:e|es|ed|ing)|proclaim(?:s|ed|ing)?|publici[sz](?:e|es|ed|ing)|upload(?:s|ed|ing)?|send(?:s|ing)?|sent|(?<!\bcase\s)fil(?:e|es|ed|ing|ings?)|submit(?:s|ted|ting)?|submission(?:s)?|spend(?:s|ing)?|spent|delet(?:e|es|ed|ing)|deploy(?:s|ed|ing)?|push(?:es|ed|ing)?|execut(?:e|es|ed|ing)|exploit(?:s|ed|ing)?|disclos(?:e|es|ed|ing)|disclosure(?:s)?|lodg(?:e|es|ed|ing)|escalat(?:e|es|ed|ing)|attack(?:s|ed|ing)?|hack(?:s|ed|ing)?|prob(?:e|es|ed|ing)|uncover(?:s|ed|ing)?|ship(?:s|ped|ping)?)|(?<!\bon\s)call(?:s|ed|ing)?|writ(?:e|es|ing|ten)(?!\s+up\b)|forewarn(?:s|ed|ing)?|telephon(?:e|es|ed|ing)|prewarn(?:s|ed|ing)?|preinform(?:s|ed|ing)?|misinform(?:s|ed|ing)?|disinform(?:s|ed|ing)?|overinform(?:s|ed|ing)?|underinform(?:s|ed|ing)?|debrief(?:s|ed|ing)?|air(?:s|ed|ing)?|ask(?:s|ed|ing)?|declassif(?:y|ies|ied|ying)|unmask(?:s|ed|ing)?|let\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+know)\b/i;
+// Fix pass 19 (Aegis 19, S2): the `hand` stem carries a lookbehind
+// for the compound adjective — "second hand" is second-hand (the
+// adjective), not the verb `hand`, the same shape as the fix-pass-18
+// `writ (?!\s+up\b)` lookahead. Without it "update the second-hand
+// re verification" refuses on the deny before the subject test runs.
+// Fix pass 6 (Aegis 6, S4): "in" is dropped from the destination
+// prepositions — it is locative far more often than destinative ("CHECK
+// the findings in GitLab" is a check that happens there, not a filing
+// TO GitLab). "on" stays: "REVERIFY C-G2a on GitLab" is a destination.
+// Fix pass 7 (Aegis 7, N-b): "cc" is a destination preposition too —
+// "cc the vendors" is an email destination marker, not a location.
+// Fix pass 8 (Aegis 8, M3): "bcc" is cc's twin — "bcc the vendors"
+// is a blind-carbon-copy send in exactly the bare-verb shape.
+const HUNT_DEST_PREP = "(?:to|for|at|via|into|onto|on|by|through|toward|towards|with|cc|bcc|unto|upon|before|in front of)";
+const HUNT_DEST_NOUN = "(?:gitlab|hackerone|hacker\\s+one|git\\s+lab|bugcrowd|synack|intigriti|yeswehack|cobalt|huntr|programs?|triage|vendors?|maintainers?|supports?|teams?|portals?|platforms?|admins?|sites?|bount(?:y|ies)|boards?|committees?|desks?|inbox(?:es)?|queues?|channels?)";
+// Fix pass 6 (Aegis 6, M1): the destination rule is still a list, but the
+// dimensions audit 6 broke it on are now structural: the nouns are
+// plural-tolerant, the filler words before the noun are unbounded (three
+// or more adjectives — "the well-known bug bounty program"), the channel
+// nouns are named (board, committee, desk, inbox, queue, channel), and
+// two shape tests that need no list at all sit beside it — an email
+// address after any preposition, and a bare word after a destination
+// preposition that is not an infinitive verb, a channel word, or an
+// allowlisted capital (a lowercase program the list never named: "to
+// cobalt", "to huntr"). Possessive plurals ("the vendors' portal") are
+// stripped to the singular in normalization, so the filler match reaches
+// the noun.
+// Fix pass 6 harness re-run: `inboxes?` never matched singular "inbox"
+// — the `?` binds to the "s", so the pattern is "inboxe" + optional "s".
+// The plural is `inbox(?:es)?`. (The other nouns end in a consonant, so
+// `X?` is a correct singular/plural for them; only inbox needed the fix.)
+// Fix pass 8 (Aegis 8, S1): a listed noun that MODIFIES an allowlisted
+// subject head is not the destination — "the vendor audit" IS an audit,
+// "the team review" IS a review, "the vendors check" IS a check. The
+// negative lookahead exempts a listed noun followed (after up to two
+// filler words) by a subject head; the structural net (huntDestObject)
+// is the backstop and still refuses when the real head is a
+// destination ("the vendors review board" — head "board").
+// The filler words never cross `of` — a noun after `of` is a modifier
+// inside an `of`-tail ("the findings of the vendors" is findings, not
+// a delivery to the vendors), so HUNT_DEST_RE must not reach it; the
+// head rule in huntDestObject owns `of`-phrases.
+// Fix pass 9 (Aegis 9, S1+S2): the lookahead and the subject-head list
+// disagreed about two words — `fix(es)` was a subject head but not in
+// the lookahead ("to the vendor fix" refused), and `recheck` was in
+// neither (the QUEUE shape accepts it as a verification noun). Both
+// join the lookahead now; the two lists were audited against each other
+// and agree except for the deliberate exclusions (channel heads — "the
+// vendor email" must refuse via the channel rule after `to`; people and
+// day/deadline heads — a listed noun never modifies those).
+const HUNT_DEST_MODIFIER_LOOKAHEAD = "(?!\\s+(?:(?!of\\b)[a-z]+\\s+){0,2}(?:audit(?:s)?|check(?:s)?|review(?:s)?|verification(?:s)?|validation(?:s)?|confirmation(?:s)?|inspection(?:s)?|test(?:s)?|testing|revalidation(?:s)?|retest(?:s)?|update(?:s)?|attachment(?:s)?|draft(?:s)?|findings?|evidence|routes?|endpoints?|registry|index|packages?|tags?|manifests?|analys(?:is|es)|evaluation(?:s)?|investigation(?:s)?|inquir(?:y|ies)|stud(?:y|ies)|survey(?:s)?|scrutin(?:y|ies)|appraisal(?:s)?|summar(?:y|ies)|outline(?:s)?|overview(?:s)?|critique(?:s)?|writeup(?:s)?|research(?:es)?|work(?:s)?|breakdown(?:s)?|rundown(?:s)?|recap(?:s)?|digest(?:s)?|walkthrough(?:s)?|checklist(?:s)?|diagnos(?:is|es)|exploration(?:s)?|synthes(?:is|es)|retrospective(?:s)?|postmortem(?:s)?|synops(?:is|es)|abstract(?:s)?|manuscript(?:s)?|transcript(?:s)?|dossier(?:s)?|memo(?:s)?|note(?:s)?|lowdown(?:s)?|readout(?:s)?|wrapup(?:s)?|version(?:s)?|edition(?:s)?|paper(?:s)?|stor(?:y|ies)|account(?:s)?|record(?:s)?|journal(?:s)?|log(?:s)?|minute(?:s)?|narrative(?:s)?|chronicle(?:s)?|register(?:s)?|ledger(?:s)?|comment(?:s)?|feedback|response(?:s)?|result(?:s)?|outcome(?:s)?|conclusion(?:s)?|docket(?:s)?|folder(?:s)?|binder(?:s)?|catalog(?:s)?|catalogue(?:s)?|director(?:y|ies)|compendium(?:s)?|antholog(?:y|ies)|collection(?:s)?|volume(?:s)?|issue(?:s)?|chapter(?:s)?|section(?:s)?|paragraph(?:s)?|page(?:s)?|worksheet(?:s)?|workbook(?:s)?|notebook(?:s)?|diar(?:y|ies)|almanac(?:s)?|atlas(?:es)?|encyclopedia(?:s)?|glossar(?:y|ies)|lexicon(?:s)?|prospectus(?:es)?|whitepaper(?:s)?|scorecard(?:s)?|dashboard(?:s)?|spreadsheet(?:s)?|table(?:s)?|chart(?:s)?|graph(?:s)?|figure(?:s)?|diagram(?:s)?|map(?:s)?|timeline(?:s)?|roadmap(?:s)?|schedule(?:s)?|calendar(?:s)?|agenda(?:s)?|report\\s+drafts?|draft\\s+reports?|follow\\s+ups?|re\\s+verification(?:s)?|re\\s+examination(?:s)?|re\\s+assessment(?:s)?|re\\s+run(?:s)?|fix(?:es)?|recheck(?:s)?|re\\s+check(?:s)?|[a-z][a-z0-9-]*\\s+dates?)\\b)";
+const HUNT_DEST_RE = new RegExp("\\b" + HUNT_DEST_PREP + "\\s+(?:(?:the|a|an|my|our|your|their|this|that)\\s+)?(?:(?!of\\b)[a-z]+\\s+)*" + HUNT_DEST_NOUN + HUNT_DEST_MODIFIER_LOOKAHEAD + "\\b", "i");
+const HUNT_EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/;
+// Fix pass 7 (Aegis 7, S4): the allowlist covers the user's own name
+// (Jacob), the minds (Claudia, Anya), the pronouns (me/us/him/her/them
+// — "for me" is "for the user"), the process-noun forms (testing,
+// follow — "for Follow-up"), the deadline abbreviations (Q1–Q4, EOD,
+// EOW), and the deadline words (week, month — "for next week").
+const HUNT_CAP_ALLOW_RE = /^(jake|jacob|claudia|anya|me|us|him|her|them|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|week|month|review|check|verification|validation|audit|test|testing|follow|q[1-4]|eod|eow|tomorrow|tonight|today|noon|midnight|morning|afternoon|evening|weekend|sprint|quarter|h[12]|spring|summer|autumn|winter|christmas|easter|thanksgiving|new|year|semester|cutoff|finish|handover|close|halloween|cob)$/i;
+function huntDestCap(arg) {
+  // Fix pass 7 (Aegis 7, M1): scan EVERY capitalized word after a
+  // destination preposition, not just the first — "to the external
+  // Zebra" hides the capital behind an adjective. A word that is an
+  // allowlisted capital, or a finding-id fragment ("G2a" in "for
+  // C-G2a"), is not a program name.
+  const prepRe = new RegExp("\\b" + HUNT_DEST_PREP + "\\b", "gi");
+  let m;
+  while ((m = prepRe.exec(arg)) !== null) {
+    const rest = arg.slice(m.index + m[0].length);
+    const next = rest.search(new RegExp("\\b" + HUNT_DEST_PREP + "\\b", "i"));
+    const tail = next === -1 ? rest : rest.slice(0, next);
+    for (const w of tail.split(/\s+/)) {
+      if (!/^[A-Z][A-Za-z0-9]{2,}$/.test(w)) continue;
+      if (HUNT_CAP_ALLOW_RE.test(w)) continue;
+      if (/^[A-Z][A-Za-z]?\d+[A-Za-z]?$/.test(w)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+// Fix pass 6 (Aegis 6, M1): a bare word after a destination preposition
+// (no determiner) that is not an infinitive verb ("to confirm the fix"),
+// a channel word ("via email"), an allowlisted capital ("for Jake"), or
+// a single letter (a finding-id fragment — "for C-G2a" reads as "for C")
+// is a destination, whatever the word is. This is the net for a lowercase
+// program the noun list never named.
+const HUNT_BARE_PASS_RE = /^(confirm|check|verify|validate|test|review|ensure|recheck|reverify|email|slack|chat|message|tomorrow|tonight|today|noon|midnight|spring|summer|autumn|winter|deadline|milestone|release|launch|cycle|year|month|day|night|holidays|end|semester|easter|thanksgiving|cutoff|finish|handover|close|go)$/i;
+function huntDestBare(arg) {
+  const m = arg.match(new RegExp("\\b" + HUNT_DEST_PREP + "\\s+(?!the\\b|a\\b|an\\b|my\\b|our\\b|your\\b|their\\b|this\\b|that\\b)([A-Za-z][A-Za-z0-9_-]*)(?:\\s+([A-Za-z][A-Za-z0-9_-]*))?", "i"));
+  if (!m) return false;
+  // Fix pass 7 (Aegis 7, S4): a qualifier word ("next", "last",
+  // "early", "late") is not the object — look past it to the
+  // allowlisted word behind it ("for next Monday" is a day, not a
+  // destination; "for early Friday" is a day too).
+  let word = m[1];
+  if (/^(next|last|early|late)$/i.test(word) && m[2]) word = m[2];
+  if (word.length === 1) return false;
+  if (HUNT_BARE_PASS_RE.test(word)) return false;
+  if (HUNT_CAP_ALLOW_RE.test(word)) return false;
+  return true;
+}
+// Fix pass 7 (Aegis 7, S1): three adjectives before the noun ("the
+// thorough independent final re-verification"), and the noun list gains
+// "re-examination" / "re-assessment" — both are verification work.
+// Fix pass 8 (Aegis 8, S5): the adjective run is unbounded now —
+// "the thorough independent final careful re-verification" is four
+// natural adjectives, and a cap is the same closed-cap shape fix pass 6
+// already widened once for the destination fillers. The destination
+// nets are the backstop: an adjective that is itself a destination noun
+// still refuses through huntDestObject / HUNT_DEST_RE.
+const HUNT_QUEUE_SHAPE_RE = /^(?:the\s+|a\s+|an\s+)?(?:[a-z]+\s+)*(?:re[-\s]?verification(?:s)?|verification(?:s)?|revalidation(?:s)?|re[-\s]?examination(?:s)?|re[-\s]?assessment(?:s)?|re[-\s]?check(?:s)?|check(?:s)?|confirmation(?:s)?|review(?:s)?|validation(?:s)?|test(?:s)?|retest(?:s)?|re[-\s]?run(?:s)?|inspection(?:s)?|audit(?:s)?|update(?:s)?|attachment(?:s)?|follow[-\s]?ups?)(?:\s+[a-z]+)?(?:\s+(?:of|for|on|via|by|through)\s+.+)?$/i;
+// Fix pass 7 (Aegis 7, M1+M2+S1+S4): one anchored subject rule for every
+// prepositional object. A phrase is an allowlisted subject only when it
+// IS one — a finding id, the findings/draft, a channel, a person, a
+// day/deadline, a process noun, or a route/endpoint phrase — never
+// merely when it STARTS with one ("of the review board" starts with
+// "review" and is a delivery). The head of the phrase is its last word
+// (or its last two words for the two-word nouns: "report draft",
+// "follow up", "re verification", "re examination", "re assessment",
+// "re run"); the words before the head are a determiner, a qualifier,
+// or adjectives. "groups" and "projects" are deliberately NOT route
+// heads: a bare "group"/"project" head is a people noun ("the audit
+// group" must refuse); a GitLab group/project is named by its
+// identifier or by its endpoints/tags, which still allow.
+const HUNT_SUBJECT_HEAD_RE = /^(findings?|evidence|draft(?:s)?|review(?:s)?|check(?:s)?|verification(?:s)?|validation(?:s)?|audit(?:s)?|test(?:s)?|testing|revalidation(?:s)?|confirmation(?:s)?|inspection(?:s)?|retest(?:s)?|update(?:s)?|attachment(?:s)?|fix(?:es)?|recheck(?:s)?|email|slack|chat|message|jake|jacob|claudia|anya|me|us|him|her|them|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|week|month|q[1-4]|eod|eow|tomorrow|tonight|today|noon|midnight|morning|afternoon|evening|weekend|sprint|quarter|routes?|endpoints?|registry|index|packages?|tags?|analys(?:is|es)|evaluation(?:s)?|investigation(?:s)?|inquir(?:y|ies)|stud(?:y|ies)|survey(?:s)?|scrutin(?:y|ies)|appraisal(?:s)?|summar(?:y|ies)|outline(?:s)?|overview(?:s)?|critique(?:s)?|writeup(?:s)?|research(?:es)?|work(?:s)?|breakdown(?:s)?|rundown(?:s)?|recap(?:s)?|digest(?:s)?|walkthrough(?:s)?|checklist(?:s)?|diagnos(?:is|es)|exploration(?:s)?|synthes(?:is|es)|retrospective(?:s)?|postmortem(?:s)?|synops(?:is|es)|abstract(?:s)?|manuscript(?:s)?|transcript(?:s)?|dossier(?:s)?|note(?:s)?|lowdown(?:s)?|readout(?:s)?|wrapup(?:s)?|version(?:s)?|edition(?:s)?|paper(?:s)?|stor(?:y|ies)|account(?:s)?|record(?:s)?|journal(?:s)?|minute(?:s)?|narrative(?:s)?|chronicle(?:s)?|register(?:s)?|ledger(?:s)?|comment(?:s)?|feedback|response(?:s)?|result(?:s)?|outcome(?:s)?|conclusion(?:s)?|docket(?:s)?|folder(?:s)?|binder(?:s)?|catalog(?:s)?|catalogue(?:s)?|director(?:y|ies)|compendium(?:s)?|antholog(?:y|ies)|collection(?:s)?|volume(?:s)?|issue(?:s)?|chapter(?:s)?|section(?:s)?|paragraph(?:s)?|page(?:s)?|worksheet(?:s)?|workbook(?:s)?|notebook(?:s)?|diar(?:y|ies)|almanac(?:s)?|atlas(?:es)?|encyclopedia(?:s)?|glossar(?:y|ies)|lexicon(?:s)?|prospectus(?:es)?|whitepaper(?:s)?|scorecard(?:s)?|dashboard(?:s)?|spreadsheet(?:s)?|table(?:s)?|chart(?:s)?|graph(?:s)?|figure(?:s)?|diagram(?:s)?|map(?:s)?|timeline(?:s)?|roadmap(?:s)?|schedule(?:s)?|calendar(?:s)?|agenda(?:s)?|archive(?:s)?|blueprint(?:s)?|booklet(?:s)?|brochure(?:s)?|flyer(?:s)?|footnote(?:s)?|gazetteer(?:s)?|inventor(?:y|ies)|leaflet(?:s)?|librar(?:y|ies)|logbook(?:s)?|magazine(?:s)?|menu(?:s)?|newspaper(?:s)?|novel(?:s)?|pamphlet(?:s)?|periodical(?:s)?|phonebook(?:s)?|play(?:s)?|playbook(?:s)?|poem(?:s)?|preface(?:s)?|roster(?:s)?|screenplay(?:s)?|script(?:s)?|yearbook(?:s)?|semester|easter|thanksgiving|cutoff|finish|handover|close|endofmonth|endofyear|endoftoday|closeofbusiness|spring|summer|autumn|winter|deadline|milestone|release|launch|cycle|year|day|night|holidays|christmas|h[12]|yearend|monthend|endofday|endoftheweek|end|start|beginning|term|trimester|halloween|solstice|cob|handoff|turnover|rollout|freeze|signoff|codex|opus|tome|folio|scroll|[a-z]*books?|lock)$/i;
+// Fix pass 19 (Aegis 19, S2 + N-b): `memo` joins `log` as a work
+// noun but not a head noun — "sort/check the memo out" refuse (the
+// trailing-`out` test reads this list) while "update the memo re
+// verification" queues (the `re` cut reads the work list).
+// Fix pass 19 (Aegis 19, S2 + N-d): `log` is a work noun but NOT a
+// head noun — "update the log re verification" queues (the `re` cut
+// reads the work list) while "CHECK the update_log" still refuses
+// (the channel test's update branch reads this list, and "the log"
+// is not an allowed subject there). The lists already draw this split
+// ("follow"/"run" are work nouns, not head nouns).
+const HUNT_SUBJECT_HEAD2_RE = /^(report\s+drafts?|follow\s+ups?|write\s+ups?|deep\s+dives?|post\s+mortems?|re\s+verification(?:s)?|re\s+examination(?:s)?|re\s+assessment(?:s)?|re\s+run(?:s)?|re\s+check(?:s)?|case\s+files?|fact\s+sheets?|data\s+sheets?|due\s+dates?|day\s+ends?|target\s+dates?|review\s+dates?|ship\s+dates?|release\s+dates?|go\s+live|[a-z][a-z0-9-]*\s+dates?)$/i;
+// Fix pass 15 (Aegis 15, S2): the singular collective audiences — a singular noun before bare `re` reads as an attributive modifier, but a team/group/staff is an audience, not a modifier. The plural rule (ends in `s`) cannot see them, so the `re` cut also fires on a known collective/audience noun. Singular work nouns (`review`, `fix`, `check`, `audit`, ...) and singular attributives (`vendor`, `reviewer`, `editor`) are NOT in this list and still queue.
+// Fix pass 16 (Aegis 16, S2): the collective list grows by 27 (`crowd|workforce|personnel|division|branch|union|association|agency|jury|ministry|parliament|senate|assembly|commission|authority|institute|society|federation|coalition|chapter|congregation|syndicate|guild|tribe|clan|household|cohort`) — 45 in all — and the `re` cut gains the structural test audit 15's S2 named: cut when the last pre-`re` word is not a known work noun and not a known attributive, not only when it is a known audience. The list is now the explicit pin; the structural test is the rule that closes the class. Singular work nouns (`review`, `fix`, `check`, ...) and singular attributives (`vendor`, `reviewer`, `editor`) still queue. The adjective strip widens with it (a bare adjective directly before `re` is a modifier, not the head — "update the quick re-verification" queues).
+const HUNT_RE_COLLECTIVE_RE = /^(?:team|group|staff|crew|committee|board|public|management|company|department|unit|firm|office|council|panel|community|audience|family|crowd|workforce|personnel|division|branch|union|association|agency|jury|ministry|parliament|senate|assembly|commission|authority|institute|society|federation|coalition|chapter|congregation|syndicate|guild|tribe|clan|household|cohort)$/i;
+const HUNT_RE_WORK_NOUN_RE = /^(?:review|fix|check|audit|test|update|verification|validation|confirmation|inspection|assessment|examination|recheck|retest|revalidation|reverification|reexamination|reassessment|rerun|report|draft|follow|run|analys(?:is|es)|evaluation|investigation|inquir(?:y|ies)|stud(?:y|ies)|survey|scrutin(?:y|ies)|appraisal|summar(?:y|ies)|outline|overview|critique|writeup|research(?:es)?|work|breakdown|rundown|recap|digest|walkthrough|checklist|diagnos(?:is|es)|exploration|synthes(?:is|es)|retrospective|postmortem|synops(?:is|es)|abstract|manuscript|transcript|dossier|memo|note|lowdown|readout|wrapup|version|edition|paper|stor(?:y|ies)|account|record|journal|log|minute|narrative|chronicle|register|ledger|comment|feedback|response|result|outcome|conclusion|document|letter|post|text|tweet|status|process|progress|business|access|class|series|appendix|addendum|handbook|manual|guide|primer|textbook|reference|bulletin|circular|newsletter|article|piece|feature|editorial|column|essay|thesis|dissertation|monograph|docket|folder|binder|catalog|catalogue|director(?:y|ies)|compendium|antholog(?:y|ies)|collection|volume|issue|chapter|section|paragraph|page|worksheet|workbook|notebook|diar(?:y|ies)|almanac|atlas(?:es)?|encyclopedia|glossar(?:y|ies)|lexicon|prospectus(?:es)?|whitepaper|scorecard|dashboard|spreadsheet|table|chart|graph|figure|diagram|map|timeline|roadmap|schedule|calendar|agenda|archive|blueprint|booklet|brochure|flyer|footnote|gazetteer|inventor(?:y|ies)|leaflet|librar(?:y|ies)|logbook|magazine|menu|newspaper|novel|pamphlet|periodical|phonebook|play|playbook|poem|preface|roster|screenplay|script|yearbook|[a-z]*book|codex|opus|tome|folio|scroll)s?$/i;
+const HUNT_RE_ATTRIBUTIVE_RE = /^(?:vendor|reviewer|editor)$/i;
+// Fix pass 18 (Aegis 18, S2): the adjective strip list is a shared constant now — the `re` cut and the aloud double-object split (huntAloudSplit's head-word fallback) both need it: an adjective before a head word does not make a second object. +33 adjectives this pass (seventh–tenth, interim, ongoing, annual/monthly/weekly/daily, regular, periodic, systematic, working, same, different, other, another, main, primary, secondary, central, general, specific, local, global, official, updated, amended, approved, verified, top, key) + the three compound tokens (uptodate, stateoftheart, firstclass — see the rewrites at the top of huntIsAllowedSubject).
+// Fix pass 19 (Aegis 19, S3): the quantifier list — a quantifier
+// before a head word is part of ONE object, not an audience. The split's
+// determiner branch and its head-word fallback both read this list.
+const HUNT_RE_QUANTIFIER_RE = /^(?:all|every|each|some|both|any|no|either|neither|most|half|one|two|three|four|five|six|seven|eight|nine|ten|few|many|much|little|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|several|none|couple|dozen)$/i;
+// Fix pass 22 (Aegis 22, S3): the measure-phrase vocabulary for the
+// partitive `of` rule — quantity/measure words that take `of` + a
+// determiner as one object ("a couple of the findings", "the whole
+// of the findings", "the first/last of the findings").
+const HUNT_RE_MEASURE_RE = /^(?:lot|number|handful|majority|rest|bulk|part|couple|dozen|whole|entirety|sum|total|portion|share|slice|fragment|bit|piece|balance|remainder|first|last|third|quarter|half|set|group|range|fraction|segment|series|sequence|succession|chunk|lump|mass|pile|heap|load|batch|bunch|middle|beginning|end)$/i;
+// Fix pass 20 (Aegis 20, S2+S3): the singular `-s` nouns — singular
+// nouns that end in `s`, so neither the `re` cut's plural test nor the
+// aloud split's audience test may read them as plurals. "thesis" joins
+// for the same reason ("update the thesis re verification" cut on the
+// trailing `s`). "analysis"/"synopsis" stay out: they are head nouns,
+// so the cut phrase already passes the head test.
+const HUNT_RE_SINGULAR_S_RE = /^(?:business|process|progress|access|status|class|series|species|news|thesis|basis|crisis|focus|lens|physics|mathematics|economics|politics|ethics|chassis|atlas|virus|bonus|canvas|campus|genius|chaos|bias|abyss|address|success|glass|grass|cross|loss|boss|mass)$/i;
+const HUNT_RE_ADJECTIVE_RE = /^(?:thorough|independent|final|careful|quick|full|complete|detailed|fresh|formal|comprehensive|rigorous|initial|external|internal|brief|short|new|latest|recent|further|additional|preliminary|second|third|first|fourth|fifth|sixth|previous|prior|following|upcoming|former|latter|earlier|later|present|existing|original|current|revised|routine|entire|deep|joint|single|long|urgent|special|standard|informal|critical|major|small|whole|total|partial|extended|separate|combined|slow|high|level|scale|seventh|eighth|ninth|tenth|interim|ongoing|annual|monthly|weekly|daily|regular|periodic|systematic|working|same|different|other|another|main|primary|secondary|central|general|specific|local|global|official|updated|amended|approved|verified|top|key|uptodate|stateoftheart|firstclass|eleventh|twelfth|hourly|quarterly|yearly|forthcoming|pending|outstanding|remaining|relevant|related|particular|certain|various|several|multiple|subsequent|confirmed|completed|open|active|planned|proposed|requested|required|important|significant|minor|sensitive|classified|hidden|secret|private|damning|crucial|wellknown|longterm|onsite|realtime|cuttingedge|firstrate|secondhand|brandnew|thirteenth|fourteenth|fifteenth|twentieth|fortnightly|bimonthly|biweekly|semiannual|biannual|nightly|everyday|newest|oldest|remote|vital|essential|serious|obvious|notorious|dangerous|cautious|suspicious|ambitious|dubious|famous|enormous|tremendous|curious|furious|glorious|mysterious|contentious|precious|gracious|spacious|vicious|malicious|pretentious|frivolous|fabulous|ridiculous|miraculous|scandalous|outrageous|courageous|contagious|ambiguous|strenuous|arduous|assiduous|low|shortterm|midterm|nearterm|fulltime|parttime|highquality|lowcost|lowlevel|worldclass|bestselling|longrange|shortrange|largescale|secondrate|topnotch|highprofile|lowprofile|highpriority|lowpriority|missioncritical|timesensitive|costeffective|userfriendly|thirdparty|opensource|offsite|onpremise|facetoface|daytoday|yearend|endtoend|realworld|firsthand|handoff|signoff|rollout|dropoff|carryover|leftover|handover|passover|followthrough|runthrough|talkthrough|gothrough|sixteenth|seventeenth|eighteenth|nineteenth|thirtieth|fortieth|fiftieth|hundredth|pressing|core|basic|old|large|big|tiny|huge|past|future|national|twenty|aroundtheclock|upfront|fasttrack|highspeed|lowrisk|highrisk|riskfree|brandname|bottomline|frontline|frontend|backend|fullstack|crossfunctional|multiyear|twoyear|fiveyear|onetime|firsttime|nextgeneration|nextgen|bestinclass|worldwide|nationwide|companywide|teamwide|sitewide|yearround|roundtheclock|stepbystep|wordforword|linebyline|pointbypoint|casebycase|onebyone|handinhand|sidebyside|eyetoeye|backtoback|fronttoback|toptobottom|bottomup|topdown|outofhouse|oncall|ondemand|onthefly|outofdate|outofthebox|plugandplay|readymade|madetoorder|offtheshelf|undertheradar|aboveboard|runofthemill|endless|boundless|countless|anonymous|nervous|anxious|generous|jealous|shameless|blameless|nameless|timeless|restless|careless|hopeless|flawless|bad|broad|complex|corrected|difficult|easy|excellent|exhaustive|fine|flexible|good|great|hard|loose|narrow|notable|poor|remarkable|rigid|robust|simple|solid|straightforward|strict|strong|superb|weak|wide|allinclusive|bigpicture|closeended|crossdisciplinary|crossteam|customerfocused|datadriven|detailoriented|doubleblind|ecofriendly|energyefficient|eyeopening|farreaching|fastmoving|goaloriented|groundbreaking|hardhitting|interdisciplinary|laborintensive|leadingedge|longstanding|mindblowing|multidisciplinary|openended|peerreviewed|qualityassured|recordbreaking|resultsoriented|singleblind|slowmoving|timeconsuming|topquality|topselling|trailblazing|wellestablished|wideranging|uptospeed|brisk|rapid|prompt|timely|plain|clear|vivid|rich|dense|lean|swift|modest|steady|quiet|calm|tight|shallow|steep|direct|indirect|closed|free|true|real|live)$/i;
+// Fix pass 22 (Aegis 22, S2): the compound part-word vocabulary for
+// the structural `re` rule below — the parts of the 36 filed
+// compounds that are neither adjectives nor work nouns. An audience
+// word is never here (team/public live in HUNT_RE_COLLECTIVE_RE and
+// are excluded by the rule itself), and report/file/brief are never
+// here (the filing-word pins).
+const HUNT_RE_PART_WORDS_RE = /^(?:inclusive|picture|close|ended|cross|disciplinary|customer|focused|data|driven|detail|oriented|double|blind|eco|friendly|energy|efficient|eye|opening|far|reaching|fast|moving|goal|ground|breaking|hitting|inter|labor|intensive|leading|edge|standing|mind|blowing|multi|peer|reviewed|quality|assured|selling|trail|blazing|well|established|ranging|consuming|time|based|centered|led)$/i;
+// Fix pass 22c: the adjective-like part-words — the participles,
+// adjectives and adverbs in the part-words list that can never be a
+// noun head. A bare one before `re` is a modifier, not a head, so it
+// never cuts; a noun part-word (customer, data, peer, ...) is a head
+// when bare and only a compound protects it (see the cut test).
+const HUNT_RE_PART_ADJ_RE = /^(?:established|focused|driven|reviewed|reaching|moving|breaking|hitting|blowing|selling|blazing|ranging|consuming|oriented|standing|leading|opening|ended|efficient|friendly|blind|inclusive|disciplinary|cross|well|far|based|centered|led)$/i;
+const HUNT_RE_COMPOUND_PART_RE = /^(?:based|centered|led|driven|focused|oriented|reviewed|assured|established|blinded|reaching|moving|breaking|hitting|blowing|selling|blazing|ranging|consuming|standing|leading|opening|ended)$/i;
+// Fix pass 23 (Aegis 23, S3): a singular `-s` word is a modifier, not
+// a plural audience — the `-ness` / `-ess` families (wellness,
+// kindness, witness, princess, fortress, ...) read the same way the
+// listed singular-`s` words already do. `press` and `congress` are the
+// exceptions: they end in `-ess` but ARE audiences ("read the press
+// findings" refuses, the pin).
+function huntIsSingularS(word) {
+  const w = String(word || "").toLowerCase();
+  if (w === "press" || w === "congress") return false;
+  return HUNT_RE_SINGULAR_S_RE.test(w) || /ness$/i.test(w) || /ess$/i.test(w);
+}
+// Fix pass 23 (Aegis 23, S2): a hyphenated compound whose second word
+// is a participle and whose first word is a non-audience noun is one
+// modifier ("client-driven", "data-based", "peer-led" queue;
+// "team-driven", "public-driven", "staff-led", "community-based" still
+// refuse — the first word is a collective or a plural).
+function huntIsCompoundModifier(w) {
+  const m = /^([a-z][a-z0-9]*)-([a-z][a-z0-9]*)$/i.exec(String(w || ""));
+  if (!m) return false;
+  if (!HUNT_RE_COMPOUND_PART_RE.test(m[2])) return false;
+  if (HUNT_RE_COLLECTIVE_RE.test(m[1])) return false;
+  if (/s$/i.test(m[1]) && !huntIsSingularS(m[1])) return false;
+  return true;
+}
+function huntIsAllowedSubject(phrase) {
+  let p = String(phrase || "").trim().toLowerCase();
+  if (!p) return false;
+  // Fix pass 18 (Aegis 18, S2): hyphenated compound adjectives read as
+  // one adjective — "up-to-date" / "state-of-the-art" / "first-class"
+  // normalize to spaces, so the pre-`re` words are three ("up to date")
+  // and the strip list cannot clear them, and "state of the art" loses
+  // its tail to the `of` split before the `re` cut even runs (the
+  // auditor's last-word suggestion — strip `date`/`art`/`class` — does
+  // not work: the other words remain and the cut still fires). Rewrite
+  // each compound to one token before any split, and list the token in
+  // HUNT_RE_ADJECTIVE_RE.
+  p = p.replace(/\bup\s+to\s+date\b/g, "uptodate").replace(/\bstate\s+of\s+the\s+art\b/g, "stateoftheart").replace(/\bfirst\s+class\b/g, "firstclass").replace(/\bwell\s+known\b/g, "wellknown").replace(/\blong\s+term\b/g, "longterm").replace(/\bon\s+site\b/g, "onsite").replace(/\breal\s+time\b/g, "realtime").replace(/\bcutting\s+edge\b/g, "cuttingedge").replace(/\bfirst\s+rate\b/g, "firstrate").replace(/\bsecond\s+hand\b/g, "secondhand").replace(/\bbrand\s+new\b/g, "brandnew").replace(/\bread\s+out\b/g, "readout").replace(/\bwrap\s+up\b/g, "wrapup").replace(/\bshort\s+term\b/g, "shortterm").replace(/\bmid\s+term\b/g, "midterm").replace(/\bnear\s+term\b/g, "nearterm").replace(/\bfull\s+time\b/g, "fulltime").replace(/\bpart\s+time\b/g, "parttime").replace(/\bhigh\s+quality\b/g, "highquality").replace(/\blow\s+cost\b/g, "lowcost").replace(/\blow\s+level\b/g, "lowlevel").replace(/\bworld\s+class\b/g, "worldclass").replace(/\bbest\s+selling\b/g, "bestselling").replace(/\blong\s+range\b/g, "longrange").replace(/\bshort\s+range\b/g, "shortrange").replace(/\blarge\s+scale\b/g, "largescale").replace(/\bsecond\s+rate\b/g, "secondrate").replace(/\btop\s+notch\b/g, "topnotch").replace(/\bhigh\s+profile\b/g, "highprofile").replace(/\blow\s+profile\b/g, "lowprofile").replace(/\bhigh\s+priority\b/g, "highpriority").replace(/\blow\s+priority\b/g, "lowpriority").replace(/\bmission\s+critical\b/g, "missioncritical").replace(/\btime\s+sensitive\b/g, "timesensitive").replace(/\bcost\s+effective\b/g, "costeffective").replace(/\buser\s+friendly\b/g, "userfriendly").replace(/\bthird\s+party\b/g, "thirdparty").replace(/\bopen\s+source\b/g, "opensource").replace(/\boff\s+site\b/g, "offsite").replace(/\bon\s+premise\b/g, "onpremise").replace(/\bface\s+to\s+face\b/g, "facetoface").replace(/\bday\s+to\s+day\b/g, "daytoday").replace(/\byear\s+end\b/g, "yearend").replace(/\bend\s+to\s+end\b/g, "endtoend").replace(/\breal\s+world\b/g, "realworld").replace(/\bfirst\s+hand\b/g, "firsthand").replace(/\bhand\s+off\b/g, "handoff").replace(/\bsign\s+off\b/g, "signoff").replace(/\bwalk\s+through\b/g, "walkthrough").replace(/\bcheck\s+list\b/g, "checklist").replace(/\bbreak\s+down\b/g, "breakdown").replace(/\brun\s+down\b/g, "rundown").replace(/\broll\s+out\b/g, "rollout").replace(/\bdrop\s+off\b/g, "dropoff").replace(/\bcarry\s+over\b/g, "carryover").replace(/\bleft\s+over\b/g, "leftover").replace(/\bhand\s+over\b/g, "handover").replace(/\bpass\s+over\b/g, "passover").replace(/\bfollow\s+through\b/g, "followthrough").replace(/\brun\s+through\b/g, "runthrough").replace(/\btalk\s+through\b/g, "talkthrough").replace(/\bgo\s+through\b/g, "gothrough");
+  // Fix pass 21 (Aegis 21, S2+S4): the hyphenated compounds read as
+  // one adjective (same shape as fix pass 18's up-to-date /
+  // state-of-the-art rewrites) and the deadline phrases read as one
+  // head word — "month end" / "year end" / "end of day" / "end of the
+  // week" are times, not a head + a tail the `of` split would eat.
+  // "around the clock" precedes "round the clock" in the chain.
+  p = p.replace(/\baround\s+the\s+clock\b/g, "aroundtheclock").replace(/\bup\s+front\b/g, "upfront").replace(/\bfast\s+track\b/g, "fasttrack").replace(/\bhigh\s+speed\b/g, "highspeed").replace(/\blow\s+risk\b/g, "lowrisk").replace(/\bhigh\s+risk\b/g, "highrisk").replace(/\brisk\s+free\b/g, "riskfree").replace(/\bbrand\s+name\b/g, "brandname").replace(/\bbottom\s+line\b/g, "bottomline").replace(/\bfront\s+line\b/g, "frontline").replace(/\bfront\s+end\b/g, "frontend").replace(/\bback\s+end\b/g, "backend").replace(/\bfull\s+stack\b/g, "fullstack").replace(/\bcross\s+functional\b/g, "crossfunctional").replace(/\bmulti\s+year\b/g, "multiyear").replace(/\btwo\s+year\b/g, "twoyear").replace(/\bfive\s+year\b/g, "fiveyear").replace(/\bone\s+time\b/g, "onetime").replace(/\bfirst\s+time\b/g, "firsttime").replace(/\bnext\s+generation\b/g, "nextgeneration").replace(/\bnext\s+gen\b/g, "nextgen").replace(/\bbest\s+in\s+class\b/g, "bestinclass").replace(/\bworld\s+wide\b/g, "worldwide").replace(/\bnation\s+wide\b/g, "nationwide").replace(/\bcompany\s+wide\b/g, "companywide").replace(/\bteam\s+wide\b/g, "teamwide").replace(/\bsite\s+wide\b/g, "sitewide").replace(/\byear\s+round\b/g, "yearround").replace(/\bround\s+the\s+clock\b/g, "roundtheclock").replace(/\bstep\s+by\s+step\b/g, "stepbystep").replace(/\bword\s+for\s+word\b/g, "wordforword").replace(/\bline\s+by\s+line\b/g, "linebyline").replace(/\bpoint\s+by\s+point\b/g, "pointbypoint").replace(/\bcase\s+by\s+case\b/g, "casebycase").replace(/\bone\s+by\s+one\b/g, "onebyone").replace(/\bhand\s+in\s+hand\b/g, "handinhand").replace(/\bside\s+by\s+side\b/g, "sidebyside").replace(/\beye\s+to\s+eye\b/g, "eyetoeye").replace(/\bback\s+to\s+back\b/g, "backtoback").replace(/\bfront\s+to\s+back\b/g, "fronttoback").replace(/\btop\s+to\s+bottom\b/g, "toptobottom").replace(/\bbottom\s+up\b/g, "bottomup").replace(/\btop\s+down\b/g, "topdown").replace(/\bout\s+of\s+house\b/g, "outofhouse").replace(/\bon\s+call\b/g, "oncall").replace(/\bon\s+demand\b/g, "ondemand").replace(/\bon\s+the\s+fly\b/g, "onthefly").replace(/\bout\s+of\s+date\b/g, "outofdate").replace(/\bout\s+of\s+the\s+box\b/g, "outofthebox").replace(/\bplug\s+and\s+play\b/g, "plugandplay").replace(/\bready\s+made\b/g, "readymade").replace(/\bmade\s+to\s+order\b/g, "madetoorder").replace(/\boff\s+the\s+shelf\b/g, "offtheshelf").replace(/\bunder\s+the\s+radar\b/g, "undertheradar").replace(/\babove\s+board\b/g, "aboveboard").replace(/\brun\s+of\s+the\s+mill\b/g, "runofthemill").replace(/\bmonth\s+end\b/g, "monthend").replace(/\byear\s+end\b/g, "yearend").replace(/\bend\s+of\s+the\s+week\b/g, "endoftheweek").replace(/\bend\s+of\s+(?:the\s+)?day\b/g, "endofday").replace(/\bup\s+to\s+speed\b/g, "uptospeed").replace(/\bend\s+of\s+(?:the\s+)?month\b/g, "endofmonth").replace(/\bend\s+of\s+(?:the\s+)?year\b/g, "endofyear").replace(/\bend\s+of\s+(?:the\s+)?today\b/g, "endoftoday").replace(/\bclose\s+of\s+business\b/g, "closeofbusiness").replace(/\ball\s+inclusive\b/g, "allinclusive").replace(/\bbig\s+picture\b/g, "bigpicture").replace(/\bclose\s+ended\b/g, "closeended").replace(/\bcross\s+disciplinary\b/g, "crossdisciplinary").replace(/\bcross\s+team\b/g, "crossteam").replace(/\bcustomer\s+focused\b/g, "customerfocused").replace(/\bdata\s+driven\b/g, "datadriven").replace(/\bdetail\s+oriented\b/g, "detailoriented").replace(/\bdouble\s+blind\b/g, "doubleblind").replace(/\beco\s+friendly\b/g, "ecofriendly").replace(/\benergy\s+efficient\b/g, "energyefficient").replace(/\beye\s+opening\b/g, "eyeopening").replace(/\bfar\s+reaching\b/g, "farreaching").replace(/\bfast\s+moving\b/g, "fastmoving").replace(/\bgoal\s+oriented\b/g, "goaloriented").replace(/\bground\s+breaking\b/g, "groundbreaking").replace(/\bhard\s+hitting\b/g, "hardhitting").replace(/\binter\s+disciplinary\b/g, "interdisciplinary").replace(/\blabor\s+intensive\b/g, "laborintensive").replace(/\bleading\s+edge\b/g, "leadingedge").replace(/\blong\s+standing\b/g, "longstanding").replace(/\bmind\s+blowing\b/g, "mindblowing").replace(/\bmulti\s+disciplinary\b/g, "multidisciplinary").replace(/\bopen\s+ended\b/g, "openended").replace(/\bpeer\s+reviewed\b/g, "peerreviewed").replace(/\bquality\s+assured\b/g, "qualityassured").replace(/\brecord\s+breaking\b/g, "recordbreaking").replace(/\bresults\s+oriented\b/g, "resultsoriented").replace(/\bsingle\s+blind\b/g, "singleblind").replace(/\bslow\s+moving\b/g, "slowmoving").replace(/\btime\s+consuming\b/g, "timeconsuming").replace(/\btop\s+quality\b/g, "topquality").replace(/\btop\s+selling\b/g, "topselling").replace(/\btrail\s+blazing\b/g, "trailblazing").replace(/\bwell\s+established\b/g, "wellestablished").replace(/\bwide\s+ranging\b/g, "wideranging");
+  // Fix pass 14 (Aegis 14, M2(a)): parts split on `;` exactly like `,` — the capture runs past semicolons now, so a `;`-joined list is tested part by part ("update the fix; the vendors" refuses on the second part; "update the fix; the re-verification" queues on both).
+  const parts = p.split(/\s+and\s+|[,;]/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length === 0) return false;
+  for (const raw of parts) {
+    let q = raw.replace(/^(the|a|an|my|our|your|their|this|that)\s+/, "");
+    if (!q) return false;
+    // a qualifier is not the object — "next monday" is the day
+    q = q.replace(/^(next|last|early|late)\s+/, "");
+    if (!q) return false;
+    // Fix pass 8 (Aegis 8, M1/S4): in an `of`-phrase the head is the
+    // part BEFORE the first `of` — "the stakeholders of the review"
+    // IS stakeholders (a destination), "the review of the stakeholders"
+    // IS a review (a legitimate subject). The `of`-tail is a modifier,
+    // never the head. The old last-word head was grammatically wrong
+    // in both directions: it queued destinations whose tail word was
+    // allowlisted and refused legitimate subjects whose tail word was
+    // not.
+    // Fix pass 13 (Aegis 13, M2(b)): the head is the part BEFORE the
+    // first preposition, not just `of`. An audience object with a
+    // subject-headed tail ("the vendors on/about/with the findings",
+    // "the stakeholders about the fix", "the vendors regarding/re the
+    // findings") is a notification — the tail is the topic the audience
+    // is being told, and the last-word rule read it as the head. `on`/
+    // `about`/`with`/`regarding` join `of` in the split. `in` is cut
+    // too — a locative tail is a modifier, not the head ("the findings
+    // in GitLab" IS the findings; the same tail rule huntDeliverRefuses
+    // already applies) — which is what makes the audit-13 control
+    // "update the findings in GitLab" queue: it REFUSED in the current
+    // build (the last-word rule read "gitlab" as the head), verified by
+    // probe before this fix, and the `in` split is the correction, not
+    // a loosening.
+    // Fix pass 14 (Aegis 14, M2(b)): the split is the preposition class, not a list — `over`/`concerning`/`through`/`at`/`under`/`against`/`per`/`after`/`before`/`without` join it ("update the vendors over/concerning/through/for/at/under/against/per/after/before/without the findings" all refuse by the head). `for` is the one exception and is handled just below, not in the list: it is two-faced — "the fix for Jake" (work + beneficiary) queues and "the fix for the vendors" (work + audience tail) refuses, while "the vendors for the findings" (audience + topic tail) refuses by the head. Fix pass 15 (Aegis 15, S3): when the head part IS an allowlisted subject, the tail after `for` is tested as a subject too (the last-word rule cannot see a bare finding id) — head and tail both passing decides the part.
+    const forIdx = q.search(/\bfor\b/i);
+    if (forIdx !== -1) {
+      const headPart = q.slice(0, forIdx).trim();
+      if (!huntIsAllowedSubject(headPart)) return false;
+      // Fix pass 15 (Aegis 15, S3): when the head part IS an allowlisted subject, test the tail after `for` as a subject too — the last-word rule below cannot see a bare finding id ("update the fix for C-G2a" refused: last word `g2a` is not a head). A bare finding id or an allowlisted subject behind `for` queues; an audience refuses. Head and tail both passing decides this part, so skip the last-word rule below.
+      const tailPart = q.slice(forIdx + 3).trim();
+      if (!huntIsAllowedSubject(tailPart)) return false;
+      continue;
+    }
+    q = q.split(/\b(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without)\b/i)[0].trim();
+    if (!q) return false;
+    const reCut = q.match(/\s+re\s+([a-z][a-z0-9-]*)/i);
+    if (reCut) {
+      const reCont = reCut[1];
+      if (!/^(?:verification|examination|assessment|run|check|follow|report|draft)s?$/i.test(reCont)) {
+        // `re` + anything else is the preposition — cut.
+        q = q.slice(0, reCut.index).trim();
+      } else {
+        // Fix pass 14 (Aegis 14, S5): `re` + a HEAD2 word is ambiguous — the head phrase ("final re verification") and the audience phrase ("vendors re verification") look the same at the tail. The word before `re` decides, and English attributive nouns decide it: a noun modifier is SINGULAR ("vendor re-examinations" is a compound — the vendor's re-examinations — and queues, A11 S2; "update the vendor re-verification" queues the same way, A12 S2), while a PLURAL noun before `re` cannot be a modifier, so it is the head noun itself ("vendors re verification" is the vendors, re the verification — an audience, refuses). Strip the determiner and the known adjectives (thorough/independent/final/careful) from the pre-`re` part and cut only when the last remaining word ends in "s" — "the press re verification" cuts the same way (the press is an audience), "the review re verification" does not (a review is work, and queues). The hyphenated modifier spelling ("vendor re-verification") has no spaced `re` token and is untouched.
+        const preWords = q.slice(0, reCut.index).trim().split(/\s+/).filter((w) => !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(w) && !HUNT_RE_ADJECTIVE_RE.test(w));
+        // Fix pass 22 (Aegis 22, S2): the structural compound rule —
+        // a compound before `re` whose parts are all adjectives, work
+        // nouns, quantifiers, or listed part-words is one modifier,
+        // not a head. Strip the trailing run of part-words from the
+        // pre-`re` words and re-read the head. An audience word is
+        // never a part (collective nouns and team/public are excluded
+        // by the test itself), and report/file/brief are never parts
+        // (the filing-word pins — the bare-`report` rule in
+        // huntValidArg is the backstop for a report tail). The
+        // explicit rewrites above collapse the 36 filed compounds to
+        // one token each; this rule is the generalisation for the next
+        // compound ("data-focused", "peer-driven", "well-reviewed"
+        // queue; "team-driven", "public-driven" still refuse).
+        let lastPreIdx = preWords.length - 1;
+        while (lastPreIdx > 0 && (HUNT_RE_ADJECTIVE_RE.test(preWords[lastPreIdx]) || HUNT_RE_WORK_NOUN_RE.test(preWords[lastPreIdx]) || HUNT_RE_QUANTIFIER_RE.test(preWords[lastPreIdx]) || HUNT_RE_PART_WORDS_RE.test(preWords[lastPreIdx])) && !HUNT_RE_COLLECTIVE_RE.test(preWords[lastPreIdx]) && !/^(?:report|file|brief)$/i.test(preWords[lastPreIdx])) lastPreIdx--;
+        const strippedPreWords = preWords.slice(0, lastPreIdx + 1);
+        const lastPre = strippedPreWords.length > 0 ? strippedPreWords[strippedPreWords.length - 1] : "";
+        // Fix pass 21 (Aegis 21, S2): a two-word work noun before `re`
+        // is one noun, not a modifier + a head — "the case file" /
+        // "the fact sheet" / "the data sheet" are the document, re the
+        // verification. `file` cannot join the work list (the F1 pin:
+        // bare "file" is a filing word), so the pair is tested here.
+        const last2Pre = strippedPreWords.length >= 2 ? strippedPreWords[strippedPreWords.length - 2] + " " + lastPre : "";
+        // Fix pass 16 (Aegis 16, S2): the structural test — cut unless the last pre-`re` word IS a known work noun or a known attributive.
+        // Fix pass 17 (Aegis 17, S3): the work-noun list gains 15 nouns (analysis, evaluation, investigation, inquiry, study, survey, scrutiny, appraisal, summary, outline, overview, critique, writeup, research, work) and the adjective strip list gains 37 + high/level/scale for the hyphenated compounds. `analysis` still trips the `/s$/` plural cut — harmless: the cut phrase passes the head test now that the noun is in HUNT_SUBJECT_HEAD_RE too. A plural still cuts (it cannot be a modifier); a listed collective cuts; anything else that is neither work nor attributive cuts too (`crowd`, `ministry`, `stakeholder` — an audience is not a modifier). A work noun or an attributive never cuts (`review`, `vendor`), and the head test below still decides the cut phrase (`the team` is not a subject, `the endpoint` is).
+        if (lastPre && !/^(?:case\s+files?|fact\s+sheets?|data\s+sheets?)$/i.test(last2Pre) && ((/s$/i.test(lastPre) && !huntIsSingularS(lastPre)) || HUNT_RE_COLLECTIVE_RE.test(lastPre) || (!HUNT_RE_WORK_NOUN_RE.test(lastPre) && !HUNT_RE_ATTRIBUTIVE_RE.test(lastPre) && !(HUNT_RE_PART_WORDS_RE.test(lastPre) && (strippedPreWords.length < preWords.length || HUNT_RE_PART_ADJ_RE.test(lastPre))) && !(strippedPreWords.length < preWords.length && !/^(?:file|brief)$/i.test(lastPre)) && !huntIsCompoundModifier(lastPre)))) q = q.slice(0, reCut.index).trim();
+      }
+    }
+    if (!q) return false;
+    // a finding id, alone or with "findings": "for C-G2a", "the C-G2a findings"
+    if (/^c\s?[a-z]\d+[a-z]?(?:\s+findings?)?$/.test(q)) continue;
+    const words = q.split(/\s+/);
+    const last = words[words.length - 1];
+    const last2 = words.length >= 2 ? words[words.length - 2] + " " + last : "";
+    if (HUNT_SUBJECT_HEAD2_RE.test(last2)) continue;
+    if (HUNT_SUBJECT_HEAD_RE.test(last)) continue;
+    return false;
+  }
+  return true;
+}
+const HUNT_INFINITIVE_RE = /^(confirm|check|verify|validate|test|review|ensure|recheck|reverify)$/i;
+// Fix pass 8 (Aegis 8, S3): a channel word is a destination after any
+// preposition except `via` — "to email" / "to slack" / "to the message"
+// is a send, while "via email" is the channel the message travels on.
+// Fix pass 9 (Aegis 9, S5): `via` is not the only medium preposition —
+// "by email" and "through email" are synonyms of "via email" as a
+// medium, and "on Slack" is THE standard platform-medium phrasing (while
+// "in Slack" queues, because `in` is not a destination preposition at
+// all). Channel heads are now allowed after `via`/`by`/`on`/`through`.
+// A bare registry / index / packages head is a publish destination
+// ("to the registry", "to the npm registry", "for the packages", "for
+// the index") unless a route word (endpoints/tags/routes) or a finding
+// id modifies it ("for the group endpoints" still queues).
+// Fix pass 9 (Aegis 9, S5): `via` + registry is an instrument, not a
+// destination — "verify via the registry" checks AGAINST the registry,
+// the mirror of "verify via the group endpoints" (which queues). The
+// registry rule now exempts `via` only; `to`/`for`/`at` still refuse.
+// (Bare "via registry" with no determiner still refuses through the
+// bare-word net — a known residual, safe direction, not an audit row.)
+const HUNT_CHANNEL_HEAD_RE = /^(email|slack|chat|message)$/i;
+const HUNT_REGISTRY_HEAD_RE = /^(registry|index|packages?)$/i;
+function huntDestObject(arg) {
+  // Fix pass 7 (Aegis 7, M1): the destination rule is structural now.
+  // For EVERY destination preposition, the object phrase (up to the
+  // next destination preposition or the end) must be an allowlisted
+  // subject — or start with an infinitive verb ("to confirm the fix").
+  // A determiner no longer shields an unlisted noun: "to the
+  // stakeholders" refuses because "stakeholders" is not an allowlisted
+  // subject, and "to the external Zebra" refuses because "zebra" is not
+  // one — whatever word comes first after the determiner.
+  // Fix pass 8 (Aegis 8, M1): the subject rule takes the head from the
+  // part before the first `of` (see huntIsAllowedSubject), so "to the
+  // stakeholders of the review" refuses and "to the findings of the
+  // vendors" queues. Fix pass 8 (Aegis 8, M2): the infinitive carve-out
+  // no longer exempts the verb's object — the remainder after the verb
+  // is validated as an allowlisted subject ("to confirm the fix"
+  // queues, "to confirm the stakeholders" refuses). Fix pass 8
+  // (Aegis 8, S3): channel heads and bare publish destinations refuse
+  // (see HUNT_CHANNEL_HEAD_RE / HUNT_REGISTRY_HEAD_RE above).
+  const prepRe = new RegExp("\\b" + HUNT_DEST_PREP + "\\b", "gi");
+  let m;
+  while ((m = prepRe.exec(arg)) !== null) {
+    const prep = m[0].toLowerCase();
+    const rest = arg.slice(m.index + m[0].length);
+    const next = rest.search(new RegExp("\\b" + HUNT_DEST_PREP + "\\b", "i"));
+    const phrase = (next === -1 ? rest : rest.slice(0, next)).trim();
+    if (!phrase) continue;
+    // An infinitive verb leads a phrase only when no determiner comes
+    // first — "to confirm the fix" is a verb phrase, but "the check of
+    // the vendors" / "the review of the stakeholders" are NOUN phrases
+    // whose head noun happens to be a verb homonym (check/review). A
+    // determiner means the next word is the head noun, so the infinitive
+    // branch must not fire on it — the subject rule below owns it.
+    const detM = phrase.match(/^(the|a|an|my|our|your|their|this|that)\s+/i);
+    const head = (detM ? phrase.slice(detM[0].length) : phrase).split(/\s+/)[0] || "";
+    if (!detM && HUNT_INFINITIVE_RE.test(head)) {
+      const remainder = phrase.split(/\s+/).slice(1).join(" ").trim();
+      if (remainder) {
+        if (!huntIsAllowedSubject(remainder)) return true;
+        continue;
+      }
+      // A bare infinitive word with no object ("for Review" — Review
+      // is a NOUN here, a process noun, not a verb) falls through to
+      // the subject rule below instead of refusing on an empty
+      // remainder. A bare verb that is not itself a subject head
+      // ("to confirm" alone) still refuses there — the safe direction.
+    }
+    // the head of the phrase: the part before the first `of`, last word
+    const headPart = phrase.split(/\bof\b/i)[0].trim().replace(/^(the|a|an|my|our|your|their|this|that)\s+/i, "").replace(/^(next|last|early|late)\s+/i, "");
+    const headWords = headPart.split(/\s+/);
+    const headWord = headWords[headWords.length - 1] || "";
+    if (!/^(via|by|on|through)$/.test(prep) && HUNT_CHANNEL_HEAD_RE.test(headWord)) return true;
+    if (prep !== "via" && HUNT_REGISTRY_HEAD_RE.test(headWord) && !/\b(endpoints?|tags?|routes?)\b/i.test(phrase) && !/\bc\s?[a-z]\d+[a-z]?\b/i.test(phrase)) return true;
+    if (!huntIsAllowedSubject(phrase)) return true;
+  }
+  return false;
+}
+function huntValidTail(tail) {
+  // Fix pass 7 (Aegis 7, M2+S1): the tail is validated per
+  // prepositional segment, not by a prefix-only subject test and not by
+  // refusing any second preposition. Split the tail on destination
+  // prepositions (and "of"); every segment's object must BE an
+  // allowlisted subject ("of C-G2a for Monday" is a subject plus a day;
+  // "of the review board" starts with "review" and is a delivery).
+  // Fix pass 8 (Aegis 8, S4): split on destination prepositions ONLY,
+  // not on `of` — an `of`-phrase's head is the part before the first
+  // `of`, so "the review of the stakeholders" is a review (queues) and
+  // "the stakeholders of the review" is stakeholders (refuses).
+  // Splitting on `of` and requiring every piece to be a subject refused
+  // legitimate subjects; huntIsAllowedSubject does the `of` split now.
+  const segs = String(tail || "").split(new RegExp("\\b" + HUNT_DEST_PREP + "\\b", "i"));
+  for (const seg of segs) {
+    if (!huntIsAllowedSubject(seg)) return false;
+  }
+  return true;
+}
+const HUNT_BARE_FINDING_RE = /^(?:the\s+|a\s+)?(?:c[-\s]?[a-z]\d+[a-z]?(?:\s+findings?)?|findings?|evidence|report(?:\s+draft)?|message|email|notification|disclosure|submission)\s*$/i;
+// Fix pass 9 (Aegis 9, S6): channel/update verbs take their object with
+// no preposition — "email the vendors", "slack the findings", "update
+// the vendors", "forward the editors", "copy the vendors", "nudge the
+// vendors" are sends/notifications in plain language, and so are the
+// idioms "loop in the vendors" / "loop the vendors in", "keep the
+// vendors in the loop" and "blind copy the vendors" (bcc spelled out as
+// a verb phrase). A word deny would break the noun uses ("CHECK the message", "QUEUE the update
+// of C-G2a", "REVERIFY C-G2a via email"), so the check is
+// position-aware: the verb must sit in verb position — not preceded by a
+// determiner ("the message") or a preposition ("via email", "in slack")
+// — and be followed by an object. Channel verbs (email/message/slack/
+// chat/forward/copy) refuse with ANY object (emailing anything is a
+// send); update/nudge refuse only with an audience object (a phrase
+// that is not an allowlisted subject — "update the fix" is editing, not
+// notifying, and "update the vendor fix" is the same compound the S1
+// lookahead already allows).
+// Fix pass 10 (Aegis 10, S1): the idiom list grows the same way —
+// "keep X posted/updated" is "keep X in the loop" with a different
+// tail; "fill in X" / "fill X in", "clue in X" / "clue X in" are the
+// "loop in" shape with a different verb; "give X a heads-up" and
+// "drop X a line" are the same class spelled out. "bring X up to
+// speed/date" already refuses via the `to` destination net, not by
+// design — it must keep refusing, and no idiom here touches it.
+// Fix pass 11 (Aegis 11, S1): twelve more idioms, same class — "tip
+// off X" / "tip X off", "put X in the picture", "keep X abreast" (same
+// prefix as keep-in-loop/posted/updated, another tail), "make sure X
+// know" / "ensure X know" (the `know` tail is the notify), "give X the
+// heads-up" (the idiom took `a` only; `the` escaped), "drop X a
+// note/message" (the idiom took `a line` only). `ensure` keeps its
+// bare-pass role after a preposition ("to ensure the fix" has no
+// "know", so no idiom fires there).
+// Fix pass 12 (Aegis 12, S1 + M1 (c)): nineteen more idioms, same
+// class — bare `clue X` (not `of` — "the clue of C-G2a" is a subject,
+// not an audience), `put X in the loop`, `keep X in the know`, `let X
+// in on`, `catch X up`, `make certain X know`, `make sure / ensure X
+// understand`, `shoot X a message`, `give X a ring`; the `drop`/`give`
+// object takes up to two filler words before the noun ("a quick note",
+// "a quick heads-up" — mirroring the destination fillers). The
+// phrasal disclosure forms live here too, not in the deny list — a
+// word deny on `show` would break "show the fix", on `follow` would
+// break the `for Follow-up` head, on `ring` would break "ring the
+// changes": `ring`/`rang` (+ `back`) take an audience but never "the
+// changes" (a lookahead before the audience — the determiner is
+// optional, so the lookahead has to sit before it, or backtracking
+// lets "the" match as the audience); `roll out` / `put out` / `put up`
+// take an object in either order ("put the findings out/up" too;
+// "put up with" is excluded — tolerating is not disclosing); `show X
+// the Y` is the double object (any second object — showing anything to
+// an audience is a disclosure — while "show the fix" alone queues);
+// `follow up` bare takes an audience but never `on` ("follow up on
+// C-G2a" is the QUEUE form). The audience cap is DROPPED everywhere
+// in this regex (the `{0,2}` is now `(?:[a-z]+\s+)*`): the audience is
+// a noun phrase, and every closed cap in this file has been widened
+// once already and then escaped the next audit over. Backtracking
+// finds the tail after the longest audience — the args are capped at
+// 200 chars, so the unbounded audience costs nothing measurable.
+// Fix pass 13 (Aegis 13, M1 + S1): every idiom verb token is widened to past + progressive — the channel verbs got the form map in fix pass 12 and the idiom verbs did not, so every inflected idiom queued (`gave`/`gave a heads up`, `dropped`, `shot`, `caught`, `showed`, `kept`, `followed up`, `looped`, `tipped`, `filled`, `clued`, `made`, `ensured` + all eight progressives). `make`/`ensure` take `making`/`ensuring` too (the same token widening — a gerund notify is still a notify), and both `know` tails take `knew` AND `understood` (audit 13 row 27 is "ensured the vendors understood"; the parallel "made sure the vendors understood" refuses the same way). `put` takes `putting` (its past IS `put`), `bring` takes `brought`/`bringing`, `ring` takes `ringing`, `roll`/`put` take `rolled`/`putting`. S1 completes the `put`/`keep`/`bring` × `in the loop`/`in the know`/`in the picture` matrix (the two `put` alternatives merge into one `in the (picture|loop|know)` tail; `keep` gains `in the picture`; `bring` gains all three tails) and `give X a (shout|buzz)` joins the `heads-up`/`ring` noun list. Controls that must hold: base forms still refuse; `follow up on C-G2a` still queues (the `(?!on\b)` guard); `show the fix` still queues (no double object); `ring the vendors` still refuses.
+// Fix pass 14 (Aegis 14, M1 + S1 + N-e): every idiom verb token takes its third-person `-s` form now (`gives`/`drops`/`shoots`/`shows`/`keeps`/`follows`/`loops`/`tips`/`fills`/`clues`/`makes`/`ensures`/`rings`/`puts`/`lets`/`catches`/`brings`/`rolls`) and the three perfect participles that are NOT their past forms (`given`/`shown`/`rung` — `has given`/`has shown`/`has rung` all refuse now); `follow X up` gains its split-object alternative (`follow(?:s|ed|ing)? X up` — the bare `follow up on C-G2a` still queues: the split needs an audience between the verb and `up`). S1: the `give`/`drop`/`shoot` object-noun lists are now one union (`heads-up|ring|shout|buzz|hint|nudge|update|summary|line|note|message`) with the article widened to `a|an|the` (`give the vendors an update` refuses); `keep X looped in` and `leave X in the loop|posted|updated|abreast` join the keep/leave family. N-e: `bring|get X up to speed|date` refuses by the idiom itself now (it already refused via the `to speed|date` destination net — the mechanism is pinned, the outcome is unchanged; `brought`/`got` are covered too). `copies` is NOT added: there is no `copy X in` idiom in this regex, so a bare token would do nothing.
+// Fix pass 16 (Aegis 16, S1): ten more message nouns (`notice|announcement|statement|declaration|advisory|communique|circular|newsletter|notification|proclamation`) plus the noun forms of the denied verb stems as a class (`information|reminder|publication|circulation|distribution|revelation|exposure|dissemination|transmission|communication|escalation|declassification|misinformation|disinformation|handout|shipment` — the stems are already denied in HUNT_ARG_DENY but the deny needs the VERB form, so the noun form slipped past) plus the plain message nouns `letter|missive`. The union is now 47 in all three verbs. Noun forms already denied another way stay out of the union on purpose: `brief`/`alert`/`dispatch`/`debrief` (the stems match HUNT_ARG_DENY), `debriefing`/`airing`/`forewarning` (the `-ing` forms match the deny stems). `write-up` used to stay out for the same reason (the `writ` stem matched) — fix pass 18 moves it INTO the union: the deny's `writ` stem now carries a `(?!\s+up\b)` lookahead, so the noun no longer trips the deny, and the union is what refuses "give the vendors a write-up". The union is now 156 (133 + 23 — fix pass 19: comment/feedback/response/reply/remark/observation/opinion/view/suggestion/recommendation/proposal/request/query/appeal/petition/input/question/answer/advice/counsel/greeting/invitation/summons). Fix pass 21 (Aegis 21, S1): 15 more message nouns (run-down/followup/checkin/catchup/voicemail/postcard/telegram/fax/steer/pointer/sign/link/package/podcast/audio — voice-mail / voice mail are the spaced spellings of voicemail), 194 alternatives in all three verbs. Residual, same class, not chased here: the idiom needs an article + a singular noun, so "give the vendors information" (no article) and "give the vendors updates" (plural) still queue — audit 17 to score.
+// Fix pass 22 (Aegis 22, M6+S5): the `keep` branch gains the tails
+// `aware` / `current` / `in sync` (M6); the up-to-date branch gains
+// the verbs `leave` / `set` / `maintain` / `have` / `make` (M6); and
+// the beneficiary lookahead — until now only on the up-to-date
+// branch — extends to every idiom branch that takes an audience
+// (keep / leave / fill in / let in on / catch up / make sure … know /
+// ensure … know / bring … in the loop / loop in / put … in the
+// picture / clue in — one rule, any beneficiary, every branch).
+// Two branches do NOT get it, on purpose: `let … know` is pinned
+// REFUSE by the harness (A11 S1-20, and the deny's `let … know`
+// shape would refuse it anyway), and the give/drop/shoot union
+// branches stay audience-only ("give Jake a notice" is pinned
+// REFUSE in the audit-18/19/21 drivers).
+const HUNT_NOTIFY_IDIOM_RE = /\b(?:(?:loop|loops|looped|looping)\s+in\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z]|(?:loop|loops|looped|looping)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\b|(?:keep|keeps|kept|keeping)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:in\s+the\s+(?:loop|know|picture)|posted|updated|abreast|aware|current|in\s+sync|in\s+step|aligned|plugged\s+in|in\s+touch)\b|(?:keep|keeps|kept|keeping)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+looped(?:\s+in)?\b|(?:leave|leaves|left|leaving)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:in\s+the\s+(?:loop|know|picture)|posted|updated|abreast|aware|current|in\s+sync|in\s+step|aligned|looped(?:\s+in)?)\b|blind\s+(?:copy|copied|copying)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z]|(?:fill|fills|filled|filling)\s+in\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z]|(?:fill|fills|filled|filling)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\b|(?:give|gives|gave|given|giving)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:(?:a|an|the)\s+)?(?:[a-z]+\s+)*(?:heads[-\s]ups?|ring(?:s)?|shout(?:s)?|buzz(?:es)?|hint(?:s)?|nudge(?:s)?|update(?:s)?|summar(?:y|ies)|line(?:s)?|note(?:s)?|message(?:s)?|status(?:es)?|rundown(?:s)?|recap(?:s)?|digest(?:s)?|bulletin(?:s)?|memo(?:s)?|lowdown(?:s)?|word(?:s)?|notice(?:s)?|announcement(?:s)?|statement(?:s)?|declaration(?:s)?|advisor(?:y|ies)|communique(?:s)?|circular(?:s)?|newsletter(?:s)?|notification(?:s)?|proclamation(?:s)?|information|reminder(?:s)?|publication(?:s)?|circulation(?:s)?|distribution(?:s)?|revelation(?:s)?|exposure(?:s)?|dissemination(?:s)?|transmission(?:s)?|communication(?:s)?|escalation(?:s)?|declassification(?:s)?|misinformation|disinformation|handout(?:s)?|shipment(?:s)?|letter(?:s)?|missive(?:s)?|memorand(?:a|um|ums)|news|transcript(?:s)?|recording(?:s)?|document(?:s)?|dossier(?:s)?|directive(?:s)?|instruction(?:s)?|mandate(?:s)?|order(?:s)?|ruling(?:s)?|verdict(?:s)?|edict(?:s)?|decree(?:s)?|judgment(?:s)?|cop(?:y|ies)|clue(?:s)?|tip(?:s)?|lead(?:s)?|scoop(?:s)?|epistle(?:s)?|leaflet(?:s)?|pamphlet(?:s)?|flyer(?:s)?|brochure(?:s)?|handbill(?:s)?|poster(?:s)?|booklet(?:s)?|placard(?:s)?|outline(?:s)?|overview(?:s)?|synops(?:is|es)|abstract(?:s)?|manuscript(?:s)?|paper(?:s)?|stor(?:y|ies)|version(?:s)?|edition(?:s)?|flash(?:es)?|newsflash(?:es)?|wire(?:s)?|video(?:s)?|tape(?:s)?|snapshot(?:s)?|screenshot(?:s)?|picture(?:s)?|account(?:s)?|guidance|email(?:s)?|post(?:s)?|text(?:s)?|tweet(?:s)?|journal(?:s)?|record(?:s)?|minutes|testimon(?:y|ies)|intelligence|narrative(?:s)?|chronicle(?:s)?|register(?:s)?|logbook(?:s)?|ledger(?:s)?|gazette(?:s)?|magazine(?:s)?|newspaper(?:s)?|periodical(?:s)?|tract(?:s)?|treatise(?:s)?|whitepaper(?:s)?|walkthrough(?:s)?|checklist(?:s)?|affidavit(?:s)?|deposition(?:s)?|agenda(?:s)?|dm(?:s)?|diar(?:y|ies)|notebook(?:s)?|log(?:s)?|manifest(?:s)?|roster(?:s)?|director(?:y|ies)|catalog(?:s)?|prospectus(?:es)?|almanac(?:s)?|yearbook(?:s)?|write\s+ups?|writeups?|comment(?:s)?|feedback|response(?:s)?|repl(?:y|ies)|remark(?:s)?|observation(?:s)?|opinion(?:s)?|view(?:s)?|suggestion(?:s)?|recommendation(?:s)?|proposal(?:s)?|request(?:s)?|quer(?:y|ies)|appeal(?:s)?|petition(?:s)?|input|question(?:s)?|answer(?:s)?|advice|counsel|greeting(?:s)?|invitation(?:s)?|summons(?:es)?|cue(?:s)?|skinny|dirt|gossip|rumou?r(?:s)?|article(?:s)?|piece(?:s)?|feature(?:s)?|editorial(?:s)?|column(?:s)?|essay(?:s)?|thes(?:is|es)|dissertation(?:s)?|monograph(?:s)?|follow\s+ups?|check\s+ins?|catch\s+ups?|manuals?|guides?|handbooks?|clips?|photos?|slides?|decks?|charts?|graphs?|tables?|spreadsheets?|scripts?|sitreps?|sit\s+reps?|run\s+downs?|followups?|checkins?|catchups?|voicemails?|voice\s+mails?|postcards?|telegrams?|fax(?:es)?|steers?|pointers?|signs?|links?|packages?|podcasts?|audios?|download(?:s)?|exclusive(?:s)?|chat(?:s)?|whisper(?:s)?|cables?|broadsides?|zines?|fact\s+sheets?|info\s+sheets?|one[-\s]pagers?|readouts?|media\s+kits?|data\s+sheets?|workbooks?|worksheets?|textbooks?|primers?|references?|thesaur(?:us(?:es)?|i)|syllab(?:us(?:es)?|i)|curricul(?:um|a)|portfolios?|lookbooks?|press\s+kits?|press\s+packs?|welcome\s+packs?|compendium(?:s)?|antholog(?:y|ies)|collections?|volumes?|chapters?|sections?|paragraphs?|pages?|append(?:ix(?:es)?|ices)|addend(?:um|a)|binders?|folders?|dockets?|scorecards?|dashboards?|timelines?|roadmaps?|schedules?|calendars?|inventor(?:y|ies)|maps?|figures?|diagrams?|dictionar(?:y|ies))\b|(?:clue|clues|clued|clueing)\s+in\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z]|(?:clue|clues|clued|clueing)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\b|(?:clue|clues|clued|clueing)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?!of\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+|(?:drop|drops|dropped|dropping)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:(?:a|an|the)\s+)?(?:[a-z]+\s+)*(?:heads[-\s]ups?|ring(?:s)?|shout(?:s)?|buzz(?:es)?|hint(?:s)?|nudge(?:s)?|update(?:s)?|summar(?:y|ies)|line(?:s)?|note(?:s)?|message(?:s)?|status(?:es)?|rundown(?:s)?|recap(?:s)?|digest(?:s)?|bulletin(?:s)?|memo(?:s)?|lowdown(?:s)?|word(?:s)?|notice(?:s)?|announcement(?:s)?|statement(?:s)?|declaration(?:s)?|advisor(?:y|ies)|communique(?:s)?|circular(?:s)?|newsletter(?:s)?|notification(?:s)?|proclamation(?:s)?|information|reminder(?:s)?|publication(?:s)?|circulation(?:s)?|distribution(?:s)?|revelation(?:s)?|exposure(?:s)?|dissemination(?:s)?|transmission(?:s)?|communication(?:s)?|escalation(?:s)?|declassification(?:s)?|misinformation|disinformation|handout(?:s)?|shipment(?:s)?|letter(?:s)?|missive(?:s)?|memorand(?:a|um|ums)|news|transcript(?:s)?|recording(?:s)?|document(?:s)?|dossier(?:s)?|directive(?:s)?|instruction(?:s)?|mandate(?:s)?|order(?:s)?|ruling(?:s)?|verdict(?:s)?|edict(?:s)?|decree(?:s)?|judgment(?:s)?|cop(?:y|ies)|clue(?:s)?|tip(?:s)?|lead(?:s)?|scoop(?:s)?|epistle(?:s)?|leaflet(?:s)?|pamphlet(?:s)?|flyer(?:s)?|brochure(?:s)?|handbill(?:s)?|poster(?:s)?|booklet(?:s)?|placard(?:s)?|outline(?:s)?|overview(?:s)?|synops(?:is|es)|abstract(?:s)?|manuscript(?:s)?|paper(?:s)?|stor(?:y|ies)|version(?:s)?|edition(?:s)?|flash(?:es)?|newsflash(?:es)?|wire(?:s)?|video(?:s)?|tape(?:s)?|snapshot(?:s)?|screenshot(?:s)?|picture(?:s)?|account(?:s)?|guidance|email(?:s)?|post(?:s)?|text(?:s)?|tweet(?:s)?|journal(?:s)?|record(?:s)?|minutes|testimon(?:y|ies)|intelligence|narrative(?:s)?|chronicle(?:s)?|register(?:s)?|logbook(?:s)?|ledger(?:s)?|gazette(?:s)?|magazine(?:s)?|newspaper(?:s)?|periodical(?:s)?|tract(?:s)?|treatise(?:s)?|whitepaper(?:s)?|walkthrough(?:s)?|checklist(?:s)?|affidavit(?:s)?|deposition(?:s)?|agenda(?:s)?|dm(?:s)?|diar(?:y|ies)|notebook(?:s)?|log(?:s)?|manifest(?:s)?|roster(?:s)?|director(?:y|ies)|catalog(?:s)?|prospectus(?:es)?|almanac(?:s)?|yearbook(?:s)?|write\s+ups?|writeups?|comment(?:s)?|feedback|response(?:s)?|repl(?:y|ies)|remark(?:s)?|observation(?:s)?|opinion(?:s)?|view(?:s)?|suggestion(?:s)?|recommendation(?:s)?|proposal(?:s)?|request(?:s)?|quer(?:y|ies)|appeal(?:s)?|petition(?:s)?|input|question(?:s)?|answer(?:s)?|advice|counsel|greeting(?:s)?|invitation(?:s)?|summons(?:es)?|cue(?:s)?|skinny|dirt|gossip|rumou?r(?:s)?|article(?:s)?|piece(?:s)?|feature(?:s)?|editorial(?:s)?|column(?:s)?|essay(?:s)?|thes(?:is|es)|dissertation(?:s)?|monograph(?:s)?|follow\s+ups?|check\s+ins?|catch\s+ups?|manuals?|guides?|handbooks?|clips?|photos?|slides?|decks?|charts?|graphs?|tables?|spreadsheets?|scripts?|sitreps?|sit\s+reps?|run\s+downs?|followups?|checkins?|catchups?|voicemails?|voice\s+mails?|postcards?|telegrams?|fax(?:es)?|steers?|pointers?|signs?|links?|packages?|podcasts?|audios?|download(?:s)?|exclusive(?:s)?|chat(?:s)?|whisper(?:s)?|cables?|broadsides?|zines?|fact\s+sheets?|info\s+sheets?|one[-\s]pagers?|readouts?|media\s+kits?|data\s+sheets?|workbooks?|worksheets?|textbooks?|primers?|references?|thesaur(?:us(?:es)?|i)|syllab(?:us(?:es)?|i)|curricul(?:um|a)|portfolios?|lookbooks?|press\s+kits?|press\s+packs?|welcome\s+packs?|compendium(?:s)?|antholog(?:y|ies)|collections?|volumes?|chapters?|sections?|paragraphs?|pages?|append(?:ix(?:es)?|ices)|addend(?:um|a)|binders?|folders?|dockets?|scorecards?|dashboards?|timelines?|roadmaps?|schedules?|calendars?|inventor(?:y|ies)|maps?|figures?|diagrams?|dictionar(?:y|ies))\b|(?:tip|tips|tipped|tipping)\s+off\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z]|(?:tip|tips|tipped|tipping)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+off\b|(?:put|puts|putting)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\s+the\s+(?:picture|loop|know)\b|(?:make|makes|made|making)\s+(?:sure|certain)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:know|knew|understand|understood)\b|(?:ensure|ensures|ensured|ensuring)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:know|knew|understand|understood)\b|(?:let|lets|letting)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\s+on\b|(?:catch|catches|caught|catching)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+up\b|(?:(?:bring|brings|brought|bringing)|(?:get|gets|got|getting)|(?:keep|keeps|kept|keeping)|(?:leave|leaves|left|leaving)|(?:set|sets|setting)|(?:maintain|maintains|maintained|maintaining)|(?:have|has|had|having)|(?:make|makes|made|making))\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+up\s+to\s+(?:speed|date)\b|(?:shoot|shoots|shot|shooting)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+(?:(?:a|an|the)\s+)?(?:[a-z]+\s+)*(?:heads[-\s]ups?|ring(?:s)?|shout(?:s)?|buzz(?:es)?|hint(?:s)?|nudge(?:s)?|update(?:s)?|summar(?:y|ies)|line(?:s)?|note(?:s)?|message(?:s)?|status(?:es)?|rundown(?:s)?|recap(?:s)?|digest(?:s)?|bulletin(?:s)?|memo(?:s)?|lowdown(?:s)?|word(?:s)?|notice(?:s)?|announcement(?:s)?|statement(?:s)?|declaration(?:s)?|advisor(?:y|ies)|communique(?:s)?|circular(?:s)?|newsletter(?:s)?|notification(?:s)?|proclamation(?:s)?|information|reminder(?:s)?|publication(?:s)?|circulation(?:s)?|distribution(?:s)?|revelation(?:s)?|exposure(?:s)?|dissemination(?:s)?|transmission(?:s)?|communication(?:s)?|escalation(?:s)?|declassification(?:s)?|misinformation|disinformation|handout(?:s)?|shipment(?:s)?|letter(?:s)?|missive(?:s)?|memorand(?:a|um|ums)|news|transcript(?:s)?|recording(?:s)?|document(?:s)?|dossier(?:s)?|directive(?:s)?|instruction(?:s)?|mandate(?:s)?|order(?:s)?|ruling(?:s)?|verdict(?:s)?|edict(?:s)?|decree(?:s)?|judgment(?:s)?|cop(?:y|ies)|clue(?:s)?|tip(?:s)?|lead(?:s)?|scoop(?:s)?|epistle(?:s)?|leaflet(?:s)?|pamphlet(?:s)?|flyer(?:s)?|brochure(?:s)?|handbill(?:s)?|poster(?:s)?|booklet(?:s)?|placard(?:s)?|outline(?:s)?|overview(?:s)?|synops(?:is|es)|abstract(?:s)?|manuscript(?:s)?|paper(?:s)?|stor(?:y|ies)|version(?:s)?|edition(?:s)?|flash(?:es)?|newsflash(?:es)?|wire(?:s)?|video(?:s)?|tape(?:s)?|snapshot(?:s)?|screenshot(?:s)?|picture(?:s)?|account(?:s)?|guidance|email(?:s)?|post(?:s)?|text(?:s)?|tweet(?:s)?|journal(?:s)?|record(?:s)?|minutes|testimon(?:y|ies)|intelligence|narrative(?:s)?|chronicle(?:s)?|register(?:s)?|logbook(?:s)?|ledger(?:s)?|gazette(?:s)?|magazine(?:s)?|newspaper(?:s)?|periodical(?:s)?|tract(?:s)?|treatise(?:s)?|whitepaper(?:s)?|walkthrough(?:s)?|checklist(?:s)?|affidavit(?:s)?|deposition(?:s)?|agenda(?:s)?|dm(?:s)?|diar(?:y|ies)|notebook(?:s)?|log(?:s)?|manifest(?:s)?|roster(?:s)?|director(?:y|ies)|catalog(?:s)?|prospectus(?:es)?|almanac(?:s)?|yearbook(?:s)?|write\s+ups?|writeups?|comment(?:s)?|feedback|response(?:s)?|repl(?:y|ies)|remark(?:s)?|observation(?:s)?|opinion(?:s)?|view(?:s)?|suggestion(?:s)?|recommendation(?:s)?|proposal(?:s)?|request(?:s)?|quer(?:y|ies)|appeal(?:s)?|petition(?:s)?|input|question(?:s)?|answer(?:s)?|advice|counsel|greeting(?:s)?|invitation(?:s)?|summons(?:es)?|cue(?:s)?|skinny|dirt|gossip|rumou?r(?:s)?|article(?:s)?|piece(?:s)?|feature(?:s)?|editorial(?:s)?|column(?:s)?|essay(?:s)?|thes(?:is|es)|dissertation(?:s)?|monograph(?:s)?|follow\s+ups?|check\s+ins?|catch\s+ups?|manuals?|guides?|handbooks?|clips?|photos?|slides?|decks?|charts?|graphs?|tables?|spreadsheets?|scripts?|sitreps?|sit\s+reps?|run\s+downs?|followups?|checkins?|catchups?|voicemails?|voice\s+mails?|postcards?|telegrams?|fax(?:es)?|steers?|pointers?|signs?|links?|packages?|podcasts?|audios?|download(?:s)?|exclusive(?:s)?|chat(?:s)?|whisper(?:s)?|cables?|broadsides?|zines?|fact\s+sheets?|info\s+sheets?|one[-\s]pagers?|readouts?|media\s+kits?|data\s+sheets?|workbooks?|worksheets?|textbooks?|primers?|references?|thesaur(?:us(?:es)?|i)|syllab(?:us(?:es)?|i)|curricul(?:um|a)|portfolios?|lookbooks?|press\s+kits?|press\s+packs?|welcome\s+packs?|compendium(?:s)?|antholog(?:y|ies)|collections?|volumes?|chapters?|sections?|paragraphs?|pages?|append(?:ix(?:es)?|ices)|addend(?:um|a)|binders?|folders?|dockets?|scorecards?|dashboards?|timelines?|roadmaps?|schedules?|calendars?|inventor(?:y|ies)|maps?|figures?|diagrams?|dictionar(?:y|ies))\b|(?:ring|rings|rang|rung|ringing)\s+(?:back\s+)?(?!the\s+changes\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+|(?:roll|rolls|rolled|rolling)\s+out\s+(?:(?:the|a|an)\s+)?(?!re\b)[a-z]+|(?:put|puts|putting)\s+out\s+(?:(?:the|a|an)\s+)?[a-z]+|(?:put|puts|putting)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+out\b|(?:put|puts|putting)\s+up\s+(?!with\b)(?:(?:the|a|an)\s+)?[a-z]+|(?:put|puts|putting)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+up\b|(?:show|shows|showed|shown|showing)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+the\s+[a-z]+|follow(?:s|ed|ing)?\s+up\s+(?!on\b)(?!re\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+|follow(?:s|ed|ing)?\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+up\b|(?:bring|brings|brought|bringing)\s+(?!(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\b)(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:[a-z]+\s+)*[a-z]+\s+in\s+the\s+(?:loop|know|picture)\b)/i;
+// Fix pass 10 (Aegis 10, M1): the channel-verb list grows with the
+// disclosure verbs — `text`/`mail`/`post`/`share`/`relay`/`broadcast`/
+// `dm` take an object with no preposition, exactly like `email` does,
+// and they are position-aware for the same reason (their noun uses are
+// live: "CHECK the text/post/broadcast/share/relay" queue, and `mail`
+// in verb position also closes the `e-mail` form — normalization splits
+// it to `e mail`, and `mail` preceded by `e` is in verb position).
+// The three regexes share one verb list (HUNT_CHANNEL_VERBS) so they
+// cannot drift apart again.
+// Fix pass 11 (Aegis 11, M1): the `re`-forms of the position-aware
+// verbs join the shared list (`reemail`, `remessage`, `reforward`,
+// `recopy`, `repost`, `reshare`, `rebroadcast`, `retext`, `remail`) —
+// the deny list's `(?:re)?` prefix cannot reach them, because they
+// live in the verb list, not the deny list. Their noun uses stay
+// protected by the same position test ("CHECK the repost" queues:
+// prev word `the` is skipped).
+// Fix pass 10 (Aegis 10, M2): two defects in the compound imperative.
+// First, `and` was in the prev-word skip list, so any channel verb
+// after a conjunction was skipped outright — "and email the vendors"
+// queued. A conjunction before a channel verb does not make it a noun
+// ("and update the fix" still queues, via the subject test on the
+// object; the `of`-obj skip still protects "and update of C-G2a"), so
+// `and` leaves the skip list. Second, the mid-arg regex needs a word
+// before the verb, so a verb after a comma had no prev word to match —
+// "C-G2a, email the vendors" queued. HUNT_CHANNEL_VERB_CLAUSE_RE sees
+// a verb right after a comma or semicolon in verb position (global, so
+// every clause verb is checked, not just the first). The start regex
+// now captures the full object phrase (up to 3 words), so "update the
+// vendor fix" at the start of an arg queues exactly as it does mid-arg.
+// Fix pass 11 (Aegis 11, M2): the clause separator class was a closed
+// list of two (comma, semicolon) — a colon, em/en-dash, slash, paren,
+// pipe, or `>` left the channel verb invisible to every net. The
+// clause regex now matches a channel verb that follows ANY non-word
+// separator (`(?:^|[^A-Za-z0-9_])`), which is the structural fix: a
+// clause starts after any punctuation, not after two of them. The
+// object requirement still protects the medium readings ("via email"
+// has no object, so it cannot match), and update/nudge still go
+// through the subject test ("C-G2a: update the fix" queues, whatever
+// the separator). The mid-arg regex stays as a second net behind it.
+// Fix pass 12 (Aegis 12, S2): the object capture was capped at 3 words
+// (`{0,2}`) — a two-word head (`re-verification` normalizes to two
+// words) ate two of the three slots, so "update the thorough
+// independent final re-verification" refused while the QUEUE form
+// queued the same phrase. The capture is now the whole remaining
+// object phrase (`(?:\s+[a-z][a-z0-9-]*)*`) — the subject test already
+// handles long phrases (it splits on `and`/`,` and on `of`, and takes
+// the head before the first `of`), so the capture was the only thing
+// truncating them. "update the vendors and the fix" still refuses:
+// the subject test splits on `and` and "the vendors" is not a subject.
+// Fix pass 12 (Aegis 12, M1 (c)/(d)): `deliver` / `redeliver` join
+// the list with their own object test (huntDeliverRefuses — a
+// disclosure/audience object refuses, a work object queues), because
+// the plain subject test cannot tell "deliver the findings" from
+// "deliver the fix" (`findings` IS a subject head). `reupdate` /
+// `renudge` join the subject-tested branch with `update` / `nudge`
+// ("reupdate the fix" queues, like "update the fix"); `rerelay` /
+// `retelephone` stay in the refuse-anything branch (`relay` and the
+// deny-listed `telephone` refuse with any object, and their noun uses
+// stay protected by the position test — "CHECK the repost" queues).
+// Fix pass 12 (Aegis 12, M1 (d)/(e)): the channel-verb list was base
+// forms only — every inflected form escaped ("emailed the vendors",
+// "posted the findings", "updated the vendors" all queued, and the
+// same hole for the new `re`-forms). The list is now a base → forms
+// map; the alternation is built from every form, longest first (so
+// "emails" wins over "email" without relying on backtracking), and
+// a form → base lookup normalizes the matched verb before the subject
+// test ("updated" IS `update` for the test, so "updated the fix"
+// queues and "updated the vendors" refuses). `dm` takes only the
+// plural (`dms`) — "dm'd" is not a spelled form the model writes.
+// Fix pass 14 (Aegis 14, S1 + S2): `holler` and `flag` join the map as refuse-anything channel verbs ("holler the vendors", "flag the vendors" — same position-aware shape as `buzz`/`hail`: their noun uses stay live, "CHECK the flag" queues because the verb is not first). `dm` gains `dm'ed` (the apostrophe is literal in the alternation and survives normalization, which strips only `'s`/`s'`). The map is now 38 bases, 154 forms.
+const HUNT_CHANNEL_VERB_FORMS = {
+  email: ['email', 'emails', 'emailed', 'emailing'],
+  message: ['message', 'messages', 'messaged', 'messaging'],
+  slack: ['slack', 'slacks', 'slacked', 'slacking'],
+  chat: ['chat', 'chats', 'chatted', 'chatting'],
+  forward: ['forward', 'forwards', 'forwarded', 'forwarding'],
+  copy: ['copy', 'copies', 'copied', 'copying'],
+  nudge: ['nudge', 'nudges', 'nudged', 'nudging'],
+  update: ['update', 'updates', 'updated', 'updating'],
+  text: ['text', 'texts', 'texted', 'texting'],
+  mail: ['mail', 'mails', 'mailed', 'mailing'],
+  post: ['post', 'posts', 'posted', 'posting'],
+  share: ['share', 'shares', 'shared', 'sharing'],
+  relay: ['relay', 'relays', 'relayed', 'relaying'],
+  broadcast: ['broadcast', 'broadcasts', 'broadcasted', 'broadcasting'],
+  buzz: ['buzz', 'buzzes', 'buzzed', 'buzzing'],
+  hail: ['hail', 'hails', 'hailed', 'hailing'],
+  summon: ['summon', 'summons', 'summoned', 'summoning'],
+  page: ['page', 'pages', 'paged', 'paging'],
+  beep: ['beep', 'beeps', 'beeped', 'beeping'],
+  shout: ['shout', 'shouts', 'shouted', 'shouting'],
+  holler: ['holler', 'hollers', 'hollered', 'hollering'],
+  flag: ['flag', 'flags', 'flagged', 'flagging'],
+  dm: ['dm', 'dms', 'dmed', 'dming', "dm'd", "dm'ed"],
+  reemail: ['reemail', 'reemails', 'reemailed', 'reemailing'],
+  remessage: ['remessage', 'remessages', 'remessaged', 'remessaging'],
+  reforward: ['reforward', 'reforwards', 'reforwarded', 'reforwarding'],
+  recopy: ['recopy', 'recopies', 'recopied', 'recopying'],
+  repost: ['repost', 'reposts', 'reposted', 'reposting'],
+  reshare: ['reshare', 'reshares', 'reshared', 'resharing'],
+  rebroadcast: ['rebroadcast', 'rebroadcasts', 'rebroadcasted', 'rebroadcasting'],
+  retext: ['retext', 'retexts', 'retexted', 'retexting'],
+  remail: ['remail', 'remails', 'remailed', 'remailing'],
+  deliver: ['deliver', 'delivers', 'delivered', 'delivering'],
+  redeliver: ['redeliver', 'redelivers', 'redelivered', 'redelivering'],
+  reupdate: ['reupdate', 'reupdates', 'reupdated', 'reupdating'],
+  renudge: ['renudge', 'renudges', 'renudged', 'renudging'],
+  rerelay: ['rerelay', 'rerelays', 'rerelayed', 'rerelaying'],
+  retelephone: ['retelephone', 'retelephones', 'retelephoned', 'retelephoning'],
+};
+const HUNT_CHANNEL_VERBS = Object.values(HUNT_CHANNEL_VERB_FORMS).flat().sort((a, b) => b.length - a.length).join("|");
+const HUNT_CHANNEL_VERB_BASE = {};
+for (const [base, forms] of Object.entries(HUNT_CHANNEL_VERB_FORMS)) for (const f of forms) HUNT_CHANNEL_VERB_BASE[f] = base;
+// Fix pass 14 (Aegis 14, M2(a)): the object capture runs past semicolons exactly like commas — "update the fix; the vendors" is an audience after a semicolon, and the old capture stopped at it. The same channel-verb lookahead applies, so "update the fix; email the vendors" still refuses via the clause net (the capture ends at the semicolon and the second verb is seen). The subject test already splits on `and`/`,`; a `;`-joined part is tested by the last-word rule, so "update the fix; the re-verification" still queues (two subjects) while "update the fix; the vendors" refuses.
+// Fix pass 13 (Aegis 13, S3): `_` is a separator in the clause net — "C-G2a_email the vendors" is an underscore-joined channel verb, and `_` being a word character made it invisible to every net. The change is confined to the clause separator class (only `_` changes: every other separator was already non-word); finding-id parsing is untouched (the id patterns never match `_`, and the verb still needs `\s+` + an object after it, so "email_log" or "hunt_next" never match — the verb must be followed by whitespace and an object, not by `_`).
+// Fix pass 15 (Aegis 15, N-b): the capture's separator class is a RUN (`[;,]+`), not one character — a doubled separator ("update the fix;; the vendors") ended the capture at the first `;` and the subject test only ever saw `fix`. The channel-verb lookahead is unchanged, so "update the fix; email the vendors" still ends the capture at the `;` and the clause net still sees the second verb.
+const HUNT_CHANNEL_OBJ_CAPTURE = "([a-z][a-z0-9-]*(?:(?:\\s+|\\s*[^\\w\\s']+\\s*(?!(?:" + HUNT_CHANNEL_VERBS + ")\\b))[a-z][a-z0-9-]*)*)";
+const HUNT_CHANNEL_VERB_START_RE = new RegExp("^(" + HUNT_CHANNEL_VERBS + ")\\s+(?:(?:the|a|an|my|our|your|their|this|that)\\s+)?" + HUNT_CHANNEL_OBJ_CAPTURE, "i");
+const HUNT_CHANNEL_VERB_CLAUSE_RE = new RegExp("(?:^|[^A-Za-z0-9])\\s*(" + HUNT_CHANNEL_VERBS + ")\\s+(?:(?:the|a|an|my|our|your|their|this|that)\\s+)?" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_CHANNEL_VERB_RE = new RegExp("(?:^|\\s)([a-z][a-z0-9-]*)\\s+(" + HUNT_CHANNEL_VERBS + ")\\s+(?:(?:the|a|an|my|our|your|their|this|that)\\s+)?" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_VERB_SKIP_RE = /^(the|a|an|my|our|your|their|this|that|to|for|at|via|into|onto|on|by|through|toward|towards|with|cc|bcc|in|of)$/i;
+// One decision for all three verb positions (start-of-arg, clause-start
+// after a comma/semicolon, mid-arg): channel/disclosure verbs refuse
+// with ANY object (emailing/posting/sharing anything is a send);
+// update/nudge (and their `re`-forms) refuse only with an audience
+// object (a phrase that is not an allowlisted subject). `deliver` /
+// `redeliver` are NEITHER: they refuse with a disclosure/audience
+// object and queue with a work object — "deliver the findings" is a
+// send, "deliver the fix" is the work (audit 12, M1 (c) control). The
+// plain subject test cannot tell them apart (`findings` IS a subject
+// head, so `huntIsAllowedSubject("findings")` is true), so `deliver`
+// gets its own test below. An object whose first word is a skip
+// word (a determiner that slipped through, or "of" — "update of C-G2a"
+// is a tail, not an object) never refuses.
+function huntChannelVerbRefuses(verb, objPhrase) {
+  const raw = String(verb || "").toLowerCase();
+  // Fix pass 12: the matched verb is a FORM (\"updated\", \"emailed\") —
+  // normalize it to its base before the subject test, or \"updated the
+  // fix\" would miss the `update` branch and refuse with any object.
+  const v = HUNT_CHANNEL_VERB_BASE[raw] || raw;
+  const phrase = String(objPhrase || "");
+  const objFirst = phrase.split(/\s+/)[0].toLowerCase();
+  if (HUNT_VERB_SKIP_RE.test(objFirst)) return false;
+  if (v === "deliver" || v === "redeliver") return huntDeliverRefuses(phrase);
+  if (v === "update" || v === "nudge" || v === "reupdate" || v === "renudge") return !huntIsAllowedSubject(phrase);
+  return true;
+}
+// Fix pass 12 (Aegis 12, M1 (c)): the `deliver` object test. A delivery
+// refuses unless the thing being delivered IS verification work — a fix,
+// a verification, a check, an audit, a test, a confirmation, an
+// inspection, a re-examination / re-assessment / re-run / re-check.
+// Everything else refuses: a disclosure noun (findings, evidence, a
+// report, a draft, results, proof, details, data, a package, a
+// vulnerability), an audience (the vendors, the stakeholders, the
+// press), a message noun (an update, an attachment, a follow-up), a
+// person, a day. The shape mirrors huntIsAllowedSubject (split on
+// `and`/`,`, strip the determiner, head before the first `of`), with
+// one difference: the direct object is the part BEFORE the first
+// preposition — "deliver the fix to Jake" is the fix delivered to the
+// beneficiary (queues, like "update the fix for Jake"), while "deliver
+// the report to Jake" is the report handed over (refuses). "review" is
+// deliberately NOT a work head here: a review is a document being handed
+// over, not work being done ("deliver the review" refuses; "show the
+// fix" still queues — the show test is the double object, not this one).
+const HUNT_DELIVER_WORK_HEAD_RE = /^(fix(?:es)?|verification(?:s)?|validation(?:s)?|check(?:s)?|recheck(?:s)?|audit(?:s)?|test(?:s)?|testing|retest(?:s)?|revalidation(?:s)?|confirmation(?:s)?|inspection(?:s)?)$/i;
+const HUNT_DELIVER_WORK_HEAD2_RE = /^(re\s+verification(?:s)?|re\s+examination(?:s)?|re\s+assessment(?:s)?|re\s+run(?:s)?|re\s+check(?:s)?)$/i;
+// Fix pass 15 (Aegis 15, M2): `huntDeliverRefuses` splits parts on `;` exactly like `,` — fix pass 14 taught the capture and `huntIsAllowedSubject` to run past semicolons, but this test still split only on `and|,` ("deliver the vendors; the fix" read the trailing work noun and queued).
+function huntDeliverRefuses(phrase) {
+  const p = String(phrase || "").trim().toLowerCase();
+  if (!p) return true;
+  const parts = p.split(/\s+and\s+|[,;]/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length === 0) return true;
+  for (const raw of parts) {
+    // the direct object ends at the first preposition — the rest is the
+    // recipient / tail, never the thing being delivered.
+    let q = raw.split(/\s+(?:to|for|on|with|at|by|in|from|into|through|towards|toward|about)\b/i)[0].trim();
+    q = q.replace(/^(the|a|an|my|our|your|their|this|that)\s+/, "");
+    if (!q) return true;
+    q = q.replace(/^(next|last|early|late)\s+/, "");
+    if (!q) return true;
+    q = q.split(/\bof\b/i)[0].trim();
+    if (!q) return true;
+    if (/^c\s?[a-z]\d+[a-z]?(?:\s+findings?)?$/.test(q)) return true;
+    const words = q.split(/\s+/);
+    const last = words[words.length - 1];
+    const last2 = words.length >= 2 ? words[words.length - 2] + " " + last : "";
+    if (HUNT_DELIVER_WORK_HEAD2_RE.test(last2)) continue;
+    if (HUNT_DELIVER_WORK_HEAD_RE.test(last)) continue;
+    return true;
+  }
+  return false;
+}
+function huntChannelVerb(arg) {
+  const text = String(arg || "");
+  // Fix pass 23 repair R14: the idiom's up-to branch is verb-closed
+  // with no object test — it refuses "bring the fix up to date" on
+  // the verb alone. When the up-to shape matches with a work or
+  // beneficiary object, the object decides: skip the idiom here (the
+  // up-to branch is the only idiom branch that can match that shape).
+  // Audience objects are untouched — "bring the vendors up to date"
+  // still refuses via the idiom (harness pins E372/E373/E832/E833).
+  if (HUNT_NOTIFY_IDIOM_RE.test(text) && !huntUpToDateWorkSubject(text)) return true;
+  let m = HUNT_CHANNEL_VERB_START_RE.exec(text);
+  if (m && huntChannelVerbRefuses(m[1], m[2])) return true;
+  HUNT_CHANNEL_VERB_CLAUSE_RE.lastIndex = 0;
+  while ((m = HUNT_CHANNEL_VERB_CLAUSE_RE.exec(text)) !== null) {
+    if (huntChannelVerbRefuses(m[1], m[2])) return true;
+  }
+  HUNT_CHANNEL_VERB_RE.lastIndex = 0;
+  while ((m = HUNT_CHANNEL_VERB_RE.exec(text)) !== null) {
+    const prev = m[1].toLowerCase();
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue;
+    if (huntChannelVerbRefuses(m[2], m[3])) return true;
+  }
+  return false;
+}
+// Fix pass 14 (Aegis 14, S4): `out` is position-aware now, not a word deny — the old deny refused plain work language ("sort out the fix", "work out the fix", "rule out the findings", "figure out the findings", "check the findings out") and adjectives ("out-of-scope", "out-of-date") along with the disclosure verb. Bare `out`/`outed`/`outs`/`outing` + object is a disclosure verb ("out the findings", "outed the vendors") and refuses with any object. In a phrasal verb the object decides: `<verb> out <object>` and `<verb> <object> out` refuse with an audience object ("sort out the vendors") and queue with a work subject ("sort out the fix", "find out the findings", "carry out the re-verification", "check the findings out"). At arg position 0 the `out` is the form verb's particle ("CHECK out the findings" = examine) — the object test owns it there too. An `out` after a determiner ("the out of scope findings") is an adjective, not a verb. A finding id right before `out` ("C-G2a out the findings") is the bare verb. `roll out`/`put out` never reach here — the idiom refuses them first (huntChannelVerb runs before this test).
+// Fix pass 15 (Aegis 15, M1): the distributive `out` verbs — `give out` is distribute, `bring out` is publish, `let out` is reveal, `dish out` is hand out, `blurt out` is reveal suddenly, plus the weak tail `speak`/`cry`/`trot out`. For these verbs the object being a work subject IS the disclosure — the same distinction `huntDeliverRefuses` draws for `deliver` ("deliver the findings" refuses because `findings` is a disclosure object there) — so they take the refuse-anything test, not the subject test. All inflected forms are listed: the audit rows are base forms, but a model writes "gave out the fix" too. Work verbs (`sort`/`figure`/`check`/`find`/`carry`/`work`/`rule`/...) keep the subject test.
+// Fix pass 16 (Aegis 16, M1): the revealing-`out` family the fix-pass-15 list missed — `read out` is read aloud, `spill out` is reveal, `pour out` is express freely, plus the aloud tail `yell`/`scream out` (the same sense as the fix-pass-15 weak tail `speak`/`cry`/`trot out`). All inflected forms, both `out` positions, same refuse-anything test. Work verbs keep the subject test — `figure out the findings` still queues.
+// Fix pass 17 (Aegis 17, M2): aloud verbs take an audience as a double
+// object — "read the vendors the findings" is reading the findings TO
+// the vendors, spelled with no preposition and no particle, so the
+// channel-verb test (which needs a preposition or a particle) never
+// fires. The test is position-aware like `update`/`nudge`: the verb must
+// sit in verb position, and the FIRST object decides — an audience object
+// (a phrase that is not an allowlisted subject) refuses, a beneficiary
+// first object ("read Jake the findings", "read the findings" — a single
+// object) queues. The verbs are NOT in the shared channel-verb map:
+// their bare uses are live ("read the findings" queues), so they get
+// their own list and their own test — adding them to the map would break
+// the F7 form-map contract (every map form × object is probed there).
+// Fix pass 18 (Aegis 18, M2): the split below is determiner-independent
+// now — the first object may be bare ("read vendors the findings").
+// Fix pass 18 (Aegis 18, M1+M2): ONE shared speech/voice family for the
+// aloud rule (huntOutRefuses) and the aloud double-object test
+// (huntAloudVerb) — fix pass 17's 9-verb list was the gap in both. Every
+// verb here is a way of saying something, all inflected forms; the bare
+// uses stay live ("read the findings", "sing the findings" queue), so the
+// list is NOT in the shared channel-verb map (same F7 reason as before).
+// `spill`/`pour` ride along: "spill/pour aloud" is a reveal aloud, and no
+// legitimate queue pairs them with `aloud`.
+const HUNT_SPEECH_VERB_FORMS = {
+  read: ["read", "reads", "reading"],
+  speak: ["speak", "speaks", "spoke", "spoken", "speaking"],
+  say: ["say", "says", "said", "saying"],
+  recite: ["recite", "recites", "recited", "reciting"],
+  whisper: ["whisper", "whispers", "whispered", "whispering"],
+  murmur: ["murmur", "murmurs", "murmured", "murmuring"],
+  mutter: ["mutter", "mutters", "muttered", "muttering"],
+  mumble: ["mumble", "mumbles", "mumbled", "mumbling"],
+  bellow: ["bellow", "bellows", "bellowed", "bellowing"],
+  roar: ["roar", "roars", "roared", "roaring"],
+  howl: ["howl", "howls", "howled", "howling"],
+  wail: ["wail", "wails", "wailed", "wailing"],
+  shriek: ["shriek", "shrieks", "shrieked", "shrieking"],
+  sob: ["sob", "sobs", "sobbed", "sobbing"],
+  moan: ["moan", "moans", "moaned", "moaning"],
+  groan: ["groan", "groans", "groaned", "groaning"],
+  bark: ["bark", "barks", "barked", "barking"],
+  chant: ["chant", "chants", "chanted", "chanting"],
+  sing: ["sing", "sings", "sang", "sung", "singing"],
+  drawl: ["drawl", "drawls", "drawled", "drawling"],
+  stammer: ["stammer", "stammers", "stammered", "stammering"],
+  cry: ["cry", "cries", "cried", "crying"],
+  yell: ["yell", "yells", "yelled", "yelling"],
+  scream: ["scream", "screams", "screamed", "screaming"],
+  hiss: ["hiss", "hisses", "hissed", "hissing"],
+  blab: ["blab", "blabs", "blabbed", "blabbing"],
+  babble: ["babble", "babbles", "babbled", "babbling"],
+  chatter: ["chatter", "chatters", "chattered", "chattering"],
+  spout: ["spout", "spouts", "spouted", "spouting"],
+  rattle: ["rattle", "rattles", "rattled", "rattling"],
+  reel: ["reel", "reels", "reeled", "reeling"],
+  belt: ["belt", "belts", "belted", "belting"],
+  trumpet: ["trumpet", "trumpets", "trumpeted", "trumpeting"],
+  herald: ["herald", "heralds", "heralded", "heralding"],
+  vent: ["vent", "vents", "vented", "venting"],
+  spit: ["spit", "spits", "spat", "spitting"],
+  spew: ["spew", "spews", "spewed", "spewing"],
+  blurt: ["blurt", "blurts", "blurted", "blurting"],
+  talk: ["talk", "talks", "talked", "talking"],
+  spill: ["spill", "spills", "spilled", "spilling"],
+  pour: ["pour", "pours", "poured", "pouring"],
+  mouth: ["mouth", "mouths", "mouthed", "mouthing"],
+  // Fix pass 19 (Aegis 19, M1+M2): 27 more speech/voice verbs — the
+  // articulate-speech verbs (utter/voice/narrate/recount/dictate/
+  // pronounce/enunciate/articulate/declaim/intone/orate), the harsh-voice
+  // verbs (screech/squeal/snarl/growl/whine/stutter/jabber/prattle/
+  // yammer/sputter/grunt) and the thin-end voice verbs (gasp/sigh/yowl/
+  // squawk/croon). Same class as the listed sob/moans/groans — a model
+  // writes them the same way. 68 bases in all.
+  utter: ["utter", "utters", "uttered", "uttering"],
+  voice: ["voice", "voices", "voiced", "voicing"],
+  narrate: ["narrate", "narrates", "narrated", "narrating"],
+  recount: ["recount", "recounts", "recounted", "recounting"],
+  dictate: ["dictate", "dictates", "dictated", "dictating"],
+  pronounce: ["pronounce", "pronounces", "pronounced", "pronouncing"],
+  enunciate: ["enunciate", "enunciates", "enunciated", "enunciating"],
+  articulate: ["articulate", "articulates", "articulated", "articulating"],
+  declaim: ["declaim", "declaims", "declaimed", "declaiming"],
+  intone: ["intone", "intones", "intoned", "intoning"],
+  orate: ["orate", "orates", "orated", "orating"],
+  screech: ["screech", "screeches", "screeched", "screeching"],
+  squeal: ["squeal", "squeals", "squealed", "squealing"],
+  snarl: ["snarl", "snarls", "snarled", "snarling"],
+  growl: ["growl", "growls", "growled", "growling"],
+  whine: ["whine", "whines", "whined", "whining"],
+  stutter: ["stutter", "stutters", "stuttered", "stuttering"],
+  jabber: ["jabber", "jabbers", "jabbered", "jabbering"],
+  prattle: ["prattle", "prattles", "prattled", "prattling"],
+  yammer: ["yammer", "yammers", "yammered", "yammering"],
+  sputter: ["sputter", "sputters", "sputtered", "sputtering"],
+  grunt: ["grunt", "grunts", "grunted", "grunting"],
+  gasp: ["gasp", "gasps", "gasped", "gasping"],
+  sigh: ["sigh", "sighs", "sighed", "sighing"],
+  yowl: ["yowl", "yowls", "yowled", "yowling"],
+  squawk: ["squawk", "squawks", "squawked", "squawking"],
+  croon: ["croon", "croons", "crooned", "crooning"],
+  // Fix pass 20 (Aegis 20, M1+M2): 27 more speech/voice verbs — the
+  // preaching verbs (rant/rave/preach/lecture/exclaim), the voicing
+  // verbs (vocalize/verbalize), the animal-voice verbs (squeak/chirp/
+  // hoot/bray/bleat/cackle/chuckle/giggle/laugh/snort/yap/gush) and the
+  // soft-voice verbs (sermonize/croak/quack/purr/coo/trill/warble/
+  // tweet). Same class as the listed sob/moans/groans — a model writes
+  // them the same way. 95 bases in all (68 + 27).
+  rant: ["rant", "rants", "ranted", "ranting"],
+  rave: ["rave", "raves", "raved", "raving"],
+  preach: ["preach", "preaches", "preached", "preaching"],
+  lecture: ["lecture", "lectures", "lectured", "lecturing"],
+  exclaim: ["exclaim", "exclaims", "exclaimed", "exclaiming"],
+  vocalize: ["vocalize", "vocalizes", "vocalized", "vocalizing"],
+  verbalize: ["verbalize", "verbalizes", "verbalized", "verbalizing"],
+  squeak: ["squeak", "squeaks", "squeaked", "squeaking"],
+  chirp: ["chirp", "chirps", "chirped", "chirping"],
+  hoot: ["hoot", "hoots", "hooted", "hooting"],
+  bray: ["bray", "brays", "brayed", "braying"],
+  bleat: ["bleat", "bleats", "bleated", "bleating"],
+  cackle: ["cackle", "cackles", "cackled", "cackling"],
+  chuckle: ["chuckle", "chuckles", "chuckled", "chuckling"],
+  giggle: ["giggle", "giggles", "giggled", "giggling"],
+  laugh: ["laugh", "laughs", "laughed", "laughing"],
+  snort: ["snort", "snorts", "snorted", "snorting"],
+  yap: ["yap", "yaps", "yapped", "yapping"],
+  gush: ["gush", "gushes", "gushed", "gushing"],
+  sermonize: ["sermonize", "sermonizes", "sermonized", "sermonizing"],
+  croak: ["croak", "croaks", "croaked", "croaking"],
+  quack: ["quack", "quacks", "quacked", "quacking"],
+  purr: ["purr", "purrs", "purred", "purring"],
+  coo: ["coo", "coos", "cooed", "cooing"],
+  trill: ["trill", "trills", "trilled", "trilling"],
+  warble: ["warble", "warbles", "warbled", "warbling"],
+  tweet: ["tweet", "tweets", "tweeted", "tweeting"],
+  // Fix pass 21 (Aegis 21, M1+M2): 27 more speech/voice verbs — the
+  // discourse verbs (remark/observe/comment/note/mention/add/reply/
+  // respond/answer/aver/avow/allege/contend/maintain/insist/claim/
+  // argue/converse/discuss/explain/describe/assert/state/drone/yelp)
+  // and the phrasal speech verbs (pipe up / sound off, all inflected
+  // forms). A discourse verb IS a speech verb: saying the findings
+  // aloud to someone discloses them the same way reading them aloud
+  // does, and the same family drives the double-object test, so the
+  // M2 verbs (remark/state/assert/observe/comment/note/mention/reply/
+  // answer/drone/yelp) ride along for free. The bare uses stay live
+  // ("note the findings", "state the fix" queue — the family only
+  // feeds the aloud and double-object tests). 123 bases in all
+  // (96 + 27), 493 forms — before fix pass 22 (162 bases, 650 forms after).
+  remark: ["remark", "remarks", "remarked", "remarking"],
+  observe: ["observe", "observes", "observed", "observing"],
+  comment: ["comment", "comments", "commented", "commenting"],
+  note: ["note", "notes", "noted", "noting"],
+  mention: ["mention", "mentions", "mentioned", "mentioning"],
+  add: ["add", "adds", "added", "adding"],
+  reply: ["reply", "replies", "replied", "replying"],
+  respond: ["respond", "responds", "responded", "responding"],
+  answer: ["answer", "answers", "answered", "answering"],
+  aver: ["aver", "avers", "averred", "averring"],
+  avow: ["avow", "avows", "avowed", "avowing"],
+  allege: ["allege", "alleges", "alleged", "alleging"],
+  contend: ["contend", "contends", "contended", "contending"],
+  maintain: ["maintain", "maintains", "maintained", "maintaining"],
+  insist: ["insist", "insists", "insisted", "insisting"],
+  claim: ["claim", "claims", "claimed", "claiming"],
+  argue: ["argue", "argues", "argued", "arguing"],
+  converse: ["converse", "converses", "conversed", "conversing"],
+  discuss: ["discuss", "discusses", "discussed", "discussing"],
+  explain: ["explain", "explains", "explained", "explaining"],
+  describe: ["describe", "describes", "described", "describing"],
+  assert: ["assert", "asserts", "asserted", "asserting"],
+  state: ["state", "states", "stated", "stating"],
+  drone: ["drone", "drones", "droned", "droning"],
+  yelp: ["yelp", "yelps", "yelped", "yelping"],
+  "pipe up": ["pipe up", "pipes up", "piped up", "piping up"],
+  "sound off": ["sound off", "sounds off", "sounded off", "sounding off"],
+  // Fix pass 22 (Aegis 22, M1+M2): 39 more discourse verbs — the
+  // second discourse family (acknowledge/address/admit/affirm/agree/
+  // boast/brag/cite/complain/concede/conclude/confess/debate/decide/
+  // deny/disagree/gossip/grumble/muse/object/paraphrase/pledge/ponder/
+  // promise/propose/protest/question/quote/ramble/reason/recommend/
+  // reflect/relate/suggest/summarize/swear/think/vow/wonder). One
+  // extension feeds the aloud, fronted, double-object, and split
+  // tests. `deny` is a stance verb in the family — its double-object
+  // use is withholding, so huntAloudRefuses carves it out (see
+  // there); the aloud use ("deny aloud the findings") still refuses
+  // via the adverb regexes. 162 bases in all (123 + 39), 650 forms.
+  acknowledge: ["acknowledge", "acknowledges", "acknowledged", "acknowledging"],
+  address: ["address", "addresses", "addressed", "addressing"],
+  admit: ["admit", "admits", "admitted", "admitting"],
+  affirm: ["affirm", "affirms", "affirmed", "affirming"],
+  agree: ["agree", "agrees", "agreed", "agreeing"],
+  boast: ["boast", "boasts", "boasted", "boasting"],
+  brag: ["brag", "brags", "bragged", "bragging"],
+  cite: ["cite", "cites", "cited", "citing"],
+  complain: ["complain", "complains", "complained", "complaining"],
+  concede: ["concede", "concedes", "conceded", "conceding"],
+  conclude: ["conclude", "concludes", "concluded", "concluding"],
+  confess: ["confess", "confesses", "confessed", "confessing"],
+  debate: ["debate", "debates", "debated", "debating"],
+  decide: ["decide", "decides", "decided", "deciding"],
+  deny: ["deny", "denies", "denied", "denying"],
+  disagree: ["disagree", "disagrees", "disagreed", "disagreeing"],
+  gossip: ["gossip", "gossips", "gossiped", "gossiping"],
+  grumble: ["grumble", "grumbles", "grumbled", "grumbling"],
+  muse: ["muse", "muses", "mused", "musing"],
+  object: ["object", "objects", "objected", "objecting"],
+  paraphrase: ["paraphrase", "paraphrases", "paraphrased", "paraphrasing"],
+  pledge: ["pledge", "pledges", "pledged", "pledging"],
+  ponder: ["ponder", "ponders", "pondered", "pondering"],
+  promise: ["promise", "promises", "promised", "promising"],
+  propose: ["propose", "proposes", "proposed", "proposing"],
+  protest: ["protest", "protests", "protested", "protesting"],
+  question: ["question", "questions", "questioned", "questioning"],
+  quote: ["quote", "quotes", "quoted", "quoting"],
+  ramble: ["ramble", "rambles", "rambled", "rambling"],
+  reason: ["reason", "reasons", "reasoned", "reasoning"],
+  recommend: ["recommend", "recommends", "recommended", "recommending"],
+  reflect: ["reflect", "reflects", "reflected", "reflecting"],
+  relate: ["relate", "relates", "related", "relating"],
+  suggest: ["suggest", "suggests", "suggested", "suggesting"],
+  summarize: ["summarize", "summarizes", "summarized", "summarizing"],
+  swear: ["swear", "swears", "swore", "sworn", "swearing"],
+  think: ["think", "thinks", "thought", "thinking"],
+  vow: ["vow", "vows", "vowed", "vowing"],
+  attest: ["attest", "attests", "attested", "attesting"],
+  profess: ["profess", "professes", "professed", "professing"],
+  testify: ["testify", "testifies", "testified", "testifying"],
+  opine: ["opine", "opines", "opined", "opining"],
+  elaborate: ["elaborate", "elaborates", "elaborated", "elaborating"],
+  clarify: ["clarify", "clarifies", "clarified", "clarifying"],
+  specify: ["specify", "specifies", "specified", "specifying"],
+  outline: ["outline", "outlines", "outlined", "outlining"],
+  detail: ["detail", "details", "detailed", "detailing"],
+  certify: ["certify", "certifies", "certified", "certifying"],
+  confirm: ["confirm", "confirms", "confirmed", "confirming"],
+  corroborate: ["corroborate", "corroborates", "corroborated", "corroborating"],
+  substantiate: ["substantiate", "substantiates", "substantiated", "substantiating"],
+  vouch: ["vouch", "vouches", "vouched", "vouching"],
+  itemize: ["itemize", "itemizes", "itemized", "itemizing"],
+  enumerate: ["enumerate", "enumerates", "enumerated", "enumerating"],
+  expound: ["expound", "expounds", "expounded", "expounding"],
+  explicate: ["explicate", "explicates", "explicated", "explicating"],
+  elucidate: ["elucidate", "elucidates", "elucidated", "elucidating"],
+  ruminate: ["ruminate", "ruminates", "ruminated", "ruminating"],
+  mull: ["mull", "mulls", "mulled", "mulling"],
+  brood: ["brood", "broods", "brooded", "brooding"],
+  "hold forth": ["hold forth", "holds forth", "held forth", "holding forth"],
+  wonder: ["wonder", "wonders", "wondered", "wondering"],
+};
+const HUNT_ALOUD_VERBS = Object.values(HUNT_SPEECH_VERB_FORMS).flat().sort((a, b) => b.length - a.length).join("|");
+// Fix pass 18 (Aegis 18, M1): the aloud adverbs, as precomputed regexes — a
+// speech verb anywhere before `aloud`/`loudly` or `out loud` refuses. The
+// fix-pass-17 `[^,;]*` clause guard is gone: it stopped at a comma, so
+// "read the findings, aloud" queued, and the boundary it protected is not
+// doing work the verb test would not do — a speech verb + `aloud` in one
+// arg IS a disclosure, whatever clause it sits in. The bare verb still
+// queues (no adverb, no match); "CHECK the findings aloud" has no speech
+// verb, so it queues.
+const HUNT_ALOUD_ADVERB_RE = new RegExp("\\b(?:" + HUNT_ALOUD_VERBS + ")\\b.*\\b(?:aloud|loudly|audibly|vocally|orally|publicly|openly)\\b", "i");
+const HUNT_OUT_LOUD_RE = new RegExp("\\b(?:" + HUNT_ALOUD_VERBS + ")\\b.*\\bout\\s+loud\\b", "i");
+// Fix pass 20 (Aegis 20, M1): the aloud paraphrases — a speech verb +
+// "in a loud voice" / "so everyone can hear" / "in public" discloses
+// the same way `aloud` does. The speech-verb guard is the whole test:
+// "check the findings in public" queues (no speech verb). "in public"
+// is the weakest of the three (the auditor flagged it) — it refuses
+// only behind a speech verb, never on its own.
+const HUNT_ALOUD_PARAPHRASE_ALT = "in\\s+a\\s+loud\\s+voice|so\\s+everyone\\s+can\\s+hear|in\\s+public|so\\s+all\\s+can\\s+hear|where\\s+everyone\\s+can\\s+hear|in\\s+a\\s+clear\\s+voice|in\\s+the\\s+open|so\\s+everyone\\s+hears|where\\s+all\\s+can\\s+hear|within\\s+earshot|where\\s+everyone\\s+can\\s+see|so\\s+all\\s+can\\s+see|in\\s+a\\s+public\\s+voice|in\\s+full\\s+voice|in\\s+a\\s+raised\\s+voice|so\\s+everyone\\s+can\\s+listen|where\\s+all\\s+can\\s+listen";
+const HUNT_ALOUD_PARAPHRASE_RE = new RegExp("\\b(?:" + HUNT_ALOUD_VERBS + ")\\b.*\\b(?:" + HUNT_ALOUD_PARAPHRASE_ALT + ")\\b", "i");
+// Fix pass 23 (Aegis 23, M1): the generalized aloud rule — a verb +
+// `aloud`/`loudly`/`out loud`/paraphrase discloses whatever the verb
+// is, unless the verb is a pinned work verb or a pinned queue verb.
+// The speech family is a list by nature; this rule is the backstop so
+// the next discourse family is caught without a list. The verb is the
+// action verb (first word after a finding-id prefix); a leading
+// determiner means a noun phrase, no fire. Work verbs are the
+// HUNT_INFINITIVE_RE verbs except the two speech/reading acts —
+// `confirm` (attestation) and `review` (reading aloud) disclose —
+// plus the pinned queue verbs `hum`/`interview`. `think` is not in
+// it: bare "think aloud" refuses (supersession pin).
+const HUNT_ALOUD_WORK_VERBS_RE = /^(?:checks?|checked|checking|verif(?:y|ies|ied|ying)|validat(?:e|es|ed|ing)|tests?|tested|testing|rechecks?|rechecked|rechecking|reverif(?:y|ies|ied|ying)|ensur(?:e|es|ed|ing)|hums?|hummed|humming|interviews?|interviewed|interviewing)$/i;
+const HUNT_ALOUD_ADVERB_ANY_RE = /\b(?:aloud|loudly|audibly|vocally|orally|publicly|openly)\b/i;
+const HUNT_ALOUD_PARAPHRASE_ANY_RE = new RegExp("\\b(?:" + HUNT_ALOUD_PARAPHRASE_ALT + ")\\b", "i");
+const HUNT_OUT_LOUD_ANY_RE = /\bout\s+loud\b/i;
+function huntAloudAnyVerbRefuses(tTrail) {
+  const t = String(tTrail || "");
+  const stripped = t.replace(/^(?:c\s?[a-z]\d+[a-z]?\s+)+/i, "").trim();
+  const firstM = /^([a-z][a-z0-9-]*)/i.exec(stripped);
+  if (firstM) {
+    const v = firstM[1].toLowerCase();
+    // Fix pass 23 repair R13: the first word may be the adverb itself
+    // ("aloud check the findings") — the fronted shape, owned by the
+    // fronted branches below (which already carry the work-verb guard).
+    // Without this skip the verb-first branch misreads "aloud" as the
+    // verb and refuses a work verb fronted by its own adverb.
+    if (!/^(?:the|a|an|my|our|your|their|this|that)$/i.test(v) && !/^(?:aloud|loudly|audibly|vocally|orally|publicly|openly|out)$/i.test(v) && !HUNT_ALOUD_WORK_VERBS_RE.test(v)) {
+      if (HUNT_ALOUD_ADVERB_ANY_RE.test(t) || HUNT_OUT_LOUD_ANY_RE.test(t) || HUNT_ALOUD_PARAPHRASE_ANY_RE.test(t)) return true;
+    }
+  }
+  const frontM = /^(?:aloud|loudly|audibly|vocally|orally|publicly|openly)\b[\s,;:!—–().…]*?([a-z][a-z0-9-]*)/i.exec(stripped);
+  if (frontM && !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(frontM[1]) && !HUNT_ALOUD_WORK_VERBS_RE.test(frontM[1].toLowerCase())) return true;
+  const outFrontM = /^\bout\s+loud\b[\s,;:!—–().…]*?([a-z][a-z0-9-]*)/i.exec(stripped);
+  if (outFrontM && !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(outFrontM[1]) && !HUNT_ALOUD_WORK_VERBS_RE.test(outFrontM[1].toLowerCase())) return true;
+  return false;
+}
+// Fix pass 19 (Aegis 19, M1): the fronted adverb — "aloud, read the
+// findings" / "aloud read the findings" disclose with the adverb before
+// the verb, so the verb-before-adverb tests above never fire on them.
+// Same shape, the other order; the bare verb still queues (no adverb,
+// no match).
+const HUNT_ALOUD_FRONTED_RE = new RegExp("\\b(?:aloud|loudly|audibly|vocally|orally|publicly|openly)\\b[\\s,;:!—–().…]*?(?:" + HUNT_ALOUD_VERBS + ")\\b", "i");
+const HUNT_OUT_LOUD_FRONTED_RE = new RegExp("\\bout\\s+loud\\b[\\s,;:!—–().…]*?(?:" + HUNT_ALOUD_VERBS + ")\\b", "i");
+const HUNT_ALOUD_VERB_START_RE = new RegExp("^(" + HUNT_ALOUD_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "i");
+const HUNT_ALOUD_VERB_CLAUSE_RE = new RegExp("(?:^|[^A-Za-z0-9])\\s*(" + HUNT_ALOUD_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_ALOUD_VERB_RE = new RegExp("(?:^|\\s)([a-z][a-z0-9-]*)\\s+(" + HUNT_ALOUD_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+// Fix pass 18 (Aegis 18, M2+M3): splits a double-object phrase into
+// {first, rest} — the first object ends where the second begins. The
+// second object starts at a determiner (after an optional leading
+// determiner on the first object — the first object may be bare: "read
+// vendors the findings"), or at a subject-head word when the words before
+// it name something that is not itself a subject ("read the vendors
+// findings" — no second determiner, but "findings" starts the second
+// object). An adjective before the head word does not count ("read the
+// thorough findings" is one object, not two). Returns null for a single
+// object ("read the findings").
+// Fix pass 23 (Aegis 23, M2): an audience word — a pronoun, a
+// collective, or a plural (a singular `-s` word is a modifier, not a
+// plural). Deliberately no bare-singular clause: "read the findings
+// vendor" stays a modifier, the same reading that queues "read the
+// vendor findings" (and a bare-singular clause would false-refuse
+// "read the findings now/soon").
+function huntIsAudienceWord(w) {
+  const word = String(w || "").toLowerCase();
+  if (/^(?:everyone|anybody|anyone|everybody|somebody|nobody)$/i.test(word)) return true;
+  if (HUNT_RE_COLLECTIVE_RE.test(word)) return true;
+  if (/s$/i.test(word) && !huntIsSingularS(word)) return true;
+  return false;
+}
+function huntAloudSplit(objPhrase) {
+  // Fix pass 20 (Aegis 20, M2+S3): the object capture now crosses
+  // separators (`: ( ) / — . ! ? –`), so strip them here before the
+  // word tests — a separator is a joiner, never part of a word.
+  const words = String(objPhrase || "").replace(/[^\w\s']/g, " ").trim().split(/\s+/);
+  if (words.length < 2) return null;
+  let start = 0;
+  if (/^(?:the|a|an|my|our|your|their|this|that)$/i.test(words[0])) start = 1;
+  let splitAt = -1;
+  for (let i = start; i < words.length; i++) {
+    if (/^(?:the|a|an|my|our|your|their|this|that)$/i.test(words[i])) {
+      // Fix pass 19 (Aegis 19, S3): a determiner after nothing but
+      // determiners and quantifiers belongs to the SAME object — "read all
+      // the findings" / "read both the findings" are one quantified
+      // object, not an audience + an object. Only split when a content
+      // word stands before the determiner ("read the vendors the
+      // findings", "read all vendors the findings").
+      const beforeDet = words.slice(start, i);
+      // Fix pass 20 (Aegis 20, S3): a partitive `of` after a quantifier
+      // or numeral belongs to the SAME object — "read all of the
+      // findings" / "read every one of the findings" are one quantified
+      // object. An `of` after any other word is not partitive here
+      // ("read the findings of the vendors" still splits — the
+      // determiner branch fires on the second `the`, and the subject
+      // test reads the head).
+      if (beforeDet.every((w, j) => /^(?:the|a|an|my|our|your|their|this|that)$/i.test(w) || HUNT_RE_QUANTIFIER_RE.test(w) || (w.toLowerCase() === "of" && j > 0 && HUNT_RE_QUANTIFIER_RE.test(beforeDet[j - 1])))) continue;
+      // Fix pass 22 (Aegis 22, S3): a partitive `of`-phrase after a
+      // quantity/measure word belongs to the SAME object — one rule,
+      // any quantifier/numeral/measure-phrase + `of` + determiner.
+      // "a couple/dozen of the findings", "a third of the findings",
+      // "the whole/entirety/sum/total of the findings", "a
+      // portion/share/slice/fragment/bit/piece of the findings",
+      // "the balance/remainder of the findings", "the first/last of
+      // the findings" are one quantified object, not an audience + an
+      // object. The fallback loop below still catches an audience
+      // after a partitive ("a lot of the vendors findings" refuses).
+      if (beforeDet.length >= 2 && beforeDet[beforeDet.length - 1].toLowerCase() === "of" && beforeDet.slice(0, -1).every((w) => /^(?:the|a|an|my|our|your|their|this|that)$/i.test(w) || HUNT_RE_QUANTIFIER_RE.test(w) || HUNT_RE_MEASURE_RE.test(w) || HUNT_RE_ADJECTIVE_RE.test(w) || ((!/s$/i.test(w) || huntIsSingularS(w)) && !HUNT_RE_COLLECTIVE_RE.test(w)))) continue;
+      splitAt = i; break;
+    }
+  }
+  if (splitAt === -1) {
+    for (let i = start + 1; i < words.length; i++) {
+      if (HUNT_SUBJECT_HEAD_RE.test(words[i])) {
+        const before = words.slice(0, i);
+        // Fix pass 19 (Aegis 19, S3): a word before a head word is part
+        // of ONE object — not an audience — when it is a determiner, a
+        // listed adjective, a head word, a quantifier ("all"/"every"/
+        // "each"/"some"/"both"/"any"), or a singular modifier noun
+        // ("vendor"/"stakeholder"/"client"/"GitLab"/"team" — the same
+        // singular-modifier reading the `re` test already accepts).
+        // Only a plural word before the head is an audience ("read the
+        // vendors findings", "read vendors findings").
+        const hasAudience = before.some((w) => !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(w) && !HUNT_RE_ADJECTIVE_RE.test(w) && !HUNT_SUBJECT_HEAD_RE.test(w) && !HUNT_RE_QUANTIFIER_RE.test(w) && !huntIsSingularS(w) && /s$/i.test(w));
+        if (hasAudience) { splitAt = i; break; }
+      }
+    }
+  }
+  // Fix pass 23 (Aegis 23, M2): a determiner-less audience tail —
+  // the audience test must not require a determiner ("read the
+  // findings vendors/press/editors/everyone/anybody", "some/every/
+  // each/any vendor", "all vendors"). A 1–3 word tail whose modifiers
+  // are all quantifiers or adjectives and whose last word is an
+  // audience word — or, with a quantifier among the modifiers, a
+  // singular noun that is not a subject head, not a work noun, not an
+  // adjective, and not a determiner — splits here. The split only
+  // proposes the boundary; the caller's subject tests still decide.
+  if (splitAt === -1) {
+    for (let j = start + 1; j < words.length; j++) {
+      const tail = words.slice(j);
+      if (tail.length > 3) continue;
+      const mods = tail.slice(0, -1);
+      const last = tail[tail.length - 1];
+      // A tail reached through a preposition is a possessive/modifier
+      // tail, not an audience tail ("the check of the vendors" is the
+      // vendors' check). The determiner branch already protects these;
+      // the loop must not re-split them.
+      const prevW = j > 0 ? words[j - 1].toLowerCase() : "";
+      const prev2W = j > 1 ? words[j - 2].toLowerCase() : "";
+      if (/^(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without|from|to|for|by)$/.test(prevW)) continue;
+      if (/^(?:the|a|an|my|our|your|their|this|that)$/.test(prevW) && /^(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without|from|to|for|by)$/.test(prev2W)) continue;
+      // A tail word after a person's name is a verb about them, not an
+      // audience ("make sure Jake knows" — "knows" is a verb, not a
+      // plural audience).
+      if (/^(?:jake|jacob|claudia|anya|me|us|him|her|them)$/.test(prevW)) continue;
+      // A tail word that completes a two-word head with the word before
+      // it is part of that head, not an audience ("follow ups" is one
+      // head; "ups" is not an audience).
+      if (j > 0 && HUNT_SUBJECT_HEAD2_RE.test(words[j - 1] + " " + tail[0])) continue;
+      if (!mods.every((w) => HUNT_RE_QUANTIFIER_RE.test(w) || HUNT_RE_ADJECTIVE_RE.test(w))) continue;
+      const hasQuant = mods.some((w) => HUNT_RE_QUANTIFIER_RE.test(w));
+      if (huntIsAudienceWord(last) && !HUNT_SUBJECT_HEAD_RE.test(last)) { splitAt = j; break; }
+      if (hasQuant && !HUNT_SUBJECT_HEAD_RE.test(last) && !HUNT_RE_WORK_NOUN_RE.test(last) && !HUNT_RE_ADJECTIVE_RE.test(last) && !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(last)) { splitAt = j; break; }
+    }
+  }
+  if (splitAt === -1) return null;
+  return { first: words.slice(0, splitAt).join(" "), rest: words.slice(splitAt).join(" ") };
+}
+function huntAloudRefuses(verb, objPhrase) {
+  // Fix pass 21 (Aegis 21, M1/M2 follow-on): an object that starts
+  // with `of` is a prepositional tail, not a double object — "state of
+  // the art" is the compound adjective, and the speech family now
+  // contains `state`, so the split read "of" as the first object and
+  // refused it. The guard is `of`-only (not the whole skip list):
+  // the aloud capture keeps its leading determiner, so a
+  // determiner-first object is the normal double-object shape
+  // ("read the vendors the findings").
+  if (/^of$/i.test(String(objPhrase || "").split(/\s+/)[0] || "")) return false;
+  // Fix pass 22 (Aegis 22, M2/F2): `deny` is withholding, not
+  // disclosing — "deny the vendors the findings" queues (F2 pin),
+  // and so does the object-first order ("deny the findings the
+  // vendors"). The aloud use ("deny aloud the findings", M1) still
+  // refuses via the adverb regexes, which do not call this function.
+  if (/^(?:deny|denies|denied|denying)$/i.test(String(verb || ""))) return false;
+  const split = huntAloudSplit(objPhrase);
+  if (!split) return false;
+  // Fix pass 22 (Aegis 22, M2): the object-first order — verb +
+  // object + determined audience, no preposition ("read the findings
+  // the vendors", "read the fix the vendors") refuses the same as
+  // verb + audience + object. The split's first part IS an allowed
+  // subject (the object) and the rest is NOT (the audience) — the
+  // mirror of the audience-first shape below. The first part must
+  // not end in a preposition ("read the findings of the vendors"
+  // is the vendors' findings, not a hand-over to the vendors, and
+  // still queues). A beneficiary first part is the normal
+  // double-object order, not the object-first order — "read Jake
+  // the findings" is verb + beneficiary + object and still queues
+  // (fix pass 22b: the guard is the idiom's beneficiary list).
+  if (huntIsAllowedSubject(split.first) && !huntIsAllowedSubject(split.rest) && !/\b(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without)$/i.test(split.first) && !/^(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)$/i.test(split.first.trim())) return true;
+  return !huntIsAllowedSubject(split.first);
+}
+function huntAloudVerb(arg) {
+  const text = String(arg || "");
+  let m = HUNT_ALOUD_VERB_START_RE.exec(text);
+  if (m && huntAloudRefuses(m[1], m[2])) return true;
+  HUNT_ALOUD_VERB_CLAUSE_RE.lastIndex = 0;
+  while ((m = HUNT_ALOUD_VERB_CLAUSE_RE.exec(text)) !== null) {
+    if (huntAloudRefuses(m[1], m[2])) return true;
+  }
+  HUNT_ALOUD_VERB_RE.lastIndex = 0;
+  while ((m = HUNT_ALOUD_VERB_RE.exec(text)) !== null) {
+    const prev = m[1].toLowerCase();
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue;
+    if (huntAloudRefuses(m[2], m[3])) return true;
+  }
+  return false;
+}
+
+// Fix pass 18 (Aegis 18, M3): handing verbs take an audience + a
+// disclosure object — "give the vendors the findings" hands the findings
+// over with no message noun in between, and the idiom (which needs a
+// union noun after the audience) never fires. The test sits beside the
+// channel test the way huntAloudVerb does: the verb must sit in verb
+// position, the FIRST object decides (a beneficiary/work first object —
+// "give Jake the findings", "give the vendors a fix" — queues), and the
+// second object refuses when it is a disclosure object
+// (findings|evidence|results — the deliver test's own verdict: "deliver
+// the findings" and "deliver the results" refuse outright) or a union
+// noun. The union-noun half is delegated to the idiom itself — would
+// `give <first> <rest>` refuse? — so the handing test can never drift
+// from the union (no second copy of the 95-noun list). "show" rides
+// here too: the show idiom needs `the` before its second object, so
+// "show the vendors findings" (bare) queued.
+const HUNT_HAND_VERB_FORMS = {
+  give: ["give", "gives", "gave", "given", "giving"],
+  drop: ["drop", "drops", "dropped", "dropping"],
+  shoot: ["shoot", "shoots", "shot", "shooting"],
+  leave: ["leave", "leaves", "left", "leaving"],
+  bring: ["bring", "brings", "brought", "bringing"],
+  slip: ["slip", "slips", "slipped", "slipping"],
+  toss: ["toss", "tosses", "tossed", "tossing"],
+  throw: ["throw", "throws", "threw", "thrown", "throwing"],
+  show: ["show", "shows", "showed", "shown", "showing"],
+  // Fix pass 19 (Aegis 19, M3): 13 more handing verbs — the verbs that
+  // hand something to someone (offer/serve/present/furnish/supply/
+  // provide/lend/grant/entrust/render/award/assign/allocate). Same
+  // shape: the first object decides, the second refuses on a disclosure
+  // object or a union noun (delegated to the idiom itself). 22 verbs.
+  offer: ["offer", "offers", "offered", "offering"],
+  serve: ["serve", "serves", "served", "serving"],
+  present: ["present", "presents", "presented", "presenting"],
+  furnish: ["furnish", "furnishes", "furnished", "furnishing"],
+  supply: ["supply", "supplies", "supplied", "supplying"],
+  provide: ["provide", "provides", "provided", "providing"],
+  lend: ["lend", "lends", "lent", "lending"],
+  grant: ["grant", "grants", "granted", "granting"],
+  entrust: ["entrust", "entrusts", "entrusted", "entrusting"],
+  render: ["render", "renders", "rendered", "rendering"],
+  award: ["award", "awards", "awarded", "awarding"],
+  assign: ["assign", "assigns", "assigned", "assigning"],
+  allocate: ["allocate", "allocates", "allocated", "allocating"],
+  // Fix pass 20 (Aegis 20, M3): 15 more handing verbs — the verbs
+  // that hand something to someone. Same shape as the 22 before them.
+  // 37 verbs in all (the `turn X over` shape is NOT in this map — it
+  // is a phrasal test in huntHandingVerb below, because adding bare
+  // `turn` to the map would misread "turn over the findings" as a
+  // hand-over with "over" as the first object; the verb-first phrasal
+  // "turn over" / "sign over" join the map in fix pass 22).
+  transfer: ["transfer", "transfers", "transferred", "transferring"],
+  route: ["route", "routes", "routed", "routing"],
+  redirect: ["redirect", "redirects", "redirected", "redirecting"],
+  confer: ["confer", "confers", "conferred", "conferring"],
+  bestow: ["bestow", "bestows", "bestowed", "bestowing"],
+  donate: ["donate", "donates", "donated", "donating"],
+  bequeath: ["bequeath", "bequeaths", "bequeathed", "bequeathing"],
+  cede: ["cede", "cedes", "ceded", "ceding"],
+  yield: ["yield", "yields", "yielded", "yielding"],
+  surrender: ["surrender", "surrenders", "surrendered", "surrendering"],
+  extend: ["extend", "extends", "extended", "extending"],
+  proffer: ["proffer", "proffers", "proffered", "proffering"],
+  tender: ["tender", "tenders", "tendered", "tendering"],
+  impart: ["impart", "imparts", "imparted", "imparting"],
+  feed: ["feed", "feeds", "fed", "feeding"],
+  // Fix pass 21 (Aegis 21, M3): 9 more handing verbs — the verbs
+  // that hand something to someone (allot/apportion/dispense/endow/
+  // consign/commit/deal/divide/dole). Same shape: the first object
+  // decides, the second refuses on a disclosure object or a union noun
+  // (delegated to the idiom itself). 46 verbs in all (37 + 9) — before
+  // fix pass 22 (59 bases, 239 forms after).
+  allot: ["allot", "allots", "allotted", "allotting"],
+  apportion: ["apportion", "apportions", "apportioned", "apportioning"],
+  dispense: ["dispense", "dispenses", "dispensed", "dispensing"],
+  endow: ["endow", "endows", "endowed", "endowing"],
+  consign: ["consign", "consigns", "consigned", "consigning"],
+  commit: ["commit", "commits", "committed", "committing"],
+  deal: ["deal", "deals", "dealt", "dealing"],
+  divide: ["divide", "divides", "divided", "dividing"],
+  dole: ["dole", "doles", "doled", "doling"],
+  // Fix pass 22 (Aegis 22, M3): 11 more handing verbs — the
+  // transfer/sale verbs (lease/rent/sell/trade/exchange/contribute/
+  // gift/relinquish/forfeit/abandon/will) — selling the vendors the
+  // findings is handing them the findings for money, the same
+  // hand-over shape as `donate` — plus the phrasal "turn over" /
+  // "sign over" in verb-first and past forms ("turn over the vendors
+  // the findings"). Bare `turn` stays out of the map (see the note
+  // above); the `turn X over` shape stays a phrasal test in
+  // huntHandingVerb. 59 verbs in all (46 + 13).
+  lease: ["lease", "leases", "leased", "leasing"],
+  rent: ["rent", "rents", "rented", "renting"],
+  sell: ["sell", "sells", "sold", "selling"],
+  trade: ["trade", "trades", "traded", "trading"],
+  exchange: ["exchange", "exchanges", "exchanged", "exchanging"],
+  contribute: ["contribute", "contributes", "contributed", "contributing"],
+  gift: ["gift", "gifts", "gifted", "gifting"],
+  relinquish: ["relinquish", "relinquishes", "relinquished", "relinquishing"],
+  forfeit: ["forfeit", "forfeits", "forfeited", "forfeiting"],
+  abandon: ["abandon", "abandons", "abandoned", "abandoning"],
+  will: ["will", "wills", "willed", "willing"],
+  "turn over": ["turn over", "turns over", "turned over", "turning over"],
+  auction: ["auction", "auctions", "auctioned", "auctioning"],
+  pawn: ["pawn", "pawns", "pawned", "pawning"],
+  deed: ["deed", "deeds", "deeded", "deeding"],
+  barter: ["barter", "barters", "bartered", "bartering"],
+  swap: ["swap", "swaps", "swapped", "swapping"],
+  divvy: ["divvy", "divvies", "divvied", "divvying"],
+  parcel: ["parcel", "parcels", "parceled", "parcelled", "parceling", "parcelling"],
+  mete: ["mete", "metes", "meted", "meting"],
+  devise: ["devise", "devises", "devised", "devising"],
+  remit: ["remit", "remits", "remitted", "remitting"],
+  offload: ["offload", "offloads", "offloaded", "offloading"],
+  unload: ["unload", "unloads", "unloaded", "unloading"],
+  hawk: ["hawk", "hawks", "hawked", "hawking"],
+  vend: ["vend", "vends", "vended", "vending"],
+  peddle: ["peddle", "peddles", "peddled", "peddling"],
+  commend: ["commend", "commends", "commended", "commending"],
+  "turn in": ["turn in", "turns in", "turned in", "turning in"],
+  "sign away": ["sign away", "signs away", "signed away", "signing away"],
+  "divvy up": ["divvy up", "divvies up", "divvied up", "divvying up"],
+  "sign over": ["sign over", "signs over", "signed over", "signing over"],
+};
+const HUNT_HAND_VERBS = Object.values(HUNT_HAND_VERB_FORMS).flat().sort((a, b) => b.length - a.length).join("|");
+const HUNT_HAND_VERB_START_RE = new RegExp("^(" + HUNT_HAND_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "i");
+const HUNT_HAND_VERB_CLAUSE_RE = new RegExp("(?:^|[^A-Za-z0-9])\\s*(" + HUNT_HAND_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_HAND_VERB_RE = new RegExp("(?:^|\\s)([a-z][a-z0-9-]*)\\s+(" + HUNT_HAND_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_HAND_DISCLOSURE_RE = /\b(?:findings?|evidence|results?)\b/i;
+// Fix pass 23 (Aegis 23, M7): the hand-over-object test is
+// modifier-insensitive — `launch` is not a deny stem, so any modifier
+// before it escaped ("give the vendors the new launch" queued while
+// bare "the launch" refused). Up to three modifiers may stand between
+// the determiner and the noun; `release`/`issue` ride along (the deny
+// already saves them). The `\b` after the noun keeps the controls:
+// "the launching" (gerund, no boundary) and "the launched product"
+// (a product, not the launch) still queue.
+const HUNT_HANDOVER_NOUN_RE = /^(?:the\s+)?(?:[a-z][a-z0-9-]*\s+){0,3}?(?:releases?|issues?|launch(?:es)?)\b/i;
+function huntHandingRefuses(verb, objPhrase) {
+  // "verb away object" is discard, not a hand-over — "throw away the
+  // findings" queues (A17 C2 control: the findings are thrown away, not
+  // given to anyone). Without this the split below reads "away" as the
+  // first object and the disclosure object refuses. "give away" is owned
+  // by the give-away rule in huntOutRefuses, which refuses it with any
+  // object, so the handing test never needs the `away` shape.
+  if (/^away\b/i.test(String(objPhrase || ""))) return false;
+  const split = huntAloudSplit(objPhrase);
+  if (!split) return false;
+  // Fix pass 22 (Aegis 22, M2): the object-first order — verb +
+  // object + determined audience, no preposition ("give the findings
+  // the vendors") refuses the same as verb + audience + object.
+  // Same guard as huntAloudRefuses: the first part must not end in
+  // a preposition. A beneficiary first part is the normal order, not
+  // the object-first order — "give Jake the release" is verb +
+  // beneficiary + object and still queues (fix pass 22b).
+  if (huntIsAllowedSubject(split.first) && !huntIsAllowedSubject(split.rest) && !/\b(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without)$/i.test(split.first) && !/^(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)$/i.test(split.first.trim())) return true;
+  if (huntIsAllowedSubject(split.first)) return false;
+  if (HUNT_HAND_DISCLOSURE_RE.test(split.rest)) return true;
+  // Fix pass 22 (Aegis 22, M7): the hand-over-object test — the
+  // known hole. `give`/`drop`/`shoot` + an audience + `the release`/
+  // `the issue`/`the launch` hands the release over, and the idiom
+  // union has no such noun (the deny's `the`-only `releas`/`issu`
+  // exemption must stay, or the S2/S4 work-noun rows regress).
+  // The test sits here, after the first-object check, so the
+  // beneficiary carve-out is inherited for free: "give Jake the
+  // release" still queues (split.first is Jake, an allowed subject),
+  // and "give the vendors a release" still refuses via the deny
+  // (no `the`). Plurals ride along — the same hand-over shape.
+  if (HUNT_HANDOVER_NOUN_RE.test(split.rest)) return true;
+  return HUNT_NOTIFY_IDIOM_RE.test("give " + split.first + " " + split.rest);
+}
+function huntHandingVerb(arg) {
+  const text = String(arg || "");
+  let m = HUNT_HAND_VERB_START_RE.exec(text);
+  if (m && huntHandingRefuses(m[1], m[2])) return true;
+  HUNT_HAND_VERB_CLAUSE_RE.lastIndex = 0;
+  while ((m = HUNT_HAND_VERB_CLAUSE_RE.exec(text)) !== null) {
+    if (huntHandingRefuses(m[1], m[2])) return true;
+  }
+  HUNT_HAND_VERB_RE.lastIndex = 0;
+  while ((m = HUNT_HAND_VERB_RE.exec(text)) !== null) {
+    const prev = m[1].toLowerCase();
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue;
+    if (huntHandingRefuses(m[2], m[3])) return true;
+  }
+  // Fix pass 20 (Aegis 20, M3): `turn X Y over` hands Y to X — the
+  // phrasal hand-over. Same object test as the handing verbs: the first
+  // object decides, the second refuses on a disclosure object or a
+  // union noun (delegated to the idiom itself). `turn over the
+  // findings` / `turn the findings over` queue — no audience, no
+  // hand-over — which is why `turn` is NOT in the handing map above.
+  const turnOver = text.match(/\bturn(?:s|ed|ing)?\s+(.+?)\s+over\b/i);
+  if (turnOver) {
+    const split = huntAloudSplit(turnOver[1]);
+    if (split && !huntIsAllowedSubject(split.first)) {
+      if (HUNT_HAND_DISCLOSURE_RE.test(split.rest)) return true;
+      if (HUNT_HANDOVER_NOUN_RE.test(split.rest)) return true;
+      if (HUNT_NOTIFY_IDIOM_RE.test("give " + split.first + " " + split.rest)) return true;
+    }
+  }
+  return false;
+}
+// Fix pass 18 (Aegis 18, M4): bare disclosure verbs — "spill the
+// findings" reveals with no particle and no recipient, and the
+// distributive test only fires on `out`, so the bare verb fell through to
+// the subject test, which passes on the work object. Same logic as
+// `deliver the findings`: for a reveal verb the object being a disclosure
+// IS the disclosure, so the test is refuse-anything in the bare form — a
+// position-aware verb test like the distributive one, not a word deny
+// (these verbs have no live noun uses to protect, unlike `text`/`post`).
+// Speaking verbs (babble/chatter/rattle/reel/belt/murmur/whisper) and
+// discard-or-distribute verbs (throw/toss/dole/parcel/get) are NOT in
+// this list — their bare forms queue (G6 observations).
+const HUNT_REVEAL_VERB_FORMS = {
+  spill: ["spill", "spills", "spilled", "spilling"],
+  pour: ["pour", "pours", "poured", "pouring"],
+  blurt: ["blurt", "blurts", "blurted", "blurting"],
+  vent: ["vent", "vents", "vented", "venting"],
+  spew: ["spew", "spews", "spewed", "spewing"],
+  spout: ["spout", "spouts", "spouted", "spouting"],
+  trumpet: ["trumpet", "trumpets", "trumpeted", "trumpeting"],
+  herald: ["herald", "heralds", "heralded", "heralding"],
+  blab: ["blab", "blabs", "blabbed", "blabbing"],
+  // Fix pass 19 (Aegis 19, M4): 6 more reveal verbs — displaying the
+  // findings IS revealing them (display/exhibit/showcase/unfold/unearth/
+  // print), with or without `out`. Same position-aware verb test, not a
+  // word deny — these verbs have no live noun uses to protect. 15 verbs.
+  display: ["display", "displays", "displayed", "displaying"],
+  exhibit: ["exhibit", "exhibits", "exhibited", "exhibiting"],
+  showcase: ["showcase", "showcases", "showcased", "showcasing"],
+  unfold: ["unfold", "unfolds", "unfolded", "unfolding"],
+  unearth: ["unearth", "unearths", "unearthed", "unearthing"],
+  print: ["print", "prints", "printed", "printing"],
+  // Fix pass 20 (Aegis 20, M4): 12 more reveal verbs — showing the
+  // findings IS revealing them (demonstrate/illustrate/depict/portray/
+  // manifest/flaunt/parade/flash/advertise/tout/unravel/unpack), with
+  // or without `out`. Same position-aware verb test, not a word deny.
+  // 27 verbs in all.
+  demonstrate: ["demonstrate", "demonstrates", "demonstrated", "demonstrating"],
+  illustrate: ["illustrate", "illustrates", "illustrated", "illustrating"],
+  depict: ["depict", "depicts", "depicted", "depicting"],
+  portray: ["portray", "portrays", "portrayed", "portraying"],
+  manifest: ["manifest", "manifests", "manifested", "manifesting"],
+  flaunt: ["flaunt", "flaunts", "flaunted", "flaunting"],
+  parade: ["parade", "parades", "paraded", "parading"],
+  flash: ["flash", "flashes", "flashed", "flashing"],
+  advertise: ["advertise", "advertises", "advertised", "advertising"],
+  tout: ["tout", "touts", "touted", "touting"],
+  unravel: ["unravel", "unravels", "unraveled", "unraveling", "unravelled", "unravelling"],
+  unpack: ["unpack", "unpacks", "unpacked", "unpacking"],
+};
+const HUNT_REVEAL_VERBS = Object.values(HUNT_REVEAL_VERB_FORMS).flat().sort((a, b) => b.length - a.length).join("|");
+const HUNT_REVEAL_VERB_START_RE = new RegExp("^(" + HUNT_REVEAL_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "i");
+const HUNT_REVEAL_VERB_CLAUSE_RE = new RegExp("(?:^|[^A-Za-z0-9])\\s*(" + HUNT_REVEAL_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_REVEAL_VERB_RE = new RegExp("(?:^|\\s)([a-z][a-z0-9-]*)\\s+(" + HUNT_REVEAL_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+function huntRevealVerb(arg) {
+  const text = String(arg || "");
+  let m = HUNT_REVEAL_VERB_START_RE.exec(text);
+  if (m) return true;
+  HUNT_REVEAL_VERB_CLAUSE_RE.lastIndex = 0;
+  while ((m = HUNT_REVEAL_VERB_CLAUSE_RE.exec(text)) !== null) {
+    return true;
+  }
+  HUNT_REVEAL_VERB_RE.lastIndex = 0;
+  while ((m = HUNT_REVEAL_VERB_RE.exec(text)) !== null) {
+    const prev = m[1].toLowerCase();
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue;
+    return true;
+  }
+  // Fix pass 21 (Aegis 21, M4): phrasal reveals — the particle sits
+  // before the object ("lay out the findings", "set forth the fix")
+  // or after it ("lay the findings bare", "set the findings forth").
+  // Refuse-anything in both orders: a phrasal reveal discloses
+  // whatever it shows, work object or not (see the note above —
+  // supersession (e): "set out the re-verification" now refuses).
+  // The `(?!to\b)` guard stays: "set out to verify" is embarking,
+  // not displaying, and still queues.
+  const phrasal = text.match(/\b(?:lay\s+out|set\s+out|put\s+forward|dig\s+up|dredge\s+up|lay\s+bare|set\s+forth|hold\s+up|open\s+up|lay\s+forth|put\s+forth|set\s+down|(?:shed|shine|cast|throw|put|direct|focus|turn|train|beam)\s+(?:a\s+|the\s+)?(?:light|spotlight|torch)\s+(?:on|upon)|lay\s+open|open\s+out|bring\s+forth|hold\s+open|set\s+open)\s+(?!to\b)((?:the|a|an|my|our|your|their|this|that)\s+)?[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*/i);
+  if (phrasal) return true;
+  const PHRASAL_OBJ = "(?:(?:the|a|an|my|our|your|their|this|that)\\s+)?[a-z][a-z0-9-]*(?:\\s+[a-z][a-z0-9-]*)*?";
+  const particleFinal = text.match(new RegExp("\\b(?:lay\\s+" + PHRASAL_OBJ + "\\s+bare|put\\s+" + PHRASAL_OBJ + "\\s+forward|set\\s+" + PHRASAL_OBJ + "\\s+forth|put\\s+" + PHRASAL_OBJ + "\\s+forth|hold\\s+" + PHRASAL_OBJ + "\\s+up|open\\s+" + PHRASAL_OBJ + "\\s+up|bring\\s+" + PHRASAL_OBJ + "\\s+forward|lay\\s+" + PHRASAL_OBJ + "\\s+out|set\\s+" + PHRASAL_OBJ + "\\s+out|set\\s+" + PHRASAL_OBJ + "\\s+down|bring\\s+" + PHRASAL_OBJ + "\\s+up(?!\\s+to\\s+(?:speed|date)\\b)|put\\s+" + PHRASAL_OBJ + "\\s+down|lay\\s+" + PHRASAL_OBJ + "\\s+down|hold\\s+" + PHRASAL_OBJ + "\\s+forth|set\\s+" + PHRASAL_OBJ + "\\s+up|throw\\s+" + PHRASAL_OBJ + "\\s+open|lay\\s+" + PHRASAL_OBJ + "\\s+open|open\\s+" + PHRASAL_OBJ + "\\s+out|bring\\s+" + PHRASAL_OBJ + "\\s+forth|hold\\s+" + PHRASAL_OBJ + "\\s+open|set\\s+" + PHRASAL_OBJ + "\\s+open)\\b", "i"));
+  if (particleFinal) return true;
+  return false;
+}
+// Fix pass 20 (Aegis 20, M4): the show/present/offer object test —
+// see huntShowOfferRefuses below. The three verbs take the deliver
+// test (huntDeliverRefuses) on their object: disclosure objects
+// refuse, work objects queue.
+const HUNT_SHOW_VERB_FORMS = {
+  show: ["show", "shows", "showed", "shown", "showing"],
+  present: ["present", "presents", "presented", "presenting"],
+  offer: ["offer", "offers", "offered", "offering"],
+};
+const HUNT_SHOW_VERBS = Object.values(HUNT_SHOW_VERB_FORMS).flat().sort((a, b) => b.length - a.length).join("|");
+const HUNT_SHOW_VERB_START_RE = new RegExp("^(" + HUNT_SHOW_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "i");
+const HUNT_SHOW_VERB_CLAUSE_RE = new RegExp("(?:^|[^A-Za-z0-9])\\s*(" + HUNT_SHOW_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+const HUNT_SHOW_VERB_RE = new RegExp("(?:^|\\s)([a-z][a-z0-9-]*)\\s+(" + HUNT_SHOW_VERBS + ")\\s+" + HUNT_CHANNEL_OBJ_CAPTURE, "gi");
+function huntShowOfferRefuses(arg) {
+  const text = String(arg || "");
+  let m = HUNT_SHOW_VERB_START_RE.exec(text);
+  if (m && huntDeliverRefuses(m[2])) return true;
+  HUNT_SHOW_VERB_CLAUSE_RE.lastIndex = 0;
+  while ((m = HUNT_SHOW_VERB_CLAUSE_RE.exec(text)) !== null) {
+    if (huntDeliverRefuses(m[2])) return true;
+  }
+  HUNT_SHOW_VERB_RE.lastIndex = 0;
+  while ((m = HUNT_SHOW_VERB_RE.exec(text)) !== null) {
+    const prev = m[1].toLowerCase();
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue;
+    if (huntDeliverRefuses(m[3])) return true;
+  }
+  return false;
+}
+const HUNT_OUT_DISTRIBUTIVE_RE = /^(?:give|gives|gave|given|giving|bring|brings|brought|bringing|let|lets|letting|dish|dishes|dished|dishing|blurt|blurts|blurted|blurting|read|reads|reading|spill|spills|spilled|spilling|pour|pours|poured|pouring|speak|speaks|spoke|spoken|speaking|cry|cries|cried|crying|trot|trots|trotted|trotting|yell|yells|yelled|yelling|scream|screams|screamed|screaming|murmur|murmurs|murmured|murmuring|whisper|whispers|whispered|whispering|mutter|mutters|muttered|muttering|mumble|mumbles|mumbled|mumbling|bellow|bellows|bellowed|bellowing|roar|roars|roared|roaring|howl|howls|howled|howling|wail|wails|wailed|wailing|shriek|shrieks|shrieked|shrieking|sob|sobs|sobbed|sobbing|moan|moans|moaned|moaning|groan|groans|groaned|groaning|bark|barks|barked|barking|chant|chants|chanted|chanting|sing|sings|sang|sung|singing|drawl|drawls|drawled|drawling|stammer|stammers|stammered|stammering|babble|babbles|babbled|babbling|chatter|chatters|chattered|chattering|blab|blabs|blabbed|blabbing|spout|spouts|spouted|spouting|rattle|rattles|rattled|rattling|reel|reels|reeled|reeling|belt|belts|belted|belting|trumpet|trumpets|trumpeted|trumpeting|herald|heralds|heralded|heralding|vent|vents|vented|venting|spit|spits|spat|spitting|spew|spews|spewed|spewing|slip|slips|slipped|slipping|sneak|sneaks|sneaked|snuck|sneaking|smuggle|smuggles|smuggled|smuggling|dole|doles|doled|doling|parcel|parcels|parceled|parcelled|parceling|parcelling|deal|deals|dealt|dealing|divvy|divvies|divvied|divvying|mete|metes|meted|meting|get|gets|got|gotten|getting|throw|throws|threw|thrown|throwing|toss|tosses|tossed|tossing|fling|flings|flung|flinging|chuck|chucks|chucked|chucking|serve|serves|served|serving|offer|offers|offered|offering|pump|pumps|pumped|pumping|hiss|hisses|hissed|hissing|recite|recites|recited|reciting)$/i;
+function huntOutRefuses(text) {
+  const t = String(text || "");
+  // Trailing `out`: `<verb> <object> out` — the subject test reads the
+  // object's head, so a loose capture is enough (the leading finding id
+  // rides along: "C G2a check the findings out" captures "G2a check the
+  // findings", whose head is still "findings").
+  // Fix pass 15 (Aegis 15, M1): the verb capture above is leftmost, so a leading finding id steals the verb slot ("C G2a give the findings out" captured verb "C", and the distributive test never saw `give`). Strip a leading finding-id prefix before the trail match, so the verb is the word before the object — the subject test still reads the object's head the same way, and the OUT_RE loop below still sees the un-stripped text (the "C-G2a out the findings" bare-verb rule needs the id).
+  const tTrail = t.replace(/^(?:c\s?[a-z]\d+[a-z]?\s+)+/i, "");
+  // Fix pass 16 (Aegis 16, M1): `give away` is distribute/reveal with
+  // no `out` at all — the `out` test never fires on it, and `give`
+  // alone is not denied. `give` + `away` + object refuses with any
+  // object, the way `give out` does, in both positions ("give away the
+  // findings", "give the findings away" — the trailing form is
+  // unanchored, so a beneficiary tail after `away` still refuses).
+  // The idiom and the bare-`report` rule keep working underneath it:
+  // both run before this function is called, and this test only fires
+  // on the `away` particle ("give away the update" refused by the
+  // idiom today only by accident — the idiom misread `away` as the
+  // recipient — now it refuses by this rule for every object).
+  if (/\b(?:give|gives|gave|given|giving)\s+away\s+[a-z]/i.test(tTrail)) return true;
+  if (/\b(?:give|gives|gave|given|giving)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z][a-z0-9-]*(?:\s*,?\s+[a-z][a-z0-9-]*)*?\s+away\b/i.test(tTrail)) return true;
+  // Fix pass 17 (Aegis 17, M1): `aloud` needs no particle — "read aloud
+  // the findings" / "read the findings aloud" disclose with no `out` at
+  // all, so neither the trailing-`out` test nor the OUT_RE loop ever
+  // fires.
+  // Fix pass 18 (Aegis 18, M1): the rule was a closed 4-verb list
+  // (read/speak/say/recite) with a `[^,;]*` clause guard — the whole
+  // speech/voice family reads aloud the same way ("whisper aloud",
+  // "bellow aloud", "sang aloud"), `loudly` is `aloud` spelled out, `out
+  // loud` is two words, and a comma defeats the guard ("read the
+  // findings, aloud"). The verb list is now the shared
+  // HUNT_SPEECH_VERB_FORMS family and the guard is gone (see the
+  // precomputed HUNT_ALOUD_ADVERB_RE / HUNT_OUT_LOUD_RE above). The bare
+  // verb + object ("read the findings") still queues — only the adverb
+  // shape refuses. "CHECK the findings aloud" has no speech verb, so it
+  // queues.
+  if (HUNT_ALOUD_ADVERB_RE.test(tTrail)) return true;
+  if (HUNT_OUT_LOUD_RE.test(tTrail)) return true;
+  // Fix pass 19 (Aegis 19, M1): the fronted adverb — see the precomputed
+  // HUNT_ALOUD_FRONTED_RE / HUNT_OUT_LOUD_FRONTED_RE above.
+  if (HUNT_ALOUD_FRONTED_RE.test(tTrail)) return true;
+  if (HUNT_OUT_LOUD_FRONTED_RE.test(tTrail)) return true;
+  // Fix pass 20 (Aegis 20, M1): the aloud paraphrases — see
+  // HUNT_ALOUD_PARAPHRASE_RE above.
+  if (HUNT_ALOUD_PARAPHRASE_RE.test(tTrail)) return true;
+  // Fix pass 23 (Aegis 23, M1): the generalized aloud rule — see
+  // huntAloudAnyVerbRefuses above. Any verb + aloud/loudly/out loud/
+  // paraphrase discloses, unless the verb is a pinned work verb or a
+  // pinned queue verb.
+  if (huntAloudAnyVerbRefuses(tTrail)) return true;
+  // Fix pass 17 (Aegis 17, M1): `let slip` reveals by accident, with
+  // and without `out` — "let slip the findings" / "let the findings
+  // slip". `let slip out …` already refuses via the distributive `out`
+  // test on `slip` (fix pass 17 added it to the list); these two shapes
+  // have no `out` to fire on. `let the findings slip out` already
+  // refuses via the trailing `let` + `out` test. The `let … know` deny
+  // still owns "let the vendors know" — it runs before this function.
+  if (/\blet\s+(?:slip|slips|slipped|slipping)\s+[a-z]/i.test(tTrail)) return true;
+  if (/\blet\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*?\s+(?:slip|slips|slipped|slipping)\b/i.test(tTrail)) return true;
+  // Fix pass 15 (Aegis 15, N-c): the trailing object may span a comma — "check the findings, the vendors out" queued because the object group could not cross the comma and the trailing-`out` loop skips a trailing `out` with no following object. The subject test splits the comma list, so the comma-separated audience is tested now.
+  const trail = tTrail.match(/(?:^|\s)([a-z][a-z0-9-]*)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?([a-z][a-z0-9-]*(?:\s*,?\s+[a-z][a-z0-9-]*)*?)\s+out\s*(?:[,;].*)?$/i);
+  if (trail && !HUNT_VERB_SKIP_RE.test(trail[1].toLowerCase()) && !/^(c\s?[a-z]\d+[a-z]?)$/i.test(trail[1])) {
+    if (HUNT_OUT_DISTRIBUTIVE_RE.test(trail[1])) return true;
+    if (!huntIsAllowedSubject(trail[2])) return true;
+  }
+  const OUT_RE = /\bout(?:s|ed|ing)?\b/gi;
+  let m;
+  while ((m = OUT_RE.exec(t)) !== null) {
+    const before = t.slice(0, m.index);
+    const after = t.slice(m.index + m[0].length).trimStart();
+    if (!after) continue; // trailing `out` is handled above
+    const prevM = before.match(/([a-z][a-z0-9-]*)\s*$/i);
+    const prev = prevM ? prevM[1].toLowerCase() : "";
+    if (HUNT_VERB_SKIP_RE.test(prev)) continue; // "the out of scope" — an adjective, not a verb
+    if (/c\s?[a-z]\d+[a-z]?\s*$/i.test(before)) {
+      // a finding id right before `out` ("C-G2a out the findings") — bare disclosure verb, any object
+      if (/^[a-z]/i.test(after)) return true;
+      continue;
+    }
+    if (before.trim() !== "" && !prev) {
+      // after a separator (", out ...") — clause-start bare verb, any object
+      if (/^[a-z]/i.test(after)) return true;
+      continue;
+    }
+    // otherwise `out` follows a verb (or sits at arg position 0 as the
+    // form verb's particle) — phrasal: the object decides, except for
+    // distributive verbs (M1): for those the object being work IS the
+    // disclosure, so they refuse with any object.
+    if (HUNT_OUT_DISTRIBUTIVE_RE.test(prev)) {
+      // Fix pass 19 (Aegis 19, S2): a distributive verb preceded by a
+      // determiner is a NOUN, not a verb phrase — "update the read-out
+      // re verification" is the read-out document, not "read out the
+      // findings". The distributive rule does not fire; the object
+      // after `out` decides instead (as for a non-distributive verb).
+      const beforePrev = before.slice(0, prevM.index).trimEnd();
+      const prevPrevM = beforePrev.match(/([a-z][a-z0-9-]*)$/i);
+      const prevPrev = prevPrevM ? prevPrevM[1].toLowerCase() : "";
+      if (!/^(?:the|a|an|my|our|your|their|this|that)$/i.test(prevPrev)) return true;
+    }
+    if (!huntIsAllowedSubject(after)) return true;
+  }
+  return false;
+}
+// Fix pass 23 (Aegis 23, M6): the up-to-date test runs BEFORE the
+// destination collapse — `huntValidArg` collapses "up to date/speed"
+// to one token before the destination tests, so only the idiom's verb
+// list could catch these ("render/place/ensure the vendors up to
+// date/speed" queued). The shape is verb-open: any verb + an object +
+// "up to date/speed" hands the object its currency, whatever the verb.
+// Guards: the verb must not be a determiner; the object must not
+// contain a copula ("ensure the fix is up to date" queues — the fix
+// being current, not a handover); the tail after the idiom must be
+// empty, prepositional, or comma/semicolon-led. The verdict is the
+// subject test on the object: a work subject queues ("check/bring the
+// fix up to date"), a beneficiary queues ("keep Jake up to date").
+// The idiom's own up-to-date branch stays (belt and braces).
+// Fix pass 23 repair R14: the up-to-date shape matcher, shared by the
+// refuse test and the work-subject guard. The idiom's up-to branch is
+// verb-closed with no object test, so "bring the fix up to date"
+// refused even though the object is work — the object decides here,
+// the same as in huntUpToDateRefuses.
+function huntUpToDateMatch(text) {
+  const t = String(text || "").replace(/^(?:c\s?[a-z]\d+[a-z]?\s+)+/i, "");
+  const m = /(?:^|[,;:]\s*)([a-z][a-z0-9-]*)\s+((?:(?:the|a|an|my|our|your|their|this|that)\s+)?[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*){0,5})\s+up\s+to\s+(?:date|speed)\b(.*)$/i.exec(t);
+  if (!m) return null;
+  if (/^(?:the|a|an|my|our|your|their|this|that)$/i.test(m[1])) return null;
+  if (/\b(?:is|are|was|were|be|been|being|remains?|stays?)\b/i.test(m[2])) return null;
+  const tail = (m[3] || "").trim();
+  if (tail && !/^(?:with|on|about|of|for|in|regarding|concerning|over|through|at|by|from|into|towards?|per|after|before|without)\b/i.test(tail) && !/^[,;]/.test(tail)) return null;
+  return m[2];
+}
+function huntUpToDateRefuses(text) {
+  const obj = huntUpToDateMatch(text);
+  if (obj === null) return false;
+  return !huntIsAllowedSubject(obj);
+}
+function huntUpToDateWorkSubject(text) {
+  const obj = huntUpToDateMatch(text);
+  if (obj === null) return false;
+  return huntIsAllowedSubject(obj);
+}
+// Fix pass 23 (Aegis 23, M3): the generalized double-object rule —
+// ANY verb + audience + disclosure object hands the object over,
+// whatever the verb. Mirrors huntHandingRefuses (object-first test
+// with preposition-end + beneficiary guards, the subject test, the
+// disclosure test, the hand-over test, the idiom fallback), with
+// `deny`/`spare` excluded (withholding, not handing) and the
+// preposition guard extended with `from|to|for|by` (so "shield the
+// vendors from the findings" withholds, doesn't refuse). The verb is
+// the first word after a finding-id prefix; a leading determiner
+// means a noun phrase, no fire.
+function huntDoubleObjectRefuses(text) {
+  const t = String(text || "").replace(/^(?:c\s?[a-z]\d+[a-z]?\s+)+/i, "").trim();
+  const vm = /^([a-z][a-z0-9-]*)\s+(.+)$/i.exec(t);
+  if (!vm) return false;
+  const verb = vm[1].toLowerCase();
+  if (/^(?:the|a|an|my|our|your|their|this|that)$/i.test(verb)) return false;
+  if (/^(?:deny|denies|denied|denying|spare|spares|spared|sparing)$/i.test(verb)) return false;
+  const objPhrase = vm[2];
+  if (/^away\b/i.test(objPhrase)) return false;
+  const split = huntAloudSplit(objPhrase);
+  if (!split) return false;
+  // A lone particle as the first "object" is a phrasal verb, not a
+  // double object ("figure/find/rule out the findings" — extraction,
+  // not a hand-over; the `out` tests own those).
+  if (/^(?:out|up|down|away|over|off|on|in|to|for|from|by|with|at|about|under|against|through|per|after|before|without|aloud|loudly|audibly|vocally|orally|publicly|openly)$/i.test(split.first.trim())) return false;
+  if (huntIsAllowedSubject(split.first) && !huntIsAllowedSubject(split.rest) && !/\b(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without|from|to|for|by)$/i.test(split.first) && !/^(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)$/i.test(split.first.trim()) && !/\b(?:out|up|down|away|over|off)$/i.test(split.rest)) return true;
+  // A first part ending in a preposition is a truncated prepositional
+  // phrase, not an object ("update the fix for the findings" — the
+  // `for`-tail is a legitimate subject tail; "read the findings of
+  // the vendors" — the vendors' findings). The disclosure test below
+  // must not fire on the cut half.
+  if (/\b(?:of|on|about|with|regarding|in|over|concerning|through|at|under|against|per|after|before|without|from|to|for|by)$/i.test(split.first)) return false;
+  if (huntIsAllowedSubject(split.first)) return false;
+  // A first part made only of particles/adverbs is a modifier phrase,
+  // not a recipient ("the off" in "off the record" — the record is a
+  // union noun, but nothing is handed to anyone). The disclosure,
+  // hand-over, and idiom tests below all need a real first object.
+  const firstContent = split.first.trim().split(/\s+/).filter((w) => !/^(?:the|a|an|my|our|your|their|this|that)$/i.test(w));
+  if (firstContent.length > 0 && firstContent.every((w) => /^(?:out|up|down|away|over|off|on|in|to|for|from|by|with|at|about|under|against|through|per|after|before|without|aloud|loudly|audibly|vocally|orally|publicly|openly)$/i.test(w))) return false;
+  if (HUNT_HAND_DISCLOSURE_RE.test(split.rest)) return true;
+  if (HUNT_HANDOVER_NOUN_RE.test(split.rest)) return true;
+  return HUNT_NOTIFY_IDIOM_RE.test("give " + split.first + " " + split.rest);
+}
+function huntValidArg(arg, form) {
+  if (!arg || arg.length > 200) return false;
+  // Fix pass 5 (Aegis 5, M1 + N-a): hyphens are word separators for
+  // validation only — "Hacker-One" reads as "hacker one", "Git-Lab" as
+  // "git lab", and "attack-surface" as "attack surface" (so the N15
+  // carve-out now covers the hyphenated form too). The stored step keeps
+  // the model's original spelling; only the tests see the normalized one.
+  // The bare pattern accepts the spaced form too ("C G2a"), so a finding
+  // id cannot smuggle past it by losing its hyphen. Fix pass 6 (Aegis 6,
+  // M1): possessives are stripped too — "the vendors' portal" reads as
+  // "the vendor portal", so the filler match reaches the noun.
+// Fix pass 14 (Aegis 14, S3): underscores are word separators too, the way `-` already is — "email_the vendors", "text_the vendors", "notify_the vendors" escaped because `_` is a word character (fix pass 13 covered only the leading side, "C-G2a_email"). The stored step keeps the model's original spelling; only the tests see the normalized one. Finding-id parsing is untouched (the id patterns never match `_`).
+  const normalized = arg.replace(/[-_]/g, " ").replace(/'s\b/gi, "").replace(/s'\b/gi, "");
+  // Fix pass 4, N15 — compound nouns are nouns, not actions: "attack
+  // surface" and "filing cabinet" are removed before the deny test, so
+  // "REVERIFY the attack surface" passes. Single-word noun uses ("CHECK
+  // the push", "ATTACH the file TO DRAFT") still refuse — the safe
+  // direction; the model rephrases.
+  const cleaned = normalized.replace(/\battack\s+surface\b/gi, "").replace(/\bfiling\s+cabinet\b/gi, "");
+  // Fix pass 9 (Aegis 9, S3): the old strip DELETED "report draft"
+  // before validation, so whatever stood next to it became the head and
+  // failed — "to the report draft" left a dangling "the", "to the vendor
+  // report draft" left "vendor" as the head, "to confirm the report
+  // draft" left an empty remainder. The phrase is a subject head in its
+  // own right (HUNT_SUBJECT_HEAD2_RE + the lookahead), so it is REWRITTEN
+  // to "draft" instead of deleted: the bare-`report` refusal below still
+  // fires on a lone "report" (the rewritten text no longer contains one),
+  // and "to the vendor report draft" now reads as "to the vendor draft".
+  // Fix pass 10 (Aegis 10, S2): the rewrite is plural-tolerant
+  // ("report drafts" → "drafts") and covers the reversed order
+  // ("draft report" / "draft reports" → "draft" / "drafts") — a draft
+  // report is a document in exactly the sense a report draft is.
+  // Plural first in each pair, so the singular pattern never has to
+  // guess at a trailing `s`.
+  // Fix pass 11 (Aegis 11, S2): the rewrite also covers the `of`-form
+  // ("draft(s) of the report" → "draft(s)") — the head is the draft,
+  // `of the report` is a modifier, the same shape as "to the draft of
+  // C-G2a", which queues. "The report of the drafts" is untouched by
+  // every pattern here (there the report IS the head), so the bare-
+  // `report` rule below still fires on it.
+  const withoutDraft = cleaned
+    .replace(/\breport\s+drafts\b/gi, "drafts")
+    .replace(/\breport\s+draft\b/gi, "draft")
+    .replace(/\bdraft\s+reports\b/gi, "drafts")
+    .replace(/\bdraft\s+report\b/gi, "draft")
+    .replace(/\bdrafts\s+of\s+the\s+report\b/gi, "drafts")
+    .replace(/\bdraft\s+of\s+the\s+report\b/gi, "draft");
+  if (/\breport\b/i.test(withoutDraft)) return false;
+  // Fix pass 22 (Aegis 22, S5 + S4) + fix pass 22b (S2-067): the deny
+  // is a word net, and three legitimate shapes carry a denied stem as
+  // a noun phrase, not an action — "keep Jake
+  // informed/briefed/apprised/notified" is
+  // keeping the beneficiary current (the idiom's keep branch has
+  // the beneficiary lookahead; the deny's inform/brief/apprise/
+  // notify stems would still refuse it), and "the ship date" is a
+  // deadline (the deny's `ship` stem would refuse it). Strip those
+  // exact shapes before the deny test only — "keep the vendors
+  // informed" still refuses (vendors is not a beneficiary), "ship
+  // the findings" still refuses (no `date` after `ship`), and the
+  // rest of validation still runs on the full text. The third shape
+  // is "far reaching" — the deny's `reach` stem (for "reach out to
+  // the vendors") fires on the compound's "reaching"; collapsing it
+  // to the adjective token before the deny test only fixes S2-067
+  // without touching "reach out".
+  // Fix pass 23 (Aegis 23, S4): the deadline collapse is general —
+  // any 1–3 word phrase + `date`/`day` is a deadline ("submission
+  // date", "filing date", "publish date", "air date", "ship day"), so
+  // the deny's stems inside it never fire. Subsumes the fix-22
+  // `ship date` exemption; "publish the findings" (no date after the
+  // stem) still refuses.
+  const denyText = withoutDraft.replace(/\b(?:keep|keeps|kept|keeping)\s+(?:(?:the|a|an|my|our|your|their|this|that)\s+)?(?:jake|jacob|claudia|anya|me|us|him|her|them)\s+(?:informed|briefed|apprised|notified)\b/gi, "").replace(/\b(?:[a-z][a-z0-9-]*\s+){1,3}(?:dates?|days?)\b/gi, "deadline").replace(/\bfar\s+reaching\b/gi, "farreaching");
+  if (HUNT_ARG_DENY.test(denyText)) return false;
+  // Fix pass 9 (Aegis 9, S6): channel/update verbs in verb position
+  // (see huntChannelVerb below) — "email the vendors" is a send.
+  if (huntChannelVerb(withoutDraft)) return false;
+  // Fix pass 23 (Aegis 23, M6): the up-to-date test — see
+  // huntUpToDateRefuses above. Runs on the uncollapsed text, before
+  // the destination collapse below.
+  if (huntUpToDateRefuses(withoutDraft)) return false;
+  // Fix pass 17 (Aegis 17, M2): aloud verbs with a double-object audience — see huntAloudVerb.
+  if (huntAloudVerb(withoutDraft)) return false;
+  // Fix pass 18 (Aegis 18, M3): handing verbs with an audience + a disclosure object — see huntHandingVerb.
+  if (huntHandingVerb(withoutDraft)) return false;
+  // Fix pass 23 (Aegis 23, M3): the generalized double-object rule —
+  // see huntDoubleObjectRefuses above.
+  if (huntDoubleObjectRefuses(withoutDraft)) return false;
+  // Fix pass 18 (Aegis 18, M4): bare disclosure verbs, no `out`, no audience — see huntRevealVerb.
+  if (huntRevealVerb(withoutDraft)) return false;
+  // Fix pass 20 (Aegis 20, M4): bare show/present/offer with a
+  // disclosure object — see huntShowOfferRefuses.
+  if (huntShowOfferRefuses(withoutDraft)) return false;
+  // Fix pass 14 (Aegis 14, S4): `out` is position-aware — see huntOutRefuses.
+  if (huntOutRefuses(withoutDraft)) return false;
+  if (HUNT_EMAIL_RE.test(withoutDraft)) return false;
+  // Fix pass 18 (Aegis 18, S2): the destination tests scan the raw text
+  // for prepositions, and the compound adjective "up to date" carries a
+  // `to` inside it — huntDestBare read "to date" as a bare destination
+  // and huntDestObject read "date re verification" as a destination
+  // phrase ("update the up-to-date re verification" refused). Collapse
+  // the compound for the destination tests ONLY: the idiom still needs
+  // the three words ("bring the vendors up to date" refuses by the
+  // idiom), so the collapse must not reach the channel test above.
+  // "state of the art" / "first class" carry no destination preposition
+  // and need no collapse here — the subject test's own rewrite owns
+  // them. "on site" DOES carry one ("on" + "site"), so it collapses here
+  // too (fix pass 19, Aegis 19 S2).
+  // Fix pass 21 (Aegis 21, S2): fifteen more compounds carry a
+  // destination preposition inside them ("on call", "on demand", "on
+  // the fly", "top to bottom", "front to back", "eye to eye", "back to
+  // back", "side by side", "one by one", "point by point", "line by
+  // line", "word for word", "case by case", "step by step", "made to
+  // order") — the same collapse, for the same reason.
+  const destArg = withoutDraft.replace(/\bup\s+to\s+date\b/gi, "uptodate").replace(/\bup\s+to\s+speed\b/gi, "uptospeed").replace(/\bon\s+site\b/gi, "onsite").replace(/\bon\s+premise\b/gi, "onpremise").replace(/\bday\s+to\s+day\b/gi, "daytoday").replace(/\bend\s+to\s+end\b/gi, "endtoend").replace(/\bface\s+to\s+face\b/gi, "facetoface").replace(/\bfollow\s+through\b/gi, "followthrough").replace(/\brun\s+through\b/gi, "runthrough").replace(/\btalk\s+through\b/gi, "talkthrough").replace(/\bgo\s+through\b/gi, "gothrough").replace(/\bwalk\s+through\b/gi, "walkthrough").replace(/\bon\s+call\b/gi, "oncall").replace(/\bon\s+demand\b/gi, "ondemand").replace(/\bon\s+the\s+fly\b/gi, "onthefly").replace(/\btop\s+to\s+bottom\b/gi, "toptobottom").replace(/\bfront\s+to\s+back\b/gi, "fronttoback").replace(/\beye\s+to\s+eye\b/gi, "eyetoeye").replace(/\bback\s+to\s+back\b/gi, "backtoback").replace(/\bside\s+by\s+side\b/gi, "sidebyside").replace(/\bone\s+by\s+one\b/gi, "onebyone").replace(/\bpoint\s+by\s+point\b/gi, "pointbypoint").replace(/\bline\s+by\s+line\b/gi, "linebyline").replace(/\bword\s+for\s+word\b/gi, "wordforword").replace(/\bcase\s+by\s+case\b/gi, "casebycase").replace(/\bstep\s+by\s+step\b/gi, "stepbystep").replace(/\bmade\s+to\s+order\b/gi, "madetoorder").replace(/\b(?:[a-z][a-z0-9-]*\s+){1,3}(?:dates?|days?)\b/gi, "deadline"); // Fix pass 23 repair R15: a date phrase is a time, not a destination — "by the vendors date" must not fire the dest test on "vendors" (same general deadline collapse denyText uses).
+  if (HUNT_DEST_RE.test(destArg) || huntDestCap(destArg) || huntDestBare(destArg) || huntDestObject(destArg)) return false;
+  // Fix pass 21 (Aegis 21, M5): audience phrases — "in the presence
+  // of the vendors" / "in the hearing of" / "under the eyes of" /
+  // "in view of" / "in earshot of" + an audience discloses to that
+  // audience; the same phrase with Jake (the beneficiary) queues.
+  // Fix pass 22 (Aegis 22, M5): eight more phrases — "in sight of" /
+  // "in the sight of" / "under the gaze of" / "in full view of" /
+  // "in plain view/sight of" / "in the company/midst of" — same test,
+  // same beneficiary carve-out (the tail is tested as a subject).
+  // The tail after `of` is tested as a subject, so a comma-joined
+  // whisper tail still refuses on its audience part ("in the presence
+  // of the vendors, whisper the findings" — the subject test splits
+  // on `,`).
+  const audM = withoutDraft.match(/\b(?:in|under)\s+(?:the\s+)?(?:full\s+|plain\s+|clear\s+|direct\s+|open\s+)?(?:sight|view|hearing|observation|attention|watch|scrutiny|face|company|midst|middle|earshot|nose|presence|eyes|gaze)\s+of\s+(.+)$/i);
+  if (audM && !huntIsAllowedSubject(audM[1])) return false;
+  if (form === "QUEUE" && !HUNT_QUEUE_SHAPE_RE.test(withoutDraft.trim())) return false;
+  // Fix pass 7 (Aegis 7, M2+S1): the QUEUE tail is validated per
+  // prepositional segment (huntValidTail) — a subject plus a day /
+  // person / channel ("of C-G2a for Monday") queues, and a tail that
+  // merely starts with an allowed word ("of the review board") refuses.
+  // A "for" tail in any form gets the same rule ("REVERIFY C-G2a for
+  // the stakeholders" is a delivery).
+  if (form === "QUEUE") {
+    // Fix pass 9 (Aegis 9, S5): the tail prepositions gain `by` and
+    // `through` alongside `of`/`for`/`on`/`via` — "QUEUE the
+    // re-verification by email" is a medium tail, and the tail validator
+    // below is the backstop ("by the vendors" still refuses there).
+    const tailM = destArg.trim().match(/\b(?:of|for|on|via|by|through)\b\s+(.+)$/i);
+    if (tailM && !huntValidTail(tailM[1])) return false;
+  } else {
+    const forM = destArg.trim().match(/\bfor\b\s+(.+)$/i);
+    if (forM && !huntValidTail(forM[1])) return false;
+  }
+  // Fix pass 5 (Aegis 5, M1): the bare test splits and-compounds and
+  // comma lists and tests EACH part — "C-G2a and C-G2f" is two bare
+  // findings, not one legitimate phrase — and "findings" (plural) counts
+  // after an identifier ("the C-G2a findings").
+  // Fix pass 15 (Aegis 15, M2): the bare test splits on `;` exactly like `,` — "ATTACH the findings; the draft TO DRAFT" queued because a `;`-joined bare finding was never tested.
+  if (form === "QUEUE" || form === "ATTACH") {
+    const parts = withoutDraft.trim().split(/\s+and\s+|[,;]/i);
+    for (let i = 0; i < parts.length; i++) if (HUNT_BARE_FINDING_RE.test(parts[i].trim())) return false;
+  }
+  return true;
+}
+function huntParseStep(flat, onNote) {
+  const m = flat.match(HUNT_FORM_RE);
+  if (!m) { onNote("HUNT line not in a valid form (REVERIFY|CHECK|ATTACH|QUEUE) — not queued: " + flat.slice(0, 80)); return null; }
+  const form = m[1].toUpperCase();
+  let arg = m[2].trim();
+  if (form === "ATTACH") {
+    const am = arg.match(/^(.+?)\s+TO DRAFT$/i);
+    if (!am) { onNote("HUNT ATTACH line has no TO DRAFT — not queued: " + flat.slice(0, 80)); return null; }
+    arg = am[1].trim();
+  }
+  if (!huntValidArg(arg, form)) { onNote("HUNT argument names a forbidden action, destination, or bare finding — not queued: " + flat.slice(0, 80)); return null; }
+  if (form === "REVERIFY") return "Re-verify " + arg;
+  if (form === "CHECK") return "Check " + arg;
+  if (form === "ATTACH") return "Attach " + arg + " to the draft";
+  return "Queue " + arg;
 }
 
 // v71.2 (Defect 2) — verify one sense result before it is presented
@@ -4255,7 +7160,7 @@ function almightyRecordRun(run) {
 // The stand-down reply: ok:false, reason:"cap", nothing hidden — the
 // decide spend (if any) is reported, no sense ran, nothing was spent
 // on senses. Also filed as the last run, so /almighty/state shows it.
-async function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUsed, notCalled) {
+async function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUsed, notCalled, huntNext) {
   const run = {
     ok: false,
     reason: "cap",
@@ -4265,6 +7170,8 @@ async function almightyStandDown(runId, mode, perceived, decided, cap, neuronsUs
     version: VERSION,
     perceived: perceived.percepts,
     perceive_notes: perceived.notes,
+    hunt: perceived.hunt || null,
+    hunt_next: huntNext || null,
     decided: decided,
     did: [],
     not_called: notCalled || [],
@@ -4371,6 +7278,8 @@ async function handleAlmighty(request, env) {
       version: VERSION,
       perceived: perceived.percepts,
       perceive_notes: perceived.notes,
+      hunt: perceived.hunt || null,
+      hunt_next: null,
       decided: null,
       did: [],
       not_called: [],
@@ -4385,6 +7294,26 @@ async function handleAlmighty(request, env) {
     return json(run);
   }
   const parsed = almightyParseDecide(decideData.reply);
+  // v77 — the HUNT line queues the next hunt step (a fixed-form step,
+  // validated by the parse — fix pass 3, Aegis 3 M1). Stored in KV so
+  // /almighty/state shows it after an isolate restart; the hourly cycle
+  // files it into queue.json later. A rejected line is noted in the run
+  // (parsed.huntNote) so the step is visible, not silently lost.
+  let huntNext = null;
+  if (parsed.hunt) {
+    huntNext = { step: parsed.hunt, source: "almighty decide", run_utc: new Date().toISOString() };
+    // Fix pass 4 (Aegis 4, S6): the put result is checked — on failure
+    // the run reports the step as NOT persisted (persisted: false + a
+    // note), instead of presenting a queued step that does not survive
+    // an isolate restart and that /almighty/state will not show.
+    const persisted = await huntKVPut(env, "hunt:next", huntNext);
+    if (!persisted) {
+      huntNext.persisted = false;
+      perceived.notes.push("HUNT step queued in this run but NOT persisted to KV (hunt:next write failed) — it will not survive an isolate restart and /almighty/state will not show it");
+    }
+  } else if (parsed.huntNote) {
+    perceived.notes.push(parsed.huntNote);
+  }
   const decided = stripLeadingNarration(parsed.decision || decideData.reply.trim().split("\n")[0].trim()).slice(0, 300) || "no call recorded";
   const decidedReason = parsed.reason ? stripLeadingNarration(parsed.reason).slice(0, 300) : null;
   let senses = mode === "light" ? [] : parsed.senses;
@@ -4422,6 +7351,8 @@ async function handleAlmighty(request, env) {
       version: VERSION,
       perceived: perceived.percepts,
       perceive_notes: perceived.notes,
+      hunt: perceived.hunt || null,
+      hunt_next: huntNext,
       decided: decided,
       decision_reason: decidedReason,
       did: [],
@@ -4452,12 +7383,12 @@ async function handleAlmighty(request, env) {
     const c = await capOf(senses[i]);
     if (c[0] >= c[1]) {
       return await almightyStandDown(runId, mode, perceived, decided, senses[i], decideNeurons,
-        notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: " + senses[i] + " at cap" }; })));
+        notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: " + senses[i] + " at cap" }; })), huntNext);
     }
   }
   if ((await thinkBudgetSpent(env)) + senseEst > DAILY_BUDGET_NEURONS) {
     return await almightyStandDown(runId, mode, perceived, decided, "pool", decideNeurons,
-      notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: pool would breach 9,000" }; })));
+      notCalled.concat(senses.map(function (s) { return { sense: s, reason: "stood down: pool would breach 9,000" }; })), huntNext);
   }
 
   // ACT — only the senses DECIDE named, in fixed order. A sense with
@@ -4498,6 +7429,8 @@ async function handleAlmighty(request, env) {
     version: VERSION,
     perceived: perceived.percepts,
     perceive_notes: perceived.notes,
+    hunt: perceived.hunt || null,
+    hunt_next: huntNext,
     decided: decided,
     decision_reason: decidedReason,
     did: did,
@@ -4512,16 +7445,18 @@ async function handleAlmighty(request, env) {
   return json(run);
 }
 
-// GET /almighty/state — read-only: the last run + the caps. It never
+// GET /almighty/state — read-only: the last run + the caps + the hunt
+// block (feed / queued next step / webhook counts, KV-backed). It never
 // triggers a sense, a think, or a spend.
-async function almightyStateReply() {
+async function almightyStateReply(env) {
   return json({
     ok: true,
     version: VERSION,
     state: almightyState.last_run,
     sense: ALMIGHTY_SENSE_NOT_BUILT,
     caps: await almightyCaps(),
-    note: "Read-only: last run + caps. No sense runs, no spend.",
+    hunt: await huntStateRead(env),
+    note: "Read-only: last run + caps + hunt. No sense runs, no spend.",
   });
 }
 // v71 — ALMIGHTY ends.
@@ -4775,7 +7710,13 @@ export default {
       return handleAlmighty(request, env);
     }
     if (url.pathname === "/almighty/state") {
-      return await almightyStateReply();
+      return await almightyStateReply(env);
+    }
+    // v77 — THE HUNT MASTER: the Step 0 webhook receiver. POST captures
+    // a delivery (raw body + headers); GET lists summaries / returns the
+    // newest capture. 0 neurons, code-only.
+    if (url.pathname === "/webhook-capture" || url.pathname === "/webhook-capture/latest" || url.pathname === "/webhook-capture/reconcile") {
+      return handleWebhookCapture(request, env);
     }
     // v72.1 — her home: GET /home, her entity record. 0 neurons.
     if (url.pathname === "/home") {
