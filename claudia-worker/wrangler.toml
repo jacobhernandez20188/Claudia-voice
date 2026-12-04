@@ -28,3 +28,4 @@ id = "1d1fe8fdef7346c0a58f90d68c38b730"
 # ["0 * * * *"] is the expression its handler file specifies.)
 [[triggers]]
 crons = ["0 * * * *"]
+# Nudge 2026-12-03 21:33 EST — retrigger Cloudflare deploy for v76 (webhook missed the f451788d push).
