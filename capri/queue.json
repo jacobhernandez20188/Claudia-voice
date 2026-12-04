@@ -657,10 +657,10 @@
    "core": "FORGE",
    "ease": 3,
    "id": "bounty-step0-receiver",
-   "note": "FORGE building Dec 2, 2026, 3:09 AM EST (forge/webhook-receiver/): local receiver UP and healthy (127.0.0.1:8787, /health 200), but the cloudflared quick tunnel FAILED \u2014 tls handshake error (tunnel.log); public-url.txt holds only https://api.trycloudflare.com, not a real tunnel URL. Retry cloudflared/named tunnel, then Worker route + KV, then webhook.site last resort (run2-prep.md \u00a72.1). Blocks the C-3b replay: no genuine payload can be captured until a public URL exists and the subscription is repointed to it.",
+   "note": "FORGE building Dec 2, 2026, 3:09 AM EST (forge/webhook-receiver/): local receiver UP and healthy (127.0.0.1:8787, /health 200), but the cloudflared quick tunnel FAILED \u2014 tls handshake error (tunnel.log); public-url.txt holds only https://api.trycloudflare.com, not a real tunnel URL. Retry cloudflared/named tunnel, then Worker route + KV, then webhook.site last resort (run2-prep.md \u00a72.1). Blocks the C-3b replay: no genuine payload can be captured until a public URL exists and the subscription is repointed to it. DONE Dec 4, 2026, 08:46 EST \u2014 v77 SHIPPED LIVE (commit c3bc66ef): the Step 0 receiver is live at https://claudia.jacobhernandez20188.workers.dev/webhook-capture (POST stores raw body + headers in BUDGET_KV, GET index lists summaries). Live proofs: synthetic capture stored (key hunt:webhook:unknown:no-id-1796392072146:75b2536cd73612ca); HUNT_READ_KEY placed (Worker secret + forge/config.json); keyed /webhook-capture/latest 200 + /webhook-capture/reconcile {ok:true, reconciled:0, stored:1}; pilot /almighty run v77-ship-pilot (9.6 neurons) decides next hunt step = re-verify Seam 1 LEAD. STILL GATED (Jake's hands): WEBHOOK_SECRET as a Worker secret + repoint the Shopify orders/create subscription at the Worker receiver URL \u2014 no genuine payload can be captured until then.",
    "revenue": 0,
    "score": 18,
-   "status": "in build",
+   "status": "done",
    "title": "Step 0 webhook receiver: build the endpoint + get it a public URL (cloudflared tunnel, else Worker route + KV, else webhook.site last resort)",
    "value": 6
   },
@@ -1421,6 +1421,17 @@
    "status": "next",
    "title": "Hourly mini-cycle 46",
    "value": 0
+  },
+  {
+   "core": "FORGE",
+   "ease": 3,
+   "id": "v77-ship-pilot",
+   "note": "DONE Dec 4, 2026, 08:52 EST \u2014 pilot POST /almighty mode light, run v77-ship-pilot, 9.6 neurons, live on v77: perceived the C-G2a hunt percept + the hunt feed (C-3b, C-A1, C-G2f, N-2); decision: next hunt step is filing-time re-verification and Jake's go; hunt_next step 'Re-verify Seam 1 LEAD.' Full run filed at capri/harness-v77/v77-ship-pilot.json.",
+   "revenue": 0,
+   "score": 15,
+   "status": "done",
+   "title": "v77 ship pilot: live /almighty run citing the C-G2a hunt percept",
+   "value": 3
   }
  ],
  "note": "CAPRI Stage 1 idea queue \u2014 the ranked backlog from ~/workspace/capri/build-queue.md. Heartbeat v3 reads this file, scores pending items (Jacob value x ease x Dabble revenue impact, each 1-5), and writes the top 3 into capri/state.json. PARKED items are excluded from scoring: Dec 1, 2026, 1:33 PM EST Jacob said no more working on the game thing \u2014 focus is Project Capri / Claudia 2.0, her own control system. Dec 1, 2026, 11:32 PM EST Jacob ordered Dabble and the games deleted \u2014 the funding path is ended; the money question is what she is worth later (see stage-2.md). Scores are PRIME's judgement, not measurements \u2014 Jacob can re-rank by editing this file. No secrets in this file.",
