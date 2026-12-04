@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-04T11:57:24Z",
-  "learned_today": 3,
+  "updated_utc": "2026-12-04T12:57:10Z",
+  "learned_today": 4,
   "entries": [
-    {
-      "id": "2026-12-02-007",
-      "learned_utc": "2026-12-02T19:58:43Z",
-      "date": "2026-12-02",
-      "topic": "Oracle Cloud tenancy name for sign-in",
-      "fact": "Oracle Cloud sign-in asks for the tenancy name (the Cloud Account Name) — Oracle assigns the same name to the cloud account and the tenancy at signup, and it can be viewed on the Tenancy details page in the Console.",
-      "source": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/renamecloudaccount.htm",
-      "source_name": "Oracle Cloud Infrastructure Documentation — Renaming a Tenancy and Cloud Account",
-      "neurons_used": 39.53,
-      "verified": true
-    },
     {
       "id": "2026-12-02-008",
       "learned_utc": "2026-12-02T20:57:56Z",
@@ -111,6 +100,17 @@
       "source": "https://www.healthline.com/health/healthy-sleep/why-cant-i-stay-asleep",
       "source_name": "Healthline — Why Can't I Stay Asleep?: 12 Reasons and 12 Solutions",
       "neurons_used": 27.6,
+      "verified": true
+    },
+    {
+      "id": "2026-12-04-004",
+      "learned_utc": "2026-12-04T12:57:10Z",
+      "date": "2026-12-04",
+      "topic": "Magnetic repulsion lift",
+      "fact": "Magnetic levitation suspends an object with no support other than magnetic fields: magnetic force counteracts gravity, and the simplest lift comes from two dipole magnets oriented with like poles facing each other, so the force between them repels.",
+      "source": "https://en.wikipedia.org/wiki/Magnetic_levitation",
+      "source_name": "Wikipedia — Magnetic levitation",
+      "neurons_used": 69.7,
       "verified": true
     }
   ]
