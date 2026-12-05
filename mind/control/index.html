@@ -2,7 +2,7 @@
 <!-- claudia-voice v70 — CONTROL (Dec 2, 2026): everything Claudia
      controls, LIVE. This is the thing the companies can't do: no company
      AI is allowed to control a person's world. She can, because she's
-     Jacob's. This page is READ-ONLY status + navigation — it extends, never
+     Jake's. This page is READ-ONLY status + navigation — it extends, never
      duplicates: the os-deck already files requests to an outbox (no second
      outbox here), capri-central already shows the 8-system hub (not
      rebuilt here), the gate already logs access (no ledger here). Every
@@ -26,7 +26,12 @@
      v76 — THE SCHEDULER: the "Her crons" card reads GET
      /scheduler/state now (last run + next run per job, retries,
      misses) and falls back to the clock computation only when the
-     spine cannot be read. -->
+     spine cannot be read.
+     v79 — THE GUARDRAILS: the "Her guardrails" card reads GET
+     /control/guardrails (last ten checks from the KV day log, plus
+     today's pass/block counts) and says STANDBY, naming the source,
+     when it cannot be read. The spoken summary gains one guardrails
+     line, from what was read only. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -83,7 +88,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 <header>
   <div class="orb" aria-hidden="true"></div>
   <h1>Control</h1>
-  <div class="tag">Everything she controls, live. No company AI is allowed this — she is, because she is Jacob's.</div>
+  <div class="tag">Everything she controls, live. No company AI is allowed this — she is, because she is Jake's.</div>
   <a class="back" href="../../">← Back to Claudia</a>
   <a class="back" href="../">🥇 First</a>
 </header>
@@ -142,6 +147,15 @@ h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 </div>
 
 <div class="card">
+  <h2><span>🛡️</span>Her guardrails</h2>
+  <p class="sub">Aegis as gatekeeper, inside the loop: every Almighty action is
+  checked in code before it runs — red line, secret, recipient, spend —
+  and a failing check blocks it. Last ten checks, passes and blocks
+  alike, live from the Worker.</p>
+  <ul id="guardrailList"><li>Listening to her guardrails…</li></ul>
+</div>
+
+<div class="card">
   <h2><span>🌸</span>Her daughter</h2>
   <p class="sub">Anya — she thinks deeply, and shows her working.</p>
   <ul>
@@ -184,7 +198,7 @@ access. Control is the map of all of it, true to the minute. Nothing on this
 page is invented. If a source cannot be read, the row says STANDBY, because
 that is the truth.</div>
 
-<p class="foot">Claudia · 🎛️ CONTROL v76 · everything she controls —
+<p class="foot">Claudia · 🎛️ CONTROL v79 · everything she controls —
 <a href="https://claudia.jacobhernandez20188.workers.dev/health">/health</a><br>
 Only his key opens this. She never shares a key. She never touches what isn't his.</p>
 </div>
@@ -205,6 +219,9 @@ Only his key opens this. She never shares a key. She never touches what isn't hi
      GET WORKER_BASE + '/scheduler/state' — the scheduler spine (v76):
        every job with last-run + next-run, retries, misses, last event.
        When it cannot be read, the crons card falls back to the clock.
+     GET WORKER_BASE + '/control/guardrails' — the guardrail log (v79):
+       last ten checks from the KV day log + today's pass/block counts.
+       When it cannot be read, the guardrails card says STANDBY.
    Every fetched value is rendered with textContent only, never innerHTML.
    A source that cannot be read renders STANDBY and names itself. */
 var WORKER_BASE = 'https://claudia.jacobhernandez20188.workers.dev';
@@ -231,7 +248,8 @@ var state = {
   queue: null,       /* count */
   world: null,       /* {neuronsToday, learnedToday, entries} */
   anya: null,        /* {cap} — live cap only, never a spent count */
-  scheduler: null    /* {jobs, log, spine_tick} — from GET /scheduler/state */
+  scheduler: null,   /* {jobs, log, spine_tick} — from GET /scheduler/state */
+  guardrails: null   /* {checks, counts} — from GET /control/guardrails (v79) */
 };
 
 function standbyText(source){
@@ -452,6 +470,84 @@ function renderScheduler(now){
   });
 }
 
+/* ---------- guardrails: last ten checks, passes and blocks alike (v79) ----------
+   Live from GET /control/guardrails: the KV day log's last ten checks
+   (time, action, check, PASS/BLOCK) plus today's pass/block counts.
+   When it cannot be read, the card says STANDBY and names the source —
+   never a guessed count, never a stale read rendered as fresh. */
+function renderGuardrails(){
+  var list = el('guardrailList');
+  if (!list) return;
+  list.textContent = '';
+  if (!state.guardrails){
+    var li0 = document.createElement('li');
+    var rc0 = document.createElement('span');
+    rc0.className = 'rc';
+    txt(rc0, standbyText(WORKER_BASE + '/control/guardrails'));
+    li0.appendChild(rc0);
+    list.appendChild(li0);
+    return;
+  }
+  var g = state.guardrails;
+  var counts = g.counts || {};
+  var liC = document.createElement('li');
+  var bC = document.createElement('b');
+  txt(bC, 'Today');
+  liC.appendChild(bC);
+  liC.appendChild(document.createTextNode('  '));
+  var stC = document.createElement('span');
+  var blocks = +counts.today_block || 0;
+  stC.className = 'st ' + (blocks ? 'standby' : 'live');
+  txt(stC, blocks ? blocks + ' BLOCK' + (blocks === 1 ? '' : 'S') : 'NO BLOCKS');
+  liC.appendChild(stC);
+  liC.appendChild(document.createElement('br'));
+  var rcC = document.createElement('span');
+  rcC.className = 'rc';
+  txt(rcC, (+counts.today_pass || 0) + ' checks passed today · ' + blocks + ' blocked today.  Source: ' + WORKER_BASE + '/control/guardrails.');
+  liC.appendChild(rcC);
+  /* v79 fix pass 2 (Aegis audit 1, S6): the counts are today-only but
+     the list can reach into yesterday — label the list's window
+     honestly so the two are never read as the same window. */
+  liC.appendChild(document.createElement('br'));
+  var rcW = document.createElement('span');
+  rcW.className = 'rc';
+  txt(rcW, 'List: ' + String(g.window || 'today only') + '.');
+  liC.appendChild(rcW);
+  list.appendChild(liC);
+  var checks = Array.isArray(g.checks) ? g.checks : [];
+  if (!checks.length){
+    var liE = document.createElement('li');
+    var rcE = document.createElement('span');
+    rcE.className = 'rc';
+    txt(rcE, 'No guardrail checks logged yet today.');
+    liE.appendChild(rcE);
+    list.appendChild(liE);
+    return;
+  }
+  checks.forEach(function(c){
+    var li = document.createElement('li');
+    var b = document.createElement('b');
+    txt(b, String(c.action || '(no action)'));
+    li.appendChild(b);
+    li.appendChild(document.createTextNode('  '));
+    var st = document.createElement('span');
+    st.className = 'st ' + (c.pass ? 'live' : 'standby');
+    txt(st, c.pass ? 'PASS' : 'BLOCK');
+    li.appendChild(st);
+    li.appendChild(document.createElement('br'));
+    var rc = document.createElement('span');
+    rc.className = 'rc';
+    /* Time + check name only; the reason is shown when it is a block,
+       never a body, never a value, never a secret-shaped field. */
+    var line = fmtETShort(c.time) + ' · check: ' + String(c.check || 'all') +
+      (c.pass ? '' : (c.reason ? ' — ' + String(c.reason) : '')) +
+      '  Source: ' + WORKER_BASE + '/control/guardrails.';
+    txt(rc, line);
+    li.appendChild(rc);
+    list.appendChild(li);
+  });
+}
+
 /* ---------- the spoken summary: ONLY fetched values + static file text ----------
    Worker version, heartbeat, world memory, hunts (static), Anya (live cap).
    Every sentence is always present — a source that failed says so in plain
@@ -488,6 +584,16 @@ function buildSummary(){
     parts.push('My scheduler could not be read just now.');
   }
   parts.push('My hunts: Shopify is paused, GitLab is active, Automattic test ground is set up, boundary checks pending.');
+  /* Guardrails (v79): one line, from what was read only — N checks
+     today, M blocks. On failure the listener hears "could not be
+     read", never silence that sounds like zero blocks. */
+  if (state.guardrails && state.guardrails.counts){
+    var gp = +state.guardrails.counts.today_pass || 0;
+    var gb = +state.guardrails.counts.today_block || 0;
+    parts.push('Guardrails: ' + (gp + gb) + ' checks today, ' + gb + ' blocks.');
+  } else {
+    parts.push('My guardrails could not be read just now.');
+  }
   if (state.anya && state.anya.cap != null){
     parts.push('Anya gets ' + state.anya.cap + ' deep thinks a day.');
   } else {
@@ -505,6 +611,7 @@ function loadAll(){
   renderSystems();
   renderAnya();
   renderScheduler();
+  renderGuardrails();
   return Promise.allSettled([
     fetchJSON(WORKER_BASE + '/health'),
     fetchJSON('../../heartbeat/heartbeat.json'),
@@ -512,7 +619,8 @@ function loadAll(){
     fetchJSON('../../capri/queue.json'),
     fetchJSON('../../capri/world.json'),
     fetchJSON(WORKER_BASE + '/anya'),
-    fetchJSON(WORKER_BASE + '/scheduler/state')
+    fetchJSON(WORKER_BASE + '/scheduler/state'),
+    fetchJSON(WORKER_BASE + '/control/guardrails')
   ]).then(function(res){
     var health = res[0].status === 'fulfilled' ? res[0].value : null;
     if (health) state.worker = { version: health.version || null, status: health.status || null };
@@ -570,9 +678,19 @@ function loadAll(){
     else {
       state.scheduler = null;
     }
+    var gd = res[7].status === 'fulfilled' ? res[7].value : null;
+    /* Guardrails ONLY when the reply parses with a checks array and a
+       counts object. Anything else clears it, so a stale read is never
+       rendered as fresh — the card says STANDBY and names the source,
+       and the summary says so. */
+    if (gd && Array.isArray(gd.checks) && gd.counts && typeof gd.counts === 'object') state.guardrails = { checks: gd.checks, counts: gd.counts };
+    else {
+      state.guardrails = null;
+    }
     renderSystems();
     renderAnya();
     renderScheduler();
+    renderGuardrails();
     var btn = el('controlSpeak');
     if (btn) btn.disabled = false;
     var note = el('speakNote');
@@ -621,7 +739,7 @@ function chunkSentence(t, warm){
   var baseRate = warm ? 0.92 : 0.98, basePitch = warm ? CLAUDIA_PITCH * 0.97 : CLAUDIA_PITCH;
   var rate = baseRate, pitch = basePitch, pauseAfter = warm ? 380 : 260;
   if (/\?$/.test(t)){ pitch = basePitch * 1.06; pauseAfter = warm ? 550 : 380; }
-  if (/\bjacob\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
+  if (/\bdorogoy\b/i.test(t)){ rate = baseRate * 0.88; pitch = basePitch * 0.95; pauseAfter = warm ? 750 : 450; }
   if (t.length > 90) rate = rate * 0.95;
   return { text: t, rate: rate, pitch: pitch, pauseAfter: pauseAfter };
 }
@@ -660,6 +778,7 @@ window.__control = {
   renderAnya: renderAnya,
   renderScheduler: renderScheduler,
   renderCrons: renderScheduler,
+  renderGuardrails: renderGuardrails,
   buildSummary: buildSummary,
   nextRun: nextRun,
   speak: speak,

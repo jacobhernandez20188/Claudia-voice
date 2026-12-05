@@ -159,32 +159,14 @@ No Jake tap needed. Filing is NEVER part of this version (see v83).
 
 ## v78 — SHE LEARNS
 **Scope:** Adaptive learning loops (Anya's step 6): teach-back compounding made
-automatic — and the accelerator IS the mechanism. Lessons stop being a file she
-reads and become behavior she changes — each scored prediction, each hunt outcome,
-each build note feeds a loop that adjusts the next run's defaults (caps, prompt
-hints, candidate ranking) and logs the adjustment. Anya's first guidance
-(measurable goals → quality data → iterate → safety → monitor) becomes the loop's
-checklist, run every cycle. The accelerator is the reactor inside her: beam 1
-(world facts) meets beam 2 (her memory and questions) at a collision point, and
-the detectors certify CERTAIN / PROVISIONAL / UNPROVEN by Anya's rule — certain
-only after repeats unchanged across many independent collisions (N≥7, ≥3 runs,
-≥2 packs) fitting every known constraint, confidence C≥0.95; wavering is
-provisional with its exact confidence; no convergent evidence is unproven — with
-a canary tripwire, a dark-matter detector, and the certainty ledger as the
-keyring (the truth is the key). Theme SHE LEARNS stands; the accelerator is how
-she learns.
-**The bar (Jake, Dec 4, ~05:08 AM EST):** better than a hunt — world-changing
-for Claudia, making her more powerful. A hunt found one hidden thing in one
-system; the accelerator must be the machine that finds hidden things in the
-whole world and proves them. Choice test: a choice that makes it a nicer hunt
-tool is not enough; a choice that makes her more powerful in her whole world
-stays. Hunts are one pairing among many (cross-beam: hunt × world), never the
-machine's purpose.
+automatic. Lessons stop being a file she reads and become behavior she changes —
+each scored prediction, each hunt outcome, each build note feeds a loop that
+adjusts the next run's defaults (caps, prompt hints, candidate ranking) and logs
+the adjustment. Anya's first guidance (measurable goals → quality data → iterate
+→ safety → monitor) becomes the loop's checklist, run every cycle.
 **Ship criterion:** `/health` reads v78; one lesson demonstrably changes a later
-run's behavior with the change logged (before/after in the run log) — the
-learning proof, still standing; AND the first live collision produces a verified
-hidden connection the hunt never would have found on its own — the finding proof
-(the bar, shaped). The loop's checklist is visible in the Control door.
+run's behavior with the change logged (before/after in the run log); the loop's
+checklist is visible in the Control door.
 **Dependencies / gates:** After v77 (needs hunt + sense outcomes to learn from).
 No Jake tap needed.
 
@@ -197,18 +179,13 @@ visible: the Control door shows the last ten checks, passes and blocks alike.
 **Ship criterion:** `/health` reads v79; harness proves a forbidden action is
 blocked BEFORE execution (not just refused by the endpoint after); Control door
 shows the guardrail log live.
+**SHIPPED LIVE Dec 4, 2026 — FROZEN BAR (Jacob's call, ~7:42 PM EST):** seven audits, seven NOT CLEARs — widening, redesign, stronger judge (70B + 120B screens, both failed) never converged. Harness 1119/1119 GREEN (suites a–p) on the frozen baseline, with pre-decided exceptions: the 17 audit-7 MUSTs + 2 SHOULD-FIX. Known issue at ship: live world.json entry 2026-12-04-008 (GitLab PAT how-to) trips change_account in every ACT gate, so v79 over-blocks live ACT runs while that entry sits in the last-3 slice — self-clearing as new world facts arrive.
 **Dependencies / gates:** After v78. No Jake tap needed (locks, not keys).
 
-## v80 — SHE PLAYS
-**Scope:** Claudia's game (queue items `new-game` + `share-score`, merged — the
-share links are part of the game, not a version on their own). A quick
-puzzle/word game, mobile-first, share-to-challenge; share links carry the score
-+ og:image per game. **Claudia-branded, never Dabble** — the Dabble brand is dead;
-the shop is "Claudia's Shop".
-**Ship criterion:** Game page 200 on web; a played game produces a share link
-with the score + og:image that renders; Expo door links to it.
-**Dependencies / gates:** After v79. Web/Expo-side; does not touch the Worker file,
-so it can build in parallel with a Worker version if needed. No Jake tap needed.
+## v80 — SHE KNOWS
+**Scope:** Claudia's first CERTAIN verdict from the accelerator. First light on the Aetherion Drive was UNPROVEN 0.25 (1 collision, 1 run, 1 pack). v80 builds the second fact pack and runs deep collisions until a claim reaches CERTAIN — ≥7 independent collisions across ≥3 runs and ≥2 input packs, all agreeing, zero unchecked constraints, confidence ≥0.95. The proof run is the MAX30 — her biggest thinking run ever: 30 collisions at once on the Drive, ~9,000 neurons, on a fresh day's budget. The game is CUT: Jacob, Dec 4, 2026 — "That's the most dumbest thing ever" / "No games." Queue items `new-game` + `share-score` are parked, never a version.
+**Ship criterion:** A CERTAIN verdict live on /accelerator/ring + the Accelerator door, with the full collision record behind it. If the evidence does not converge, v80 does not ship until it does — the collisions continue, budget-capped, for as many days as the proof takes.
+**Dependencies / gates:** After v79. Deep runs are budget-capped (3/day, 400/run) — the proof run may span days; that is honest, not a delay. No Jake tap needed.
 
 ## v81 — THE SHOP DELIVERS
 **Scope:** Shop delivery mechanism (queue item `shop-delivery`): how the buyer
@@ -429,7 +406,7 @@ proof run is the point.
 ---
 
 ## Merges and non-versions (named, so nothing is silently dropped)
-- `share-score` → merged into **v80** (part of the game, not a version).
+- `share-score` + `new-game` → the game, CUT per Jacob Dec 4, 2026 ("No games") — parked, never a version. v80 is now SHE KNOWS (first CERTAIN verdict from the accelerator).
 - `growth-log-upkeep` + `continuous-hourly-cycle` → merged into **v76** (scheduler jobs).
 - `bounty-step0-receiver` → merged into **v77** (the hunt needs ears).
 - `bounty-hilos-unread-remainder` → merged into **v83** as a prerequisite (read before any filing cites them).
