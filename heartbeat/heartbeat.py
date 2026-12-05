@@ -135,6 +135,31 @@ PUBLIC_IDS = [
     "agent-db034cf4-6eb7-4955-ae89-c2d01127adb5",
 ]
 
+# Data-URI images are pixels, not credentials. A 600k-char base64 JPEG
+# contains random 20-char windows that match key-shaped patterns — the
+# Dec 4 morning page tripped AKIA inside its dream image and held
+# secrets_clear FALSE for ~15 hours on a false positive (hourly-77
+# diagnosis: a 20-char window starting "akIA" sits mid-blob in a
+# 610,928-char data:image/jpeg;base64 run). Strip the payload before
+# scanning; a real key never lives inside image bytes. The strip is
+# payload-only: the "data:...;base64," prefix stays, so a secret in the
+# surrounding markup is still caught.
+DATA_URI_RE = re.compile(r"(data:[^;,]+;base64,)[A-Za-z0-9+/=\r\n]+")
+
+
+def scan_text_for_secrets(text):
+    """Return the SECRET_PATTERNS that hit this file's text ('' if none).
+
+    Public IDs are stripped first (beat-16 allowlist), then base64
+    data-URI payloads, then the patterns run case-insensitively exactly
+    as before. A hit still means "investigate", not "live secret".
+    """
+    for pid in PUBLIC_IDS:
+        text = text.replace(pid, "")
+    text = DATA_URI_RE.sub(r"\1<image>", text)
+    return [pat for pat in SECRET_PATTERNS
+            if re.search(pat, text, re.IGNORECASE)]
+
 # Extensions the secret scan covers. v2 adds .yml/.yaml/.toml — v1 left
 # the workflow file itself unscanned. OP 2 adds .py — the scanner itself
 # (heartbeat.py) was unscanned, which is exactly the file that must never
@@ -346,12 +371,8 @@ def main():
                 text = open(p, encoding="utf-8", errors="ignore").read()
             except Exception:
                 continue
-            for pid in PUBLIC_IDS:
-                text = text.replace(pid, "")
-            for pat in SECRET_PATTERNS:
-                if re.search(pat, text, re.IGNORECASE):
-                    secrets_found.append(os.path.relpath(p, ROOT))
-                    break
+            if scan_text_for_secrets(text):
+                secrets_found.append(os.path.relpath(p, ROOT))
 
     # Load previous heartbeat to keep the beat count and the morning-report date
     prev = {}

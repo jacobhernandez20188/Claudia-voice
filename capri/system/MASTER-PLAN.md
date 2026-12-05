@@ -20,7 +20,7 @@ Intelligence (all of it, together).
 
 | # | Section | Status | One line |
 |---|---|---|---|
-| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v62, Workers AI — smart routing: routine → 8B, hard → 70B, deep → gpt-oss-120b with a worked-out trace, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world, v59 she reasons, v61 she hears, v62 she remembers the world, v65 she answers before you finish asking, v69 her daughter thinks like a god, v71 one almighty mind, v72 she remembers what she already knew, v74.1 her budget never forgets, v75 her vault opens, v76 her scheduler runs the spine). |
+| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v62, Workers AI — smart routing: routine → 8B, hard → 70B, deep → gpt-oss-120b with a worked-out trace, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world, v59 she reasons, v61 she hears, v62 she remembers the world, v65 she answers before you finish asking, v69 her daughter thinks like a god, v71 one almighty mind, v72 she remembers what she already knew, v74.1 her budget never forgets, v75 her vault opens, v76 her scheduler runs the spine, v77 her hunt master ships, v78 she learns, v79 her guardrails hold, v79.1 her parser tolerates). |
 | 2 | Personality | ✅ LIVE | One Claudia everywhere — Personality Engine v1, live in her Worker. |
 | 3 | Memory | 🟡 BUILDING | Long-term memory live; the diary remembers him; a searchable knowledge database is Stage 3. |
 | 4 | Voice & Appearance | 🟡 BUILDING | Her voice and her ear are live. A face (3D avatar, expressions) is not built yet. |
@@ -35,14 +35,20 @@ verify it himself, right now. 🟡 BUILDING = partly live, partly next.
 his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
-**Live facts at writing (Dec 1, 2026, ~11:42 PM EST, verified by curl):**
-Worker `claudia` alive, AWAKE, v76, self-deploying from GitHub;
-heartbeat v3.1 beats 85, all up, secrets clear; `capri/state.json` capri-1,
-18 cores, Worker v75 (version_source "live /health" — STALE, the value
-lags the live Worker v76 despite the source label), no dabble section;
-system v2, 218 milestones, 105 open items; mind v76 live; native app v68 in
+**Live facts at writing (Dec 5, 2026, 3:39 AM EST, verified by curl):**
+Worker `claudia` alive, AWAKE, v79.1, self-deploying from GitHub;
+heartbeat v3.1 beats 109, all up, secrets_clear FALSE (cause not
+established, heartbeat-owned); `capri/state.json` capri-1,
+18 cores, Worker v79 (version_source "previous state.json" — STALE, the value
+lags the live Worker v79.1), no dabble section;
+system v2, 248 milestones, 117 open items; mind v79.1 live; native app v68 in
 Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 +
-the Cameras screen); Gmail and Calendar not connected. Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
+the Cameras screen) + Expo v63 published and approved by Jacob ("Nice");
+Gmail and Calendar not connected. Live system.json is still rollout 7
+(218 milestones, 105 open items, v76 mind) — rollout 8 prepared, not yet
+pushed. Hourly cycles 52–75 stood down on the same refusal; v80 NOT READY
+(proof running, Q3 canonical claim ready; next deep runs Dec 5, 7:00 PM EST
+once the allocation is back). Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
 explicit word. Stage 2 is CAPRI herself (revolutionary) — see
 `stage-2.md`.
 

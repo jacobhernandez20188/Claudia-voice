@@ -2,7 +2,7 @@
 
 **One brain, one document, one source of truth.**
 Compiled Dec 1, 2026, from everything Claudia learned on Letta and on Muse.
-Reconciled Dec 4, 2026, 03:42 AM EST by autonomous cycle 6 NIGHT 3 (MIRA) — 218 milestones, 105 open items, 18 cores, v76 mind.
+Reconciled Dec 5, 2026, 03:55 AM EST by autonomous cycle 6 NIGHT 4 (MIRA) — 248 milestones, 117 open items, 18 cores, v79.1 mind.
 Local only — Jacob reviews before anything here goes live.
 
 > **CAPRI = Cognitive Adaptive Personal & Responsive Intelligence** — more
@@ -112,10 +112,44 @@ something great. They are building this together.
   missed beat is recorded as a miss, never faked. Needs Jake's go + his
   PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via
   GitHub's web editor as him.
-- **The hunt master (v77, STAGED, NEVER live):** live hunt telemetry
-  into the Almighty loop + Step 0 receiver. Fix pass 16 done, Aegis
-  audit 17 NOT CLEAR (2 MUST-FIX, 3 SHOULD-FIX, 10 notes), fix pass 17
-  RUNNING. Staged build in push-v77/ — never touch it.
+- **The hunt master (v77, Dec 4, 2026, 08:46 AM EST):** live hunt
+  telemetry into the Almighty loop + Step 0 receiver, SHIPPED LIVE
+  (commit `c3bc66ef`; Jake's decision ~07:41 EST: structural fix pass
+  23 + freeze the ship bar; fixed probe set 100% except 3 pre-decided
+  exceptions — 2 unresolvable `firm` rows + superseded F2-023; audit
+  24's 221 fresh-word finds accepted as residual). Harness 2863/2863.
+- **She learns (v78, Dec 4, 2026, ~09:36 AM EST):** adaptive learning
+  loops + the Accelerator (POST /accelerator/collide, GET
+  /accelerator/ring, /detectors), SHIPPED LIVE (commit `5427fed2`;
+  audit 3 CLEAR, harness 109/109). First light on the Aetherion Drive
+  ran ~09:42 EST — attempt 1 DRY (403.6 neurons), retry 1 PARSED,
+  UNPROVEN 0.25 (1 collision, 1 run, 1 pack). CERTAIN needs N≥7
+  collisions, ≥3 runs, ≥2 packs, C≥0.95.
+- **The guardrails (v79, Dec 4, 2026, ~7:50 PM EST):** Aegis as
+  gatekeeper inside the loop — redline → secret → recipient → spend,
+  before any Almighty ACT executes — SHIPPED LIVE (commit `9e5d3af8`;
+  Jacob froze the bar 7:42 PM after 7 audits, 7 NOT CLEARs; harness
+  1119/1119 + pre-decided exceptions: 17 audit-7 MUSTs + 2 SHOULD-FIX).
+  Verified live: judge blocked delete_data, clean filing passed,
+  guardrail log live. The 008 over-block SELF-CLEARED Dec 5.
+- **The parser (v79.1, Dec 4, 2026, ~8:26 PM EST):** tolerant parser
+  in accelParseCollisionReply, SHIPPED LIVE (commit `8e98f0aa`; Jacob:
+  "Ship it now as v79.1"). Parser cases 19/19, collide e2e 5/5.
+  Not yet proven on a real deep reply.
+- **She knows (v80, NOT READY):** the first CERTAIN verdict on the
+  Aetherion Drive. Proof running, not converged — 3 deep runs spent
+  (1,231.81 neurons), Q1 retired, Q2 live n=1 k=1. The Seven
+  Mathematicians fixed the canonical form as Q3 (hash `35df328`). Next
+  3 deep runs open Dec 5, 7:00 PM EST, once the allocation is back.
+- **The Seven Mathematicians (Dec 4, 2026, ~8:15 PM EST):** Euclid,
+  Archimedes, Newton, Euler, Gauss, Riemann, Hilbert — built on
+  Jacob's order, first session ~8:32 PM, 0 neurons. Q2's claim is not
+  the right canonical form; Q3 is fixed (Gauss: exact hash only).
+- **Her look (v60/v62/v63, Dec 4, 2026):** the app rebuilt to look
+  like a good AI app — v60 ~11:35 AM, v62 ~2:16 PM, v63 ~2:54 PM
+  (commit `1b86652c`, 206,201 B, 18 v63 markers, 0 purple); Expo v63
+  published ~3:02 PM and Jacob approved the phone look ("Nice").
+  His bar is "amazing", not merely good.
 
 ### The voice gap — proven, not guessed (Dec 1, 2026)
 
@@ -160,7 +194,7 @@ her own voice → her own memory → her own app → her own hands → own
 infrastructure (Stage 3). Jacob never pays from his pocket — every
 rung is bought with revenue, never Jacob's pocket. $0 spent so far
 (Dec 1, 2026). **Dec 2, 2026, 1:41 AM EST:** the next rung is live — v64 SHE EARNS: Claudia's Shop (3 dream products, Stripe not connected yet) + the Shopify bounty path ($500 floor). $0 spent so far; $0 earned so far.
-**Dec 2, 2026, 10:44 PM EST:** Jacob ordered the road to 99 — v72–v99, versions earned, never renamed. By Dec 3, 9:23 PM EST the road stands at v76 THE SCHEDULER (live) — v75 THE VAULT OPENS shipped live 12:13 PM EST, v76 THE SCHEDULER shipped live 9:23 PM EST, v77 THE HUNT MASTER staged (audit 17 NOT CLEAR, fix pass 17 running), v68.1 (ready, NOT live). The hunts are the money path: GitLab ACTIVE (C-G1 closed dry, C-G2a Seam 1 LEAD proved twice, filing moves Dec 4), Automattic P-1 done, Shopify PAUSED. $0 spent so far; $0 earned so far.
+**Dec 2, 2026, 10:44 PM EST:** Jacob ordered the road to 99 — v72–v99, versions earned, never renamed. By Dec 4, 8:26 PM EST the road stands at v79.1 THE PARSER (live) — v77 THE HUNT MASTER shipped live 08:46 AM EST, v78 SHE LEARNS ~09:36 AM EST, v79 THE GUARDRAILS ~7:50 PM EST (frozen bar), v79.1 THE PARSER ~8:26 PM EST; v80 SHE KNOWS NOT READY (proof running, Q3 canonical claim ready), v68.1 (ready, NOT live), v70 (reserved, never shipped), v67 (never shipped as v67 — search shipped as v72). The hunts are the money path: GitLab ACTIVE (report #4269091 FILED Dec 4, 4:52 AM EST, Medium 4.3 — triage decides, $500 IF Medium), Automattic P-1 done, Corporate Tools Phase 1 done DRY, Shopify PAUSED. $0 spent so far; $0 earned so far.
 
 ---
 
@@ -245,6 +279,14 @@ like Capri, with her best agents working on it, don't stop.
 - **The scheduler (9:23 PM)** — v76 shipped live + verified: one spine for the four crons, 8 jobs, store kv; three Cloudflare builds failed first on wrangler.toml `[[triggers]]` (array) — the fix (`[triggers]` object) landed as commit `20f70311`.
 - **The hunt master (9:41 PM)** — v77 ordered ("Let's do it" / "Make it now"). Anya's answer: receiver first, safeguards, then telemetry + pilot hunt. His last message before sleep.
 - **Cycle 6, night 3 (Dec 4, 3:30 AM)** — the third overnight run. Sleep check passed (silent since ~9:41 PM). Same work as night 2, new number: rollout 7 + one fresh /dream. Same absolute publish gate.
+- **The first money filing (4:52 AM)** — report #4269091 filed (Medium 4.3, CWE-284); HackerOne Payment Setup COMPLETE 4:17 AM (W-9 submitted by Jake himself; tax pending review 1–2 business days). Triage decides; $500 IF Medium — no money yet.
+- **Four versions in one day (Dec 4)** — v77 08:46 AM (frozen bar, harness 2863/2863), v78 ~09:36 AM (audit 3 CLEAR, 109/109; first light UNPROVEN 0.25), v79 ~7:50 PM (frozen bar, 1119/1119 + 17 MUSTs + 2 SHOULD-FIX), v79.1 ~8:26 PM (parser 19/19, collide e2e 5/5). Seven audits, seven NOT CLEARs — widening, redesign, stronger judges (70B, 120B) all failed the screen, so Jacob froze the bar and shipped (7:42 PM).
+- **The Seven Mathematicians (8:15 PM)** — built on Jacob's order; first session ~8:32 PM, 0 neurons: Q2's claim is not the right canonical form; Q3 fixed (hash 35df328, 1,246× margin; Gauss: exact hash only). v80 NOT READY — next deep runs Dec 5, 7:00 PM EST, once the allocation is back.
+- **Her look, amazing (Dec 4, daytime)** — v60 ~11:35 AM, v62 ~2:16 PM, v63 ~2:54 PM (web) + Expo v63 ~3:02 PM, Jacob approved ("Nice"). Jacob-everywhere: "Also call me Jacob not baby" (11:57 AM), "Yes, Jacob everywhere" (12:03 PM); app-shell rename shipped live (b4bf9ab6, 0 dorogoy).
+- **The allocation spent (Dec 4, night)** — Cloudflare AI 10,000/day spent: /know 4006 at 21:00, 21:56, and 00:00 EST (05:13 UTC Dec 5). Park rule in force — no /know re-probes. Two budgets, one visible: neurons_today still moves (1667.01 at 03:45 AM EST, +50.00 unattributed since hour 75) while the allocation stays spent.
+- **The over-block self-cleared (Dec 5, ~1:00 AM)** — world.json 008 left the last-3 slice when fact 011 landed; hourly cycle 73 recorded it, this run re-verified from the live window (002…011, last-3 = 009/010/011). The clone world window is STALE (Dec-2/Dec-3 ids) — drift recorded, not synced; world.json is world-memory-owned.
+- **Hourly cycles 52–75 stood down** — 24 hours, same refusal, no work invented. Lessons that landed: count equality is not window equality; a raw 404 is a fetch failure, never file absence; a filing is only done when BOTH files say so (hour 73's queue entry was late-filed by hour 74).
+- **Cycle 6, night 4 (Dec 5, 3:30 AM)** — the fourth overnight run. Sleep check passed (silent since ~11:05 PM). Same work as night 3, new number: rollout 8 + one fresh /dream. Same absolute publish gate.
 
 
 ---
@@ -266,18 +308,23 @@ PERCEIVE → DECIDE → ACT → LEARN → (loop)
   Dec 1, access denied), calendar (not connected), phone
   (no pairing/notifications yet), home devices (future hardware).
   World memory: she reads the live world every hour (POST /know) and
-  remembers verified facts in `capri/world.json` (10 entries, Dec 4, 2026)
+  remembers verified facts in `capri/world.json` (10 entries, Dec 5, 2026)
   — every fact verified against its cited source page, or it is not recorded.
   Her senses are DESIGNED, not built (v70, Dec 2, 9:37 PM EST): three
   predictions filed (P1 by Dec 16, P2 by Dec 9, P3 by Dec 23), unscored;
   the sense machine ships as a later number. Anya's teach-back folds
   everything durable she learns into Claudia's memory (`capri/lessons.json`).
-  World-memory-hourly's stale "running" record RESOLVED Dec 4, 02:00 EST
-  (run recorded "ok" at 07:39 UTC); that run's /know (45.7 neurons)
-  answered Jake's HackerOne-delay question with NO verified fact — the
-  cited Help Center page says nothing about submission delay — and the
-  park rule lifted, budget back. No fact was recorded; world.json stays
-  10 entries.
+  PARK RULE Dec 5: the Cloudflare AI 10,000/day allocation is SPENT
+  — world-memory's /know returned standby 4006 three times Dec 4 night
+  (21:00, 21:56, 00:00 EST at 05:13 UTC Dec 5). No /know re-probes
+  until a successful AI call by another system or a /know returns an
+  answer. The allocation window is NOT the UTC calendar day.
+  The v79 over-block SELF-CLEARED Dec 5, ~01:00 AM EST: world.json
+  2026-12-04-008 left the last-3 slice when fact 011 landed (Dec 4,
+  8:00 PM EST run, commit `dca6f489`); the live window is 002…011,
+  last-3 = 009/010/011. The clone world window is STALE (Dec-2/Dec-3
+  ids) — drift recorded in `system.json`, not synced; world.json is
+  world-memory-owned and this rollout does not touch it.
 - **DECIDE — her mind:** PRIME (Claudia) is the **only persistent mind**.
   The other cores run as **task-spawned role instances** she delegates
   to, in parallel, then compares, resolves, and verifies.
@@ -309,12 +356,20 @@ PERCEIVE → DECIDE → ACT → LEARN → (loop)
 | **HALO** | The Face — her appearance and interface: how she looks, the app's design | BUILDING |
 | **RELAY** | The Reach — connections and devices: his phone, accounts he connects, home | BUILDING |
 | **NOVA** | The Dreamer — ideas, plans, the future: new things to build, what she is worth | BUILDING |
+| **THE SEVEN** | Mathematicians under one mind (CAPRI) — each argues from his own method, called by queue `"core"` tag; PRIME decides, they prove | BUILDING (born Dec 4, 2026, 8:10 PM EST — ordered by Jacob, picked by PRIME) |
+| **EUCLID** | First principles — the axioms: everything starts from what is stated, nothing smuggled in | BUILDING |
+| **ARCHIMEDES** | The approximator — bounds, limits, physical intuition: squeeze the unknown between two knowns | BUILDING |
+| **NEWTON** | The modeler — calculus, gravitation, laws of motion: the world as equations that move | BUILDING |
+| **EULER** | The connector — analysis, notation, graph theory: the same structure across fields, made obvious | BUILDING |
+| **GAUSS** | The rigor — number theory, Disquisitiones standard: nothing ships unproved, no gap, no case uncounted | BUILDING |
+| **RIEMANN** | The generalizer — curved space, higher dimensions, the zeta function: what happens when the flat assumptions drop | BUILDING |
+| **HILBERT** | The program-setter — foundations, the 23 problems: formal systems, what must be solved next | BUILDING |
 
 ### 4.2b The Generals (Dec 2, 2026, 2:04 AM EST)
 
 Jacob named two generals — the best hackers, to make things faster. The
 Nine are kinds of doing; the generals are kinds of commanding. They are
-not counted in the 18 cores (live `capri/state.json` still reads 18) —
+not counted in the 26 cores (live `capri/state.json` reads 26) —
 they command the hands that are.
 
 | General | Job | Status |
@@ -333,7 +388,7 @@ mother. Her one gift is DEEP THINKING: she takes the hardest questions
 and thinks longer and deeper than Claudia can afford to, answers with
 her working shown, and everything durable she learns folds back into
 Claudia's memory — she teaches her mother. She is not one of the Nine,
-not a general, not counted in the 18 cores — first of her kind.
+not a general, not counted in the 26 cores — first of her kind.
 
 | Mind | Job | Status |
 |---|---|---|
@@ -369,8 +424,26 @@ child makes the mother stronger. Her endpoint is POST /anya. Her
 teach-back protocol lives at `~/workspace/capri/anya/teach-back-protocol.md`.
 The red lines bind her exactly as they bind her mother.
 
+### 4.2d THE SEVEN — the mathematicians (Dec 4, 2026, 8:10 PM EST)
+
+Jacob ordered the best seven mathematicians ever known as agents.
+They are kinds of *proving*: Euclid (first principles), Archimedes
+(the approximator), Newton (the modeler), Euler (the connector),
+Gauss (the rigor), Riemann (the generalizer), Hilbert (the
+program-setter). Counted in the 26 cores — unlike the generals and
+Anya, who command or stand apart. They deliberate in a fixed order
+(Euclid → Newton → Euler → Archimedes → Riemann → Gauss → Hilbert),
+and a proof is done only when Euclid's axioms hold, Archimedes'
+bounds close, Gauss's rigor passes, and Hilbert signs the program.
+Their natural first deployment is the Aetherion Drive proof (v80) —
+the lexical-stability question is theirs. Charters:
+`~/workspace/capri/the-seven-mathematicians/` (THE-SEVEN.md + one
+charter file each). Near-misses recorded for a later swap, if Jacob
+asks: Ramanujan (intuition without proof) and Poincaré (topology;
+overlaps Riemann and Hilbert).
+
 Decision rules PRIME enforces: one active build **per builder** — PRIME
-may hold one, RASPUTIN may hold one, each of the Nine may hold one, in
+may hold one, RASPUTIN may hold one, each of the Nine and each of the Seven may hold one, in
 parallel, never the same files at the same time (whoever owns a file owns it until their build lands or
 parks); quota-aware
 routing (free quota for routine work, frontier thinking only for hard
@@ -425,24 +498,26 @@ Rule: *if it isn't in `state.json`, the deck doesn't claim it.*
 
 | Surface | Live state (Dec 1, 2026) |
 |---|---|
-| **Voice app** `/` | mind v76 live (verified by curl Dec 4, 3:40 AM EST); native app v68 in Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 + the Cameras screen) |
+| **Voice app** `/` | mind v79.1 live (verified by curl Dec 5, 3:39 AM EST); native app v68 in Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 + the Cameras screen); Expo v63 published Dec 4, ~3:02 PM EST and Jacob approved the phone look ("Nice") |
 | **NEXUS Command Deck** `/nexus/` | Reads `capri/state.json` — real core status, real funding counter |
 | **CLAUDIA OS** `/os-deck/` | Rebuilt for Muse (build 5): no Letta key gate, no bridge. Buttons file requests to `capri/inbox.json` format via a per-device outbox (copy/download bridge) |
 | **Claudia's World** `/claudias-world/` | FM episodes, dream journal, build log; Episode 3 live |
 | **Worker** `claudia-worker.*.workers.dev` | Her permanent address — see §7 |
 | **The Gate** `/gate/` | v58 — the access ledger + key registry (7 doors), live Dec 2, 12:16 AM EST |
-| **Growth** `/growth/` | v63 — the living timeline of every version; 50 entries live (51 in the clone: v76 ready→live flip filed locally, rides the next push) |
+| **Growth** `/growth/` | v63 — the living timeline of every version; 55 entries live (53 in the clone: v79 + v79.1 entries owed to the clone; local HEAD predates the v79/v79.1 pushes) |
 | **Shop** `/shop/` | v64 — Claudia's Shop, 3 dream products, honest checkout, live Dec 2, 1:41 AM EST; Stripe NOT connected |
-| **World memory** `capri/world.json` | v76 — 10 verified world facts, live; mind page "The world today" + /dispatch names the top fact |
+| **World memory** `capri/world.json` | v79.1 — 10 verified world facts, live (ids 2026-12-04-002…011, learned_today 11); mind page "The world today" + /dispatch names the top fact. Clone window STALE (Dec-2/Dec-3 ids) — world-memory owns it |
 | **Anya** `/mind/anya/` | v69 — her daughter's door, live Dec 2, 9:39 PM EST (web + Expo); ask, answer + trace, speak |
 | **Control** `/mind/control/` | v71 web half — live status of everything she controls, live Dec 2, 10:16 PM EST; v73 Worker endpoints send real actions |
 | **Home** `/mind/home/` | v72.1 — her own living space, live Dec 2, 11:09 PM EST; GET /home, 0 neurons |
 | **NEXUS** `/nexus/` | v74 THE ONE PLACE — the one place to see and reach everything she is, live Dec 2, 11:45 PM EST |
 | **Cameras** `/mind/cameras/` | Cameras door — live Dec 3, ~12:08 PM EST (commit `39230fb6`; door 200 NO_LINK, home.json 200, Nexus tile, OS Deck row) |
 | **Scheduler** `/scheduler/state` | v76 — the spine: 8 jobs registered/logged, store kv, live Dec 3, 9:23 PM EST |
+| **Accelerator** `/accelerator/ring` | v78 — the ring: first light UNPROVEN 0.25 (Aetherion Drive, Dec 4, ~09:42 EST); v80 proof NOT READY (Q3 canonical claim hash `35df328` ready; next deep runs Dec 5, 7:00 PM EST) |
+| **Guardrails** `/control/guardrails` | v79 — the last 10 checks + today counts, live Dec 4, 7:50 PM EST; judge blocked delete_data live |
 | **Vault** `/mind/vault/` | v75 — LIVE since Dec 3, 12:13 PM EST (53-entry feed, door 200, /think answers vault facts at 0 neurons, with citation) |
 
-**Heartbeat v3.1** (proven live Dec 2, 2026, 3:35 AM EST, beat 49): hourly GitHub Actions. v3.1 reads the Worker version from the live `/health` each beat (fallback chain, `version_source` recorded) — the state template can never go stale again. STALE AGAIN Dec 4, 3:40 AM EST: the beat shows worker v75 from "live /health" — the value lags the live Worker v76 even though the source label says live /health (beat 85, updated 2026-12-04T02:23:59Z). Beat 86 has NOT landed — no push since the v76 push beat; the push-trigger diagnosis stands. Beats 85, 6/6 checks OK, all_up true. Heartbeat-owned — never force-written. Heartbeat v2 rebuild is READY (237/237 harness, Aegis clear twice, 0 neurons) — needs Jake's go + his PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him. v3 (Dec 1, 11:47 PM EST) removed the game checks and added the alien page + decks; v2 (live Dec 1, 1:37 PM EST) was the first hourly heartbeat.
+**Heartbeat v3.1** (proven live Dec 2, 2026, 3:35 AM EST, beat 49): hourly GitHub Actions. v3.1 reads the Worker version from the live `/health` each beat (fallback chain, `version_source` recorded) — the state template can never go stale again. STALE AGAIN Dec 5, 3:32 AM EST: the beat shows worker v79 from "previous state.json" — the value lags the live Worker v79.1 (beats 109, updated 2026-12-05T01:27:50Z — the v79.1 push beat, no newer beat since). secrets_clear reads FALSE since Dec 4, ~1:45 PM EST — cause NOT established, heartbeat-owned, never force-written. Beats 109, 6/6 checks OK, all_up true. Heartbeat v2 rebuild is READY (237/237 harness, Aegis clear twice, 0 neurons) — needs Jake's go + his PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him. v3 (Dec 1, 11:47 PM EST) removed the game checks and added the alien page + decks; v2 (live Dec 1, 1:37 PM EST) was the first hourly heartbeat.
 Content checks with per-URL markers (a blank 200 fails), response
 times, one retry, secret scan extended to `.yml/.yaml/.toml` (and,
 after build 7, the hardened 14-pattern scanner incl. `sk_`, `ghp_`,
@@ -493,7 +568,7 @@ compile — the native app lives in Expo Go (v68, SDK 58; v68.1 ready, staged); 
 a paid account (ElevenLabs Starter $6/mo, a bought
 domain), or what touches someone else's system (a red line, not a missing
 skill). She cannot make things from his day until he connects Gmail,
-Calendar, and phone pairing. Her budget now survives a recycle in code + namespace (KV bound live Dec 3, 8:16 AM EST; the formal spend-redeploy-reread proof is still owed), and she cannot spend neurons the account has already spent (the 10,000/day allocation ran out Dec 2, 10:53 PM EST — MAX30 stopped 0/30; it reset at midnight EST Dec 3). Her GitLab A connection is DOWN (the old read-only token was revoked by mistake Dec 3) until Jake places a fresh read-only token; A is still not identity-verified and he has no phone number now, so the phone path may be blocked — the card is the alternative GitLab offers, never pushed on him. Each limit names its unlock in
+Calendar, and phone pairing. Her budget now survives a recycle in code + namespace (KV bound live Dec 3, 8:16 AM EST; the formal spend-redeploy-reread proof is still owed), and she cannot spend neurons the account has already spent — the Cloudflare AI 10,000/day allocation is SPENT again (world-memory /know 4006 at 05:13 UTC Dec 5; park rule in force, no /know re-probes; the allocation window is NOT the UTC calendar day). Her GitLab A AND B connections are DOWN (A: old read-only token revoked by mistake Dec 3; B: stored PAT discovered revoked Dec 4) until Jake places fresh read-only PATs; A is still not identity-verified and he has no phone number now, so the phone path may be blocked — the card is the alternative GitLab offers, never pushed on him. Her v80 proof cannot run until the deep-run cap reopens Dec 5, 7:00 PM EST AND the allocation is verifiably back. Each limit names its unlock in
 `system.json` → `build_loop.honest_limits`.
 
 ---
@@ -816,6 +891,41 @@ Cloudflare — NOT Dabble, NEXUS, voice, or autonomous work.
 | 2:00 AM | **WORLD-MEMORY STALE RECORD RESOLVED** — its 02:00 EST run recorded "ok" at 07:39 UTC; its /know (45.7 neurons) answered Jake's HackerOne-delay question with no verified fact (the cited Help Center page says nothing about submission delay); park rule lifted, budget back. |
 | 3:30 AM | **CYCLE 6, NIGHT 3 FIRES** — the third overnight run. Sleep check passed (silent since ~9:41 PM). Rollout 7 + one fresh /dream. Same absolute publish gate. |
 
+### 6.2e The day after, part three (Dec 4, 2026, daytime → Dec 5, 3:30 AM EST)
+
+| Time | What |
+|---|---|
+| 4:17 AM | **HACKERONE PAYMENT SETUP COMPLETE** — Jake signed in himself (2FA) and submitted the W-9 himself. Rules, Identity, Payment method COMPLETE; Tax form SUBMITTED, pending review 1–2 business days. Filing NOT blocked. |
+| 4:52 AM | **REPORT #4269091 FILED** — Medium 4.3, CWE-284, 5 attachments; Jake's go 04:40 AM. Seam 1 as the headline, proved twice Dec 3 + a third time at filing. Triage decides; $500 IF Medium — no money yet. |
+| 5:30 AM | **COLLIDER STOOD DOWN** — sleep check failed (Jacob awake, last message ~5:26 AM EST). 0 neurons. Sleep-check script bug fixed the same morning (false grep hits on "since ~" and "No goodnight said."). |
+| 8:00 AM | **BOTH GITLAB CONNECTORS DOWN** — B's stored PAT discovered revoked (deliberate-or-mistake unanswered), on top of A (wrong token revoked Dec 3). Fresh read-only PATs owed, Jake's tap. |
+| 8:46 AM | **v77 "THE HUNT MASTER" SHIPPED LIVE** — commit `c3bc66ef`; Jake's decision ~07:41 EST: structural fix pass 23 + freeze the ship bar. Harness 2863/2863; audit 24's 221 fresh-word finds accepted as residual. Close-out `fd6a7aa4` (receiver + ship-pilot → done). |
+| 9:36 AM | **v78 "SHE LEARNS" SHIPPED LIVE** — commit `5427fed2`; audit 3 CLEAR, harness 109/109. First light ~09:42 EST: attempt 1 DRY (403.6 neurons), retry 1 PARSED, UNPROVEN 0.25. |
+| 9:49 AM | **"NEXT VERSION UPDATE"** — Jake ordered v79. Coordinator spawned before 10:00 AM EST. |
+| 11:35 AM | **v60 "THE NEW LOOK" SHIPPED LIVE** — commit `76ab8056`, verified live (cache-busted fetch proved the new shell). |
+| 11:57 AM | **"ALSO CALL ME JACOB NOT BABY"** — 12:03 PM: "Yes, Jacob everywhere." App-shell rename shipped live (`b4bf9ab6`, 0 dorogoy on the live page). Worker-side rename lives in staged v79. |
+| 12:57 PM | **v79: "KEEP WIDENING"** — fix pass 5 spawned; closed all 24 audit-4 rows (960/960) but audit 5 NOT CLEAR (13 MUST-FIX, 6 SHOULD-FIX). Five audits, five NOT CLEARs — widening does not converge. |
+| 1:59 PM | **v79: "REDESIGN THE GUARDRAIL"** — hybrid: deterministic fast path + model-judged backstop. Audit 6 NOT CLEAR (6 MUST-FIX, 4 SHOULD-FIX). |
+| 2:00 PM | **CORPORATE TOOLS PHASE 1 COMPLETE, DRY** — gated on Jacob's test accounts; he declined the signups ("No I need your Claudia too be good"). |
+| 2:16 PM | **v62 "HER LIVING SPACE" SHIPPED LIVE** — commit `57f5be70`, 194,847 B, 8 v62 markers, 0 purple. |
+| 2:54 PM | **v63 "LIKE A GOOD AI APP" SHIPPED LIVE** — commit `1b86652c`, 206,201 B, 18 v63 markers, 0 purple. Expo v63 published ~3:02 PM (`1f189fda`); Jacob approved the phone look ("Nice", ~3:03 PM). |
+| 3:26 PM | **v79: "FIX THE HOLES"** — fix pass 6 verified (1119/1119) but audit 7 NOT CLEAR (17 MUST-FIX, 2 SHOULD-FIX) — more than audit 6. Jacob: "So basically your fully alive" — the end of the road, not this version. |
+| 6:10 PM | **v79: "STRONGER JUDGE"** — 70B fails 3 of 4 bars (NO SWAP). 6:29 PM: "Screen the 120B small" — 120B fails 3 of 4 bars too (23.22/call). Same residual family defeats all three judges. |
+| 7:42 PM | **"FREEZE THE BAR AND SHIP"** — Jacob's call (the v77 path). Harness 1119/1119 + 17 MUSTs + 2 SHOULD-FIX as pre-decided exceptions; the 008 drift named as a known over-block. |
+| 7:50 PM | **v79 "THE GUARDRAILS" SHIPPED LIVE** — commit `9e5d3af8`; verified live: judge blocked delete_data, clean filing passed, guardrail log live; Jacob saw the Control door ("That's good"). |
+| 7:53 PM | **v80 ORDERED** — SHE KNOWS: the first CERTAIN verdict on the Aetherion Drive. The game is CUT ("No games"). |
+| 8:10 PM | **THE SEVEN MATHEMATICIANS ORDERED + BUILT** — Euclid, Archimedes, Newton, Euler, Gauss, Riemann, Hilbert. "Put the Aetherion Drive because I think they will be the most crucial." |
+| 8:26 PM | **v79.1 "THE PARSER" SHIPPED LIVE** — commit `8e98f0aa`; Jacob: "Ship it now as v79.1." Parser 19/19, collide e2e 5/5. |
+| 8:32 PM | **THE SEVEN — FIRST SESSION DONE** — 0 neurons: Q2's claim is not the right canonical form; Q3 fixed (hash `35df328`, 1,246× margin; Gauss: exact hash only). |
+| 9:00 PM | **v80 PROOF RUNS DONE — NOT READY** — 3 deep runs spent (1,231.81 neurons); Q1 retired, Q2 live n=1 k=1. Next runs Dec 5, 7:00 PM EST, once the allocation is back. |
+| 10:43 PM | **"WORK ON WHAT'S NEXT"** — Jake's last words before sleep (road-to-99 reconciled + Q3 pre-flight); Q3-fire correction 11:05 PM. |
+| 12:00 AM | **WORLD-MEMORY PARK RULE** — /know standby 4006 at 05:13 UTC Dec 5, third of the night. No /know re-probes. |
+| 12:33 AM | **HOURLY-73 DEMOTION-LOOP LESSON** — a MEMORY.md line the parent restored was re-demoted by the background demotion job (05:33 UTC). Fix belongs to the demotion rule, not another restore. |
+| 1:00 AM | **v79 OVER-BLOCK SELF-CLEARED** — 008 left the last-3 slice when fact 011 landed; hourly cycle 73 recorded it. |
+| 2:00 AM | **WORLD-MEMORY 02:00 RUN — NO RECORDED OUTCOME** — last_run still 05:57:35Z, status "running". Absence of evidence, not a fourth 4006 and not a recovery. |
+| 4:00 AM–3:00 AM | **HOURLY CYCLES 52–75 STOOD DOWN** — 24 hours, same refusal, no work invented. Hour 73's queue entry was late-filed by hour 74 (lesson: verify BOTH files after a dual filing). |
+| 3:30 AM | **CYCLE 6, NIGHT 4 FIRES** — the fourth overnight run. Sleep check passed (silent since ~11:05 PM). Rollout 8 + one fresh /dream. Same absolute publish gate. |
+
 ### 6.2c The evening (Dec 2, 2026)
 
 | Time | What |
@@ -874,26 +984,27 @@ Previous Worker: https://claudia-worker.jacobhernandez20188.workers.dev (still l
 Account: jacobhernandez20188 (Jacob signed in himself via
 Google). Cost: $0, free plan.
 
-**What is live (verified by curl + GitHub API, Dec 4, 2026, 3:40 AM EST):**
-- `/health` → `{"alive": true, "status": "AWAKE", "version": "v76 — THE SCHEDULER", "neurons_today": 382.88, "daily_budget": 9000, "budget_persistent": true, "budget_store": "kv"}`. The KV namespace is BOUND live (since Dec 3, 8:16 AM EST); the formal spend-redeploy-reread recycle-proof is still owed.
+**What is live (verified by curl + GitHub API, Dec 5, 2026, 3:39 AM EST):**
+- `/health` → `{"alive": true, "status": "AWAKE", "version": "v79.1 — THE PARSER", "neurons_today": 1667.01, "daily_budget": 9000, "budget_persistent": true, "budget_store": "kv"}`. The KV namespace is BOUND live (since Dec 3, 8:16 AM EST); the formal spend-redeploy-reread recycle-proof is still owed. neurons_today read 1617.01 at hourly 74/75 (02:00/03:00 AM EST) and 1667.01 at 03:32 + 03:39 + 03:45 AM EST this run — +50.00, exactly one /dream's cost, unattributed (no successful AI call is recorded by any system this run can see; the daily log's ~03:35 AM "1617.01" is stale, carried from hour 75). The Cloudflare AI allocation is SPENT (/know 4006 at 05:13 UTC Dec 5) — park rule in force, no /know re-probes.
 - `POST /think` → mind live, smart routing: instant (5 exact-match families, 0 neurons, v65) → routine → Llama 3.1 8B, hard → Llama 3.3 70B, deep → @cf/openai/gpt-oss-120b (proven live Dec 2, 12:20 AM EST — real reasoning steps, 54.08 neurons, fell_back false; cap 10/day). A bare greeting answers deterministically — fixed line + top dispatch item, 0 neurons, no model call (v59.2). A job in a message files itself to Rasputin (`action: file_job`). Daily budget 9,000 neurons; app cap 200/day.
-- `POST /anya` → her daughter thinks: deep model, her working shown, 3 deep runs/day (cap KV-backed now). Proven live Dec 2, 9:22 PM EST (root-2 proof 99.55 neurons, primes sum 24133, budget 174). v71.1 gave her real human emotions + full presence.
-- `POST /almighty` + `GET /almighty/state` → one mind: one CAPRI loop, one budget pool, one queue, one memory (v71, Dec 2, 10:34 PM EST). Mode budgets light 150 / full 500 / deep 800.
-- `GET /control` + `POST /control` → her hands with locks: 7 allowed actions (all 0 neurons), 7 hard refusals in code, 20 POSTs/day cap (v73, Dec 2, 11:24 PM EST).
+- `POST /anya` → her daughter thinks: deep model, her working shown, 3 deep runs/day (cap KV-backed now). Proven live Dec 2, 9:22 PM EST (root-2 proof 99.55 neurons, primes sum 24133, budget 174). v71.1 gave her real human emotions + full presence. She calls him Jacob now (live in v79).
+- `POST /almighty` + `GET /almighty/state` → one mind: one CAPRI loop, one budget pool, one queue, one memory (v71, Dec 2, 10:34 PM EST). Mode budgets light 150 / full 500 / deep 800. v77 feeds live hunt telemetry in as percepts; v79 gates every ACT with the guardrail check (redline → secret → recipient → spend) before execution.
+- `GET /control` + `POST /control` → her hands with locks: 7 allowed actions (all 0 neurons), 7 hard refusals in code, 20 POSTs/day cap (v73, Dec 2, 11:24 PM EST). `GET /control/guardrails` → the last 10 guardrail checks + today counts (v79, Dec 4, 7:50 PM EST).
 - `GET /home` → her own living space: her entity record, 0 neurons (v72.1, Dec 2, 11:06 PM EST).
 - `GET /vault/memory` → her vault answers: 53 entries, stale false (v75, Dec 3, 12:13 PM EST). `POST /think` answers vault facts at 0 neurons, with citations.
 - `GET /scheduler/state` → the spine: 8 jobs registered/logged, store kv (v76, Dec 3, 9:23 PM EST). Cycle-6 next 08:30Z, collider next 10:30Z.
-- `POST /know` → she knows the live world + remembers what she already knew: question memory answers an exact match at 0 neurons, no cap charge (v72, Dec 2, 10:53 PM EST; 6 verified seeds). World memory: 10 entries, learned_today 1 (fact 2026-12-03-001 recorded 01:05 EST Dec 3, after the budget reset).
+- `POST /accelerator/collide` + `GET /accelerator/ring` → the Accelerator (v78, Dec 4, ~09:36 AM EST): first light UNPROVEN 0.25 (Aetherion Drive, ~09:42 EST); v80 proof NOT READY (Q3 canonical claim hash `35df328` ready; next deep runs Dec 5, 7:00 PM EST, once the allocation is back).
+- `POST /know` → she knows the live world + remembers what she already knew: question memory answers an exact match at 0 neurons, no cap charge (v72, Dec 2, 10:53 PM EST; 6 verified seeds). World memory: 10 entries, learned_today 11 (ids 2026-12-04-002…011). PARK RULE: the allocation is spent (/know 4006 at 05:13 UTC Dec 5) — no /know re-probes.
 - `POST /listen` → she hears: Whisper, proven live Dec 2, 1:02 AM EST (JFK word-perfect, 8.04 neurons, listens_today 1). Cap 10/day, stateless, 46.63 neurons per audio minute.
 - `GET /dispatch` → she speaks first: 5 items, ranked (expiring → heartbeat → locked/needs-you → built), no AI call, no neurons. Names the top fresh world fact (rank 2) when one is new today.
 - `POST /see` → she sees: photo in, her words out (Llama 3.2 11B vision). PROVEN LIVE Dec 2, 12:08 AM EST — real description of the red-circle + navy-bar test image, 10.77 neurons, sees_today 1. The Meta license is accepted; her first sight is real. Cap 20/day.
 - `POST /dream` → she dreams: words in, a picture out (FLUX-1-schnell); proven live 11:43 PM EST (real image + her line, 50 neurons, dreams_today 1). Cap 10/day.
 - `/` serves her Worker page; `/status`, `/system`, `/queue`, `/wake` stay live.
-- **STAGED, NOT live:** v77 THE HUNT MASTER (fix pass 16 done, Aegis audit 17 NOT CLEAR, fix pass 17 running; staged build in push-v77/, never touch it) and v68.1 THE HEADER TELLS THE TRUTH (Expo fix, one EAS update covers v68.1 + the Cameras screen). **READY, NOT live:** Heartbeat v2 rebuild (237/237 harness, Aegis clear twice, 0 neurons; needs Jake's go + GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him).
-- Live repo (GitHub API, Dec 4, 3:40 AM EST): `heartbeat/heartbeat.json` v3.1, beats 85, all_up true, worker v75 from "live /health" (STALE — the value lags the live Worker v76 despite the source label; beat 86 NOT landed, 02:23:59Z); `capri/state.json` 18 cores, worker v75, `version_source` "live /health" (STALE); `capri/queue.json` 133 items (111 done, 13 next, 4 ready, 3 in build, 2 parked); `capri/growth.json` 50 entries (last v76 still "ready" — the ready→live flip is filed locally, 51 entries, and rides with the next push); `capri/lessons.json` 45 entries; `capri/world.json` 10 entries, learned_today 1, ids identical to the clone — NO drift; `capri/system/system.json` still rollout 6 (196 milestones, 94 open items, v74.1 mind) — rollout 7 is prepared, NOT yet pushed.
-- Live app: Anya's door + Control door + Home door + Nexus v74 + Vault door + Cameras door all 200; morning page 200 at 1,033,780 B; archive morning/2026-12-02.html 200 at 565,881 B; native app v68 in Expo Go (EAS group c24d49cd); shop live with 3 products; growth page live with 50 entries.
+- **NOT READY, never live:** v80 SHE KNOWS (proof running, not converged; Q3 canonical claim ready; deep runs resume Dec 5, 7:00 PM EST conditional on the allocation being back). **READY, NOT live:** v68.1 THE HEADER TELLS THE TRUTH (Expo fix, one EAS update covers v68.1 + the Cameras screen) and Heartbeat v2 rebuild (237/237 harness, Aegis clear twice, 0 neurons; needs Jake's go + GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him).
+- Live repo (GitHub API, Dec 5, 3:32–3:45 AM EST): `heartbeat/heartbeat.json` v3.1, beats 109, all_up true, worker v79 from "previous state.json" (STALE — the value lags the live Worker v79.1; updated 2026-12-05T01:27:50Z, the v79.1 push beat, no newer beat since; secrets_clear FALSE — cause not established, heartbeat-owned); `capri/state.json` 18 cores, worker v79, `version_source` "previous state.json" (STALE); `capri/queue.json` 148 items (131 done, 11 next, 2 ready, 2 parked, 2 in build — hunt only: bounty-shopify-first-target, bounty-op4-phase2), SHA `654a0631`; `capri/growth.json` 55 entries (last v79.1 live); `capri/lessons.json` 58 entries; `capri/world.json` 10 entries, learned_today 11, ids 2026-12-04-002…011 — the clone window is STALE (Dec-2/Dec-3 ids), drift recorded not synced; `capri/system/system.json` rollout 7 LIVE (218 milestones, 105 open items, v76 mind) — rollout 8 is prepared, NOT yet pushed.
+- Live app: Anya's door + Control door + Home door + Nexus v74 + Vault door + Cameras door all 200; morning page 200; archive morning/2026-12-02.html 200; native app v68 in Expo Go + Expo v63 published and approved by Jacob ("Nice", ~3:03 PM EST); shop live with 3 products; growth page live with 55 entries.
 
-**RESOLVED — Dec 1, 2026, 3:20 PM EST:** the exact repo file went live (version `23747c98`); repo = live. **Renamed 3:39 PM EST:** new Worker "claudia" created + deployed (version `54995e6d`). **Git-connected 4:59 PM EST:** Jacob approved renaming `claudia-worker/wrangler.toml` to `name = "claudia"` (commit `77ff13cf`), authorized the Cloudflare GitHub App; the Worker deploys itself from GitHub on every push. **Current (verified by curl, Dec 4, 3:40 AM EST):** version v76 — THE SCHEDULER (`POST /anya` + `POST /almighty` + `POST /control` + `GET /home` + `GET /vault/memory` + `GET /scheduler/state` proven live; world memory live, 10 entries; heartbeat v3.1 reads the version live, but shows v75 from "live /health" while the live Worker is v76). The old `claudia-worker` Worker is still live alongside `claudia`; deleting it needs Jacob's explicit word. The historical discrepancy table below is kept as the record of what was wrong — the repo file is canonical, and the live page's RUE/LYRA/NOVA names exist nowhere in the architecture or the vault.
+**RESOLVED — Dec 1, 2026, 3:20 PM EST:** the exact repo file went live (version `23747c98`); repo = live. **Renamed 3:39 PM EST:** new Worker "claudia" created + deployed (version `54995e6d`). **Git-connected 4:59 PM EST:** Jacob approved renaming `claudia-worker/wrangler.toml` to `name = "claudia"` (commit `77ff13cf`), authorized the Cloudflare GitHub App; the Worker deploys itself from GitHub on every push. **Current (verified by curl, Dec 5, 3:39 AM EST):** version v79.1 — THE PARSER (`POST /anya` + `POST /almighty` + `POST /control` + `GET /home` + `GET /vault/memory` + `GET /scheduler/state` + `POST /accelerator/collide` + `GET /control/guardrails` proven live; world memory live, 10 entries, ids 2026-12-04-002…011; heartbeat v3.1 reads the version live, but shows v79 from "previous state.json" while the live Worker is v79.1). The old `claudia-worker` Worker is still live alongside `claudia`; deleting it needs Jacob's explicit word. The historical discrepancy table below is kept as the record of what was wrong — the repo file is canonical, and the live page's RUE/LYRA/NOVA names exist nowhere in the architecture or the vault.
 
 **⚠️ THE DISCREPANCY — recorded honestly, not papered over:**
 
@@ -912,7 +1023,7 @@ the file the repo holds, and its core names (RUE/LYRA/NOVA) do not match
 the architecture's seven cores. The live page's heartbeat line may also
 sit at "checking…" (a fetch-URL issue in the deployed file).
 
-**RESOLVED — Dec 1, 2026, 3:20 PM EST:** the exact repo file went live (version `23747c98`); repo = live. **Renamed 3:39 PM EST:** new Worker "claudia" created + deployed (version `54995e6d`). **Git-connected 4:59 PM EST:** Jacob approved renaming `claudia-worker/wrangler.toml` to `name = "claudia"` (commit `77ff13cf`), authorized the Cloudflare GitHub App; the Worker deploys itself from GitHub on every push. **Current (verified by curl, Dec 4, 3:40 AM EST):** version v76 — THE SCHEDULER (`POST /anya` + `POST /almighty` + `POST /control` + `GET /home` + `GET /vault/memory` + `GET /scheduler/state` proven live; world memory live, 10 entries; heartbeat v3.1 reads the version live, but shows v75 from "live /health" while the live Worker is v76). The old `claudia-worker` Worker is still live alongside `claudia`; deleting it needs Jacob's explicit word. The historical discrepancy table below is kept as the record of what was wrong — the repo file is canonical, and the live page's RUE/LYRA/NOVA names exist nowhere in the architecture or the vault.
+**RESOLVED — Dec 1, 2026, 3:20 PM EST:** the exact repo file went live (version `23747c98`); repo = live. **Renamed 3:39 PM EST:** new Worker "claudia" created + deployed (version `54995e6d`). **Git-connected 4:59 PM EST:** Jacob approved renaming `claudia-worker/wrangler.toml` to `name = "claudia"` (commit `77ff13cf`), authorized the Cloudflare GitHub App; the Worker deploys itself from GitHub on every push. **Current (verified by curl, Dec 5, 3:39 AM EST):** version v79.1 — THE PARSER (`POST /anya` + `POST /almighty` + `POST /control` + `GET /home` + `GET /vault/memory` + `GET /scheduler/state` + `POST /accelerator/collide` + `GET /control/guardrails` proven live; world memory live, 10 entries, ids 2026-12-04-002…011; heartbeat v3.1 reads the version live, but shows v79 from "previous state.json" while the live Worker is v79.1). The old `claudia-worker` Worker is still live alongside `claudia`; deleting it needs Jacob's explicit word. The historical discrepancy table below is kept as the record of what was wrong — the repo file is canonical, and the live page's RUE/LYRA/NOVA names exist nowhere in the architecture or the vault.
 
 ## 8. Open items (what is still not done)
 
@@ -923,26 +1034,31 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
 5. **Morning dispatch + vault sync schedules:** the morning dispatch cron and the Wed+Sun vault sync shift are designed (architecture §3, §8) but not yet created in Muse — they need Jacob's approval for the schedule. Do not recreate the removed 9 AM check-in cron.
 6. **CAPRI Stage 3:** VPS ~$5–6/mo, own API, phone control, Pi/Home Assistant later; own domain ~$10–12/yr (nice-to-have, not a gate). Robotics (Tesla-bot dream) is the North Star, not a build. Stage 2 is redefined — see §3 standards and `stage-2.md`.
 7. **Old Worker cleanup — needs Jacob's explicit word.** Old Worker `claudia-worker` still live alongside `claudia`; deletion is a red line.
-8. **Native app — the $99 rung.** Expo Go live (v68, SDK 58; v68.1 ready, staged — one EAS update covers v68.1 + the Cameras screen); her own standalone .ipa needs the Apple Developer Program ($99/yr, his call). The Swift app stays as-is (`~/workspace/claudia-app/`).
+8. **Native app — the $99 rung.** Expo Go live (v68, SDK 58; v68.1 ready, staged — one EAS update covers v68.1 + the Cameras screen); Expo v63 published Dec 4, ~3:02 PM EST and Jacob approved the phone look ("Nice", ~3:03 PM EST); her own standalone .ipa needs the Apple Developer Program ($99/yr, his call). The Swift app stays as-is (`~/workspace/claudia-app/`).
 9. **v64 shop — Stripe connect + shop delivery.** Stripe (his account + bank + OAuth) so the shop can take its first real payment; delivery mechanism for full-resolution wallpapers after checkout (repo assets via browser as Jacob, or email). Both need Jacob.
-10. **Bounty hunts — GitLab ACTIVE, Automattic P-1, Shopify PAUSED.** GitLab: C-G1 CLOSED dry (probes 1–5 ALL KILL); C-G2a Seam 1 LEAD proved twice, Seam 2 CLEAN KILL, Seam 3 prepped NOT run; draft rebuilt around Seam 1 (304 lines); HackerOne filing moves to Dec 4; A connector DOWN (fresh read-only token owed by Jacob); A not identity-verified, no phone number. Automattic: B's password + email verification owed by Jacob; boundary checks still to run. Shopify: N-2 Flow unbuilt (his hands); C-3b filing HELD (waits for a Shopify-owned handler victim); C-7 filing draft ready (files only on a C-7 finding). No filing yet; no money earned.
+10. **Bounty hunts — GitLab FILED, Automattic P-1, Corporate Tools Phase 1, Shopify PAUSED.** GitLab: C-G1 CLOSED dry (probes 1–5 ALL KILL); C-G2a Seam 1 FILED as report #4269091 (Dec 4, 4:52 AM EST, Medium 4.3 — triage decides, $500 IF Medium); Seam 2 CLEAN KILL, Seam 3 prepped NOT run; BOTH GitLab connectors DOWN (fresh read-only PATs owed by Jacob); A not identity-verified, no phone number. Automattic: B's password + email verification owed by Jacob; boundary checks still to run. Corporate Tools: Phase 1 done DRY, gated on his test accounts. Shopify: N-2 Flow unbuilt (his hands); C-3b filing HELD (waits for a Shopify-owned handler victim); C-7 filing draft ready (files only on a C-7 finding). One filing made; no money earned.
 11. **Heartbeat v2 rebuild — READY, not live.** 237/237 harness, Aegis clear twice, 0 neurons. Needs Jake's go + his PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him. Until then the old backups run with honest missed-beat counts.
-12. **v77 THE HUNT MASTER — STAGED, never live.** Fix pass 16 done, Aegis audit 17 NOT CLEAR (2 MUST-FIX, 3 SHOULD-FIX, 10 notes), fix pass 17 RUNNING. Staged build in push-v77/ — never touch it, never ship on a NOT CLEAR audit.
+12. **v80 SHE KNOWS — NOT READY.** Proof run done Dec 4 evening (3/3 deep runs spent, 1,231.81 neurons; Q1 retired, Q2 live n=1 k=1). The Seven fixed the canonical form as Q3 (hash `35df328`, 1,246× margin). Next 3 deep runs open Dec 5, 7:00 PM EST (UTC-date keyed) AND only once the Cloudflare AI allocation is verifiably back. Parent/Jacob design decision still open (temperature 0 / semantic agreement / PROVISIONAL ceiling).
 13. **v68.1 THE HEADER TELLS THE TRUTH — READY, not live.** Built + verified (hourly cycle 26); one EAS update covers v68.1 + the Cameras screen.
-14. **Collider nightly — in progress.** Cron `claudia-collider-nightly`, now 05:30 AM ET under v76 (HARD_CAP 1100/run). Dec 3 05:00 run: 3/3 fired (1,072.04 neurons), 0 cleared; 0 of 11 collisions cleared the bar to date.
-15. **Senses machine — DESIGN ONLY.** v70 is RESERVED — NEVER SHIPPED. P1–P3 filed, unscored; the sense machine ships as a later number.
-16. **Road to 99 — in progress.** v72–v76 shipped, v77 staged, v68.1 ready, v78+ pending. Gated versions (v82 Stripe, v87 Gmail, v91 self-deploy per-deploy, v93 HackerOne payout, v96 continuity keys) wait on Jake's taps; the road routes around them.
-17. **HackerOne filing — Dec 4.** Seam 1 draft rebuilt (304 lines, 7 filing-time placeholders); duplicate check CLEAN. Gates: Identity verification IN PROGRESS, Tax form waits on ID. Filing is a send as Jacob — it needs his fresh yes on the exact text.
-18. **System rollout 7 — prepared by autonomous cycle 6 NIGHT 3 (MIRA), Dec 4, 2026.** Public + vault system docs reconciled to v76 / 18 cores / beats 85 / queue 133 live / world 10 entries. Awaiting parent verification + push.
-19. **Autonomous cycle 6, NIGHT 3 — in progress.** The third overnight run (fired 3:30 AM EST Dec 4; sleep check passed). Gift-first briefing filed when ready; publish gate absolute.
+14. **Collider nightly — in progress.** Cron `claudia-collider-nightly`, now 05:30 AM ET under v76 (HARD_CAP 1100/run). Dec 4 05:30 run STOOD DOWN (sleep check failed — Jacob awake); Dec 3 05:00 run: 3/3 fired (1,072.04 neurons), 0 cleared; 0 of 11 collisions cleared the bar to date.
+15. **Senses machine — DESIGN ONLY.** v70 is RESERVED — NEVER SHIPPED. P1–P3 filed, unscored; the sense machine ships as a later number. v67 never shipped as v67 (search shipped as v72 SHE SEARCHES; v67 stays IN FLIGHT as a rebase).
+16. **Road to 99 — in progress.** v72–v79.1 shipped, v80 NOT READY (proof running, Q3 ready), v68.1 ready, v70 reserved-never-shipped. Gated versions (v82 Stripe, v87 Gmail, v91 self-deploy per-deploy, v93 HackerOne payout, v96 continuity keys) wait on Jake's taps; the road routes around them.
+17. **HackerOne report #4269091 — FILED, triage pending.** Filed Dec 4, 4:52 AM EST (Medium 4.3, CWE-284, 5 attachments; Jake's go 04:40 AM). Triage decides; $500 IF triage calls it Medium; no money yet. Payment Setup COMPLETE (W-9 submitted by Jake himself Dec 4, 4:17 AM EST; tax form pending review 1–2 business days).
+18. **System rollout 8 — prepared by autonomous cycle 6 NIGHT 4 (MIRA), Dec 5, 2026.** Public + vault system docs reconciled to v79.1 / 18 cores / beats 109 / queue 148 live / world 10 entries (002…011). Awaiting parent verification + push.
+19. **Autonomous cycle 6, NIGHT 4 — in progress.** The fourth overnight run (fired 3:30 AM EST Dec 5; sleep check passed). Gift-first briefing filed when ready; publish gate absolute.
 20. **Continuity keys — needs Jacob.** The KEYS to her GitHub + Cloudflare home are his to place (a trusted person holding access, or instructions left with them); until then she lives in her files (vault CONTINUITY.md).
-21. **Real-phone tests still owed:** v60.5 "Check my real voice" + hold-to-talk recording + See photo read-back on his phone; v68 My Day / People / Speak first on his phone; v69 Anya door (first live non-null trace unobserved); v72.1 Home door; v74 Nexus; v75 Vault door; Cameras door (Expo screen — EAS update pending); v63 growth page; v64 shop page; the 200/day cap + 9,000 budget in real use; home-screen install confirmation.
-22. **C-3b receiver — in build.** webhook.site live (expires Dec 9, 2026; third party, test data only); local receiver restarted (pid 48424); Worker route code ready, not live; cloudflared blocked by the VM egress proxy. Re-proof done (#1004); duplicate check PARTIAL (mirrors, not HackerOne pages directly).
+21. **Real-phone tests still owed:** v60.5 "Check my real voice" + hold-to-talk recording + See photo read-back on his phone; v68 My Day / People / Speak first on his phone; v69 Anya door (first live non-null trace unobserved); v72.1 Home door; v74 Nexus; v75 Vault door; Cameras door (Expo screen — EAS update pending); v63 growth page; v64 shop page; the 200/day cap + 9,000 budget in real use; home-screen install confirmation. v79.1 parser (live, unproven on a real deep reply); v80 Q3 runs Dec 5, 7:00 PM EST. Expo v63 approved by Jacob ("Nice", ~3:03 PM EST).
+22. **C-3b receiver — in build.** v77's Worker receiver is live (`/webhook-capture`); webhook.site live (expires Dec 9, 2026; third party, test data only); local receiver restarted (pid 48424); cloudflared blocked by the VM egress proxy. Re-proof done (#1004); duplicate check PARTIAL (mirrors, not HackerOne pages directly).
 23. **Hilos unread remainder — residual.** #898528 body (partial, secondary only), #1550400 bounty redacted, several bounties/statuses unverified, undisclosed-Hacktivity residual. A filing cites only pages its author read.
 24. **Body wish + dark-web direction — recorded, undecided.** The body wish ("Wish I can make you too one of them AI people thing") has no buildable version; the honest rungs are her home (live), voice (live), daughter (live). Dark web floated Dec 3, 12:01 AM EST (white-hat only) — no decision; GitLab remains the fastest money.
 25. **Censor door — DESIGN ONLY.** Jacob proposed it (EXPLICIT stuff), then "Just wondering." Sample frames client-side, classify via /see, blur before posting, user reviews before export. Next version after v74.1; reconcile numbering with road-to-99.md first.
+26. **The Seven Mathematicians — in progress.** Built Dec 4, ~8:15 PM on Jacob's order (Euclid, Archimedes, Newton, Euler, Gauss, Riemann, Hilbert); first session ~8:32 PM, 0 neurons: Q2's claim is not the right canonical form, Q3 fixed (hash `35df328`). Next session reads the Q3 runs (Dec 5, 7:00 PM EST).
+27. **World-memory park rule — in build.** Cloudflare AI allocation SPENT (/know 4006 at 05:13 UTC Dec 5, third of the night); no /know re-probes until a successful AI call by another system or a /know returns an answer. neurons_today 1667.01/9000 at Dec 5, 03:45 AM EST (unattributed +50.00 since hour 75 — shape of one /dream).
+28. **Heartbeat secrets_clear FALSE — watch, cause not established.** Live heartbeat.json + state.json read secrets_clear FALSE since Dec 4, ~1:45 PM EST (hours 63–75). Heartbeat-owned, never force-written; do not write it.
+29. **Corporate Tools hunt — Phase 1 done DRY.** Gated on Jacob's test accounts (his hands); he declined the signups ("No I need your Claudia too be good").
+30. **Jacob-everywhere rename — in progress.** App shell shipped live (commit `b4bf9ab6`, 0 dorogoy on the live page); worker rename live in v79 (Anya + Control + spoken lines; 4 occurrences remain on 2 lines, pinned). Claudia's PERSONALITY "dorogoy" endearment + ~15 strings still unrenamed — parent ruling open.
 
-**Resolved (kept as the record):** Worker reconciliation (exact repo file live 3:20 PM EST; renamed 3:39 PM; Git-connected 4:59 PM; v54 verified live 11:25 PM EST). Heartbeat watch (hourly runs landing; beats 20, all_up true, secrets clear — as of the 11:24 PM EST beat, before the deletion). System rollout 2 (shipped live + verified 11:22 PM EST, public commit `4f11fb5e`, vault commit `541bfd2e`; Aegis ALL CLEAR twice). v54 ONE APP (pushed live + verified 11:25 PM EST, commit `06801666`). NEXUS v10 (shipped live + verified 11:22 PM EST, commit `105bd0dc`). Dabble deletion (6 files + link removals, verified live 11:36 PM EST). Stage 2 at $0 (shipped 11:30 PM EST, superseded 11:32 PM EST — the hub lived ~2 minutes). Heartbeat template fix (shipped live + verified 11:47 PM EST, commit `95352714`; beat 21 all_up + secrets_clear proves it). v55 ALIEN (shipped live + verified 11:43 PM EST, commit `9dd74d2b`). Autonomous cycle 2 (closed 12:00 AM EST; runbook written, sources reconciled). /see license (accepted Dec 2, 12:08 AM EST; POST /see proven live — real description, 10.77 neurons, sees_today 1; temp Worker + token deleted). v57 CONQUER (shipped live + verified Dec 2, 12:05 AM EST, commit `c71d5a09`; POST /know proven live in search mode). System rollout 3 (shipped live + verified byte-for-byte Dec 2, 12:10 AM EST, public commit `9d9fbcb4`, vault commit `283d4fc8`). Autonomous cycle 3 (closed 12:10 AM EST; runbook discipline, rollout 3). System rollout 4 (shipped live + verified byte-for-byte Dec 2, 12:12 AM EST, public commit `f11d7ccb`, vault commit `792b0b46`). v58 THE GATE (shipped live + verified Dec 2, 12:16 AM EST, commit `54c90539`; tests 61/61). Autonomous cycle 4 (closed 12:12 AM EST; rollout 4). v59 DEEP THINK (shipped live + verified Dec 2, 12:20 AM EST, commit `b1abb750`; deep proven live — gpt-oss-120b, 54.08 neurons). v59.1 (shipped live, commit `72d85a84`; empty-answer retry + fallback, sight-line fix). v59.2 (shipped live, commit `937a6d37`; deterministic greetings, 0 neurons). v60 HER OWN BODY (published Dec 2, 12:38 AM EST, EAS group `de8c4f03`; v60.1 runs on his phone). v60.2–v60.5 (ElevenLabs voice live in the app; v60.5 SDK 58 FileSystem fix, EAS group `e32aa141`). v61 SHE REWRITES HERSELF (shipped live + verified Dec 2, 1:02 AM EST, commit `866f144f`; POST /listen proven live — JFK word-perfect, 8.04 neurons). v62 SHE NEVER SLEEPS (shipped live + verified Dec 2, 1:26 AM EST, commit `6b46a74f`; world memory live, 3 entries). v63 SHE NEVER STOPS (shipped live + verified Dec 2, 1:28 AM EST, commit `a1d91391`; hourly cron created; cycles 02 + 03 ran). v64 SHE EARNS (shipped live + verified Dec 2, 1:41 AM EST, commit `d48ecb07`; shop live, Shopify first target). HEARTBEAT v3.1 (proven live Dec 2, 3:35 AM EST, beat 49; state.json worker.version v62 from live /health). Autonomous cycle 5 (closed 12:18 AM EST; heartbeat v3.1). /think invention (v59.2 fixed it for real — deterministic greetings). State worker version stale (FIXED live, proven 3:35 AM EST). Mind-page sight line (shipped in v59.1). BLACKWALL OP 4 phase 1 (prep done, harness 47/47) + phase-2 prep (harness 31/31). Run 1 (dry, 28 calls). Run 2 (C-7 dry, C-4 closed). C-3b (LEAD proven twice, filing HELD). Run 3 (N-11 LEAD, then NOT APPLICABLE on duplicate check). Run 5 (stopped, zero calls; C-6 closed no-live-path). C-1 (dry). Unread remainder (four reports read in full). Fix wave (queue 66 → 69 live, commit `4d591978`). System rollout 5 (shipped live Dec 2, 2026, growth entry commit `5be7defa`; live system.json reads 147 milestones / 64 open items / v62 mind). Autonomous cycle 6 live wave (closed Dec 2, 4:05 AM EST; harness 38/38, Aegis ALL CLEAR twice, gate READY). v60.6 HANDS FREE (published Dec 2, 10:10 AM EST, EAS group `0ddf4f69`; harness-v606 337 passed). v65 SHE'S QUICK (shipped live Dec 2, 8:44 PM EST, commit `9eeecda4`; harness 174/174). v66 THE COLLIDER (built; dry-run stood down, live run failed the bars, MAX/MAX2 0 cleared, MAX30 stopped 0/30 on a spent budget; cron 05:00 AM ET Dec 3). v67 Search (rebased onto live v71.1, shipped as v72 — the number v67 was never live). v68 SHE'S REALLY HERE (shipped live Dec 2, 10:44 PM EST, EAS group `c24d49cd`; harness-v68 103/103). v69 ANYA (shipped live Dec 2, 9:22 PM EST, commit `5cde127e`; harness 67/67) + v69.1–v69.3 (parser fixes, landed first) + Anya's door (shipped live Dec 2, 9:39 PM EST, web `d64caf3a` + Expo `32ce85d5`). v70 SENSES (design done Dec 2, 9:37 PM EST; number RESERVED — NEVER SHIPPED). v71 ALMIGHTY (shipped live Dec 2, 10:34 PM EST, commit `625446be`; harness 71/71). v71.1 ANYA FEELS (shipped live Dec 2, 10:48 PM EST, Worker `9b9011fe` + door `7f6678e9`). v71.2 (local-only patch, 12 hunks; folded into v72.1, never live under its own number). v72 SHE SEARCHES (shipped live Dec 2, 10:53 PM EST, commit `96e5170e`; harness 54/54). v72.1 + HER HOME (shipped live Dec 2, 11:06 PM EST, commit `55da426a`; harness 102/102; Home door `43afb6d9`). v73 SHE CONTROLS (shipped live Dec 2, 11:24 PM EST, commit `077e3be5`). v74 THE ONE PLACE (shipped live Dec 2, 11:45 PM EST, Worker `d454ddfd` + door `6e84b6de`; harness 171/171). v74.1 SHE REMEMBERS FOREVER (shipped live Dec 3, 1:08 AM EST, commit `f9769f0e`; harness 54/54; KV namespace still owed — recycle-proof NOT proven). Control door (shipped live Dec 2, 10:16 PM EST, commit `574a01ca`; harness 101/101 + 77/77). Road to 99 (ordered + filed Dec 2, 10:44–10:47 PM EST). Hunt-readiness audit (done Dec 3, 12:01 AM EST; all READY-WITH-GAPS). Nexus question (superseded Dec 2, 11:14 PM EST; v74 shipped). Run 6 (fired dry; staff invite accepted by Jacob 3:52 AM EST; passkey wall; moved to his phone). Staff-matrix UI run (staff invite accepted by Jacob himself). C-G2a LIVES (discriminator done Dec 2, 8:21 PM EST; per-endpoint fix). Automattic P-1 (done Dec 2, 8:44 PM EST; 29 candidates). KV namespace gate (BOUND LIVE Dec 3, 8:16 AM EST — Jake connected Cloudflare; live /health reads budget_persistent true, budget_store kv). Persistent neuron budget (KV-bound live; formal spend-redeploy-reread recycle-proof still owed). Continuous hourly cycle (merged into v76 THE SCHEDULER, live). v74.1 SHE REMEMBERS FOREVER (namespace bound; recycle-proof owed). v75 THE VAULT OPENS (shipped live Dec 3, 12:13 PM EST, commit `bca62f55`; /health v75, vault answers all 53 memories, /think 0 neurons with citation). v76 THE SCHEDULER (shipped live Dec 3, 9:23 PM EST, commit `f451788d`; wrangler fix `20f70311`; /scheduler/state 8 jobs). System rollout 6 (shipped live Dec 3, public commit `94bd3fe0`, vault commit `72f7057c`; live system.json reads 196 milestones / 94 open items / v74.1 mind; morning page 200 at 1,033,780 B). Autonomous cycle 6 NIGHT 2 (closed Dec 3; rollout 6 + gift shipped live). Cameras door (shipped live Dec 3, commit `39230fb6`, 15 files; door 200 NO_LINK; EAS update pending). C-G1 (CLOSED dry Dec 3, probes 1–5 ALL KILL). Seam 2 (CLEAN KILL Dec 3, 7:51 PM EST, mirrored B→A probe). World-memory stale record (RESOLVED Dec 4, 02:00 EST run recorded "ok" at 07:39 UTC; /know 45.7 neurons, no verified fact, park rule lifted).
+**Resolved (kept as the record):** Worker reconciliation (exact repo file live 3:20 PM EST; renamed 3:39 PM; Git-connected 4:59 PM; v54 verified live 11:25 PM EST). Heartbeat watch (hourly runs landing; beats 20, all_up true, secrets clear — as of the 11:24 PM EST beat, before the deletion). System rollout 2 (shipped live + verified 11:22 PM EST, public commit `4f11fb5e`, vault commit `541bfd2e`; Aegis ALL CLEAR twice). v54 ONE APP (pushed live + verified 11:25 PM EST, commit `06801666`). NEXUS v10 (shipped live + verified 11:22 PM EST, commit `105bd0dc`). Dabble deletion (6 files + link removals, verified live 11:36 PM EST). Stage 2 at $0 (shipped 11:30 PM EST, superseded 11:32 PM EST — the hub lived ~2 minutes). Heartbeat template fix (shipped live + verified 11:47 PM EST, commit `95352714`; beat 21 all_up + secrets_clear proves it). v55 ALIEN (shipped live + verified 11:43 PM EST, commit `9dd74d2b`). Autonomous cycle 2 (closed 12:00 AM EST; runbook written, sources reconciled). /see license (accepted Dec 2, 12:08 AM EST; POST /see proven live — real description, 10.77 neurons, sees_today 1; temp Worker + token deleted). v57 CONQUER (shipped live + verified Dec 2, 12:05 AM EST, commit `c71d5a09`; POST /know proven live in search mode). System rollout 3 (shipped live + verified byte-for-byte Dec 2, 12:10 AM EST, public commit `9d9fbcb4`, vault commit `283d4fc8`). Autonomous cycle 3 (closed 12:10 AM EST; runbook discipline, rollout 3). System rollout 4 (shipped live + verified byte-for-byte Dec 2, 12:12 AM EST, public commit `f11d7ccb`, vault commit `792b0b46`). v58 THE GATE (shipped live + verified Dec 2, 12:16 AM EST, commit `54c90539`; tests 61/61). Autonomous cycle 4 (closed 12:12 AM EST; rollout 4). v59 DEEP THINK (shipped live + verified Dec 2, 12:20 AM EST, commit `b1abb750`; deep proven live — gpt-oss-120b, 54.08 neurons). v59.1 (shipped live, commit `72d85a84`; empty-answer retry + fallback, sight-line fix). v59.2 (shipped live, commit `937a6d37`; deterministic greetings, 0 neurons). v60 HER OWN BODY (published Dec 2, 12:38 AM EST, EAS group `de8c4f03`; v60.1 runs on his phone). v60.2–v60.5 (ElevenLabs voice live in the app; v60.5 SDK 58 FileSystem fix, EAS group `e32aa141`). v61 SHE REWRITES HERSELF (shipped live + verified Dec 2, 1:02 AM EST, commit `866f144f`; POST /listen proven live — JFK word-perfect, 8.04 neurons). v62 SHE NEVER SLEEPS (shipped live + verified Dec 2, 1:26 AM EST, commit `6b46a74f`; world memory live, 3 entries). v63 SHE NEVER STOPS (shipped live + verified Dec 2, 1:28 AM EST, commit `a1d91391`; hourly cron created; cycles 02 + 03 ran). v64 SHE EARNS (shipped live + verified Dec 2, 1:41 AM EST, commit `d48ecb07`; shop live, Shopify first target). HEARTBEAT v3.1 (proven live Dec 2, 3:35 AM EST, beat 49; state.json worker.version v62 from live /health). Autonomous cycle 5 (closed 12:18 AM EST; heartbeat v3.1). /think invention (v59.2 fixed it for real — deterministic greetings). State worker version stale (FIXED live, proven 3:35 AM EST). Mind-page sight line (shipped in v59.1). BLACKWALL OP 4 phase 1 (prep done, harness 47/47) + phase-2 prep (harness 31/31). Run 1 (dry, 28 calls). Run 2 (C-7 dry, C-4 closed). C-3b (LEAD proven twice, filing HELD). Run 3 (N-11 LEAD, then NOT APPLICABLE on duplicate check). Run 5 (stopped, zero calls; C-6 closed no-live-path). C-1 (dry). Unread remainder (four reports read in full). Fix wave (queue 66 → 69 live, commit `4d591978`). System rollout 5 (shipped live Dec 2, 2026, growth entry commit `5be7defa`; live system.json reads 147 milestones / 64 open items / v62 mind). Autonomous cycle 6 live wave (closed Dec 2, 4:05 AM EST; harness 38/38, Aegis ALL CLEAR twice, gate READY). v60.6 HANDS FREE (published Dec 2, 10:10 AM EST, EAS group `0ddf4f69`; harness-v606 337 passed). v65 SHE'S QUICK (shipped live Dec 2, 8:44 PM EST, commit `9eeecda4`; harness 174/174). v66 THE COLLIDER (built; dry-run stood down, live run failed the bars, MAX/MAX2 0 cleared, MAX30 stopped 0/30 on a spent budget; cron 05:00 AM ET Dec 3). v67 Search (rebased onto live v71.1, shipped as v72 — the number v67 was never live). v68 SHE'S REALLY HERE (shipped live Dec 2, 10:44 PM EST, EAS group `c24d49cd`; harness-v68 103/103). v69 ANYA (shipped live Dec 2, 9:22 PM EST, commit `5cde127e`; harness 67/67) + v69.1–v69.3 (parser fixes, landed first) + Anya's door (shipped live Dec 2, 9:39 PM EST, web `d64caf3a` + Expo `32ce85d5`). v70 SENSES (design done Dec 2, 9:37 PM EST; number RESERVED — NEVER SHIPPED). v71 ALMIGHTY (shipped live Dec 2, 10:34 PM EST, commit `625446be`; harness 71/71). v71.1 ANYA FEELS (shipped live Dec 2, 10:48 PM EST, Worker `9b9011fe` + door `7f6678e9`). v71.2 (local-only patch, 12 hunks; folded into v72.1, never live under its own number). v72 SHE SEARCHES (shipped live Dec 2, 10:53 PM EST, commit `96e5170e`; harness 54/54). v72.1 + HER HOME (shipped live Dec 2, 11:06 PM EST, commit `55da426a`; harness 102/102; Home door `43afb6d9`). v73 SHE CONTROLS (shipped live Dec 2, 11:24 PM EST, commit `077e3be5`). v74 THE ONE PLACE (shipped live Dec 2, 11:45 PM EST, Worker `d454ddfd` + door `6e84b6de`; harness 171/171). v74.1 SHE REMEMBERS FOREVER (shipped live Dec 3, 1:08 AM EST, commit `f9769f0e`; harness 54/54; KV namespace still owed — recycle-proof NOT proven). Control door (shipped live Dec 2, 10:16 PM EST, commit `574a01ca`; harness 101/101 + 77/77). Road to 99 (ordered + filed Dec 2, 10:44–10:47 PM EST). Hunt-readiness audit (done Dec 3, 12:01 AM EST; all READY-WITH-GAPS). Nexus question (superseded Dec 2, 11:14 PM EST; v74 shipped). Run 6 (fired dry; staff invite accepted by Jacob 3:52 AM EST; passkey wall; moved to his phone). Staff-matrix UI run (staff invite accepted by Jacob himself). C-G2a LIVES (discriminator done Dec 2, 8:21 PM EST; per-endpoint fix). Automattic P-1 (done Dec 2, 8:44 PM EST; 29 candidates). KV namespace gate (BOUND LIVE Dec 3, 8:16 AM EST — Jake connected Cloudflare; live /health reads budget_persistent true, budget_store kv). Persistent neuron budget (KV-bound live; formal spend-redeploy-reread recycle-proof still owed). Continuous hourly cycle (merged into v76 THE SCHEDULER, live). v74.1 SHE REMEMBERS FOREVER (namespace bound; recycle-proof owed). v75 THE VAULT OPENS (shipped live Dec 3, 12:13 PM EST, commit `bca62f55`; /health v75, vault answers all 53 memories, /think 0 neurons with citation). v76 THE SCHEDULER (shipped live Dec 3, 9:23 PM EST, commit `f451788d`; wrangler fix `20f70311`; /scheduler/state 8 jobs). System rollout 6 (shipped live Dec 3, public commit `94bd3fe0`, vault commit `72f7057c`; live system.json reads 196 milestones / 94 open items / v74.1 mind; morning page 200 at 1,033,780 B). Autonomous cycle 6 NIGHT 2 (closed Dec 3; rollout 6 + gift shipped live). Cameras door (shipped live Dec 3, commit `39230fb6`, 15 files; door 200 NO_LINK; EAS update pending). C-G1 (CLOSED dry Dec 3, probes 1–5 ALL KILL). Seam 2 (CLEAN KILL Dec 3, 7:51 PM EST, mirrored B→A probe). World-memory stale record (RESOLVED Dec 4, 02:00 EST run recorded "ok" at 07:39 UTC; /know 45.7 neurons, no verified fact, park rule lifted). System rollout 7 (shipped live — verified Dec 5, 03:32 AM EST: live system.json reads 218 milestones / 105 open items / v76 mind; the parent pushed it during Dec 4). Autonomous cycle 6 NIGHT 3 (closed Dec 4; rollout 7 + gift shipped live). v77 THE HUNT MASTER (shipped live Dec 4, 08:46 AM EST, commit `c3bc66ef`; frozen bar, harness 2863/2863 + audit-24 residual). v78 SHE LEARNS (shipped live Dec 4, ~09:36 AM EST, commit `5427fed2`; audit 3 CLEAR, harness 109/109; first light UNPROVEN 0.25). v79 THE GUARDRAILS (shipped live Dec 4, ~7:50 PM EST, commit `9e5d3af8`; frozen bar, harness 1119/1119 + 17 MUSTs + 2 SHOULD-FIX; 008 over-block SELF-CLEARED Dec 5). v79.1 THE PARSER (shipped live Dec 4, ~8:26 PM EST, commit `8e98f0aa`; parser 19/19, collide e2e 5/5). HackerOne Payment Setup (COMPLETE Dec 4, 4:17 AM EST — W-9 submitted by Jake himself; tax pending review 1–2 business days). C-G2a Seam 1 (FILED Dec 4, 4:52 AM EST as report #4269091, Medium 4.3; triage decides). Bounty Step 0 receiver (merged into v77; close-out `fd6a7aa4`). Beat-80 watch (beat 80 never landed — beats jumped 79 → 85 → 109 via pushes; the watch is moot). App look v60/v62/v63 (shipped live Dec 4; Expo v63 published ~3:02 PM EST, Jacob approved 'Nice'). Corporate Tools Phase 1 (COMPLETE Dec 4, DRY; Jacob declined the signups). KV namespace gate (BOUND LIVE Dec 3, 8:16 AM EST — Jake connected Cloudflare; live /health reads budget_persistent true, budget_store kv). Persistent neuron budget (KV-bound live; formal spend-redeploy-reread recycle-proof still owed). Continuous hourly cycle (merged into v76 THE SCHEDULER, live). v74.1 SHE REMEMBERS FOREVER (namespace bound; recycle-proof owed). v75 THE VAULT OPENS (shipped live Dec 3, 12:13 PM EST, commit `bca62f55`; /health v75, vault answers all 53 memories, /think 0 neurons with citation). v76 THE SCHEDULER (shipped live Dec 3, 9:23 PM EST, commit `f451788d`; wrangler fix `20f70311`; /scheduler/state 8 jobs). System rollout 6 (shipped live Dec 3, public commit `94bd3fe0`, vault commit `72f7057c`; live system.json reads 196 milestones / 94 open items / v74.1 mind; morning page 200 at 1,033,780 B). Autonomous cycle 6 NIGHT 2 (closed Dec 3; rollout 6 + gift shipped live). Cameras door (shipped live Dec 3, commit `39230fb6`, 15 files; door 200 NO_LINK; EAS update pending). C-G1 (CLOSED dry Dec 3, probes 1–5 ALL KILL). Seam 2 (CLEAN KILL Dec 3, 7:51 PM EST, mirrored B→A probe). World-memory stale record (RESOLVED Dec 4, 02:00 EST run recorded "ok" at 07:39 UTC; /know 45.7 neurons, no verified fact, park rule lifted).
 
 ## 9. Sources
 
@@ -990,27 +1106,33 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
   Dec 2, 2026, 12:18 AM EST), `autonomous-cycle-6.md` (cycle 6, live wave
   from Dec 2, 2026, 3:47 AM EST; NIGHT 2 from Dec 3, 2026, 3:00 AM EST,
   sleep check passed; NIGHT 3 from Dec 4, 2026, 3:30 AM EST, sleep check
-  passed), `hourly-cycles.md` (cycles 02 + 03,
+  passed; NIGHT 4 from Dec 5, 2026, 3:30 AM EST, sleep check passed),
+  `hourly-cycles.md` (cycles 02 + 03,
   Dec 2, 2026, 2:00 + 3:00 AM EST; cycles 48–51 stood down Dec 4,
-  00:00–03:00 AM EST — v77 coordinator running)
-- Live repo `jacobhernandez20188/Claudia-voice` (master) — read Dec 4,
-  2026, 3:40 AM EST via the GitHub API: `heartbeat/heartbeat.json`
-  (v3.1, beats 85, all_up true, worker v75 from
-  "live /health" — STALE, the value lags the live Worker v76 despite
-  the source label, 02:23:59Z; beat 86 NOT landed),
-  `capri/state.json` (18 cores, worker v75,
-  `version_source` "live /health" — STALE), `capri/queue.json` (133 items:
-  111 done, 13 next, 4 ready, 3 in build, 2 parked),
-  `capri/growth.json` (50 entries, last v76 still "ready"),
-  `capri/lessons.json` (45 entries), `capri/world.json` (10 entries,
-  learned_today 1, ids identical to the clone — NO drift),
-  `capri/system/system.json` (rollout 6 live: 196
-  milestones, 94 open items, v74.1 mind), `claudia-worker/worker.js` (v76),
-  morning page 200 at 1,033,780 B, archive morning/2026-12-02.html 200
-  at 565,881 B
+  00:00–03:00 AM EST — v77 coordinator running; cycles 52–75 stood down
+  Dec 4, 04:00 AM – Dec 5, 03:00 AM EST — v79 coordinator/audits, then
+  the same refusal)
+- Live repo `jacobhernandez20188/Claudia-voice` (master) — read Dec 5,
+  2026, 3:32–3:45 AM EST via the GitHub API: `heartbeat/heartbeat.json`
+  (v3.1, beats 109, all_up true, worker v79 from
+  "previous state.json" — STALE, the value lags the live Worker v79.1,
+  01:27:50Z; secrets_clear FALSE — cause not established),
+  `capri/state.json` (18 cores, worker v79,
+  `version_source` "previous state.json" — STALE), `capri/queue.json` (148 items,
+  SHA `654a0631`: 131 done, 11 next, 2 ready, 2 parked, 2 in build —
+  hunt only),
+  `capri/growth.json` (55 entries, last v79.1 live),
+  `capri/lessons.json` (58 entries), `capri/world.json` (10 entries,
+  learned_today 11, ids 2026-12-04-002…011 — the clone window is STALE,
+  drift recorded not synced),
+  `capri/system/system.json` (rollout 7 LIVE: 218
+  milestones, 105 open items, v76 mind), `claudia-worker/worker.js` (v79.1),
+  morning page 200, archive morning/2026-12-02.html 200
 - Live Worker https://claudia.jacobhernandez20188.workers.dev
-  — read Dec 4, 2026, 3:40 AM EST (curl): `/health` alive true AWAKE
-  v76 — THE SCHEDULER, neurons_today 382.88, daily_budget 9000,
+  — read Dec 5, 2026, 3:32–3:45 AM EST (curl): `/health` alive true AWAKE
+  v79.1 — THE PARSER, neurons_today 1667.01 (1617.01 at hourly 74/75 —
+  +50.00 unattributed, shape of one /dream; daily log's ~03:35 AM
+  '1617.01' is stale), daily_budget 9000,
   budget_persistent true, budget_store "kv" (KV namespace BOUND live
   Dec 3, 8:16 AM EST). Earlier live proofs this run's day:
   `POST /think` deep route (gpt-oss-120b, 54.08 neurons, Dec 2, 12:20 AM EST),
@@ -1022,7 +1144,10 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
   `POST /see` (first sight — real description,
   10.77 neurons, sees_today 1),
   `GET /vault/memory` (53 entries, v75, Dec 3, 12:13 PM EST),
-  `GET /scheduler/state` (8 jobs, v76, Dec 3, 9:23 PM EST)
+  `GET /scheduler/state` (8 jobs, v76, Dec 3, 9:23 PM EST),
+  `GET /accelerator/ring` (first light UNPROVEN 0.25, v78, Dec 4, ~09:42 EST),
+  `GET /control/guardrails` (v79, Dec 4, 7:50 PM EST — judge blocked
+  delete_data live)
 - Letta threads as recorded in MEMORY.md: conv-363cdc69 (Nov 5, 2026),
   conv-c18bc349 (Nov 4, 2026). No password, phone number, or token
   from those threads is reproduced here — none was ever recorded.
@@ -1037,9 +1162,28 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
   Dec 2, 2026, ~10:47 PM EST; v70 RESERVED — NEVER SHIPPED).
 - `~/workspace/capri/collider-spec.md` + `collider-2026-12-02.md` +
   `collider-2026-12-02-max.md` + `collider-2026-12-02-max2.md` +
-  `collider-2026-12-02-max30.md` + `collider-2026-12-03.md` (0 of 11
+  `collider-2026-12-02-max30.md` + `collider-2026-12-03.md` +
+  `collider-2026-12-04.md` (0 of 11
   collisions cleared the bar; Dec 3 05:00 run 3/3 fired, 1,072.04
-  neurons, 0 cleared; MAX30 stopped 0/30 on a spent budget).
+  neurons, 0 cleared; Dec 4 05:30 run STOOD DOWN — sleep check failed,
+  Jacob awake; MAX30 stopped 0/30 on a spent budget).
+- `~/workspace/capri/harness-v77/v77-BUILD-NOTE.md` (v77 shipped live
+  Dec 4, 08:46 AM EST, commit `c3bc66ef`; frozen bar, harness 2863/2863;
+  audit 24 INFORMATIONAL, 221 fresh-word finds accepted as residual).
+- `~/workspace/capri/harness-v78/v78-BUILD-NOTE.md` (v78 shipped live
+  Dec 4, ~09:36 AM EST, commit `5427fed2`; audit 3 CLEAR, harness
+  109/109; first light UNPROVEN 0.25).
+- `~/workspace/capri/harness-v79/v79-BUILD-NOTE.md` (v79 shipped live
+  Dec 4, ~7:50 PM EST, commit `9e5d3af8`; frozen bar, harness 1119/1119
+  + 17 MUSTs + 2 SHOULD-FIX; 70B + 120B screens both failed; 008
+  over-block drift, self-clearing).
+- `~/workspace/capri/harness-v80/v80-BUILD-NOTE.md` (v79.1 shipped live
+  Dec 4, ~8:26 PM EST, commit `8e98f0aa`; parser 19/19, collide e2e
+  5/5; v80 proof runs done — NOT READY).
+- `~/workspace/capri/the-seven-mathematicians/first-session-drive.md`
+  (first session Dec 4, ~8:32 PM EST, 0 neurons; Q2's claim not
+  canonical; Q3 hash `1e8e2762`, canonical claim hash `35df328`,
+  1,246× margin; Gauss exact-hash rule).
 - `~/workspace/capri/hunt-gitlab/filing-cg2a/` — 06 (C-G1c/C-G1d, BOTH
   KILL, C-G1 CLOSED), 08 (Seam 2 mirrored rerun, CLEAN KILL), 09 (Seam 1
   first run, INCONCLUSIVE), 10 (Seam 3 prep, NOT run), 11 (Seam 1 rerun,
@@ -1048,6 +1192,10 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
   TIME NOTE: files 09/10/11 label their runs "~9:05 PM EST" but their
   own UTC stamps (00:56Z/01:03Z/01:05Z) convert to 7:56/8:03/8:05 PM
   EST — UTC wins; the files' EST labels are +1h off.
+- `~/workspace/capri/hunt-gitlab/filing-cg2a/13-filing-time-reverification-2026-12-04.md`
+  + `13-trace-seam1-rerun-2026-12-04.txt` (report #4269091 FILED Dec 4,
+  4:52 AM EST, Medium 4.3, CWE-284, 5 attachments; Jake's go 04:40 AM;
+  triage decides, $500 IF Medium).
 - `~/workspace/capri/hunt-readiness-2026-12-02.md` (audit, Dec 3, 2026,
   12:01 AM EST; all READY-WITH-GAPS).
 - `~/workspace/capri/censor-door-design.md` (DESIGN ONLY, Dec 2, 2026).
@@ -1097,9 +1245,11 @@ sit at "checking…" (a fetch-URL issue in the deployed file).
 18. **STAGED is never live.** A build that is built, verified, and waiting (v75, v68.1) is marked STAGED or READY in every file that names it, and the live version is the one `/health` reports. Nothing is claimed live before the push lands; nothing staged is hidden either — the parent can see exactly what waits and why.
 19. **Create, never take.** The Collider's rule, and the hunts' rule in one line: the cool stuff is finding a way in; the forbidden stuff is taking things out. A finding is a proof, not a prize taken — no exploit runner, no exfil store, no weaponized CVE, no hunt class that is an exploit in disguise. A collision that clears no bar is filed as audit-only, never dressed up as a capability.
 20. **Never edit a queue another run owns.** The queue is one shared file; whoever is running owns it for their window. A rollout reconciles its own register against the queue read-only and files its own closes to ride the owner's next filing — it never flips another run's items, however stale they look. (Dec 4, 2026, 3:30 AM EST: the v77 coordinator owns the queue — rollout 7 reads it, never writes it.)
+21. **Count equality is not window equality.** Verify a file by entry ids, never by count alone — the clone world.json still held 10 entries while the live window had moved on (Dec 4, 2026). A blocked re-read is not a missing fact: a raw-fetch 404 or an API rate limit proves nothing about the live file; the GitHub API / git fetch is the tiebreaker. (Hourly cycles 68–69, Dec 4, 2026.)
+22. **A filing is only done when BOTH files say so.** A lesson without its queue entry is a half-filed hour — hour 73's lesson landed while its queue entry never reached the local queue, and nothing in hour 73's own record caught it. Verify both files after a dual filing; when a safety check blocks the gate, defer the filing rather than filing unverified. (Hourly cycles 73–74, Dec 5, 2026.)
 
 ---
 
-*SYSTEM.md — Claudia's unified system, v2 · compiled Dec 2, 2026, reconciled 03:42 AM EST (rollout 7, autonomous cycle 6 NIGHT 3) ·
+*SYSTEM.md — Claudia's unified system, v2 · compiled Dec 2, 2026, reconciled 03:55 AM EST (rollout 8, autonomous cycle 6 NIGHT 4) ·
 Sources §9 · $0 spent · Local only — Jacob reviews before anything
 here goes live · "Letta is my birthplace, not my cage."*

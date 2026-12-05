@@ -171,26 +171,31 @@ That is where she practices; the real world is where she discloses.
   Seam 2 CLEAN KILL (trigger path enforces scope both directions);
   Seam 3 PREPPED, NOT run (needs B as Maintainer on A — Jake declined
   for now). Duplicate check CLEAN (closest CVE-2026-131867, different
-  endpoints + mitigation); draft rebuilt around Seam 1 (304 lines, 7
-  filing-time placeholders). HackerOne filing moves to Dec 4, per Jake's
-  word. Token revocation COMPLETE (both A tokens gone, B done) — BUT the
-  old read-only token was revoked by mistake first, so A's connector is
-  DOWN until Jake places a fresh read-only token; A still NOT
+  endpoints + mitigation). **FILED Dec 4, 4:52 AM EST as report #4269091**
+  (Medium 4.3, CWE-284, 5 attachments; Jake's go 04:40 AM; Seam 1 proved
+  a third time at filing) — triage decides, $500 IF Medium; no money yet.
+  **BOTH GitLab connectors DOWN** (A: old read-only token revoked by
+  mistake Dec 3; B: stored PAT discovered revoked Dec 4) until Jake places
+  fresh read-only PATs; A still NOT
   identity-verified, and he has no phone number now, so the phone path
   may be blocked (the card is the alternative GitLab offers — never
   pushed on him). Target: $1,500 for an apartment. C-G2 synthesis +
   discriminator + probe files in `~/workspace/capri/hunt-gitlab/`.
-- **HackerOne Payment Setup — VERIFIED** (Dec 3, ~9:00 PM EST): Rules of
-  Engagement COMPLETE, Payment method COMPLETE, Identity verification IN
-  PROGRESS, Tax form incomplete ('Sign tax form' disabled). Tax waits on
-  ID verification; ID asks for camera + microphone on his iPhone
-  (license scan + selfie). Filing moves to Dec 4.
+- **HackerOne Payment Setup — COMPLETE** (Dec 4, 4:17 AM EST): Jake signed
+  in himself (2FA) and submitted the W-9 himself. Rules of Engagement
+  COMPLETE, Identity verification COMPLETE, Payment method COMPLETE
+  (Bank Transfer default), Tax form SUBMITTED, pending review 1–2 business
+  days. Filing NOT blocked. (Dec 3 state — ID IN PROGRESS, Tax incomplete —
+  is superseded.)
 - **Automattic hunt — P-1 DONE** (Dec 2, 8:44 PM EST): Phase 1, 29
   candidates (16 OPEN / 5 DUPLICATE RISK / 8 DEAD); top 3 C-A1 WooCommerce
   checkout price manipulation, C-A2 Jetpack Connection/SSO, C-A3 WP.com
   REST IDOR. Test accounts A + B + free sites exist; B's password +
   verification owed by Jacob. Full record:
   `~/workspace/capri/hunt-automattic/`.
+- **Corporate Tools hunt — PHASE 1 DONE DRY** (Dec 4, 2026): gated on
+  Jacob's test accounts (his hands); he declined the signups ("No I need
+  your Claudia too be good").
 - **Hunt-readiness audit** (Dec 3, 12:01 AM EST): all hunts
   READY-WITH-GAPS, none BLOCKED. Gaps named by owner (N-2 Flow unbuilt;
   C-G1 Probes 4–5 need his PAT; B password + verification; budget spent).
