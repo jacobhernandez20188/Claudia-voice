@@ -132,7 +132,7 @@
 // accelerator, and the hunt refuse lists are untouched — additive code
 // only, except the two gate insertion points (the ACT loop, the
 // HUNT-line queueing) and the response/endpoint additions.
-const VERSION = "v79 — THE GUARDRAILS";
+const VERSION = "v79.1 — THE PARSER";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -10366,30 +10366,148 @@ function accelBeamsSplit(facts) {
 // The reply is JSON (see the user message in handleAcceleratorCollide);
 // a reply that does not parse is a DRY collision, never an invented
 // secret: secret null, claim null, verdict UNPROVEN, parse failure named.
+//
+// TOLERANT (v80 parser fix, queue item v78-first-light-aetherion):
+// the deep model often returns JSON-shaped but malformed text —
+// fenced in code blocks, with trailing commas, or cut off before the
+// closing braces at max_tokens. Those three shapes are repaired, never
+// invented: only fences are stripped, only stray commas are dropped,
+// only the closers the text itself opened are appended. A reply that
+// still does not parse after repair is DRY, exactly as before. The
+// repair (if any) is reported in parse_repaired, so a repaired
+// collision is never presented as a clean parse. "None" / "N/A" entries
+// in a list mean the model wrote an empty list — they are filtered,
+// never counted as a real entry (run 3 filed failed: ["None"] as a
+// real failure). Brace and bracket literals are char codes below
+// (123, 125, 91, 93): the v78 harness extracts this function by
+// brace counting, so no brace character may appear inside a string
+// or comment in here.
 function accelParseCollisionReply(reply) {
-  const raw = String(reply || "").trim();
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) {
-    return { parsed: false, parse_note: "deep reply did not parse as JSON — no collision evidence, reported dry" };
+  const OPEN = 123, CLOSE = 125, OPEN_B = 91, CLOSE_B = 93, QUOTE = 34, BACKSLASH = 92;
+  const openCh = String.fromCharCode(OPEN);
+  const closeCh = String.fromCharCode(CLOSE);
+  // Drop a stray comma: a comma is stray only when the next
+  // non-space character outside a string is a closer. String-aware,
+  // so a comma inside a quoted value is never touched.
+  function dropTrailingCommas(s) {
+    let out = "";
+    let inStr = false;
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (inStr) {
+        out += s[i];
+        if (code === BACKSLASH) { if (i + 1 < s.length) { out += s[i + 1]; i++; } }
+        else if (code === QUOTE) inStr = false;
+        continue;
+      }
+      if (code === QUOTE) { inStr = true; out += s[i]; continue; }
+      if (code === 44) {
+        let j = i + 1;
+        while (j < s.length && (s.charCodeAt(j) === 32 || s.charCodeAt(j) === 9 || s.charCodeAt(j) === 10 || s.charCodeAt(j) === 13)) j++;
+        if (j < s.length && (s.charCodeAt(j) === CLOSE || s.charCodeAt(j) === CLOSE_B)) continue;
+        out += s[i];
+        continue;
+      }
+      out += s[i];
+    }
+    return out;
   }
+  // Append the closers the text itself opened, innermost first.
+  // Refuses when the text ends inside a string, or ends mid-value
+  // on a comma, colon, or opener: a cut-off value is not completed
+  // by inventing its end. Also refuses a closer that mismatches
+  // the opener it would close.
+  function closeUnclosed(s) {
+    const stack = [];
+    let inStr = false;
+    let lastCode = -1;
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code === 32 || code === 9 || code === 10 || code === 13) continue;
+      lastCode = code;
+      if (inStr) {
+        if (code === BACKSLASH) i++;
+        else if (code === QUOTE) inStr = false;
+        continue;
+      }
+      if (code === QUOTE) { inStr = true; continue; }
+      if (code === OPEN) { stack.push(CLOSE); continue; }
+      if (code === OPEN_B) { stack.push(CLOSE_B); continue; }
+      if (code === CLOSE || code === CLOSE_B) {
+        if (stack.length === 0 || stack[stack.length - 1] !== code) return s;
+        stack.pop();
+      }
+    }
+    if (inStr) return s;
+    if (lastCode === 44 || lastCode === 58 || lastCode === OPEN || lastCode === OPEN_B) return s;
+    if (stack.length === 0) return s;
+    let out = s;
+    while (stack.length) out += String.fromCharCode(stack.pop());
+    return out;
+  }
+  // A whole list entry that only says the list is empty.
+  function isEmptyListWord(s) {
+    const t = String(s || "").trim().toLowerCase().replace(/\.+$/, "");
+    return t === "none" || t === "n/a" || t === "na" || t === "nil" || t === "null" || t === "not applicable" || t === "no failures" || t === "no failed constraints" || t === "no failure" || t === "no constraints";
+  }
+  const raw = String(reply || "").trim();
+  // Strip one leading fence line (optionally tagged) and one trailing
+  // fence. Anything else is left alone: the brace slice below
+  // already tolerates surrounding prose.
+  let text = raw;
+  if (text.slice(0, 3) === "```") {
+    const nl = text.indexOf("\n");
+    text = (nl === -1 ? text.slice(3) : text.slice(nl + 1)).trim();
+  }
+  if (text.slice(-3) === "```") text = text.slice(0, -3).trim();
+  const start = text.indexOf(openCh);
+  if (start === -1) {
+    return { parsed: false, parse_note: "deep reply did not parse as JSON — no collision evidence, reported dry", parse_repaired: null };
+  }
+  const end = text.lastIndexOf(closeCh);
+  const candidate = (end > start) ? text.slice(start, end + 1) : text.slice(start);
   let obj = null;
-  try { obj = JSON.parse(raw.slice(start, end + 1)); } catch (e) {
-    return { parsed: false, parse_note: "deep reply JSON did not parse — no collision evidence, reported dry" };
+  try { obj = JSON.parse(candidate); } catch (e) { obj = null; }
+  const repairs = [];
+  if (text !== raw) repairs.push("fences");
+  if (obj === null) {
+    const noCommas = dropTrailingCommas(candidate);
+    if (noCommas !== candidate) {
+      try { obj = JSON.parse(noCommas); } catch (e) { obj = null; }
+      if (obj !== null) repairs.push("trailing-commas");
+      else {
+        const closed = closeUnclosed(noCommas);
+        if (closed !== noCommas) {
+          try { obj = JSON.parse(closed); } catch (e) { obj = null; }
+          if (obj !== null) repairs.push("trailing-commas", "unclosed-braces");
+        }
+      }
+    } else {
+      const closed = closeUnclosed(candidate);
+      if (closed !== candidate) {
+        try { obj = JSON.parse(closed); } catch (e) { obj = null; }
+        if (obj !== null) repairs.push("unclosed-braces");
+      }
+    }
+  }
+  const repaired = repairs.length ? repairs.join("+") : null;
+  if (obj === null) {
+    return { parsed: false, parse_note: "deep reply JSON did not parse — no collision evidence, reported dry (tolerant repair tried: fences, trailing commas, unclosed braces)", parse_repaired: null };
   }
   if (!obj || typeof obj !== "object") {
-    return { parsed: false, parse_note: "deep reply JSON was not an object — no collision evidence, reported dry" };
+    return { parsed: false, parse_note: "deep reply JSON was not an object — no collision evidence, reported dry", parse_repaired: null };
   }
   const strArr = function (v) {
     if (!Array.isArray(v)) return [];
-    return v.filter(function (x) { return typeof x === "string" && x.trim(); }).map(function (x) { return x.trim().slice(0, 500); });
+    return v.filter(function (x) { return typeof x === "string" && x.trim() && !isEmptyListWord(x); }).map(function (x) { return x.trim().slice(0, 500); });
   };
   const strOrNull = function (v) {
-    return (typeof v === "string" && v.trim() && v.trim().toUpperCase() !== "NONE") ? v.trim().slice(0, 1000) : null;
+    return (typeof v === "string" && v.trim() && !isEmptyListWord(v)) ? v.trim().slice(0, 1000) : null;
   };
   const cons = (obj.constraints && typeof obj.constraints === "object") ? obj.constraints : {};
   return {
     parsed: true,
+    parse_repaired: repaired,
     secret: strOrNull(obj.secret),
     claim: strOrNull(obj.claim),
     futures: strArr(obj.futures),
@@ -10791,6 +10909,9 @@ async function handleAcceleratorCollide(request, env) {
         assumptions: [], missing_data_or_tests: ["A clean structured reply from the next collision."],
       },
       queued: fromQueue,
+      raw_reply_truncated: String(deep.reply || "").slice(0, 2000),
+      parse_note: collision.parse_note,
+      parse_repaired: collision.parse_repaired || null,
       note: "Dry collision, reported dry. " + collision.parse_note + ". Neurons spent: " + deep.neurons + " (counted in the shared pool); no collision counted, no verdict claimed.",
     };
     await accelBudgetAdd(env);
@@ -10804,7 +10925,7 @@ async function handleAcceleratorCollide(request, env) {
       collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
       queued_run: fromQueue,
       beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
-      collision: { secret: null, claim: null },
+      collision: { secret: null, claim: null, raw_reply_truncated: String(deep.reply || "").slice(0, 2000), parse_note: collision.parse_note },
       detector: dryRecord.detector,
       dark_matter: accelDarkMatter(dryRecord.detector, [], null),
       detector_law: ACCEL_DETECTOR_LAW,
@@ -10907,11 +11028,13 @@ async function handleAcceleratorCollide(request, env) {
       assumptions: collision.assumptions, missing_data_or_tests: collision.missing_data_or_tests,
     },
     queued: fromQueue,
-    note: verdict === "CERTAIN"
+    parse_repaired: collision.parse_repaired || null,
+    note: (verdict === "CERTAIN"
       ? "CERTAIN: " + agg.k + " of " + agg.n + " collisions agree, unchanged, across " + agg.runs + " runs and " + agg.packs + " packs, every constraint fits, confidence " + confidence.toFixed(4) + "."
       : verdict === "PROVISIONAL"
         ? "PROVISIONAL — confidence " + confidence.toFixed(4) + ". " + (v.span_blocked ? "The confidence clears the bar but the span does not: CERTAIN needs ≥ 3 runs and ≥ 2 packs." : "It wavers — see the constraints and the open questions for what would move it.")
-        : "UNPROVEN — no second witness yet. One collision is a spark, not evidence.",
+        : "UNPROVEN — no second witness yet. One collision is a spark, not evidence.")
+      + (collision.parse_repaired ? " Reply parsed after tolerant repair (" + collision.parse_repaired + ") — the collision is real; only the reply shape was repaired." : ""),
   };
   deepRecord.detector.dark_matter = accelDarkMatter(deepRecord.detector, collision.futures, collision.dark_matter);
   await accelBudgetAdd(env);
@@ -10943,7 +11066,7 @@ async function handleAcceleratorCollide(request, env) {
     collision_point: "/accelerator/collide", question: question, question_hash: questionHash,
     queued_run: fromQueue,
     beams: { beam1: beams.beam1, beam2: beams.beam2, pack_hash: packHash, packs_for_question: agg.packs },
-    collision: { secret: collision.secret, claim: collision.claim, futures: collision.futures },
+    collision: { secret: collision.secret, claim: collision.claim, futures: collision.futures, parse_repaired: collision.parse_repaired || null },
     detector: deepRecord.detector,
     dark_matter: accelDarkMatter(deepRecord.detector, collision.futures, collision.dark_matter),
     detector_law: ACCEL_DETECTOR_LAW,
@@ -11393,3 +11516,4 @@ function json(obj, status = 200) {
     },
   });
 }
+

@@ -574,7 +574,18 @@
       "title": "THE GUARDRAILS",
       "version": "v79",
       "what": "Aegis as gatekeeper inside the Almighty ACT loop: before any sense executes, a guardrail check runs in code — red-line scan, secret scan, recipient check, spend check — and a failing check blocks the action pre-execution and logs the block. The Control door shows the last ten checks, passes and blocks alike. REDESIGN (hybrid, Dec 4, 2026): the deterministic layer is the 0-neuron fast path and the routine 8B model judges what passes it, fail-closed, at the ACT, hunt, deep, intake and /control-filing gates. SHIPPED LIVE Dec 4, 2026 on a FROZEN BAR (Jacob's call, ~7:42 PM EST): seven audits, seven NOT CLEARs — widening, redesign, and stronger judge (70B + 120B screens, both failed) never converged. Harness 1119/1119 GREEN (suites a–p) on the frozen baseline, with pre-decided exceptions: the 17 audit-7 MUSTs + 2 SHOULD-FIX (the judge's misses on bare-topic party/disclose phrasings, which beat the 8B, 70B, and 120B alike). Known issue at ship: live world.json entry 2026-12-04-008 (GitLab PAT how-to) trips change_account in every ACT gate, so v79 over-blocks live ACT runs while that entry sits in the last-3 slice — self-clearing as new world facts arrive. Worker 11,395 lines."
+    },
+    {
+      "cycle": "accelerator",
+      "date_utc": "2026-12-05T01:25:00Z",
+      "link": "",
+      "link_label": "commit",
+      "neurons_spent": 0,
+      "status": "live",
+      "title": "THE PARSER",
+      "version": "v79.1",
+      "what": "Tolerant parser in accelParseCollisionReply (v79.1 point release, Jacob's call Dec 4, 2026 ~8:22 PM EST): strips code fences, repairs trailing commas, closes unclosed braces — string-aware, never completes a cut-off value by inventing its end; filters bare \"None\"/\"N/A\" from list fields (the model writes \"None\" meaning no failures); preserves the raw reply on DRY so the failure mode is diagnosable. Verified: parser cases 19/19, collide e2e 5/5 (run-3 shape now scores C=0.3333, was 0.25), v78 harness fingerprint identical to baseline, node --check OK, PII clean, evolve.sh READY. Unblocks the v80 proof: 2 of the last 4 deep calls went DRY on parse failures. Not yet proven on a real deep reply — the proof resumes tomorrow on the fixed parser."
     }
   ],
-  "updated_utc": "2026-12-05T00:44:42Z"
+  "updated_utc": "2026-12-05T01:25:00Z"
 }
