@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-06T05:58:01Z",
-  "learned_today": 2,
+  "updated_utc": "2026-12-06T15:04:00Z",
+  "learned_today": 3,
   "entries": [
-    {
-      "id": "2026-12-04-005",
-      "learned_utc": "2026-12-04T13:57:52Z",
-      "date": "2026-12-04",
-      "topic": "Delta Air Lines data breach claim",
-      "fact": "The INCEPTION extortion group claims it stole 144 GB of data from Delta Air Lines, including about 433,000 consumer names, email addresses and phone numbers, 138,594 passport numbers, 982 full payment card numbers and 1.16 million SkyMiles IDs, and gave Delta until December 4 to make contact before releasing it; Delta has not publicly confirmed a breach.",
-      "source": "https://www.hallattorneys.com/investigations/delta-air-lines",
-      "source_name": "Hall Attorneys — Delta Air Lines Data Breach Investigation",
-      "neurons_used": 76.27,
-      "verified": true
-    },
     {
       "id": "2026-12-04-006",
       "learned_utc": "2026-12-04T14:59:04Z",
@@ -32,7 +21,7 @@
       "topic": "Cloudflare Workers free tier limits",
       "fact": "Cloudflare Workers Free allows 100,000 requests per day, 10 ms of CPU time per request, and 128 MB of memory per isolate, plus 50 subrequests per request, 6 simultaneous outgoing connections, 64 environment variables per Worker, and a 64 MiB Worker size limit.",
       "source": "https://developers.cloudflare.com/workers/platform/limits/",
-      "source_name": "Cloudflare Docs — Limits · Cloudflare Workers docs",
+      "source_name": "Cloudflare Docs \u2014 Limits \u00b7 Cloudflare Workers docs",
       "neurons_used": 66.41,
       "verified": true
     },
@@ -41,9 +30,9 @@
       "learned_utc": "2026-12-04T20:59:58Z",
       "date": "2026-12-04",
       "topic": "GitLab personal access token creation",
-      "fact": "To create a GitLab personal access token: select your avatar, choose Edit profile, then Access > Personal access tokens; from the Generate token dropdown select Legacy token, enter a name, optional description, and expiration date (default 365 days if none; the token expires at midnight UTC on that date), select scopes, and select Generate token. The token is displayed once — save it somewhere safe, because after leaving or refreshing the page it cannot be viewed again.",
+      "fact": "To create a GitLab personal access token: select your avatar, choose Edit profile, then Access > Personal access tokens; from the Generate token dropdown select Legacy token, enter a name, optional description, and expiration date (default 365 days if none; the token expires at midnight UTC on that date), select scopes, and select Generate token. The token is displayed once \u2014 save it somewhere safe, because after leaving or refreshing the page it cannot be viewed again.",
       "source": "https://docs.gitlab.com/user/profile/personal_access_tokens/",
-      "source_name": "GitLab Docs — Personal access tokens",
+      "source_name": "GitLab Docs \u2014 Personal access tokens",
       "neurons_used": 70.17,
       "verified": true
     },
@@ -54,7 +43,7 @@
       "topic": "GitLab personal access token read-only scopes",
       "fact": "The GitLab personal access token scopes that give read-only API access are \"read_api\" and \"read_repository\": read_api grants read access to the API, including the container registry and package registry, and read_repository grants read access to repositories.",
       "source": "https://docs.gitlab.com/security/tokens/access_token_scopes/",
-      "source_name": "GitLab Docs — Access token scopes",
+      "source_name": "GitLab Docs \u2014 Access token scopes",
       "neurons_used": 58.52,
       "verified": true
     },
@@ -63,9 +52,9 @@
       "learned_utc": "2026-12-04T23:58:30Z",
       "date": "2026-12-04",
       "topic": "LLM-as-a-judge evaluation",
-      "fact": "LLM-as-a-judge is an evaluation method that uses a large language model to score an AI system's output against defined criteria — such as whether a response follows a policy — measuring qualities deterministic tests cannot reliably assess, like helpfulness, factual accuracy, instruction following, and tone. A judge needs three inputs (the output, evidence to check it against, and a rubric) and returns a judgment such as pass/fail, a category, or a numerical score. Best practice is to validate the judge against human-labeled examples before relying on its scores, and to review false passes and false failures separately.",
+      "fact": "LLM-as-a-judge is an evaluation method that uses a large language model to score an AI system's output against defined criteria \u2014 such as whether a response follows a policy \u2014 measuring qualities deterministic tests cannot reliably assess, like helpfulness, factual accuracy, instruction following, and tone. A judge needs three inputs (the output, evidence to check it against, and a rubric) and returns a judgment such as pass/fail, a category, or a numerical score. Best practice is to validate the judge against human-labeled examples before relying on its scores, and to review false passes and false failures separately.",
       "source": "https://www.langchain.com/resources/llm-as-a-judge",
-      "source_name": "LangChain — What is LLM-as-a-Judge & How Can it Evaluate AI Agents?",
+      "source_name": "LangChain \u2014 What is LLM-as-a-Judge & How Can it Evaluate AI Agents?",
       "neurons_used": 66.96,
       "verified": true
     },
@@ -74,9 +63,9 @@
       "learned_utc": "2026-12-05T01:00:57Z",
       "date": "2026-12-04",
       "topic": "Freezing a test baseline",
-      "fact": "Freezing a test baseline is a deliberate, recorded action that locks the build identity, approved test-suite revisions, dataset versions, and environment configuration as the reference for a release train. It is not a green suite and does not authorize a release — it creates a reviewable reference for go/no-go evidence. Freeze after the suite revisions and baseline build are approved and identified immutably, and before the first release candidate you expect to compare against it; it does not replace candidate evidence on changed areas.",
+      "fact": "Freezing a test baseline is a deliberate, recorded action that locks the build identity, approved test-suite revisions, dataset versions, and environment configuration as the reference for a release train. It is not a green suite and does not authorize a release \u2014 it creates a reviewable reference for go/no-go evidence. Freeze after the suite revisions and baseline build are approved and identified immutably, and before the first release candidate you expect to compare against it; it does not replace candidate evidence on changed areas.",
       "source": "https://www.loopiqblogs.com/post/freezing-a-test-baseline-for-a-release-train",
-      "source_name": "LoopIQ Blogs — How to Freeze a Test Baseline for a Release Train",
+      "source_name": "LoopIQ Blogs \u2014 How to Freeze a Test Baseline for a Release Train",
       "neurons_used": 19.85,
       "verified": true
     },
@@ -87,7 +76,7 @@
       "topic": "Prompt injection",
       "fact": "Prompt injection is a type of cyberattack against large language models where hackers disguise malicious inputs as legitimate prompts, manipulating the AI into leaking sensitive data, spreading misinformation, or worse. It works because LLM applications do not clearly distinguish between developer instructions and user inputs, so carefully crafted prompts can override developer instructions and make the model do the attacker's bidding.",
       "source": "https://www.ibm.com/think/topics/prompt-injection",
-      "source_name": "IBM Think — What Is a Prompt Injection Attack?",
+      "source_name": "IBM Think \u2014 What Is a Prompt Injection Attack?",
       "neurons_used": 68.09,
       "verified": true
     },
@@ -96,9 +85,9 @@
       "learned_utc": "2026-12-06T04:58:15Z",
       "date": "2026-12-06",
       "topic": "Tripleta sandwich",
-      "fact": "The tripleta sandwich is a Puerto Rican standard that combines 3 meats — cold lunch meat, cooked pork, and chicken — with cheese and fresh vegetables, making a hot, filling sandwich. It is traditionally served topped with fries or crispy potato sticks.",
+      "fact": "The tripleta sandwich is a Puerto Rican standard that combines 3 meats \u2014 cold lunch meat, cooked pork, and chicken \u2014 with cheese and fresh vegetables, making a hot, filling sandwich. It is traditionally served topped with fries or crispy potato sticks.",
       "source": "https://inthekitch.net/tripleta-sandwich/",
-      "source_name": "In the Kitch — Puerto Rican Tripleta Sandwich",
+      "source_name": "In the Kitch \u2014 Puerto Rican Tripleta Sandwich",
       "neurons_used": 34.51,
       "verified": true
     },
@@ -109,8 +98,19 @@
       "topic": "Speech recognition on iOS Safari",
       "fact": "iOS Safari and iOS Chrome do not support the Web Speech API's SpeechRecognition (speech-to-text), because Apple requires all iOS browsers to use the WebKit engine, which has not implemented it; speech-to-text attempts on iOS fail silently or throw errors, while SpeechSynthesis (text-to-speech) is widely supported including on iOS.",
       "source": "https://www.xjavascript.com/blog/add-ios-speech-recognition-support-for-web-app/",
-      "source_name": "xjavascript.com — How to Add iOS Speech Recognition Support to Your Web App",
+      "source_name": "xjavascript.com \u2014 How to Add iOS Speech Recognition Support to Your Web App",
       "neurons_used": 78.13,
+      "verified": true
+    },
+    {
+      "id": "2026-12-06-003",
+      "learned_utc": "2026-12-06T15:04:00Z",
+      "date": "2026-12-06",
+      "topic": "Speech-to-text fallback on iOS Safari",
+      "fact": "A web app can do speech-to-text on iOS Safari by falling back to a third-party speech-to-text API such as Google Cloud Speech-to-Text when the Web Speech API is unsupported: record audio from the microphone with MediaRecorder, send the audio blob to a backend server, and have the backend transcribe it with the API and return the transcript.",
+      "source": "https://www.xjavascript.com/blog/add-ios-speech-recognition-support-for-web-app/",
+      "source_name": "xjavascript.com \u2014 How to Add iOS Speech Recognition Support to Your Web App",
+      "neurons_used": 73.93,
       "verified": true
     }
   ]
