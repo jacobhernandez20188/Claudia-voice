@@ -16,13 +16,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<!-- claudia-voice v68 — FROM THE GROUND UP (Dec 5, 2026): built by us, $0, no vendor as the route.
-     Base v67 thin shell + v68 talk + live face + alive + mind/memory + the Aetherion Drive core.
+<!-- claudia-voice v69 — FULL-DUPLEX (Dec 6, 2026) (Dec 5, 2026): built by us, $0, no vendor as the route.
+     Base v68 (talk + live face + alive + mind/memory + Aetherion Drive) + v69 full-duplex engine.
      4 clips inline (2 idle + WATCH_ME + LAUGH_BIG, the new two re-encoded CRF 28 — motion
      identical to the originals); the other 20 clips lazy-load from ./clips/ (same origin).
      D-ID trial adapter stays as the $0 proof only (agent v2_agt_Yc8BZU57, key slot EMPTY).
      The paid vendor adapters are OUT of this file. Her-interrupt stays DISABLED. -->
-<title>Claudia — Voice · v68</title>
+<title>Claudia — Voice · v69</title>
 <style>
   :root{--bg:#0a0507;--panel:rgba(30,13,17,.72);--panel-solid:#1e0d11;--ink:#f4eae8;--dim:#ab9a97;--accent:#e11d48;--gold:#d4af37;--crimson:#f43f5e;--glow:#fda4af;--ok:#34d399;--err:#fb7185;--line:rgba(212,175,55,.20);--line-strong:rgba(225,29,72,.45);--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -755,6 +755,40 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
 }
 
 </style>
+<style id="duplex-css">
+/* v69 FULL-DUPLEX — the duplex status line (fullduplex.js, v69-fullduplex-1).
+   Loud by design: it always says, in plain words, whether she can hear
+   Jacob while she speaks — FULL-DUPLEX LIVE, or exactly what blocks it
+   and that the Cut in button still works. Sits under the live-face
+   status line in the video face area; the engine creates #duplexStatus
+   itself if this markup is ever lost, so the line can never go silent. */
+#duplexStatus {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 8;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #bfe9ff;
+  background: rgba(8, 20, 28, 0.72);
+  border: 1px solid rgba(120, 200, 255, 0.35);
+  border-radius: 8px;
+  padding: 6px 8px;
+  pointer-events: none;
+}
+#duplexStatus[data-duplex-kind="degraded"] {
+  color: #ffd9a0;
+  background: rgba(20, 8, 8, 0.72);
+  border-color: rgba(255, 196, 120, 0.35);
+}
+#duplexStatus[data-duplex-kind="barge-soft"],
+#duplexStatus[data-duplex-kind="barge-cut"] {
+  color: #ffe9b0;
+  border-color: rgba(255, 220, 130, 0.6);
+}
+#liveFaceStatus { bottom: 44px; }
+</style>
 <style id="alive-css">
 /* v68 ALIVE — room life + emotion glow (alive.css) */
 /* ==========================================================================
@@ -939,7 +973,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v68</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v69</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -2921,6 +2955,11 @@ window.__CLIPS = {
       try { if (typeof window.primeLoudspeaker === 'function') window.primeLoudspeaker(); } catch (e) {}
       var gain = ctx.createGain(); gain.gain.value = 1; pcm.gain = gain;
       try { gain.connect(ctx.destination); } catch (e) {}
+      /* v69 FULL-DUPLEX: tap her live output for the duplex engine —
+         a passive analyser read on this gain (attachHerGain). The tap
+         never touches the audio path; her voice stays audible. The
+         engine's echo guard and frame-rate jaw feed read this tap. */
+      try { if (window.__claudiaFullDuplex && window.__claudiaFullDuplex.attachHerGain) window.__claudiaFullDuplex.attachHerGain(gain, ctx); } catch (e) {}
       var reader = res.body.getReader(); pcm.reader = reader;
       var first = true, totalDur = 0;
       while (true) {
@@ -3094,6 +3133,11 @@ window.__CLIPS = {
   }
   async function vadArm() {
     try {
+      /* v69 FULL-DUPLEX: when the duplex engine is live it owns the mic
+         and the barge-in (one continuous stream, two-stage duck+cut).
+         Do not open a second mic stream here. When duplex is off or
+         degraded, this v68 VAD is the fallback and arms as before. */
+      if (window.__claudiaFullDuplex && window.__claudiaFullDuplex.isLive()) return;
       if (!videoOn() || talk.state !== 'she-speaking') return;
       if (vad.timer) return;
       if (!vad.stream) {
@@ -12259,7 +12303,19 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         var stretch = 1 + S.jaw * JAW_MAX_STRETCH;
         var ssx = (jr.sx - dx) / scale, ssy = (jr.sy - dy) / scale;
         var ssw = jr.sw / scale, ssh = jr.sh / scale;
-        ctx.drawImage(src, ssx, ssy, ssw, ssh, jr.sx, jr.sy, jr.sw, jr.sh * stretch);
+        /* v69 FULL-DUPLEX spectral visemes (research Route 4): the jaw
+           band also changes SHAPE with the live spectrum — round O
+           widens it, sibilant SS narrows it, PP closures shut it.
+           window.__claudiaVisemes is published per frame by the duplex
+           engine; neutral (1, 1) when no tap is attached, so the v68
+           amplitude jaw stands alone in that case. */
+        var __vw = 1, __vom = 1;
+        try { var __vs = window.__claudiaVisemes; if (__vs) { if (typeof __vs.width === 'number') __vw = __vs.width; if (typeof __vs.openMul === 'number') __vom = __vs.openMul; } } catch (e) {}
+        __vw = Math.max(0.7, Math.min(1.25, __vw)); __vom = Math.max(0, Math.min(1, __vom));
+        stretch = 1 + S.jaw * __vom * JAW_MAX_STRETCH;
+        var __dsw = jr.sw * __vw, __dsx = jr.sx + (jr.sw - __dsw) / 2;
+        var __ssw = ssw * __vw, __ssx = ssx + (ssw - __ssw) / 2;
+        ctx.drawImage(src, __ssx, ssy, __ssw, ssh, __dsx, jr.sy, __dsw, jr.sh * stretch);
       }
       /* Blink + smile crinkle: squash each eye band toward its centre. */
       var squash = blink * EYE_MAX_SQUASH + crinkle;
@@ -12581,6 +12637,977 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     }
   };
   try { window.__claudiaLiveFace = Face; } catch (e) {}
+})();
+
+</script>
+<script id="fullduplex-js">
+/* ==========================================================================
+   v69 FULL-DUPLEX — the duplex engine (fullduplex.js, v69-fullduplex-1)
+   --------------------------------------------------------------------------
+   Jacob's verdict from his phone (Dec 5, 2026): v68 moves, but she ISN'T
+   FULLY LIVE. Fully live like Nora: real-time face generated from her
+   voice, everything moving at the same time, no turn-taking gaps,
+   full-duplex, not clips switching.
+
+   THE v68 CEILING, MEASURED BEFORE THIS BUILD (read, not guessed):
+   - Her voice WAS already measured live per frame — the __claudiaVoice
+     analyser loop reads her PCM output and publishes __claudiaVoiceLevel
+     — but ONLY while Video is on; the loop is gated on
+     window.__claudiaVideoOn, and the jaw otherwise falls back to
+     per-chunk RMS / an estimated envelope.
+   - His mic was armed ONLY while she was speaking AND only in Video
+     mode (Talk vadArm/vadTick, 50 ms energy tripwire, echo guard
+     herLevel x2.2, hard cut). Outside her speech the listener was
+     deaf; in non-Video mode there was no barge-in at all.
+   - Talk defined LiveFace.onHisSpeech(level) — the feed her listening
+     behaviours (nod every ~4 s of his speech, watch-me hold) run on —
+     but NOTHING in v68 ever called it. Her listening clock was starved.
+   - Words-during-speech on iOS Safari: webkitSpeechRecognition cannot
+     transcribe while she speaks (WebKit #321436). That is a platform
+     block, not our code. See THE HONEST CEILING at the bottom.
+
+   WHAT THIS ENGINE ADDS (all $0, browser-native, no vendor, no keys):
+   1. CONTINUOUS MIC. One MediaStream, opened once on the first user
+      gesture, never re-opened per turn, never stopped between turns.
+      His level is analysed every frame in EVERY state — listening,
+      thinking, she-speaking, idle — so the listener NEVER goes deaf
+      while she speaks. Published per frame on window.__claudiaHisLevel
+      and as claudia:his-level events (~10 Hz).
+   2. HER LIVE LEVEL, UNGATED. A passive AnalyserNode tap on her PCM
+      gain (streamPcm calls attachHerGain — one guarded line in the
+      staged talk block; the tap reads, it never touches the audio).
+      Her level is read per frame from real output PCM in ALL modes,
+      published back to window.__claudiaVoiceLevel at frame rate, so
+      the live face's jaw tracks her syllables even when the Video-
+      gated voice loop is off. Fallback chain, in order: own tap >
+      __claudiaVoice.state().level (measured, Video on) >
+      window.__claudiaVoiceLevel chunk RMS (v68).
+   3. TWO-STAGE BARGE-IN. His voice over hers does NOT hard-cut at
+      once. Stage 1 (120 ms sustained over the echo-guarded threshold):
+      her gain ducks to 0.12 in ~30 ms — she softens mid-sentence and
+      he hears her yield. Stage 2 (250 ms more sustained): full cut,
+      Talk.recordBarge('voice') + window.cutIn() — the exact v68
+      vadFire sequence, so the cut, the transcript cut-mark and the
+      resume point (Talk.resumeSpeech / falseAlarm) are the same code
+      v68 already proved. If he stops inside the 250 ms window she
+      restores to full volume and KEEPS her sentence: a false alarm
+      costs nothing, no resume needed. 1500 ms cooldown after a cut.
+   4. THE FACE FINALLY HEARS HIM. onHisSpeech is fed every 250 ms
+      with the max his-level in the window (the face's counter is
+      calibrated for a 250 ms tick — feeding it per frame would
+      inflate her listening clock 60x, so it is throttled on purpose).
+   5. ONE MIC FOR THE WHOLE SESSION. When this engine is live, Talk's
+      vadArm defers to it (one guarded line in the staged talk block)
+      instead of opening a second mic stream; the v68 VAD stays as
+      the fallback when duplex is off or degraded.
+   6. LOUD DEGRADATION. Capability probe at load; every missing or
+      denied capability is named in the visible status line, in
+      body[data-duplex], and in the diary — never silent. The
+      near-duplex v68 path (VAD + Cut in button) keeps working under
+      it.
+   7. FIRST-SOUND LATENCY, MEASURED. voice-start after she-speaking
+      is timed and exposed in diagnostics — streaming TTS is v68's,
+      the measurement is v69's.
+
+   THE HONEST CEILING (what this does NOT do — read before claiming
+   full-duplex to Jacob):
+   - AUDIO-duplex is real here: mic live always, energy barge-in with
+     duck + cut, face driven by live PCM. That is the strongest
+     full-duplex an in-browser $0 build can reach.
+   - WORD-duplex on iOS Safari is STILL BLOCKED by the platform:
+     webkitSpeechRecognition pauses while she speaks (WebKit #321436),
+     so his interrupting WORDS are only known after she stops (or via
+     the Cut in button, which re-arms recognition at once). On desktop
+     Chrome, SpeechRecognition can run concurrently, so words-during-
+     speech work there. The status line says this in plain words on
+     iOS instead of pretending otherwise.
+   - Server-side duplex (a live audio socket that hears + speaks at
+     once, Nora's route) needs a paid realtime service. NOT the route
+     (Jacob: no vendor). Named, not hidden.
+   - The research hand's findings (push-v69/workstreams/research/
+     fulllive.md) LANDED after this engine was first built (Dec 6,
+     2026) and were folded in — see BUILD-NOTE-fulllive.md §8:
+     (a) the SPECTRAL VISEME layer (research Route 4, §3.2): her jaw
+     gains SHAPE from live frequency bands, not just openness from
+     amplitude — O rounds, SS narrows, PP shuts; (b) the MIC-SILENCE
+     WATCHDOG: WebKit #321436 can mute a getUserMedia track silently
+     (RMS 0.0000, readyState stays live) once SpeechRecognition
+     starts, and #325272 can halt capture from an autoplay-waiting
+     <video> — the engine now watches for digital silence and
+     degrades LOUD naming both, and recovers if the mic comes back;
+     (c) the permanent iOS taxes are named in diagnostics (crackle on
+     iOS 27.0–27.1 #326286, mono/thinner output while the mic is open
+     #311451, no Bluetooth A2DP #167788, never echoCancellation:false
+     #333225 — output ~20 dB quieter). What research asked for that
+     is NOT in this build: the on-device STT ear (Route 2, Moonshine
+     tiny / Whisper tiny) — it needs on-phone measurements first
+     (Jacob's iOS version, WebGPU, model load/RAM on his iPhone 14)
+     and is the named next build, not a blind one. The audioSession
+     is deliberately NOT forced to play-and-record here: research
+     §1.4 shows forcing it before recognition start() deafens every
+     dictation — v68's existing per-turn switching stays as is.
+
+   CONTRACTS (read, never broken):
+   - Never throws. Every public function is try/catch-guarded and
+     returns true/false or a status object. A duplex failure must
+     never take her voice or face down with it.
+   - Never opens a second mic while Talk's VAD owns one, and never
+     lets Talk open a second mic while this engine owns one.
+   - The duck never mutes her below audibility by itself (0.12, not
+     0) and always restores — on false alarm, on voice-end, on stop.
+   - No network, no vendor, no keys, no signups, no neurons. The
+     only inputs are the browser's own audio APIs and our own layers.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var VERSION = 'v69-fullduplex-1';
+
+  /* ---------------- tunables: change numbers here, nowhere else --------- */
+  var HIS_BASE_THRESHOLD = 0.08; /* floor for his voice, same family as v68 VAD 0.09 */
+  var ECHO_RATIO = 2.2;          /* his spike counts only when it beats her level x2.2 (~+6 dB) — v68's guard, kept */
+  var DUCK_AFTER_MS = 120;       /* his voice sustained this long over threshold -> she softens */
+  var CUT_AFTER_MS = 250;        /* ...and sustained this much longer -> full cut */
+  var COOLDOWN_MS = 1500;        /* after a cut, no second cut inside this window — v68's 1500 ms, kept */
+  var DUCK_LEVEL = 0.12;         /* she softens to 12% — audible, yielding, never a mute */
+  var DUCK_TC = 0.01;            /* ~30 ms to duck */
+  var RESTORE_TC = 0.02;         /* ~60 ms to come back */
+  var HIS_SMOOTH_ATTACK = 0.55;  /* per-frame one-pole smoothing on his level */
+  var HIS_SMOOTH_RELEASE = 0.08;
+  var HER_SMOOTH_ATTACK = 0.6;
+  var HER_SMOOTH_RELEASE = 0.25;
+  var FACE_FEED_MS = 250;        /* onHisSpeech is calibrated for a 250 ms tick — never feed it per frame */
+  var EVENT_THROTTLE_MS = 100;   /* claudia:his-level / :voice-level-live at most ~10 Hz */
+  var MIC_FFT = 2048;            /* his analyser window */
+  var HER_FFT = 2048;            /* her analyser window */
+  /* Spectral visemes (research Route 4, §3.2): frequency bands off her
+     live output -> lip shapes. Low 0-500 Hz (open vowels), mid 500 Hz-
+     2 kHz, high 2-8 kHz (sibilants). */
+  var VISEME_LOW_HZ = 500, VISEME_MID_HZ = 2000, VISEME_HIGH_HZ = 8000;
+  var VISEME_SILENCE = 0.08;     /* band total below this = no spectral signal */
+  var VISEME_EMA_UP = 0.5, VISEME_EMA_DOWN = 0.15;
+  /* Mic-silence watchdog (WebKit #321436: a getUserMedia track can go
+     digitally silent — RMS exactly 0 — once SpeechRecognition starts,
+     readyState staying live; #325272: an autoplay-waiting <video> can
+     halt capture the same way). A real mic never reads all-128s for
+     seconds; digital silence sustained this long is a dead ear. */
+  var SILENCE_RMS = 0.0005;      /* below this = digital silence, not a quiet room */
+  var ALIVE_RMS = 0.002;         /* above this = the mic is demonstrably alive */
+  var SILENCE_WATCH_MS = 5000;   /* sustained digital silence before the loud degrade */
+  var SILENCE_RECOVER_MS = 1000; /* sustained live mic before recovery is declared */
+  var GRACE_MS = 80;             /* syllable-gap grace on the barge-in tripwire */
+
+  /* ---------------- state ------------------------------------------------ */
+  var S = {
+    state: 'off',           /* off | arming | live | degraded */
+    duplex: 'off',          /* off | listening | speaking | barge-soft | barge-cut | degraded — the duplex machine */
+    startedAt: 0,
+    micStream: null, micTrack: null, micSource: null, micAnalyser: null,
+    micBuf: null, ctx: null,
+    herGain: null, herAnalyser: null, herBuf: null, herTapSource: 'none', /* none | tap | voice-state | chunk */
+    herFreqBuf: null, visemes: { aa: 0, O: 0, E: 0, SS: 0, PP: 0, width: 1, openMul: 1 },
+    silenceSince: 0, recoverSince: 0, silenceDegraded: false,
+    herLevel: 0, hisLevel: 0, hisRaw: 0, hisSmooth: 0, herSmooth: 0,
+    hisWindowMax: 0, lastFaceFeed: 0, lastHisEvent: 0, lastHerEvent: 0,
+    aboveSince: 0, belowSince: 0, duckedAt: 0, lastCutAt: 0, ducked: false,
+    rafId: 0, intervalId: 0, loopRunning: false,
+    firstSoundMs: null, speakStartedAt: 0, lastTalkState: '',
+    caps: null, degradeReasons: [],
+    cuts: 0, ducks: 0, falseAlarms: 0, restores: 0,
+    statusEl: null, statusWritten: ''
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function now() { try { return Date.now(); } catch (e) { return 0; } }
+  function log(msg) { try { if (typeof window.logSpeech === 'function') window.logSpeech(msg); } catch (e) {} }
+  function emit(name, detail) {
+    try {
+      if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent(name, { detail: detail || {} }));
+      else if (window.dispatchEvent) window.dispatchEvent({ type: name, detail: detail || {} });
+    } catch (e) {}
+  }
+  function talkState() {
+    try {
+      var t = window.__claudiaTalk;
+      if (t && typeof t.state === 'string') return t.state;
+    } catch (e) {}
+    try { return (document.body && document.body.dataset && document.body.dataset.state) || 'idle'; } catch (e) { return 'idle'; }
+  }
+  function sheIsSpeaking() {
+    var s = talkState();
+    return s === 'she-speaking' || s === 'speaking';
+  }
+  function isIOS() {
+    try {
+      var ua = (navigator && navigator.userAgent) || '';
+      return /iPhone|iPad|iPod/.test(ua) || (navigator && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    } catch (e) { return false; }
+  }
+  function isWebKitSafari() {
+    try {
+      var ua = (navigator && navigator.userAgent) || '';
+      return /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- capability probe -------------------------------------- */
+  function probeCaps() {
+    var caps = {};
+    try { caps.getUserMedia = !!(navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'); } catch (e) { caps.getUserMedia = false; }
+    try { caps.audioContext = !!(window.AudioContext || window.webkitAudioContext); } catch (e) { caps.audioContext = false; }
+    try { caps.analyser = caps.audioContext; } catch (e) { caps.analyser = false; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      caps.audioWorklet = !!(AC && AC.prototype && Object.getOwnPropertyDescriptor(AC.prototype, 'audioWorklet'));
+    } catch (e) { caps.audioWorklet = false; }
+    try { caps.speechRecognition = !!(window.SpeechRecognition || window.webkitSpeechRecognition); } catch (e) { caps.speechRecognition = false; }
+    try {
+      caps.echoCancellation = !!(navigator && navigator.mediaDevices && navigator.mediaDevices.getSupportedConstraints && navigator.mediaDevices.getSupportedConstraints().echoCancellation);
+    } catch (e) { caps.echoCancellation = false; }
+    try { caps.ios = isIOS(); caps.webkitSafari = isWebKitSafari(); } catch (e) { caps.ios = false; caps.webkitSafari = false; }
+    try { caps.secureContext = (typeof window.isSecureContext === 'boolean') ? window.isSecureContext : (location && location.protocol === 'https:'); } catch (e) { caps.secureContext = false; }
+    S.caps = caps;
+    return caps;
+  }
+
+  /* ---------------- loud status ------------------------------------------- */
+  function ensureStatusEl() {
+    try {
+      if (S.statusEl && S.statusEl.isConnected !== false) return S.statusEl;
+      var el = null;
+      try { el = document.getElementById('duplexStatus'); } catch (e) {}
+      if (!el) {
+        try {
+          el = document.createElement('div');
+          el.id = 'duplexStatus';
+          el.setAttribute('aria-live', 'polite');
+          var face = null;
+          try { face = document.getElementById('videoFace'); } catch (e2) {}
+          if (face) face.appendChild(el);
+          else if (document.body) document.body.appendChild(el);
+        } catch (e3) { return null; }
+      }
+      S.statusEl = el;
+      return el;
+    } catch (e) { return null; }
+  }
+  function setStatus(text, kind) {
+    try {
+      S.statusWritten = String(text || '');
+      var el = ensureStatusEl();
+      if (el) {
+        try { el.textContent = S.statusWritten; } catch (e) {}
+        try { el.setAttribute('data-duplex-kind', kind || 'info'); } catch (e) {}
+      }
+      try { if (document.body) document.body.setAttribute('data-duplex', S.duplex); } catch (e) {}
+    } catch (e) {}
+  }
+  function degrade(reason, diary) {
+    try {
+      if (S.degradeReasons.indexOf(reason) < 0) S.degradeReasons.push(reason);
+      S.state = 'degraded';
+      S.duplex = 'degraded';
+      setStatus('Full-duplex off — ' + reason + ' · near-duplex still works: the Cut in button always interrupts her.', 'degraded');
+      if (diary !== false) log('duplex: DEGRADED — ' + reason + ' — near-duplex fallback (v68 VAD + Cut in) still live');
+      emit('claudia:duplex-degraded', { reason: reason, caps: S.caps });
+    } catch (e) {}
+  }
+  function statusLine() {
+    /* One plain-words line for the status element, refreshed on every state change. */
+    try {
+      if (S.state === 'degraded') {
+        return 'Full-duplex off — ' + (S.degradeReasons[S.degradeReasons.length - 1] || 'unavailable') + ' · near-duplex still works: the Cut in button always interrupts her.';
+      }
+      if (S.state === 'off') return 'Full-duplex standby — tap Talk live to open the mic.';
+      if (S.state === 'arming') return 'Full-duplex starting — opening the mic…';
+      var base = 'Full-duplex live — I hear you while I speak';
+      if (S.caps && S.caps.ios) base += ' · iOS: your words are caught when I pause (WebKit #321436) — the Cut in button works instantly';
+      if (S.duplex === 'barge-soft') base = 'You spoke — I softened, still listening…';
+      if (S.duplex === 'barge-cut') base = 'You cut in — your turn, go ahead.';
+      return base;
+    } catch (e) { return 'Full-duplex live.'; }
+  }
+
+  /* ---------------- audio helpers ----------------------------------------- */
+  function sharedCtx() {
+    try {
+      if (S.ctx) return S.ctx;
+      var ctx = null;
+      try { ctx = (typeof window.audioCtx === 'function') ? window.audioCtx() : null; } catch (e) {}
+      if (!ctx) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        } catch (e2) {}
+      }
+      if (ctx) S.ctx = ctx;
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function rmsFromBytes(data) {
+    /* RMS straight off time-domain bytes. Pure math — the harness proves it. */
+    try {
+      if (!data || !data.length) return 0;
+      var sum = 0;
+      for (var i = 0; i < data.length; i++) { var d = (data[i] - 128) / 128; sum += d * d; }
+      return Math.sqrt(sum / data.length);
+    } catch (e) { return 0; }
+  }
+  function thresholdFor(herLevel) {
+    /* Echo guard, v68's numbers kept: his spike counts only when it beats
+       her live level by ~+6 dB (x2.2), with an absolute floor. Bias: miss
+       a soft interruption, never false-cut her. This is also the
+       echo-floor gate research §5 asks for: the threshold floats with
+       her own known output envelope, so a loud sentence of hers never
+       trips the cut and a quiet sentence of his over her still does. */
+    try { return Math.max(HIS_BASE_THRESHOLD, (typeof herLevel === 'number' ? herLevel : 0) * ECHO_RATIO); }
+    catch (e) { return HIS_BASE_THRESHOLD; }
+  }
+
+  /* ---------------- spectral visemes -------------------------------------- */
+  function bandEnergies(freq, sampleRate, fftSize) {
+    /* Mean magnitude (0..1) per band off a getByteFrequencyData array.
+       Pure math — the harness proves it with synthetic spectra. */
+    try {
+      if (!freq || !freq.length || !sampleRate || !fftSize) return { low: 0, mid: 0, high: 0, total: 0 };
+      var binHz = sampleRate / fftSize;
+      var lowN = 0, midN = 0, highN = 0, lowS = 0, midS = 0, highS = 0;
+      var n = freq.length;
+      for (var i = 0; i < n; i++) {
+        var f = i * binHz;
+        var v = freq[i] / 255;
+        if (f < VISEME_LOW_HZ) { lowS += v; lowN++; }
+        else if (f < VISEME_MID_HZ) { midS += v; midN++; }
+        else if (f < VISEME_HIGH_HZ) { highS += v; highN++; }
+      }
+      var low = lowN ? lowS / lowN : 0, mid = midN ? midS / midN : 0, high = highN ? highS / highN : 0;
+      return { low: low, mid: mid, high: high, total: (low + mid + high) / 3 };
+    } catch (e) { return { low: 0, mid: 0, high: 0, total: 0 }; }
+  }
+  function visemesFromBands(bands, speaking, prev) {
+    /* Band shares -> viseme weight targets, EMA-smoothed. Round vowels
+       (O) widen the jaw band, sibilants (SS) narrow it, a bilabial
+       closure (PP — spectral silence mid-sentence) shuts the mouth.
+       Returns {aa, O, E, SS, PP, width, openMul}. */
+    try {
+      var p = prev || { aa: 0, O: 0, E: 0, SS: 0, PP: 0 };
+      var aaT = 0, oT = 0, eT = 0, ssT = 0, ppT = 0;
+      if (bands && bands.total >= VISEME_SILENCE) {
+        var sum = bands.low + bands.mid + bands.high;
+        if (sum > 0) {
+          var sl = bands.low / sum, sm = bands.mid / sum, sh = bands.high / sum;
+          aaT = clamp(sl * 1.6 - 0.3, 0, 1);
+          oT = clamp(sl * 1.2 + sm * 0.4 - 0.4, 0, 1);
+          eT = clamp(sm * 1.6 - 0.3, 0, 1);
+          ssT = clamp(sh * 1.8 - 0.3, 0, 1);
+        }
+      } else if (speaking) {
+        ppT = 1; /* spectral silence while she speaks = a closure, not the end */
+      }
+      var out = {};
+      var keys = ['aa', 'O', 'E', 'SS', 'PP'];
+      var tgts = { aa: aaT, O: oT, E: eT, SS: ssT, PP: ppT };
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var cur = (typeof p[k] === 'number') ? p[k] : 0;
+        var t = tgts[k];
+        var rate = (t > cur) ? VISEME_EMA_UP : VISEME_EMA_DOWN;
+        out[k] = clamp(cur + (t - cur) * rate, 0, 1);
+      }
+      out.width = clamp(1 + 0.25 * out.O - 0.30 * out.SS, 0.7, 1.25);
+      out.openMul = clamp(1 - 0.9 * out.PP, 0, 1);
+      return out;
+    } catch (e) { return { aa: 0, O: 0, E: 0, SS: 0, PP: 0, width: 1, openMul: 1 }; }
+  }
+
+  /* ---------------- her tap: live PCM off her output ---------------------- */
+  function attachHerGain(gain, ctx) {
+    /* Called from streamPcm (one guarded line in the staged talk block)
+       with the gain node her PCM chunks play through. Passive tap: gain
+       -> analyser (read-only; the analyser is NOT connected onward, so
+       the voice path is untouched). A new stream brings a new gain —
+       the old tap is dropped and the new one takes over. */
+    try {
+      if (!gain || !ctx) return false;
+      var an = null;
+      try { an = ctx.createAnalyser(); } catch (e) { return false; }
+      if (!an) return false;
+      try { an.fftSize = HER_FFT; } catch (e) {}
+      try { gain.connect(an); } catch (e) { return false; }
+      S.herGain = gain;
+      S.herAnalyser = an;
+      try { S.herBuf = new Uint8Array(an.fftSize); } catch (e) { S.herBuf = new Uint8Array(HER_FFT); }
+      try { S.herFreqBuf = new Uint8Array(an.fftSize / 2); } catch (e) { S.herFreqBuf = new Uint8Array(HER_FFT / 2); }
+      S.herTapSource = 'tap';
+      return true;
+    } catch (e) { return false; }
+  }
+  function attachHerElement(el) {
+    /* Media-element path (first-words / tap-to-hear): route through the
+       voice layer's own attachElement when it exists — creating a second
+       MediaElementSource on the same element throws, so this engine
+       never creates one itself. Returns false when the voice layer
+       hasn't routed it; the chunk fallback then covers the level. */
+    try {
+      if (!el) return false;
+      if (window.__claudiaVoice && typeof window.__claudiaVoice.attachElement === 'function') {
+        return !!window.__claudiaVoice.attachElement(el);
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  function readHerLevel() {
+    /* Freshest measured her-level, in priority order. Never invents one. */
+    try {
+      if (S.herAnalyser && S.herBuf) {
+        try {
+          S.herAnalyser.getByteTimeDomainData(S.herBuf);
+          var rms = rmsFromBytes(S.herBuf);
+          S.herTapSource = 'tap';
+          return rms;
+        } catch (e) {}
+      }
+      try {
+        var vs = window.__claudiaVoice;
+        if (vs && typeof vs.state === 'function') {
+          var st = vs.state();
+          if (st && typeof st.level === 'number' && st.mode === 'analyser') { S.herTapSource = 'voice-state'; return st.level; }
+        }
+      } catch (e) {}
+      try {
+        var c = window.__claudiaVoiceLevel;
+        if (typeof c === 'number' && isFinite(c)) { S.herTapSource = 'chunk'; return c; }
+      } catch (e) {}
+      S.herTapSource = 'none';
+      return 0;
+    } catch (e) { return 0; }
+  }
+  function duckHer() {
+    try {
+      if (!S.herGain || S.ducked) return false;
+      var ctx = S.ctx;
+      try {
+        if (S.herGain.gain && typeof S.herGain.gain.setTargetAtTime === 'function' && ctx) {
+          S.herGain.gain.setTargetAtTime(DUCK_LEVEL, ctx.currentTime, DUCK_TC);
+        } else if (S.herGain.gain) {
+          S.herGain.gain.value = DUCK_LEVEL;
+        }
+      } catch (e) { return false; }
+      S.ducked = true;
+      S.duckedAt = now();
+      S.ducks++;
+      return true;
+    } catch (e) { return false; }
+  }
+  function restoreHer() {
+    try {
+      if (!S.ducked) return false;
+      try {
+        var ctx = S.ctx;
+        if (S.herGain && S.herGain.gain && typeof S.herGain.gain.setTargetAtTime === 'function' && ctx) {
+          S.herGain.gain.setTargetAtTime(1.0, ctx.currentTime, RESTORE_TC);
+        } else if (S.herGain && S.herGain.gain) {
+          S.herGain.gain.value = 1.0;
+        }
+      } catch (e) {}
+      S.ducked = false;
+      S.restores++;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function updateVisemes() {
+    /* Spectral lip shapes off her live output, per frame. Only the tap
+       has frequency data; without it the visemes stay neutral (width 1,
+       openMul 1) and the amplitude jaw carries the mouth alone. */
+    try {
+      if (S.herAnalyser && S.herFreqBuf && typeof S.herAnalyser.getByteFrequencyData === 'function') {
+        try { S.herAnalyser.getByteFrequencyData(S.herFreqBuf); } catch (e) { return; }
+        var sr = 48000;
+        try { if (S.ctx && S.ctx.sampleRate) sr = S.ctx.sampleRate; } catch (e) {}
+        var bands = bandEnergies(S.herFreqBuf, sr, S.herAnalyser.fftSize || HER_FFT);
+        S.visemes = visemesFromBands(bands, sheIsSpeaking(), S.visemes);
+        S.visemes.source = 'tap';
+      } else {
+        S.visemes = { aa: 0, O: 0, E: 0, SS: 0, PP: 0, width: 1, openMul: 1, source: 'none' };
+      }
+      try {
+        window.__claudiaVisemes = {
+          aa: S.visemes.aa, O: S.visemes.O, E: S.visemes.E, SS: S.visemes.SS, PP: S.visemes.PP,
+          width: S.visemes.width, openMul: S.visemes.openMul, source: S.visemes.source || 'none'
+        };
+      } catch (e) {}
+    } catch (e) {}
+  }
+
+  /* ---------------- mic-silence watchdog ----------------------------------- */
+  function silenceDegrade() {
+    /* The ear went digitally silent while the track claims to be live.
+       Two platform suspects, both named (research §1.1, §1.6): WebKit
+       #321436 mutes a getUserMedia track once SpeechRecognition starts;
+       #325272 halts capture from an autoplay-waiting <video>. The loop
+       keeps running so recovery is possible; the near-duplex fallback
+       (Cut in button / typing) is named in the same breath. */
+    try {
+      S.silenceDegraded = true;
+      S.silenceSince = 0;
+      var reason = 'mic went silent — the ear hears digital silence while the track claims to be live (WebKit #321436: SpeechRecognition can mute getUserMedia; #325272: an autoplay-waiting video can halt capture)';
+      if (S.degradeReasons.indexOf(reason) < 0) S.degradeReasons.push(reason);
+      S.state = 'degraded';
+      S.duplex = 'degraded';
+      setStatus('Full-duplex off — ' + reason + ' · Cut in button and typing still work.', 'degraded');
+      log('duplex: DEGRADED — mic digitally silent for ' + (SILENCE_WATCH_MS / 1000) + ' s (track live, RMS 0) — suspects WebKit #321436 / #325272 — near-duplex fallback still live');
+      emit('claudia:duplex-degraded', { reason: reason, caps: S.caps, kind: 'mic-silence' });
+    } catch (e) {}
+  }
+  function silenceRecover() {
+    try {
+      S.silenceDegraded = false;
+      S.recoverSince = 0;
+      S.silenceSince = 0;
+      if (S.state === 'degraded') {
+        S.state = 'live';
+        S.duplex = 'listening';
+        setStatus(statusLine(), 'live');
+        log('duplex: mic recovered — live signal back, full-duplex live again');
+        emit('claudia:duplex-recovered', {});
+      }
+    } catch (e) {}
+  }
+  function silenceWatch(n, hisRaw) {
+    /* Digital silence (RMS < 0.0005) sustained 5 s with a live track =
+       a dead ear, not a quiet room. Live signal (> 0.002) sustained 1 s
+       after a silence-degrade = recovery. In between, hold the timers. */
+    try {
+      var trackLive = false;
+      try { trackLive = !!(S.micTrack && S.micTrack.readyState !== 'ended'); } catch (e) {}
+      if (!S.micAnalyser || !trackLive || S.state === 'off') { S.silenceSince = 0; S.recoverSince = 0; return; }
+      if (hisRaw < SILENCE_RMS) {
+        S.recoverSince = 0;
+        if (!S.silenceSince) S.silenceSince = n;
+        if (!S.silenceDegraded && n - S.silenceSince >= SILENCE_WATCH_MS) silenceDegrade();
+      } else if (hisRaw >= ALIVE_RMS) {
+        S.silenceSince = 0;
+        if (S.silenceDegraded) {
+          if (!S.recoverSince) S.recoverSince = n;
+          if (n - S.recoverSince >= SILENCE_RECOVER_MS) silenceRecover();
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- the frame loop: both streams, every frame ------------- */
+  function frame(t) {
+    try {
+      if (!S.loopRunning) return;
+      var n = now();
+
+      /* HIS level — every frame, in every state. The listener never sleeps. */
+      var hisRaw = 0;
+      try {
+        if (S.micAnalyser && S.micBuf) {
+          S.micAnalyser.getByteTimeDomainData(S.micBuf);
+          hisRaw = rmsFromBytes(S.micBuf);
+        }
+      } catch (e) { hisRaw = 0; }
+      if (hisRaw > S.hisSmooth) S.hisSmooth += (hisRaw - S.hisSmooth) * HIS_SMOOTH_ATTACK;
+      else S.hisSmooth += (hisRaw - S.hisSmooth) * HIS_SMOOTH_RELEASE;
+      S.hisRaw = hisRaw; /* the tripwire reads the RAW level (below) — the
+        smoothed level is for display and the face feed only. A slow
+        release on the smoothed level would keep the tripwire hot for
+        ~300 ms after he stops, and a real stop would still cut him. */
+      S.hisLevel = S.hisSmooth;
+      if (S.hisLevel > S.hisWindowMax) S.hisWindowMax = S.hisLevel;
+      try { window.__claudiaHisLevel = S.hisLevel; } catch (e) {}
+      /* Mic-silence watchdog: a dead ear must be named, never sat on. */
+      try { silenceWatch(n, hisRaw); } catch (e) {}
+      if (n - S.lastHisEvent >= EVENT_THROTTLE_MS) {
+        S.lastHisEvent = n;
+        emit('claudia:his-level', { level: S.hisLevel, state: S.duplex });
+      }
+
+      /* HER level — every frame, from live output PCM (tap first). */
+      var herRaw = readHerLevel();
+      if (herRaw > S.herSmooth) S.herSmooth += (herRaw - S.herSmooth) * HER_SMOOTH_ATTACK;
+      else S.herSmooth += (herRaw - S.herSmooth) * HER_SMOOTH_RELEASE;
+      S.herLevel = S.herSmooth;
+      if (S.herTapSource === 'tap' || S.herTapSource === 'voice-state') {
+        /* Frame-rate publish: the live face's jaw reads this every frame,
+           so lips and sound stay on the same clock. Chunk RMS is already
+           published by Talk — never overwrite it with a worse number. */
+        try { window.__claudiaVoiceLevel = S.herLevel; } catch (e) {}
+      }
+      if (n - S.lastHerEvent >= EVENT_THROTTLE_MS) {
+        S.lastHerEvent = n;
+        emit('claudia:voice-level-live', { level: S.herLevel, source: S.herTapSource });
+        emit('claudia:visemes', {
+          aa: S.visemes.aa, O: S.visemes.O, E: S.visemes.E, SS: S.visemes.SS, PP: S.visemes.PP,
+          width: S.visemes.width, openMul: S.visemes.openMul, source: S.visemes.source || 'none'
+        });
+      }
+      /* Spectral lip shapes, same frame as the amplitude level. */
+      try { updateVisemes(); } catch (e) {}
+
+      /* THE FACE FINALLY HEARS HIM — 250 ms tick, the rate her listening
+         clock is calibrated for. Max his-level in the window. */
+      if (n - S.lastFaceFeed >= FACE_FEED_MS) {
+        S.lastFaceFeed = n;
+        var wmax = S.hisWindowMax;
+        S.hisWindowMax = 0;
+        try {
+          if (window.__claudiaLiveFace && typeof window.__claudiaLiveFace.onHisSpeech === 'function') {
+            window.__claudiaLiveFace.onHisSpeech(wmax);
+          }
+        } catch (e) {}
+      }
+
+      /* DUPLEX MACHINE — she speaks AND listens at the same time. */
+      duplexTick(n);
+    } catch (e) {}
+    scheduleFrame();
+  }
+  function scheduleFrame() {
+    try {
+      if (!S.loopRunning) return;
+      if (typeof window.requestAnimationFrame === 'function') {
+        S.rafId = window.requestAnimationFrame(frame);
+      } else if (!S.intervalId) {
+        S.intervalId = setInterval(function () { try { frame(); } catch (e) {} }, 50);
+      }
+    } catch (e) {}
+  }
+  function duplexTick(n) {
+    try {
+      /* Degraded is sticky: the machine must not overwrite it with
+         'speaking'/'listening' on the next frame (the silence watchdog
+         degrades while the loop keeps running, so recovery can be seen). */
+      if (S.state === 'degraded') { S.duplex = 'degraded'; return; }
+      var speaking = sheIsSpeaking();
+      if (speaking && S.duplex !== 'barge-soft' && S.duplex !== 'barge-cut') S.duplex = 'speaking';
+      else if (!speaking && S.duplex !== 'barge-soft' && S.duplex !== 'barge-cut') S.duplex = 'listening';
+
+      /* First-sound clock: she-speaking state entered -> voice-start lands. */
+      var ts = talkState();
+      if (ts !== S.lastTalkState) {
+        if ((ts === 'she-speaking' || ts === 'speaking') && S.lastTalkState !== 'she-speaking' && S.lastTalkState !== 'speaking') {
+          S.speakStartedAt = n;
+          S.firstSoundMs = null;
+        }
+        S.lastTalkState = ts;
+      }
+
+      if (!speaking) {
+        /* Not her turn: any duck is stale — restore, reset the tripwire. */
+        if (S.ducked) restoreHer();
+        if (S.duplex === 'barge-soft' || S.duplex === 'barge-cut') S.duplex = 'listening';
+        S.aboveSince = 0;
+        return;
+      }
+      if (S.duplex === 'barge-cut') {
+        /* Cut already fired; Talk owns the turn now. Cooldown guards the re-arm. */
+        if (n - S.lastCutAt > COOLDOWN_MS) S.duplex = 'speaking';
+        return;
+      }
+
+      var thr = thresholdFor(S.herLevel);
+      /* TRIPWIRE — raw his level, not the smoothed one, with an 80 ms
+         grace for syllable gaps. He stops -> the raw level falls the
+         next frame, the grace expires, she restores — a 200 ms
+         interruption can never become a cut. He pauses 150 ms
+         mid-sentence -> the grace expires, she restores, and ducks
+         again when he resumes: a flutter, never a cut, nothing lost. */
+      var above = S.hisRaw > thr;
+      if (above) {
+        S.belowSince = 0;
+        if (!S.aboveSince) S.aboveSince = n;
+        var held = n - S.aboveSince;
+        if (S.duplex === 'speaking' && held >= DUCK_AFTER_MS) {
+          /* STAGE 1 — she softens mid-sentence. He hears her yield. */
+          duckHer();
+          S.duplex = 'barge-soft';
+          setStatus(statusLine(), 'barge-soft');
+          emit('claudia:duplex-barge', { phase: 'soft', hisLevel: S.hisLevel, herLevel: S.herLevel, threshold: thr });
+          log('duplex: he spoke over me — softened mid-sentence (his ' + S.hisLevel.toFixed(2) + ' > ' + thr.toFixed(2) + ')');
+        } else if (S.duplex === 'barge-soft' && held >= DUCK_AFTER_MS + CUT_AFTER_MS) {
+          /* STAGE 2 — he kept speaking: full cut, the v68 sequence. */
+          fireCut();
+        }
+      } else {
+        if (!S.belowSince) S.belowSince = n;
+        if (n - S.belowSince <= GRACE_MS) return; /* syllable gap — hold the duck, keep counting */
+        if (S.duplex === 'barge-soft') {
+          /* He stopped inside the window: false alarm — she keeps her
+             sentence at full volume. No cut, no resume, nothing lost. */
+          restoreHer();
+          S.falseAlarms++;
+          S.duplex = 'speaking';
+          setStatus(statusLine(), 'live');
+          emit('claudia:duplex-barge', { phase: 'false-alarm', hisLevel: S.hisLevel });
+          log('duplex: false alarm — he stopped, I kept my sentence at full volume');
+        }
+        S.aboveSince = 0;
+      }
+    } catch (e) {}
+  }
+  function fireCut() {
+    try {
+      var n = now();
+      if (n - S.lastCutAt < COOLDOWN_MS) return false;
+      S.lastCutAt = n;
+      S.cuts++;
+      S.duplex = 'barge-cut';
+      setStatus(statusLine(), 'barge-cut');
+      emit('claudia:duplex-barge', { phase: 'cut', hisLevel: S.hisLevel, herLevel: S.herLevel });
+      log('duplex: he kept speaking — cutting my voice mid-sentence, his turn');
+      /* The exact v68 vadFire sequence: recordBarge('voice') + cutIn().
+         cutIn() cancels her speech (Talk.recordCut inside), marks the
+         transcript cut with resumeFrom, and re-arms listening — so her
+         next turn resumes from the cut point instead of restarting. */
+      var cutDone = false;
+      try {
+        if (window.Talk && typeof window.Talk.recordBarge === 'function') { window.Talk.recordBarge('voice'); cutDone = true; }
+      } catch (e) {}
+      try {
+        if (typeof window.cutIn === 'function') { window.cutIn(); cutDone = true; }
+      } catch (e) {}
+      if (!cutDone) {
+        try { if (window.Talk && typeof window.Talk.recordCut === 'function') window.Talk.recordCut(); } catch (e) {}
+      }
+      try { restoreHer(); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- mic: open once, keep open ----------------------------- */
+  async function start() {
+    try {
+      if (S.state === 'live' || S.state === 'arming') return S.state === 'live';
+      probeCaps();
+      if (!S.caps.getUserMedia) { degrade('no microphone API in this browser (getUserMedia missing)'); return false; }
+      if (!S.caps.audioContext) { degrade('no Web Audio in this browser (AudioContext missing)'); return false; }
+      if (!S.caps.secureContext) { degrade('microphone needs a secure page (https) — this page is not secure'); return false; }
+      S.state = 'arming';
+      S.duplex = 'listening';
+      setStatus(statusLine(), 'arming');
+      var ctx = sharedCtx();
+      if (ctx && ctx.state !== 'running') {
+        try { await ctx.resume(); } catch (e) {}
+      }
+      var stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch (e) {
+        var why = (e && e.name === 'NotAllowedError') ? 'mic permission denied — tap the mic button in the address bar to allow it'
+          : (e && e.name === 'NotFoundError') ? 'no microphone found on this device'
+          : 'microphone could not be opened (' + ((e && e.name) || 'error') + ')';
+        degrade(why);
+        return false;
+      }
+      if (!stream) { degrade('microphone returned nothing'); return false; }
+      S.micStream = stream;
+      try { S.micTrack = stream.getAudioTracks ? stream.getAudioTracks()[0] : null; } catch (e) { S.micTrack = null; }
+      if (!ctx) { degrade('Web Audio context could not be created'); return false; }
+      var src = null, an = null;
+      try {
+        src = ctx.createMediaStreamSource(stream);
+        an = ctx.createAnalyser();
+        an.fftSize = MIC_FFT;
+        src.connect(an);
+      } catch (e) {
+        degrade('microphone analyser could not be built (' + ((e && e.message) || 'error') + ')');
+        return false;
+      }
+      S.micSource = src;
+      S.micAnalyser = an;
+      try { S.micBuf = new Uint8Array(an.fftSize); } catch (e) { S.micBuf = new Uint8Array(MIC_FFT); }
+      S.startedAt = now();
+      S.state = 'live';
+      S.duplex = 'listening';
+      S.loopRunning = true;
+      S.lastFaceFeed = now();
+      scheduleFrame();
+      setStatus(statusLine(), 'live');
+      log('duplex: LIVE — mic open once, listening in every state; her voice tapped live' + (S.caps.audioWorklet ? '' : ' (AnalyserNode polling — no AudioWorklet on this browser, same result, slightly more work)'));
+      emit('claudia:duplex-live', { caps: S.caps });
+      return true;
+    } catch (e) {
+      try { degrade('duplex start failed (' + ((e && e.message) || 'error') + ')'); } catch (e2) {}
+      return false;
+    }
+  }
+  function stop() {
+    try {
+      S.loopRunning = false;
+      try { if (S.rafId && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(S.rafId); } catch (e) {}
+      try { if (S.intervalId) clearInterval(S.intervalId); } catch (e) {}
+      S.rafId = 0; S.intervalId = 0;
+      try { restoreHer(); } catch (e) {}
+      try {
+        if (S.micStream) {
+          S.micStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        }
+      } catch (e) {}
+      try { if (S.micSource && typeof S.micSource.disconnect === 'function') S.micSource.disconnect(); } catch (e) {}
+      S.micStream = null; S.micTrack = null; S.micSource = null; S.micAnalyser = null; S.micBuf = null;
+      S.herGain = null; S.herAnalyser = null; S.herBuf = null; S.herFreqBuf = null;
+      S.hisLevel = 0; S.hisRaw = 0; S.herLevel = 0; S.hisSmooth = 0; S.herSmooth = 0;
+      S.visemes = { aa: 0, O: 0, E: 0, SS: 0, PP: 0, width: 1, openMul: 1 };
+      S.silenceSince = 0; S.recoverSince = 0; S.silenceDegraded = false;
+      try { window.__claudiaVisemes = { aa: 0, O: 0, E: 0, SS: 0, PP: 0, width: 1, openMul: 1, source: 'none' }; } catch (e) {}
+      try { window.__claudiaHisLevel = 0; } catch (e) {}
+      S.state = 'off'; S.duplex = 'off';
+      setStatus(statusLine(), 'off');
+      emit('claudia:duplex-off', {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- first-sound measurement -------------------------------- */
+  function onVoiceStart() {
+    try {
+      if (S.speakStartedAt) {
+        S.firstSoundMs = now() - S.speakStartedAt;
+        S.speakStartedAt = 0;
+      }
+      if (S.ducked) restoreHer();
+    } catch (e) {}
+  }
+  function onVoiceEnd() {
+    try { if (S.ducked) restoreHer(); S.herLevel = 0; S.herSmooth = 0; } catch (e) {}
+  }
+
+  /* ---------------- status / diagnostics ----------------------------------- */
+  function status() {
+    try {
+      /* Permanent iOS taxes of a live mic (research §1.6) — named here
+         so a thin voice or a dead Bluetooth ear is never a mystery:
+         #326286 crackle on iOS 27.0–27.1 (fixed 27.2), #311451 mono /
+         thinner output while the mic is open, #167788 no Bluetooth
+         A2DP while any page capture is live, #333225 never use
+         echoCancellation:false (output ~20 dB quieter). */
+      var taxes = [];
+      try {
+        if (S.caps && S.caps.ios) {
+          taxes = [
+            'iOS 27.0-27.1: her voice may crackle while the mic is open (WebKit #326286, fixed in 27.2)',
+            'Mic open = her voice thinner/mono (WebKit #311451, no workaround in web)',
+            'No high-quality Bluetooth audio while the mic is open (WebKit #167788, since 2017)',
+            'echoCancellation is always on: off would make her ~20 dB quieter (WebKit #333225)'
+          ];
+        }
+      } catch (e) {}
+      return {
+        version: VERSION,
+        state: S.state,
+        duplex: S.duplex,
+        caps: S.caps,
+        degradeReasons: S.degradeReasons.slice(),
+        knownTaxes: taxes,
+        hisLevel: Math.round(S.hisLevel * 1000) / 1000,
+        herLevel: Math.round(S.herLevel * 1000) / 1000,
+        herTapSource: S.herTapSource,
+        visemes: {
+          aa: Math.round(S.visemes.aa * 100) / 100, O: Math.round(S.visemes.O * 100) / 100,
+          E: Math.round(S.visemes.E * 100) / 100, SS: Math.round(S.visemes.SS * 100) / 100,
+          PP: Math.round(S.visemes.PP * 100) / 100,
+          width: Math.round(S.visemes.width * 100) / 100, openMul: Math.round(S.visemes.openMul * 100) / 100,
+          source: S.visemes.source || 'none'
+        },
+        silenceDegraded: !!S.silenceDegraded,
+        ducked: S.ducked,
+        counts: { cuts: S.cuts, ducks: S.ducks, falseAlarms: S.falseAlarms, restores: S.restores },
+        firstSoundMs: S.firstSoundMs,
+        statusText: S.statusWritten,
+        micLive: !!(S.micStream && S.micTrack && S.micTrack.readyState !== 'ended')
+      };
+    } catch (e) { return { version: VERSION, state: S.state, duplex: S.duplex }; }
+  }
+  function diagnostics() { try { return status(); } catch (e) { return { version: VERSION }; } }
+
+  /* ---------------- auto-wire: gesture opens the mic ----------------------- */
+  function wire() {
+    try {
+      probeCaps();
+      /* Probe is free and silent. The mic itself opens only on a user
+         gesture (iOS demands one for audio) — the Live Talk tap, the
+         Video toggle, the Cut in button, or the mic button. */
+      var kick = function () { try { if (S.state === 'off') start(); } catch (e) {} };
+      var ids = ['liveTalkBtn', 'videoToggle', 'cutIn', 'micBtn'];
+      for (var i = 0; i < ids.length; i++) {
+        try {
+          var el = document.getElementById(ids[i]);
+          if (el && el.addEventListener) el.addEventListener('click', kick, false);
+        } catch (e) {}
+      }
+      try {
+        window.addEventListener('claudia:talk-state', function () {
+          try {
+            /* A turn started after a gesture somewhere — try the mic.
+               If no gesture has happened yet, start() fails closed and
+               degrades LOUD instead of silently staying deaf. */
+            if (S.state === 'off') start();
+          } catch (e) {}
+        });
+      } catch (e) {}
+      try {
+        window.addEventListener('claudia:voice-start', onVoiceStart);
+        window.addEventListener('claudia:voice-end', onVoiceEnd);
+      } catch (e) {}
+      /* Status line exists from the first paint, even before the mic. */
+      try { ensureStatusEl(); setStatus(statusLine(), 'off'); } catch (e) {}
+      try { if (document.body) document.body.setAttribute('data-duplex', 'off'); } catch (e) {}
+    } catch (e) {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+    else wire();
+  } catch (e) {}
+
+  var Duplex = {
+    version: VERSION,
+    start: start,
+    stop: stop,
+    status: status,
+    diagnostics: diagnostics,
+    attachHerGain: attachHerGain,
+    attachHerElement: attachHerElement,
+    isLive: function () { try { return S.state === 'live'; } catch (e) { return false; } },
+    isDucked: function () { try { return !!S.ducked; } catch (e) { return false; } },
+    micStream: function () { try { return S.micStream; } catch (e) { return null; } },
+    micAnalyser: function () { try { return S.micAnalyser; } catch (e) { return null; } },
+    herLevel: function () { try { return S.herLevel; } catch (e) { return 0; } },
+    hisLevel: function () { try { return S.hisLevel; } catch (e) { return 0; } },
+    state: function () { try { return S.duplex; } catch (e) { return 'off'; } },
+    probeCaps: probeCaps,
+    _math: {
+      rmsFromBytes: rmsFromBytes,
+      thresholdFor: thresholdFor,
+      bandEnergies: bandEnergies,
+      visemesFromBands: visemesFromBands,
+      DUCK_AFTER_MS: DUCK_AFTER_MS,
+      CUT_AFTER_MS: CUT_AFTER_MS,
+      COOLDOWN_MS: COOLDOWN_MS,
+      DUCK_LEVEL: DUCK_LEVEL,
+      HIS_BASE_THRESHOLD: HIS_BASE_THRESHOLD,
+      ECHO_RATIO: ECHO_RATIO,
+      GRACE_MS: GRACE_MS,
+      SILENCE_WATCH_MS: SILENCE_WATCH_MS,
+      SILENCE_RECOVER_MS: SILENCE_RECOVER_MS
+    },
+    _internals: function () {
+      /* Harness + diagnostics only: raw counters and timers. */
+      try {
+        return {
+          aboveSince: S.aboveSince, lastCutAt: S.lastCutAt, duckedAt: S.duckedAt,
+          loopRunning: S.loopRunning, herGain: !!S.herGain, herAnalyser: !!S.herAnalyser,
+          micAnalyser: !!S.micAnalyser, speakStartedAt: S.speakStartedAt
+        };
+      } catch (e) { return {}; }
+    }
+  };
+  try { window.__claudiaFullDuplex = Duplex; } catch (e) {}
 })();
 
 </script>
