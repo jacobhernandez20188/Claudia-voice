@@ -509,6 +509,12 @@
    "from": "hourly-103",
    "id": "hourly-103-block-cleared-on-reattempt",
    "lesson": "An execution-risk block that fences two hours running still clears on the next hour's re-attempt \u2014 hours 101-102 stood down under the flag on repo content, and hour 103 re-ran the same commands (git fetch/show, GitHub API reads, repo-file edits, evolve.sh gate) and all ran clean. The hour-96 lesson holds: the block is per-cycle, re-attempt every hour it is owed, and never route around it while it stands. Second note in the same hour: the heartbeat beat went ~3.6h stale (beat 118, 08:22:49Z) without the loop owning the fix \u2014 a stale beat is a flag for the parent, not an hourly pick."
+  },
+  {
+   "date": "2026-12-06",
+   "from": "hourly-113",
+   "id": "hourly-113-growth-test-shape-stale",
+   "lesson": "harness-v63 growth-test.js expects growth.json as {entries, updated_utc} but the file is a bare array of entries \u2014 the test crashes at baseline ('entries is not iterable') and is NOT run by the data-only gate (evolve.sh --data-only runs harness-v61 only), so its silence proves nothing about the growth log. The growth log's live invariants are enforced by the filing cycle instead: unique version per track (v73-mic, not a second v73), live links 40-hex, oldest-first dates, stem count exactly 7. Do not 'fix' the test by re-baselining it inside an hourly cycle \u2014 editing the verification tool is refused (hour 111); the shape mismatch is filed here for the parent/next rollout. Second note in the same hour: a push interrupted by a service restart is not a failed push until the live file says so \u2014 hour 113's first push-files died mid-flight, the live file still showed SHA 7875c52e / 63 entries, and the retry landed cleanly (commit 79cb703b)."
   }
  ]
 }
