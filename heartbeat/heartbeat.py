@@ -107,6 +107,10 @@ FILES = [
 #  identifiers that legitimately live in this repo: the Letta agent ID
 #  (agent-uuid, a public routing ID, not a credential) and the ElevenLabs
 #  voice ID 8URfLME4Az1l9U8zvdR6 (a public voice selector, not a key).
+# JWTs are dot-separated base64url segments; a named constant so
+# scan_text_for_secrets() can evaluate this pattern on the pre-strip
+# text (see below) without an identity check on a list literal.
+JWT_PATTERN = r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"
 SECRET_PATTERNS = [
     r"sk-[A-Za-z0-9]{10,}",
     r"sk_[A-Za-z0-9]{10,}",
@@ -117,7 +121,7 @@ SECRET_PATTERNS = [
     r"-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----",
     r"AIza[0-9A-Za-z_-]{35}",
     r"xox[baprs]-[A-Za-z0-9-]{10,}",
-    r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
+    JWT_PATTERN,
     r"elevenlabs.*[A-Za-z0-9]{20,}",
     r"api[_-]?key\s*[:=]\s*['\"][A-Za-z0-9\-_]{16,}['\"]",
     r"(password|passwd)\s*[:=]\s*['\"][^'\"]{4,}['\"]",
@@ -146,19 +150,49 @@ PUBLIC_IDS = [
 # surrounding markup is still caught.
 DATA_URI_RE = re.compile(r"(data:[^;,]+;base64,)[A-Za-z0-9+/=\r\n]+")
 
+# Raw base64 blobs are the same trap as data-URI images: a 551,032-char
+# base64 video-clip run in v69's index.html contains random 20-char
+# windows that match key-shaped patterns — beat 117 tripped AKIA inside
+# one (hourly 97). The hourly-77 strip only covered data:;base64,
+# payloads; v69's clips are raw base64 strings. Strip runs of 200+
+# base64-alphabet chars before scanning. 200 is ~3.4x above the longest
+# real credential run (a github_pat_ segment, 59 chars — separators
+# split every token), and a base64-encoded key is not a plaintext leak.
+# The alphabet covers base64url too (-_), so url-safe blobs are stripped
+# the same way. Shapes NOT covered, by design: base64 runs under 200
+# chars (a 20-char AKIA window inside a 150-char run still trips — the
+# scanner then says "investigate", which is its job); a key fused to a
+# blob with zero separator (keys in markup always carry quotes /
+# whitespace / = / : separators — the same limitation the hourly-77
+# strip already has); MIME-wrapped blobs (76-char lines — \r\n breaks
+# the run, fail-safe: the false positive persists, never a false
+# negative). Aegis-reviewed hourly 99 (conditions: no duplicate JWT
+# literal, explicit JWT dispatch, base64url alphabet).
+RAW_B64_RE = re.compile(r"[A-Za-z0-9+/_-]{200,}={0,2}")
+
 
 def scan_text_for_secrets(text):
     """Return the SECRET_PATTERNS that hit this file's text ('' if none).
 
     Public IDs are stripped first (beat-16 allowlist), then base64
-    data-URI payloads, then the patterns run case-insensitively exactly
-    as before. A hit still means "investigate", not "live secret".
+    data-URI payloads, then long raw base64 runs — then the patterns run
+    case-insensitively exactly as before. The JWT pattern is the one
+    exception: it is evaluated on the PRE-strip text, because a JWT's
+    segments are themselves long base64 runs and the strip would hide
+    a 342-char RS256 signature. A hit still means "investigate", not
+    "live secret".
     """
     for pid in PUBLIC_IDS:
         text = text.replace(pid, "")
     text = DATA_URI_RE.sub(r"\1<image>", text)
-    return [pat for pat in SECRET_PATTERNS
-            if re.search(pat, text, re.IGNORECASE)]
+    hits = []
+    if re.search(JWT_PATTERN, text, re.IGNORECASE):
+        hits.append(JWT_PATTERN)
+    stripped = RAW_B64_RE.sub("<base64-blob>", text)
+    hits += [pat for pat in SECRET_PATTERNS
+             if pat != JWT_PATTERN
+             and re.search(pat, stripped, re.IGNORECASE)]
+    return hits
 
 # Extensions the secret scan covers. v2 adds .yml/.yaml/.toml — v1 left
 # the workflow file itself unscanned. OP 2 adds .py — the scanner itself
