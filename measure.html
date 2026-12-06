@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claudia v70 — STT Ear Measurement (iPhone 14)</title>
+<!--
+  Claudia v70 STT EAR — on-phone measurement page.
+  PREPARE-ONLY probe. Staged under push-v70/workstreams/measure/.
+  What it does: measures THIS phone (Jacob's iPhone 14) so the v70 build
+  hand can choose Moonshine vs Whisper and WebGPU vs WASM on facts, not
+  guesses. It reports only what it measures — never a faked number.
+  Network: NONE except (a) the transformers.js library from jsDelivr and
+  (b) the speech model files from Hugging Face Hub, both fetched only
+  during the STT probe. No keys, no accounts, no vendor STT, no audio
+  leaves the phone. No <script src> — the library is loaded by dynamic
+  import() inside the STT probe only.
+  Model IDs (verified Dec 6, 2026):
+    Moonshine tiny  : onnx-community/moonshine-tiny-ONNX (MIT)
+    Whisper tiny.en : onnx-community/whisper-tiny.en (Apache-2.0)
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0b0b12; color: #f2f2f7; padding: 16px 16px 48px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  h2 { font-size: 16px; margin: 22px 0 6px; color: #c7c7e8; }
+  p, li { font-size: 15px; line-height: 1.5; color: #d9d9e6; }
+  .sub { color: #9a9ab0; font-size: 14px; margin-top: 0; }
+  .card { background: #171724; border: 1px solid #2c2c44; border-radius: 14px; padding: 14px; margin: 10px 0; }
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .badge { flex: 0 0 auto; min-width: 74px; text-align: center; font-weight: 700; font-size: 13px; padding: 5px 8px; border-radius: 999px; background: #33334d; color: #cfcfe0; }
+  .badge.pass { background: #14532d; color: #bbf7d0; }
+  .badge.fail { background: #7f1d1d; color: #fecaca; }
+  .badge.info { background: #1e3a5f; color: #bfdbfe; }
+  .badge.wait { background: #33334d; color: #a1a1b8; }
+  .badge.ask { background: #713f12; color: #fde68a; }
+  .row .body { flex: 1; min-width: 0; }
+  .row .title { font-weight: 700; font-size: 15px; }
+  .row .detail { font-size: 14px; color: #c9c9dc; margin-top: 3px; word-break: break-word; white-space: pre-wrap; }
+  .row .why { font-size: 13px; color: #8e8ea8; margin-top: 5px; }
+  #btnStart { display: block; width: 100%; padding: 20px; font-size: 20px; font-weight: 800; color: #fff; background: #6d28d9; border: none; border-radius: 16px; margin: 14px 0 6px; }
+  #btnStart:disabled { background: #3b3b52; color: #9a9ab0; }
+  .btn { display: block; width: 100%; padding: 14px; font-size: 17px; font-weight: 700; color: #fff; background: #2563eb; border: none; border-radius: 12px; margin: 8px 0; }
+  .btn.alt { background: #374151; }
+  .btn.warn { background: #b45309; }
+  .btn.good { background: #15803d; }
+  .btn:disabled { opacity: .45; }
+  .hidden { display: none !important; }
+  #progress { font-size: 15px; color: #fde68a; min-height: 22px; margin: 6px 0; }
+  #log { background: #101018; border: 1px solid #26263a; border-radius: 10px; padding: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #a5b4fc; max-height: 180px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+  #summary { background: #101018; border: 2px solid #6d28d9; border-radius: 12px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #e5e7eb; }
+  .big { font-size: 15px; }
+  .countdown { font-size: 44px; font-weight: 800; text-align: center; color: #fde68a; margin: 8px 0; }
+  .meter { height: 12px; background: #26263a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .meter > div { height: 100%; width: 0%; background: #22c55e; }
+  .answer { font-size: 17px; font-weight: 700; text-align: center; color: #fde68a; margin: 10px 0; min-height: 24px; }
+</style>
+</head>
+<body>
+<h1>Claudia v70 — STT Ear Measurement</h1>
+<p class="sub">For Jacob's iPhone 14. One tap runs every probe in order, then gives you a
+summary to screenshot. This page only <b>measures</b> — it changes nothing on the
+phone, sends no audio anywhere, and needs no account or key. The only downloads
+are the speech-model files in the last probe (from Hugging Face, free open
+models), cached by the browser afterwards.</p>
+
+<button id="btnStart">▶&nbsp; Start measurement</button>
+<div id="progress"></div>
+<div class="meter hidden" id="meterWrap"><div id="meterBar"></div></div>
+<div class="countdown hidden" id="countdown"></div>
+<div class="answer" id="answer"></div>
+
+<div id="answers" class="hidden"></div>
+
+<h2>Results</h2>
+<div id="rows"></div>
+
+<h2>Summary — screenshot this</h2>
+<pre id="summary">Not run yet. Tap “Start measurement”.</pre>
+<button id="btnCopy" class="btn" disabled>Copy summary text</button>
+<button id="btnDownload" class="btn alt" disabled>Download summary (.txt)</button>
+
+<h2>Log</h2>
+<div id="log"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   MEASUREMENT PAGE — v70 STT EAR
+   Probes run in order. Every result is a real measurement taken on this
+   device in this run; a probe that cannot measure says so instead of
+   inventing a number. No probe talks to any server except the STT probe,
+   which fetches the transformers.js library (jsDelivr) and the model
+   files (Hugging Face Hub).
+   ===================================================================== */
+
+var R = {};            // results store: key -> {status, detail}
+var ROWS = [
+  { id: 'device',    title: '1 · iOS + Safari version', why: 'Decides WebGPU-by-default (iOS 26+) vs flag-gated (17.4–18.7), and whether the iOS 27.0–27.1 crackle bug can be on this phone.' },
+  { id: 'webgpu',    title: '2 · WebGPU fast path (navigator.gpu)', why: 'WebGPU = the fast STT path. No WebGPU means the model runs on WASM (slower, still works).' },
+  { id: 'adapter',   title: '3 · WebGPU adapter + WASM SIMD', why: 'Adapter info confirms the GPU is real and usable; WASM SIMD is what the fallback path needs.' },
+  { id: 'worklet',   title: '4 · AudioWorklet 128-sample glitch check', why: 'The ear taps mic audio through an AudioWorklet. If 128-sample blocks glitch on this phone, the ear needs a different capture shape.' },
+  { id: 'crackle',   title: '5 · Crackle test — mic open + her voice playing', why: 'WebKit bug 326286: on iOS 27.0–27.1 her voice crackles whenever the mic is open with echo cancellation. Fixed in 27.2. Only your ears can judge this one.' },
+  { id: 'quality',   title: '6 · Voice quality while the mic is open', why: 'WebKit bug 311451: with the mic open, her voice can go mono / thinner (longstanding, no workaround). We measure how bad it sounds to you.' },
+  { id: 'video',     title: '7 · Mic vs waiting-to-autoplay video', why: 'WebKit bug 325272: a <video> waiting to autoplay can halt mic capture. The face uses video clips, so this must be checked on this phone.' },
+  { id: 'stt',       title: '8 · On-device STT cold run (Moonshine tiny, Whisper fallback)', why: 'The real question: how long does the ear take to load, how fast are the first words, and what did it hear — on this exact phone.' },
+];
+
+var $ = function (id) { return document.getElementById(id); };
+function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+function now() { return performance.now(); }
+function secs(ms) { return (ms / 1000).toFixed(1) + ' s'; }
+function log(msg) {
+  var el = $('log');
+  var line = '[' + new Date().toLocaleTimeString() + '] ' + msg + '\n';
+  el.textContent += line;
+  el.scrollTop = el.scrollHeight;
+}
+function progress(msg, pct) {
+  $('progress').textContent = msg;
+  if (typeof pct === 'number') {
+    $('meterWrap').classList.remove('hidden');
+    $('meterBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+}
+function buildRows() {
+  var host = $('rows');
+  host.innerHTML = '';
+  ROWS.forEach(function (r) {
+    var div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = '<div class="row"><span class="badge wait" id="badge-' + r.id + '">—</span>' +
+      '<div class="body"><div class="title">' + r.title + '</div>' +
+      '<div class="detail" id="detail-' + r.id + '">Not run yet.</div>' +
+      '<div class="why">' + r.why + '</div></div></div>';
+    host.appendChild(div);
+  });
+}
+function setRow(id, status, detail) {
+  // status: 'pass' | 'fail' | 'info' | 'wait' | 'ask'
+  var badge = $('badge-' + id), det = $('detail-' + id);
+  if (badge) {
+    badge.className = 'badge ' + status;
+    badge.textContent = status === 'pass' ? 'PASS' : status === 'fail' ? 'FAIL' :
+      status === 'info' ? 'INFO' : status === 'ask' ? 'YOUR CALL' : '…';
+  }
+  if (det) det.textContent = detail;
+  R[id] = { status: status, detail: detail };
+  log('[' + id + '] ' + status.toUpperCase() + ' — ' + detail);
+}
+
+/* ---- shared audio plumbing (opened once, inside the tap gesture) ---- */
+var AU = { ctx: null, stream: null, source: null, analyser: null, worklet: null,
+           workletReady: false, stats: [], stalls: 0, lastStatsAt: 0 };
+
+var WORKLET_CODE = [
+  'class ProbeProcessor extends AudioWorkletProcessor {',
+  '  constructor() {',
+  '    super();',
+  '    this.blocks = 0; this.zeroBlocks = 0; this.totalFrames = 0;',
+  '    this.maxAbs = 0; this.sumSq = 0; this.sincePost = 0;',
+  '    this.recording = false; this.recChunks = [];',
+  '    this.port.onmessage = (e) => {',
+  '      var d = e.data || {};',
+  '      if (d.cmd === "record-start") { this.recording = true; this.recChunks = []; }',
+  '      if (d.cmd === "record-stop") {',
+  '        this.recording = false;',
+  '        var n = 0; for (var k = 0; k < this.recChunks.length; k++) n += this.recChunks[k].length;',
+  '        var out = new Float32Array(n); var o = 0;',
+  '        for (var j = 0; j < this.recChunks.length; j++) { out.set(this.recChunks[j], o); o += this.recChunks[j].length; }',
+  '        this.recChunks = [];',
+  '        this.port.postMessage({ type: "recording", data: out }, [out.buffer]);',
+  '      }',
+  '    };',
+  '  }',
+  '  process(inputs) {',
+  '    var input = inputs[0];',
+  '    if (!input || !input.length) return true;',
+  '    var ch = input[0];',
+  '    this.blocks++; this.sincePost++;',
+  '    var peak = 0, sum = 0, allZero = true;',
+  '    for (var i = 0; i < ch.length; i++) {',
+  '      var v = ch[i]; var a = v < 0 ? -v : v;',
+  '      if (a > peak) peak = a; sum += v * v;',
+  '      if (a > 0.000001) allZero = false;',
+  '    }',
+  '    if (allZero) this.zeroBlocks++;',
+  '    if (peak > this.maxAbs) this.maxAbs = peak;',
+  '    this.sumSq += sum; this.totalFrames += ch.length;',
+  '    if (this.recording) this.recChunks.push(ch.slice(0));',
+  '    if (this.sincePost >= 32) {',
+  '      this.sincePost = 0;',
+  '      this.port.postMessage({ type: "stats", blocks: this.blocks, zeroBlocks: this.zeroBlocks,',
+  '        totalFrames: this.totalFrames, maxAbs: this.maxAbs,',
+  '        rms: Math.sqrt(this.sumSq / Math.max(1, this.totalFrames)) });',
+  '    }',
+  '    return true;',
+  '  }',
+  '}',
+  'registerProcessor("claudia-measure-probe", ProbeProcessor);'
+].join('\n');
+
+/* Open mic + AudioContext immediately (inside the tap gesture, so iOS
+   grants permission and unlocks audio). The stream is then reused by
+   every later probe; the actual measurements start when each probe runs. */
+async function primeAudio() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('getUserMedia is not available in this browser.');
+  }
+  AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (AU.ctx.resume) { try { await AU.ctx.resume(); } catch (e) {} }
+  AU.stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true }
+  });
+  AU.source = AU.ctx.createMediaStreamSource(AU.stream);
+  AU.analyser = AU.ctx.createAnalyser();
+  AU.analyser.fftSize = 512;
+  AU.source.connect(AU.analyser);
+  try {
+    var blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+    var url = URL.createObjectURL(blob);
+    await AU.ctx.audioWorklet.addModule(url);
+    AU.worklet = new AudioWorkletNode(AU.ctx, 'claudia-measure-probe');
+    var sink = AU.ctx.createGain(); sink.gain.value = 0;
+    AU.source.connect(AU.worklet);
+    AU.worklet.connect(sink); sink.connect(AU.ctx.destination);
+    AU.worklet.port.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.type === 'stats') {
+        var t = now();
+        if (AU.lastStatsAt > 0 && (t - AU.lastStatsAt) > 300) AU.stalls++;
+        AU.lastStatsAt = t;
+        AU.stats.push(d);
+      }
+      if (d.type === 'recording' && AU.onRecording) { var cb = AU.onRecording; AU.onRecording = null; cb(d.data); }
+    };
+    AU.workletReady = true;
+  } catch (e) {
+    AU.workletReady = false;
+    log('AudioWorklet could not load: ' + e.message);
+  }
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+  }
+}
+
+function analyserRms() {
+  if (!AU.analyser) return 0;
+  var data = new Uint8Array(AU.analyser.fftSize);
+  AU.analyser.getByteTimeDomainData(data);
+  var sum = 0;
+  for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+  return Math.sqrt(sum / data.length);
+}
+function micTrackState() {
+  if (!AU.stream) return 'no stream';
+  var t = AU.stream.getAudioTracks()[0];
+  if (!t) return 'no track';
+  return 'readyState=' + t.readyState + ', muted=' + t.muted + ', enabled=' + t.enabled;
+}
+
+/* Ask Jacob a question with big buttons; resolves with the value he taps. */
+function askUser(question, choices) {
+  return new Promise(function (resolve) {
+    var host = $('answers');
+    host.innerHTML = '';
+    host.classList.remove('hidden');
+    $('answer').textContent = question;
+    choices.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'btn ' + (c.cls || '');
+      b.textContent = c.label;
+      b.onclick = function () {
+        host.classList.add('hidden');
+        host.innerHTML = '';
+        $('answer').textContent = '';
+        resolve(c.value);
+      };
+      host.appendChild(b);
+    });
+  });
+}
+
+/* Speak a sentence with the built-in device voice (no key, no network).
+   This is the TTS side of the crackle / quality probes. Returns true if
+   speech actually played, false if speechSynthesis is unavailable. */
+function speak(text) {
+  return new Promise(function (resolve) {
+    if (!('speechSynthesis' in window)) { resolve(false); return; }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 1; u.pitch = 1;
+    var done = false;
+    var finish = function (ok) { if (!done) { done = true; resolve(ok); } };
+    u.onend = function () { finish(true); };
+    u.onerror = function () { finish(false); };
+    window.speechSynthesis.speak(u);
+    setTimeout(function () { finish(false); }, 20000); // safety timeout
+  });
+}
+/* Web Audio fallback "voice" if speechSynthesis is missing: a short
+   melodic tone pattern through the same output path. Weaker test, and
+   the summary says so. */
+async function beepMelody() {
+  if (!AU.ctx) return false;
+  try {
+    var notes = [440, 554, 659, 523, 659, 784];
+    for (var i = 0; i < notes.length; i++) {
+      var o = AU.ctx.createOscillator(), g = AU.ctx.createGain();
+      o.frequency.value = notes[i]; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, AU.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, AU.ctx.currentTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, AU.ctx.currentTime + 0.45);
+      o.connect(g); g.connect(AU.ctx.destination);
+      o.start(); o.stop(AU.ctx.currentTime + 0.5);
+      await sleep(500);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+</script>
+<script>
+'use strict';
+/* ================= PROBE 1 — iOS + Safari version ================= */
+function probeDevice() {
+  var ua = navigator.userAgent || '';
+  var m = ua.match(/OS (\d+)_(\d+)(?:_(\d+))?/);
+  var ios = m ? (m[1] + '.' + m[2] + (m[3] ? '.' + m[3] : '')) : 'not detected in user agent';
+  var sv = ua.match(/Version\/([\d.]+)/);
+  var safari = sv ? sv[1] : 'not detected in user agent';
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var crackleZone = 'unknown';
+  if (m) {
+    var major = parseInt(m[1], 10), minor = parseInt(m[2], 10);
+    if (major > 27 || (major === 27 && minor >= 2)) crackleZone = 'iOS 27.2+ — crackle bug 326286 should be FIXED here';
+    else if (major === 27 && minor < 2) crackleZone = 'iOS 27.0–27.1 — crackle bug 326286 may be PRESENT here';
+    else if (major === 26) crackleZone = 'iOS 26.x — crackle bug 326286 was reported from 26.2';
+    else crackleZone = 'older than iOS 26 — crackle bug 326286 not reported here';
+  }
+  var detail =
+    'iOS version: ' + ios + '\n' +
+    'Safari version: ' + safari + '\n' +
+    'Device (from browser): ' + (isIOS ? 'iPhone/iPad (Apple does not put the exact model in the web page — this is Jacob’s iPhone 14 by context)' : 'NOT an iPhone/iPad — numbers below are for this device, not the iPhone 14') + '\n' +
+    'navigator.platform: ' + navigator.platform + ' · maxTouchPoints: ' + navigator.maxTouchPoints + '\n' +
+    'Screen: ' + window.screen.width + '×' + window.screen.height + ' · devicePixelRatio: ' + window.devicePixelRatio + '\n' +
+    'Crackle-bug zone: ' + crackleZone + '\n' +
+    'User agent: ' + ua;
+  setRow('device', isIOS ? 'info' : 'fail', detail);
+  R.ios = ios; R.safari = safari; R.isIOS = isIOS;
+  return { ios: ios, safari: safari, isIOS: isIOS };
+}
+
+/* ================= PROBE 2 — WebGPU present? ================= */
+function probeWebGPU() {
+  var present = !!navigator.gpu;
+  var detail = 'navigator.gpu: ' + (present ? 'PRESENT — WebGPU fast path is available' : 'ABSENT — no WebGPU on this phone; the STT model must run on WASM');
+  if (!present) {
+    var m = (R.ios || '').split('.');
+    var major = parseInt(m[0] || '0', 10);
+    if (major >= 26) detail += '\nNote: iOS 26+ should have WebGPU on by default — its absence here is a real finding, report it.';
+    else if (major >= 17) detail += '\nNote: on iOS 17.4–18.7 WebGPU is behind a Safari feature flag (Settings → Safari → Advanced → Feature Flags → WebGPU).';
+  }
+  setRow('webgpu', present ? 'pass' : 'info', detail);
+  R.webgpu = present;
+  return present;
+}
+
+/* ================= PROBE 3 — adapter info + WASM SIMD ================= */
+async function probeWasmSimd() {
+  try {
+    if (typeof WebAssembly === 'undefined' || !WebAssembly.validate) return false;
+    // Canonical SIMD probe: a tiny module using a v128 instruction.
+    return await WebAssembly.validate(new Uint8Array(
+      [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+  } catch (e) { return false; }
+}
+async function probeAdapter() {
+  var simd = await probeWasmSimd();
+  var threads = (typeof SharedArrayBuffer !== 'undefined');
+  var lines = [];
+  lines.push('WASM SIMD: ' + (simd ? 'YES — the WASM fallback path can run' : 'NO — WASM STT would be very slow or fail'));
+  lines.push('SharedArrayBuffer: ' + (threads ? 'YES' : 'NO (expected on a plain static host — no COOP/COEP headers, so WASM runs single-threaded)'));
+  lines.push('crossOriginIsolated: ' + (window.crossOriginIsolated ? 'yes' : 'no'));
+  if (R.webgpu) {
+    try {
+      var adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) {
+        lines.push('WebGPU adapter: requestAdapter() returned null — GPU present but no adapter could be created.');
+        setRow('adapter', 'fail', lines.join('\n'));
+        R.adapterInfo = 'null';
+        R.simd = simd;
+        return;
+      }
+      var info = null;
+      try {
+        if (adapter.requestAdapterInfo) info = await adapter.requestAdapterInfo();
+        else if (adapter.info) info = adapter.info;
+      } catch (e) { info = null; }
+      var lim = adapter.limits || {};
+      lines.push('WebGPU adapter: CREATED');
+      if (info) {
+        lines.push('  vendor: ' + (info.vendor || 'n/a') + ' · architecture: ' + (info.architecture || 'n/a') +
+          ' · device: ' + (info.device || 'n/a') + ' · description: ' + (info.description || 'n/a'));
+      } else {
+        lines.push('  adapter info: not exposed by this Safari (requestAdapterInfo unavailable) — adapter itself works.');
+      }
+      lines.push('  limits: maxBufferSize=' + (lim.maxBufferSize || 'n/a') +
+        ' · maxStorageBufferBindingSize=' + (lim.maxStorageBufferBindingSize || 'n/a'));
+      R.adapterInfo = info ? JSON.stringify(info) : 'adapter created, info not exposed';
+      setRow('adapter', simd ? 'pass' : 'info', lines.join('\n'));
+    } catch (e) {
+      lines.push('WebGPU adapter: requestAdapter() FAILED — ' + e.message);
+      setRow('adapter', 'fail', lines.join('\n'));
+      R.adapterInfo = 'error: ' + e.message;
+    }
+  } else {
+    lines.push('WebGPU adapter: skipped — navigator.gpu absent.');
+    setRow('adapter', simd ? 'info' : 'fail', lines.join('\n'));
+    R.adapterInfo = 'skipped (no navigator.gpu)';
+  }
+  R.simd = simd; R.sab = threads;
+}
+
+/* ================= PROBE 4 — AudioWorklet glitch check ================= */
+async function probeWorkletGlitch() {
+  if (!AU.stream) { setRow('worklet', 'fail', 'No mic stream — permission was not granted.'); return; }
+  if (!AU.workletReady) {
+    setRow('worklet', 'fail', 'AudioWorklet module could not load on this phone (see log). The ear cannot use the worklet capture shape here — the build hand needs this fact.');
+    R.worklet = { ok: false, reason: 'worklet load failed' };
+    return;
+  }
+  progress('Probe 4 of 8 — count out loud: one, two, three, four, five…', 50);
+  $('answer').textContent = 'Talk now — count out loud for 5 seconds.';
+  AU.stats = []; AU.stalls = 0; AU.lastStatsAt = 0;
+  var baseBlocks = AU.stats.length ? AU.stats[AU.stats.length - 1].blocks : 0;
+  var rmsSamples = [];
+  var t0 = now();
+  var poll = setInterval(function () { rmsSamples.push(analyserRms()); }, 100);
+  await sleep(5000);
+  clearInterval(poll);
+  $('answer').textContent = '';
+  var last = AU.stats[AU.stats.length - 1] || { blocks: 0, zeroBlocks: 0, totalFrames: 0, maxAbs: 0, rms: 0 };
+  var blocksSeen = last.blocks - baseBlocks;
+  var maxRms = rmsSamples.length ? Math.max.apply(null, rmsSamples) : 0;
+  var spoke = maxRms > 0.01;
+  var sampleRate = AU.ctx ? AU.ctx.sampleRate : 0;
+  var detail =
+    'AudioContext sampleRate: ' + sampleRate + ' Hz (Safari ignores requested rates — this is the real device rate)\n' +
+    'baseLatency: ' + (AU.ctx && AU.ctx.baseLatency != null ? (AU.ctx.baseLatency * 1000).toFixed(1) + ' ms' : 'n/a') +
+    ' · outputLatency: ' + (AU.ctx && AU.ctx.outputLatency != null ? (AU.ctx.outputLatency * 1000).toFixed(1) + ' ms' : 'n/a') + '\n' +
+    'Worklet blocks in 5 s: ' + blocksSeen + ' (128 samples each, ' + last.totalFrames + ' frames total)\n' +
+    'Zero blocks (mic had signal, worklet got pure silence): ' + last.zeroBlocks + '\n' +
+    'Message stalls (>300 ms gap between worklet reports): ' + AU.stalls + '\n' +
+    'Worklet peak |sample|: ' + last.maxAbs.toFixed(4) + ' · worklet RMS: ' + last.rms.toFixed(4) + '\n' +
+    'Mic RMS seen by AnalyserNode while you spoke: max ' + maxRms.toFixed(4) + (spoke ? ' (voice detected)' : ' (NO VOICE DETECTED — you may have been silent)') + '\n' +
+    'Mic track: ' + micTrackState();
+  var verdict, status;
+  if (!spoke) { status = 'info'; verdict = 'UNCLEAR — no voice was detected during the 5 s, so a glitch could have hidden in silence. Re-run and count out loud.'; }
+  else if (last.zeroBlocks === 0 && AU.stalls === 0) { status = 'pass'; verdict = 'PASS — no dropouts, no stalls while you spoke.'; }
+  else { status = 'fail'; verdict = 'FAIL — glitches seen on this phone (see counts above).'; }
+  setRow('worklet', status, detail + '\n' + verdict);
+  R.worklet = { blocks: blocksSeen, zeroBlocks: last.zeroBlocks, stalls: AU.stalls, spoke: spoke, sampleRate: sampleRate };
+}
+
+/* ================= PROBE 5 — crackle test (needs Jacob's ears) ================= */
+async function probeCrackle() {
+  if (!AU.stream) { setRow('crackle', 'fail', 'No mic stream — permission was not granted.'); return; }
+  progress('Probe 5 of 8 — her voice plays while the mic is open. Listen…', 62);
+  $('answer').textContent = 'Listening… her voice is playing with the mic open.';
+  var played = await speak('Hello Jacob, this is Claudia speaking while the microphone is open. Listen carefully for crackles, clicks, or static in my voice. I will say it once more. Hello Jacob, this is Claudia speaking while the microphone is open. Listen carefully for crackles, clicks, or static in my voice.');
+  var method = played ? 'device voice (speechSynthesis)' : 'Web Audio tone pattern (speechSynthesis unavailable on this phone)';
+  if (!played) await beepMelody();
+  var ans = await askUser('Did her voice crackle, click, or sound staticky while the mic was open?', [
+    { label: 'Sounds clean — no crackle', value: 'CLEAN', cls: 'good' },
+    { label: 'I hear crackle / clicks', value: 'CRACKLE', cls: 'warn' },
+  ]);
+  var detail =
+    'Mic open with echoCancellation: true, her voice playing at the same time.\n' +
+    'Playback path: ' + method + '.\n' +
+    'Jacob’s answer: ' + (ans === 'CLEAN' ? 'CLEAN — no crackle heard' : 'CRACKLE — crackles/clicks heard') + '\n' +
+    'What it means: ' + (ans === 'CLEAN'
+      ? 'Bug 326286 is not biting on this phone (likely iOS 27.2+, where it was fixed — check probe 1).'
+      : 'Bug 326286 is biting on this phone (iOS 27.0–27.1 zone). The ear can still work, but her voice will crackle whenever the mic is live — the build must say so plainly.') + '\n' +
+    'Mic track after test: ' + micTrackState();
+  setRow('crackle', ans === 'CLEAN' ? 'pass' : 'fail', detail);
+  R.crackle = ans; R.crackleMethod = method;
+}
+
+/* ================= PROBE 6 — output quality while mic is open ================= */
+async function probeOutputQuality() {
+  if (!AU.stream) { setRow('quality', 'fail', 'No mic stream — permission was not granted.'); return; }
+  progress('Probe 6 of 8 — one more sentence. How does her voice sound?', 75);
+  $('answer').textContent = 'Listening… one more sentence, mic still open.';
+  var played = await speak('One more sentence while the microphone stays open. Does my voice sound normal, thinner, or quieter than usual?');
+  if (!played) await beepMelody();
+  var ans = await askUser('With the mic open, how did her voice sound?', [
+    { label: 'Sounds normal', value: 'NORMAL', cls: 'good' },
+    { label: 'Thinner / mono', value: 'THIN', cls: 'warn' },
+    { label: 'Quieter than usual', value: 'QUIET', cls: 'warn' },
+  ]);
+  var meaning = ans === 'NORMAL'
+    ? 'No audible quality tax on this phone — best case.'
+    : ans === 'THIN'
+      ? 'Bug 311451 tax confirmed by ear: mic-open forces thinner/mono output. Permanent on the web; the build must accept it.'
+      : 'Output is quieter with the mic open (consistent with bug 333225 / VideoChat-mode attenuation). The build must keep echoCancellation ON — OFF would make it ~20 dB quieter.';
+  var detail =
+    'Mic open with echoCancellation: true, her voice playing.\n' +
+    'Jacob’s answer: ' + ans + ' — ' + meaning + '\n' +
+    'Mic track after test: ' + micTrackState();
+  setRow('quality', ans === 'NORMAL' ? 'pass' : 'info', detail);
+  R.quality = ans;
+}
+
+/* ================= PROBE 7 — getUserMedia + waiting <video> (bug 325272) ================= */
+async function makeClipBlob() {
+  // A tiny 2 s video made on-device (canvas → MediaRecorder). No network.
+  var canvas = document.createElement('canvas');
+  canvas.width = 320; canvas.height = 180;
+  var g = canvas.getContext('2d');
+  var stream = canvas.captureStream(15);
+  var mime = '';
+  if (window.MediaRecorder) {
+    if (MediaRecorder.isTypeSupported('video/mp4')) mime = 'video/mp4';
+    else if (MediaRecorder.isTypeSupported('video/webm')) mime = 'video/webm';
+  }
+  var rec;
+  try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+  catch (e) { throw new Error('MediaRecorder failed: ' + e.message); }
+  var chunks = [];
+  rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+  var done = new Promise(function (res, rej) {
+    rec.onstop = function () { res(new Blob(chunks, { type: mime || 'video/mp4' })); };
+    rec.onerror = function () { rej(new Error('MediaRecorder error')); };
+  });
+  rec.start();
+  var t0 = now();
+  await new Promise(function (res) {
+    var tick = function () {
+      var t = (now() - t0) / 1000;
+      g.fillStyle = 'hsl(' + Math.floor(t * 120) + ',70%,40%)';
+      g.fillRect(0, 0, 320, 180);
+      g.fillStyle = '#fff'; g.font = '28px sans-serif';
+      g.fillText('probe ' + t.toFixed(1) + 's', 90, 95);
+      if (t < 2) requestAnimationFrame(tick); else res();
+    };
+    tick();
+  });
+  rec.stop();
+  return done;
+}
+async function rmsWindow(seconds) {
+  var samples = [];
+  var poll = setInterval(function () { samples.push(analyserRms()); }, 100);
+  await sleep(seconds * 1000);
+  clearInterval(poll);
+  if (!samples.length) return { mean: 0, max: 0 };
+  var sum = 0, max = 0;
+  samples.forEach(function (v) { sum += v; if (v > max) max = v; });
+  return { mean: sum / samples.length, max: max };
+}
+async function probeVideoMic() {
+  if (!AU.stream) { setRow('video', 'fail', 'No mic stream — permission was not granted.'); return; }
+  progress('Probe 7 of 8 — keep talking while a video waits to play…', 87);
+  $('answer').textContent = 'Keep talking — counting out loud — for the next few seconds.';
+  var trackBefore = micTrackState();
+  var base = await rmsWindow(3);
+  var videoState = 'not created', videoLine = '', after = { mean: 0, max: 0 }, trackAfter = '';
+  var video = null, clipUrl = null;
+  try {
+    var blob = await makeClipBlob();
+    clipUrl = URL.createObjectURL(blob);
+    video = document.createElement('video');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('playsinline', '');
+    video.preload = 'auto';
+    video.muted = false; // unmuted autoplay is what iOS blocks → element sits "waiting to autoplay"
+    video.style.cssText = 'position:fixed;left:8px;bottom:8px;width:160px;opacity:0.15;z-index:9999;border:2px solid red;';
+    video.src = clipUrl;
+    document.body.appendChild(video);
+    // Do NOT call play(): the point is the autoplay-waiting state.
+    await sleep(1000);
+    videoState = 'paused=' + video.paused + ' · readyState=' + video.readyState +
+      ' · networkState=' + video.networkState + ' · currentTime=' + video.currentTime.toFixed(2) +
+      ' · error=' + (video.error ? video.error.code : 'none');
+    videoLine = (video.paused && video.readyState >= 2)
+      ? 'Video is WAITING to autoplay (paused with media loaded) — the exact bug-325272 trigger state.'
+      : (video.paused
+        ? 'Video is paused but media not yet loaded (readyState ' + video.readyState + ') — trigger state partial.'
+        : 'Video actually STARTED playing instead of waiting — the trigger state was not reproduced; mic result below is still real.');
+    after = await rmsWindow(3);
+    trackAfter = micTrackState();
+  } catch (e) {
+    videoState = 'setup failed: ' + e.message;
+    videoLine = 'Could not build the probe video on this phone — probe inconclusive, see error.';
+    after = { mean: 0, max: 0 }; trackAfter = micTrackState();
+  } finally {
+    try { if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } } catch (e) {}
+    if (clipUrl) { try { URL.revokeObjectURL(clipUrl); } catch (e) {} }
+  }
+  $('answer').textContent = '';
+  var spoke = base.max > 0.01;
+  var ratio = base.mean > 0 ? after.mean / base.mean : 0;
+  var halted = spoke && after.max < 0.005 && ratio < 0.1;
+  var detail =
+    'Talk test: count out loud through both windows.\n' +
+    'Mic RMS BEFORE video (3 s): mean ' + base.mean.toFixed(4) + ' · max ' + base.max.toFixed(4) + '\n' +
+    'Video element: ' + videoState + '\n' + videoLine + '\n' +
+    'Mic RMS WHILE video waits (3 s): mean ' + after.mean.toFixed(4) + ' · max ' + after.max.toFixed(4) +
+    ' · ratio vs before: ' + (base.mean > 0 ? (ratio * 100).toFixed(0) + '%' : 'n/a') + '\n' +
+    'Mic track before: ' + trackBefore + '\n' +
+    'Mic track after: ' + trackAfter;
+  var status, verdict;
+  if (!spoke) { status = 'info'; verdict = 'UNCLEAR — almost no voice in the baseline window, so a halt could have hidden in silence. Re-run and talk through it.'; }
+  else if (halted) { status = 'fail'; verdict = 'FAIL — mic capture HALTED while the video waited (bug 325272 reproduced on this phone). Clip <video> elements must never sit autoplay-waiting while the mic is live.'; }
+  else { status = 'pass'; verdict = 'PASS — mic stayed live while the video waited (RMS held at ' + (base.mean > 0 ? (ratio * 100).toFixed(0) + '%' : 'n/a') + ' of baseline).'; }
+  setRow('video', status, detail + '\n' + verdict);
+  R.video = { baseMean: base.mean, baseMax: base.max, afterMean: after.mean, afterMax: after.max, ratio: ratio, halted: halted, spoke: spoke, videoState: videoState };
+}
+</script>
+<script>
+'use strict';
+/* ================= PROBE 8 — on-device STT cold run =================
+   Moonshine tiny first (streaming-first, smallest download), Whisper
+   tiny.en fallback if Moonshine fails — same recorded utterance for both,
+   so the two are comparable. Library: @huggingface/transformers@3.8.1
+   from jsDelivr (pinned: the 4.x line breaks int8 encoder-decoder ASR).
+   Models come from the Hugging Face Hub (onnx-community). No key. */
+var TRANSFORMERS_URLS = [
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1',
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js',
+];
+var MOONSHINE_ID = 'onnx-community/moonshine-tiny-ONNX';
+var WHISPER_ID = 'onnx-community/whisper-tiny.en';
+
+function downsampleTo16k(input, fromRate) {
+  if (fromRate === 16000) return input;
+  var ratio = fromRate / 16000;
+  var outLen = Math.floor(input.length / ratio);
+  var out = new Float32Array(outLen);
+  for (var i = 0; i < outLen; i++) {
+    var pos = i * ratio;
+    var i0 = Math.floor(pos), i1 = Math.min(input.length - 1, i0 + 1);
+    var frac = pos - i0;
+    out[i] = input[i0] * (1 - frac) + input[i1] * frac;
+  }
+  return out;
+}
+function speechOnsetEnd(audio16k) {
+  // 10 ms frames; speech = frame RMS above 0.02. Returns seconds.
+  var frame = 160, thr = 0.02, first = -1, last = -1;
+  for (var f = 0; f + frame <= audio16k.length; f += frame) {
+    var sum = 0;
+    for (var i = 0; i < frame; i++) { var v = audio16k[f + i]; sum += v * v; }
+    var rms = Math.sqrt(sum / frame);
+    if (rms > thr) { if (first < 0) first = f / 16000; last = (f + frame) / 16000; }
+  }
+  return { onset: first, end: last };
+}
+function ramReport() {
+  var lines = [];
+  if (performance.memory && performance.memory.usedJSHeapSize != null) {
+    lines.push('JS heap (performance.memory): used ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(1) +
+      ' MB · total ' + (performance.memory.totalJSHeapSize / 1048576).toFixed(1) + ' MB · limit ' +
+      (performance.memory.jsHeapSizeLimit / 1048576).toFixed(0) + ' MB');
+  } else {
+    lines.push('JS heap: NOT AVAILABLE — Safari does not expose performance.memory (Chrome-only). No RAM number can be measured in-page on iOS.');
+  }
+  if (typeof performance.measureMemory === 'function') lines.push('performance.measureMemory: present (rare on iOS — call it only if the build hand needs it).');
+  else lines.push('performance.measureMemory: not present on this browser.');
+  lines.push('Tab memory ceiling on iOS Safari is ~1–1.5 GB (published figure); tiny models are far under it.');
+  return lines.join('\n');
+}
+function resourceBytesSince(t0) {
+  try {
+    var entries = performance.getEntriesByType('resource') || [];
+    var total = 0, counted = 0;
+    entries.forEach(function (e) {
+      if (e.startTime >= t0 && /huggingface\.co|cdn\.jsdelivr\.net/.test(e.name) && e.transferSize) {
+        total += e.transferSize; counted++;
+      }
+    });
+    return { bytes: total, files: counted };
+  } catch (e) { return { bytes: 0, files: 0 }; }
+}
+async function recordUtterance(seconds) {
+  // 3-2-1 countdown, then record `seconds` of mic via the worklet.
+  var cd = $('countdown');
+  cd.classList.remove('hidden');
+  var phrases = ['3', '2', '1'];
+  for (var i = 0; i < phrases.length; i++) {
+    cd.textContent = phrases[i];
+    await sleep(700);
+  }
+  cd.textContent = 'SPEAK NOW';
+  $('answer').textContent = 'Say: “The quick brown fox jumps over the lazy dog.”';
+  var recPromise = new Promise(function (res) { AU.onRecording = res; });
+  AU.worklet.port.postMessage({ cmd: 'record-start' });
+  var tRec0 = now();
+  await sleep(seconds * 1000);
+  AU.worklet.port.postMessage({ cmd: 'record-stop' });
+  cd.classList.add('hidden');
+  cd.textContent = '';
+  $('answer').textContent = '';
+  var pcm = await Promise.race([recPromise, sleep(5000).then(function () { return null; })]);
+  if (!pcm || !pcm.length) throw new Error('No audio was captured from the worklet (empty recording).');
+  return { pcm: pcm, rate: AU.ctx.sampleRate, t0: tRec0 };
+}
+async function loadTransformers(progressCb) {
+  var lastErr = null;
+  for (var i = 0; i < TRANSFORMERS_URLS.length; i++) {
+    try {
+      log('Loading transformers.js from ' + TRANSFORMERS_URLS[i]);
+      var mod = await import(TRANSFORMERS_URLS[i]);
+      if (!mod || !mod.pipeline) throw new Error('module loaded but has no pipeline() export');
+      return { mod: mod, url: TRANSFORMERS_URLS[i] };
+    } catch (e) { lastErr = e; log('transformers.js load failed from ' + TRANSFORMERS_URLS[i] + ': ' + e.message); }
+  }
+  throw new Error('transformers.js could not be loaded from jsDelivr: ' + (lastErr && lastErr.message));
+}
+async function probeSTT() {
+  var lines = [];
+  var device = R.webgpu ? 'webgpu' : 'wasm';
+  var dtype = R.webgpu ? 'fp16' : 'q8';
+  lines.push('Chosen backend: ' + device.toUpperCase() + ' (WebGPU ' + (R.webgpu ? 'present' : 'absent') + ')' +
+    ' · dtype ' + dtype + ' · transformers.js 3.8.1 (pinned) from jsDelivr.');
+  if (!AU.workletReady) {
+    setRow('stt', 'fail', lines.join('\n') + '\nSTT cold run NOT RUN — the AudioWorklet capture the ear needs could not load on this phone (see probe 4).');
+    R.stt = { ran: false, reason: 'worklet unavailable' };
+    return;
+  }
+  progress('Probe 8 of 8 — loading the speech model (one-time download)…', 92);
+  var tLib0 = now();
+  var lib;
+  try {
+    lib = await loadTransformers(function (p) { progress('Model file: ' + (p.file || '') + ' ' + Math.round((p.progress || 0)) + '%', 92); });
+  } catch (e) {
+    setRow('stt', 'fail', lines.join('\n') + '\ntransformers.js library FAILED to load: ' + e.message + '\nCheck: is the phone online? (The model needs the internet once; after that it is cached.)');
+    R.stt = { ran: false, reason: 'library load failed: ' + e.message };
+    return;
+  }
+  lines.push('Library loaded from: ' + lib.url + ' in ' + secs(now() - tLib0) + '.');
+  var transformers = lib.mod;
+  try { transformers.env.allowLocalModels = false; } catch (e) {}
+  try { transformers.env.useBrowserCache = true; } catch (e) {}
+
+  // Record the utterance FIRST so both models transcribe the same audio.
+  progress('Probe 8 of 8 — now say the sentence…', 94);
+  var rec;
+  try {
+    rec = await recordUtterance(6);
+  } catch (e) {
+    setRow('stt', 'fail', lines.join('\n') + '\nUtterance recording FAILED: ' + e.message);
+    R.stt = { ran: false, reason: 'recording failed: ' + e.message };
+    return;
+  }
+  var audio16k = downsampleTo16k(rec.pcm, rec.rate);
+  var oe = speechOnsetEnd(audio16k);
+  lines.push('Utterance captured: ' + (rec.pcm.length / rec.rate).toFixed(1) + ' s at ' + rec.rate + ' Hz → ' +
+    (audio16k.length / 16000).toFixed(1) + ' s at 16 kHz mono (' + audio16k.length + ' samples).');
+  lines.push('Speech in the recording: ' + (oe.onset >= 0
+    ? 'first energy at ' + oe.onset.toFixed(2) + ' s, last at ' + oe.end.toFixed(2) + ' s'
+    : 'NO SPEECH ENERGY DETECTED — the mic may have been silent; transcript below may be empty.'));
+
+  var attempts = [];
+  var result = null;
+  var models = [
+    { id: MOONSHINE_ID, label: 'Moonshine tiny', note: 'primary — streaming-first, smallest download (WASM ~27–32 MB, WebGPU ~53–79 MB published)' },
+    { id: WHISPER_ID, label: 'Whisper tiny.en', note: 'fallback — best accuracy at this size (WASM ~39–44 MB published)' },
+  ];
+  for (var m = 0; m < models.length; m++) {
+    var model = models[m];
+    var tLoad0 = now();
+    var res0 = resourceBytesSince(tLoad0);
+    try {
+      progress('Probe 8 of 8 — loading ' + model.label + '…', 95);
+      var transcriber = await transformers.pipeline('automatic-speech-recognition', model.id, {
+        device: device,
+        dtype: dtype,
+        progress_callback: function (p) {
+          if (p && p.status === 'progress' && p.file) {
+            progress(model.label + ': ' + p.file + ' — ' + Math.round(p.progress || 0) + '%', 95);
+          }
+        },
+      });
+      var loadMs = now() - tLoad0;
+      var res1 = resourceBytesSince(tLoad0);
+      var dlMB = res1.bytes > res0.bytes ? ((res1.bytes - res0.bytes) / 1048576).toFixed(1) + ' MB over ' + (res1.files - res0.files) + ' files (resource timing)' : 'n/a (cross-origin timing not exposed by the CDN — download happened, size not measurable in-page)';
+      progress('Probe 8 of 8 — transcribing your sentence with ' + model.label + '…', 97);
+      var tInf0 = now();
+      var out = await transcriber(audio16k);
+      var infMs = now() - tInf0;
+      var text = (out && out.text ? String(out.text).trim() : '');
+      result = { model: model.id, label: model.label, loadMs: loadMs, infMs: infMs, text: text, dl: dlMB,
+        onset: oe.onset, end: oe.end, recLenS: audio16k.length / 16000 };
+      attempts.push(model.label + ': LOADED in ' + secs(loadMs) + ', transcribed in ' + secs(infMs) + '.');
+      break; // first model that works wins; the fallback is only for failure
+    } catch (e) {
+      attempts.push(model.label + ': FAILED — ' + e.message);
+      log(model.label + ' failed: ' + e.message);
+      if (m === 0) progress('Probe 8 of 8 — Moonshine failed, trying Whisper tiny.en…', 96);
+    }
+  }
+  if (!result) {
+    setRow('stt', 'fail', lines.join('\n') + '\n' + attempts.join('\n') +
+      '\nBOTH models failed on this phone. That is a real result, not a broken page — report it with the iOS version from probe 1.');
+    R.stt = { ran: false, reason: 'both models failed', attempts: attempts };
+    return;
+  }
+  var onsetToWords = oe.onset >= 0 ? ((result.recLenS - oe.onset) * 1000 + result.infMs) : null;
+  var endToWords = oe.end >= 0 ? ((result.recLenS - oe.end) * 1000 + result.infMs) : null;
+  lines.push('Attempts: ' + attempts.join(' '));
+  lines.push('MODEL THAT RAN: ' + result.label + ' (' + result.model + ') on ' + device.toUpperCase() + ' / ' + dtype + '.');
+  lines.push('Cold load time (first run, incl. download): ' + secs(result.loadMs) + ' — second run will be faster (browser cache).');
+  lines.push('Model download measured: ' + result.dl + '.');
+  lines.push('Inference on your ' + result.recLenS.toFixed(1) + ' s utterance: ' + secs(result.infMs) + '.');
+  lines.push('First-word latency — speech onset → words on screen: ' + (onsetToWords != null ? secs(onsetToWords) : 'n/a (no speech energy found)') + '.');
+  lines.push('First-word latency — end of speech → words on screen: ' + (endToWords != null ? secs(endToWords) : 'n/a') + '.');
+  lines.push('Words it heard: “' + (result.text || '(nothing — empty transcript)') + '”');
+  lines.push(ramReport());
+  var ok = result.text.length > 0;
+  setRow('stt', ok ? 'pass' : 'info', lines.join('\n') +
+    (ok ? '\nPASS — the ear works on this phone.' : '\nINFO — the model ran but heard nothing (check the speech-energy line above — you may have been silent).'));
+  R.stt = { ran: true, model: result.model, label: result.label, device: device, dtype: dtype,
+    loadMs: result.loadMs, infMs: result.infMs, onsetToWordsMs: onsetToWords, endToWordsMs: endToWords,
+    text: result.text, dl: result.dl, onset: oe.onset, end: oe.end };
+}
+
+/* ================= SUMMARY ================= */
+function buildSummary() {
+  var L = [];
+  L.push('CLAUDIA v70 STT EAR — iPHONE 14 MEASUREMENT');
+  L.push('Date: ' + new Date().toString());
+  L.push('Page: measure.html (v70 prepare-only probe)');
+  L.push('');
+  L.push('1. iOS: ' + (R.ios || 'n/a') + ' · Safari: ' + (R.safari || 'n/a') + ' · iPhone/iPad: ' + (R.isIOS ? 'yes' : 'NO — not an iPhone') + '');
+  L.push('2. WebGPU (navigator.gpu): ' + (R.webgpu ? 'YES' : 'NO'));
+  L.push('3. Adapter: ' + (R.adapterInfo || 'n/a') + ' · WASM SIMD: ' + (R.simd ? 'YES' : 'NO') + ' · SharedArrayBuffer: ' + (R.sab ? 'YES' : 'NO'));
+  if (R.worklet) L.push('4. AudioWorklet glitch: ' + (R.worklet.reason ? 'COULD NOT RUN — ' + R.worklet.reason : (R.worklet.zeroBlocks + ' zero-blocks, ' + R.worklet.stalls + ' stalls in ' + R.worklet.blocks + ' blocks (' + R.worklet.sampleRate + ' Hz)' + (R.worklet.spoke ? '' : ' — NO VOICE DETECTED, re-run and talk'))));
+  else L.push('4. AudioWorklet glitch: NOT RUN');
+  L.push('5. Crackle (mic open + her voice): ' + (R.crackle || 'NOT ANSWERED') + (R.crackleMethod ? ' [' + R.crackleMethod + ']' : ''));
+  L.push('6. Voice quality, mic open: ' + (R.quality || 'NOT ANSWERED'));
+  if (R.video) L.push('7. Video-waiting mic halt: ' + (R.video.halted ? 'YES — HALTED (bug 325272)' : 'NO — mic stayed live') + ' (RMS before ' + R.video.baseMean.toFixed(4) + ' → while waiting ' + R.video.afterMean.toFixed(4) + ', ratio ' + (R.video.baseMean > 0 ? (R.video.ratio * 100).toFixed(0) + '%' : 'n/a') + ')' + (R.video.spoke ? '' : ' — NO VOICE IN BASELINE, re-run and talk'));
+  else L.push('7. Video-waiting mic halt: NOT RUN');
+  if (R.stt && R.stt.ran) {
+    L.push('8. STT: ' + R.stt.label + ' on ' + R.stt.device.toUpperCase() + '/' + R.stt.dtype +
+      ' · cold load ' + secs(R.stt.loadMs) + ' · inference ' + secs(R.stt.infMs) +
+      ' · onset→words ' + (R.stt.onsetToWordsMs != null ? secs(R.stt.onsetToWordsMs) : 'n/a') +
+      ' · end→words ' + (R.stt.endToWordsMs != null ? secs(R.stt.endToWordsMs) : 'n/a'));
+    L.push('   Heard: “' + (R.stt.text || '(nothing)') + '”');
+    L.push('   Download: ' + R.stt.dl);
+  } else if (R.stt) L.push('8. STT: NOT MEASURED — ' + (R.stt.reason || 'unknown'));
+  else L.push('8. STT: NOT RUN');
+  L.push('');
+  L.push('RAM: ' + ((performance.memory && performance.memory.usedJSHeapSize != null)
+    ? 'JS heap used ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + ' MB'
+    : 'n/a on Safari (performance.memory is Chrome-only)'));
+  L.push('');
+  L.push('READ: WebGPU YES + Moonshine loads fast = Moonshine on WebGPU. WebGPU NO = WASM path (slower, still works). Crackle = iOS 27.0–27.1 zone. Video halt = never leave a clip video autoplay-waiting while the mic is live.');
+  var text = L.join('\n');
+  $('summary').textContent = text;
+  $('btnCopy').disabled = false;
+  $('btnDownload').disabled = false;
+  return text;
+}
+
+/* ================= RUN ALL ================= */
+var running = false;
+async function runAll() {
+  if (running) return;
+  running = true;
+  $('btnStart').disabled = true;
+  $('btnStart').textContent = 'Measuring… keep the phone awake';
+  buildRows();
+  log('Measurement started. iOS/Safari first, then the ear probes.');
+  try {
+    // Mic + audio unlock FIRST, inside the tap gesture. The measurement
+    // itself still happens inside each probe, in listed order.
+    progress('Opening the mic (one permission prompt)…', 5);
+    try { await primeAudio(); log('Mic open. AudioContext ' + (AU.ctx ? AU.ctx.sampleRate + ' Hz' : '?') + ', worklet ' + (AU.workletReady ? 'ready' : 'FAILED TO LOAD')); }
+    catch (e) {
+      setRow('worklet', 'fail', 'Mic permission was not granted: ' + e.message + '\nProbes 4–8 need the mic. Tap Start again and allow the microphone.');
+      setRow('crackle', 'fail', 'Not run — no mic.');
+      setRow('quality', 'fail', 'Not run — no mic.');
+      setRow('video', 'fail', 'Not run — no mic.');
+      setRow('stt', 'fail', 'Not run — no mic.');
+      progress('Mic permission needed — tap Start again and allow the microphone.', 0);
+      $('btnStart').disabled = false; $('btnStart').textContent = '▶  Start measurement';
+      running = false;
+      buildSummary();
+      return;
+    }
+    probeDevice();
+    progress('Probe 2 of 8 — WebGPU…', 12);
+    probeWebGPU();
+    progress('Probe 3 of 8 — adapter + WASM SIMD…', 25);
+    await probeAdapter();
+    progress('Probe 4 of 8 — AudioWorklet glitch check…', 37);
+    await probeWorkletGlitch();
+    await probeCrackle();
+    await probeOutputQuality();
+    await probeVideoMic();
+    await probeSTT();
+  } catch (e) {
+    log('UNEXPECTED ERROR: ' + (e && e.stack || e));
+  } finally {
+    buildSummary();
+    progress('Done. Screenshot the summary below, or copy it.', 100);
+    $('btnStart').disabled = false;
+    $('btnStart').textContent = '↻  Run again';
+    running = false;
+    try { if (AU.stream) AU.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+$('btnStart').addEventListener('click', runAll);
+$('btnCopy').addEventListener('click', function () {
+  var text = $('summary').textContent;
+  function done(ok) { $('btnCopy').textContent = ok ? 'Copied ✓' : 'Copy failed — select the text manually'; setTimeout(function () { $('btnCopy').textContent = 'Copy summary text'; }, 2500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+  } else {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); ta.remove(); done(ok);
+    } catch (e) { done(false); }
+  }
+});
+$('btnDownload').addEventListener('click', function () {
+  var blob = new Blob([$('summary').textContent], { type: 'text/plain' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'claudia-v70-ear-measurement.txt';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+buildRows();
+log('Page ready. Open on the iPhone 14, tap Start, follow the prompts.');
+</script>
+</body>
+</html>

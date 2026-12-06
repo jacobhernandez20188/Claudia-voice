@@ -3,7 +3,7 @@
 // visit, so she opens instantly and keeps working without a connection.
 // Version the cache on every release so updates always flow through.
 // Never caches her brain or voice APIs (cross-origin) — only her own pages.
-// v69 — FULL-DUPLEX: cache bump only (claudia-v68 → claudia-v69).
+// v70 — STT EAR + MIC DIAG: cache bump only (claudia-v69 → claudia-v70).
 // The 4 inline H.264 clips ride inside index.html, so they cache with it.
 // The 20 lazy clips in ./clips/ are same-origin GETs — the fetch handler
 // below caches each one on its first fetch (never precached, never stale JSON).
@@ -12,7 +12,7 @@
 // in CORE. The gate reads live files (inbox/queue/system/lessons) — those
 // stay network-only (v53 rule), and there is no Worker call from this page
 // at all, so nothing here can be served stale as live.
-const CACHE = 'claudia-v69';
+const CACHE = 'claudia-v70';
 // v65.1 — THE CODEC FIX: cache bump only (claudia-v64 → claudia-v65.1).
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html'];
 
