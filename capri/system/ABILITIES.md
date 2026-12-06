@@ -454,18 +454,21 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
 - Her hands are Muse, the GitHub connector, the browser, and the
   Worker. She does not run on her own server yet; her making runs
   through her PRIME mind (Muse + agents).
-- Live facts at writing: Worker `claudia` LIVE (v79.1) and self-deploying from
-  GitHub; heartbeat v3.1 beats 109, all up, secrets_clear FALSE (cause not
-  established, heartbeat-owned); PRIME + BLACKWALL
+- Live facts at writing: Worker `claudia` LIVE (v79.2) and self-deploying from
+  GitHub; heartbeat v3.1 beats 118, all up, secrets_clear FALSE (second-shape
+  false positive, hourly-99 fix staged, heartbeat-owned); PRIME + BLACKWALL
   ONLINE; 18 cores in live state.json (26 in system.json architecture — the
-  Seven Mathematicians joined as cores Dec 4); mind v79.1 live; native app v68 in
+  Seven Mathematicians joined as cores Dec 4); mind v79.2 live; video era live
+  on the app (v64–v69 shipped Dec 5 evening; v70 STT EAR ready, staged);
+  native app v68 in
   Expo Go (v68.1 ready, staged — one EAS update covers v68.1 + the Cameras
   screen) + Expo v63 published and approved by Jacob ("Nice"); POST /listen proven live (JFK word-perfect, 8.04 neurons);
   POST /anya + POST /almighty + POST /control + GET /home + GET /vault/memory
   + GET /scheduler/state + POST /accelerator/collide + GET /control/guardrails
-  proven live; question memory answers at 0 neurons
-  (v72); world memory 10 entries (ids 2026-12-04-002…011; clone window STALE);
-  queue 148 live, growth 55 live; Gmail and
+  + GET /clips/:name proven live; question memory answers at 0 neurons
+  (v72); world memory 10 entries (ids 2026-12-04-004…011 + 2026-12-05-001 +
+  2026-12-06-001 'Tripleta sandwich'; clone window STALE);
+  queue 177 live, growth 57 live, lessons 79 live; Gmail and
   Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and

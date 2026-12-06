@@ -132,7 +132,7 @@
 // accelerator, and the hunt refuse lists are untouched — additive code
 // only, except the two gate insertion points (the ACT loop, the
 // HUNT-line queueing) and the response/endpoint additions.
-const VERSION = "v79.2 — CLEAR PASSAGE";
+const VERSION = "v79.3 — DREAM REDELIVERY";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -3665,15 +3665,20 @@ function controlIsBlobValue(escaped) {
 // data anywhere he did not send it. The red lines are not limits on her
 // power — they are the locks on it.
 //
-// STATELESS BY DESIGN: a photo or a dream lives only inside one request
-// — the app sends it, the model reads it, the answer comes back, and
-// nothing is written anywhere. No KV, no R2, no Durable Object, no log
-// line carries the image or the dream. The Worker holds no binding that
-// could store them (wrangler.toml has only [ai]). The /see reply never
-// echoes the photo back; the /dream reply carries only the picture she
-// painted. The harness proves it: two different photos, and the second
-// answer contains nothing of the first; and the source has no write
-// call at all.
+// STATELESS BY DESIGN, with one v79.3 exception: a photo lives only
+// inside one request — the app sends it, the model reads it, the answer
+// comes back, and nothing is written anywhere. A dream is the same,
+// EXCEPT the last one: after a dream is painted, the Worker keeps one
+// copy — the last dream only, in BUDGET_KV under "dream:last", 7-day
+// TTL — so a picture lost in transit (night 5, Dec 6: the response
+// declared ~845,891 bytes and the read cut at 57,344) can be fetched
+// again from GET /dream/last instead of being painted twice. The
+// /see reply never echoes the photo back; the /dream reply carries
+// only the picture she painted. The harness proves the boundary:
+// two different dreams, and /dream/last holds only the second; a GET
+// before any dream is an honest 404, never an invented picture; and
+// when BUDGET_KV is unbound the dream still paints, it just is not
+// kept. No other write call exists for /see or /dream.
 //
 // Costs (Cloudflare Workers AI pricing page, checked Dec 1, 2026):
 // vision @cf/meta/llama-3.2-11b-vision-instruct — 4,410 neurons per M
@@ -3695,6 +3700,7 @@ const SEE_IMAGE_TOKENS_EST = 1600; // fallback only, when the model reports no u
 const SEE_MAX_IMAGE_CHARS = 3000000; // ~2.2 MB of base64 — the app downscales to 1024px first
 const DREAM_EST_NEURONS = 50; // estimated, always labelled so (flux reports no usage)
 const DREAM_MAX_CHARS = 500;
+const DREAM_LAST_KEY = "dream:last"; // v79.3 — the one kept dream, in BUDGET_KV, 7-day TTL
 const NEURON_RATE_SEE = { input: 4410 / 1000000, output: 61493 / 1000000 };
 
 // Daily alien counts — per isolate, best-effort, same honest limit as
@@ -3879,8 +3885,11 @@ async function handleSee(request, env) {
 //               "model": "string", "neurons_used": 50, "neurons_estimated": true,
 //               "neurons_today": number, "daily_budget": 9000,
 //               "dreams_today": number, "dreams_cap": 10, "mind": "live"|"resting", "reason": "string|null" }
-// The dream is never stored or logged — it lives only inside this one
-// request, and the picture she paints is the only thing that comes back.
+// v79.3 — DREAM REDELIVERY: one copy of the last dream IS kept, in
+// BUDGET_KV under "dream:last" (7-day TTL), and re-served by
+// GET /dream/last — so a picture lost in transit can be fetched again
+// instead of being painted twice. Nothing else is stored or logged;
+// the picture she paints is still the only thing that comes back.
 // GET returns a short JSON hint + the caps.
 async function handleDream(request, env) {
   if (request.method !== "POST") {
@@ -3888,6 +3897,7 @@ async function handleDream(request, env) {
       hint: "POST a JSON body { \"dream\": \"a city made of light, floating over the sea\" } and I will paint it.",
       method: "POST",
       route: "/dream",
+      last: "/dream/last",
       model: DREAM_MODEL,
       mind: "live",
       ...await alienCaps(env),
@@ -3935,7 +3945,7 @@ async function handleDream(request, env) {
   }
   await thinkBudgetAdd(DREAM_EST_NEURONS, env);
   a.dreams += 1;
-  return json({
+  const reply = {
     image: "data:image/jpeg;base64," + b64,
     dream: dream,
     prompt: prompt,
@@ -3949,7 +3959,51 @@ async function handleDream(request, env) {
     dreams_cap: DREAM_MAX_PER_DAY,
     mind: "live",
     reason: null,
-  });
+  };
+  // v79.3 — DREAM REDELIVERY: keep one copy of the last dream in
+  // BUDGET_KV ("dream:last", 7-day TTL via huntKVPut) so a picture
+  // lost in transit can be fetched again from GET /dream/last.
+  // Best-effort and silent: when KV is unbound or the put fails, the
+  // dream still paints — it just is not kept. Never throws, never
+  // changes the reply, never re-paints. The key is overwritten by the
+  // next dream, so only ever the LAST dream is kept.
+  await dreamStoreLast(env, reply);
+  return json(reply);
+}
+
+// v79.3 — DREAM REDELIVERY: the last dream, kept and re-served.
+// GET /dream/last returns the stored payload byte-for-byte, plus
+// recovered: true and stored_at. Before any dream is stored — or
+// when BUDGET_KV is unbound — it answers an honest 404
+// { error: "no_dream_stored" }, never an invented picture. Any other
+// method gets the hint. This route spends 0 neurons and calls no
+// model: it only reads KV.
+async function handleDreamLast(request, env) {
+  if (request.method !== "GET") {
+    return json({
+      hint: "GET this route to fetch the last dream she painted, if one was kept.",
+      method: "GET",
+      route: "/dream/last",
+      mind: "live",
+    });
+  }
+  const stored = await huntKVGet(env, DREAM_LAST_KEY);
+  if (!stored || typeof stored !== "object" || typeof stored.image !== "string") {
+    return json({
+      error: "no_dream_stored",
+      hint: "No dream has been kept yet — paint one with POST /dream first, then fetch it here.",
+      route: "/dream/last",
+      mind: "live",
+    }, 404);
+  }
+  return json({ ...stored, recovered: true });
+}
+
+async function dreamStoreLast(env, reply) {
+  try {
+    await huntKVPut(env, DREAM_LAST_KEY, { ...reply, stored_at: new Date().toISOString() });
+  } catch (e) { /* not kept — the dream still painted; never throw */ }
+  return undefined;
 }
 
 // ---- v61 — SHE REWRITES HERSELF: she hears ---------------------------
@@ -11553,6 +11607,11 @@ export default {
     // Both draw from the same 9,000 daily budget and have their own caps.
     if (url.pathname === "/see") {
       return handleSee(request, env);
+    }
+    // v79.3 — DREAM REDELIVERY: GET /dream/last re-serves the last
+    // dream kept in BUDGET_KV (or an honest 404 when none was kept).
+    if (url.pathname === "/dream/last") {
+      return handleDreamLast(request, env);
     }
     if (url.pathname === "/dream") {
       return handleDream(request, env);

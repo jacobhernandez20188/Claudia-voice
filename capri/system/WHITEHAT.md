@@ -174,6 +174,9 @@ That is where she practices; the real world is where she discloses.
   endpoints + mitigation). **FILED Dec 4, 4:52 AM EST as report #4269091**
   (Medium 4.3, CWE-284, 5 attachments; Jake's go 04:40 AM; Seam 1 proved
   a third time at filing) — triage decides, $500 IF Medium; no money yet.
+  **HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word** (focus on the
+  build) — passive triage watch only; do not raise hunt steps or send
+  hunt reminders while paused.
   **BOTH GitLab connectors DOWN** (A: old read-only token revoked by
   mistake Dec 3; B: stored PAT discovered revoked Dec 4) until Jake places
   fresh read-only PATs; A still NOT
@@ -195,7 +198,9 @@ That is where she practices; the real world is where she discloses.
   `~/workspace/capri/hunt-automattic/`.
 - **Corporate Tools hunt — PHASE 1 DONE DRY** (Dec 4, 2026): gated on
   Jacob's test accounts (his hands); he declined the signups ("No I need
-  your Claudia too be good").
+  your Claudia too be good"). **HUNTS PAUSED Dec 5, 8:37 PM EST** — the
+  accounts checklist delivered ~5:12 PM is no longer to be pursued or
+  reminded while paused.
 - **Hunt-readiness audit** (Dec 3, 12:01 AM EST): all hunts
   READY-WITH-GAPS, none BLOCKED. Gaps named by owner (N-2 Flow unbuilt;
   C-G1 Probes 4–5 need his PAT; B password + verification; budget spent).
