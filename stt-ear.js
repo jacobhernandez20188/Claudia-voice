@@ -139,6 +139,8 @@
       herLevel: 0,              // window.__claudiaVoiceLevel, 0..1
       stream: null,
       audioCtx: null,
+      streamOwned: false,   // v72: true only when the ear opened this stream itself
+      ctxOwned: false,      // v72: true when attachStream created the context (safe to close on retry)
       workletNode: null,
       worker: null,
       wsRecog: null,
@@ -591,48 +593,193 @@
     }
 
     /* ---- mic capture + worklet tap -------------------------------- */
-    function failStart(e) {
-      // F4: mic denied / worklet failed lands LOUD — onError + a
-      // downgrade record + an event — never a silent v64.
-      log('stt-ear: mic/worklet failed (' + ((e && e.message) || e) + ') — v64 rung');
-      try { if (onError) onError({ type: 'mic-denied', error: (e && e.name) || String(e) }); } catch (e2) {}
-      try { S.downgrades.push({ from: S.ear, to: 'v64', reason: 'mic denied / worklet failed: ' + ((e && e.name) || e), at: now() }); } catch (e2) {}
-      emit('downgrade', { to: 'v64', reason: 'mic denied' });
-      try { if (S.stream) S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) {} }); } catch (e2) {}
-      S.stream = null;
+    /* v72: mic-failure classification + capture session.
+       WebKit rejects getUserMedia with InvalidStateError while
+       navigator.audioSession is 'playback' ("AudioSession category
+       is not compatible with audio capture", MediaDevices.cpp) — and
+       the speak paths flip to 'playback' on EVERY utterance, so the
+       app poisons its own next mic open on every single open. The
+       InvalidStateError Jacob saw is that flip, not the permission.
+       Every failure point below gets its OWN code + line — a denied
+       mic, a playback session, an ended track, a closed context and
+       a suspended context are five different facts and must never
+       collapse into one vague failure line. */
+    function audioSessionType() {
+      try { if (root.navigator && root.navigator.audioSession && typeof root.navigator.audioSession.type === 'string') return root.navigator.audioSession.type; } catch (e) {}
+      return '';
+    }
+    function flipCaptureSession() {
+      // Flip to play-and-record FIRST, inside the gesture, and
+      // confirm the flip landed — capture needs play-and-record
+      // (or auto); 'playback' refuses it outright.
+      var before = audioSessionType();
+      try { if (typeof root.setSession === 'function') root.setSession('play-and-record'); } catch (e) {}
+      try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+      var after = audioSessionType();
+      log('stt-ear: audio session ' + (before || '?') + ' -> ' + (after || '?') + ' before mic open');
+      return after;
+    }
+    function errNamed(name, message) { var e = new Error(message); try { e.name = name; } catch (e2) {} return e; }
+    function classifyMicError(e, where) {
+      var name = (e && e.name) || '';
+      var msg = (e && e.message) || String(e || '');
+      var code = 'mic-error', type = 'mic-error';
+      if (name === 'NotAllowedError') { code = 'mic-denied'; type = 'mic-denied'; }
+      else if (name === 'NotFoundError') { code = 'mic-not-found'; type = 'mic-not-found'; }
+      else if (name === 'NotReadableError') { code = 'mic-busy'; type = 'mic-busy'; }
+      else if (name === 'OverconstrainedError') { code = 'mic-constraints'; type = 'mic-constraints'; }
+      else if (name === 'InvalidStateError' && where === 'gum') { code = 'mic-session'; type = 'mic-session'; }
+      else if (name === 'InvalidStateError' && where === 'source') { code = 'mic-track-ended'; type = 'mic-track-ended'; }
+      else if (name === 'InvalidStateError' && where === 'worklet') { code = 'mic-worklet-closed'; type = 'mic-worklet-closed'; }
+      else if (where === 'worklet') { code = 'mic-worklet-failed'; type = 'mic-worklet-failed'; }
+      else if (name === 'InvalidStateError') { code = 'mic-invalid-state'; type = 'mic-invalid-state'; }
+      else if (where === 'ctx-suspended') { code = 'mic-ctx-suspended'; type = 'mic-ctx-suspended'; }
+      else if (where === 'no-ctx') { code = 'mic-no-ctx'; type = 'mic-no-ctx'; }
+      else if (where === 'no-gum') { code = 'mic-no-gum'; type = 'mic-no-gum'; }
+      return { code: code, type: type, name: name, message: msg, where: where || '' };
+    }
+    function micFailReason(c) {
+      // One DISTINCT line per failure point — this is what the ear
+      // line on Jacob's phone shows (via onEarState's downgrade).
+      if (c.code === 'mic-denied') return 'mic denied — tap Allow: NotAllowedError';
+      if (c.code === 'mic-session') return 'mic blocked by the speaker setting (audio session is playback — capture needs play-and-record): InvalidStateError';
+      if (c.code === 'mic-track-ended') return 'shared mic track already ended: InvalidStateError';
+      if (c.code === 'mic-worklet-closed') return 'worklet failed — AudioContext closed: InvalidStateError';
+      if (c.code === 'mic-worklet-failed') return 'worklet node could not be built: ' + (c.name || 'error');
+      if (c.code === 'mic-ctx-suspended') return 'AudioContext stayed suspended — no mic tap';
+      if (c.code === 'mic-not-found') return 'no microphone found: NotFoundError';
+      if (c.code === 'mic-busy') return 'microphone busy in another app: NotReadableError';
+      if (c.code === 'mic-constraints') return 'mic constraints impossible: OverconstrainedError';
+      if (c.code === 'mic-no-gum') return 'no getUserMedia';
+      if (c.code === 'mic-no-ctx') return 'no AudioContext';
+      return 'mic/worklet failed: ' + ((c && c.name) || c.message || 'error');
+    }
+    function failStart(e, where) {
+      // F4: a mic/worklet failure lands LOUD — onError + a
+      // downgrade record + an event — never a silent v64. v72: the
+      // error is classified FIRST, so the line names the real cause.
+      var c = classifyMicError(e, where);
+      var reason = micFailReason(c);
+      log('stt-ear: mic open failed [' + c.code + '] (' + (c.name || c.message) + ') — v64 rung');
+      try { if (onError) onError({ type: c.type, code: c.code, error: c.name || c.message, where: c.where }); } catch (e2) {}
+      try { S.downgrades.push({ from: S.ear, to: 'v64', reason: reason, at: now() }); } catch (e2) {}
+      emit('downgrade', { to: 'v64', reason: reason, code: c.code });
+      try { if (S.stream && S.streamOwned) S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) {} }); } catch (e2) {}
+      if (S.streamOwned) S.stream = null;
       S.ear = 'v64';
       setState({ ear: 'v64', started: false });
       return getState();
     }
-    function attachStream(stream) {
+    function attachStream(stream, owned) {
       // The worklet tap on a stream the caller owns. Used by start()
       // for both the duplex-shared stream and a fresh getUserMedia one.
+      // `owned` = the ear opened this stream itself (so it may stop
+      // it on failure); the duplex-shared stream is NEVER stopped here.
       S.stream = stream;
+      S.streamOwned = !!owned;
+      // v72: an ENDED shared track throws InvalidStateError out of
+      // createMediaStreamSource — name it BEFORE the call, never let
+      // it surface as a vague worklet failure.
+      try {
+        var tr0 = stream && stream.getAudioTracks && stream.getAudioTracks()[0];
+        if (tr0 && tr0.readyState === 'ended') return Promise.resolve(failStart(errNamed('InvalidStateError', 'MediaStreamTrack ended'), 'source'));
+      } catch (e) {}
       var AC = (typeof root !== 'undefined') ? (root.AudioContext || root.webkitAudioContext) : null;
       var ctx = opts.audioCtx || (AC ? new AC() : null);
-      if (!ctx) return Promise.resolve(failStart(new Error('no AudioContext')));
+      S.ctxOwned = !opts.audioCtx;
+      if (!ctx) return Promise.resolve(failStart(new Error('no AudioContext'), 'no-ctx'));
+      if (ctx.state === 'closed') return Promise.resolve(failStart(errNamed('InvalidStateError', 'AudioContext closed'), 'worklet'));
       S.audioCtx = ctx;
-      var addModule = ctx.audioWorklet && ctx.audioWorklet.addModule
-        ? ctx.audioWorklet.addModule(opts.workletUrl || WORKLET_URL)
-        : Promise.reject(new Error('AudioWorklet unavailable'));
-      return addModule.then(function () {
-        var src = ctx.createMediaStreamSource(stream);
-        var node = new ctx.AudioWorkletNode('stt-ear-tap', {
-          processorOptions: { inputRate: ctx.sampleRate || 48000 },
-          numberOfInputs: 1, numberOfOutputs: 0,
+      // v72: a context born outside a gesture starts suspended — and
+      // a suspended context never delivers a frame. Resume it here
+      // (the retry path runs inside a tap) and fail LOUD with its
+      // own line if it never runs.
+      var resumed = Promise.resolve(null);
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        resumed = Promise.race([
+          Promise.resolve().then(function () { return ctx.resume(); }),
+          new Promise(function (res) { setTimeout(function () { res('timeout'); }, 500); })
+        ]);
+      }
+      return resumed.then(function () {
+        if (ctx.state === 'suspended') return failStart(new Error('AudioContext suspended'), 'ctx-suspended');
+        if (ctx.state === 'closed') return failStart(errNamed('InvalidStateError', 'AudioContext closed'), 'worklet');
+        var addModule = ctx.audioWorklet && ctx.audioWorklet.addModule
+          ? ctx.audioWorklet.addModule(opts.workletUrl || WORKLET_URL)
+          : Promise.reject(new Error('AudioWorklet unavailable'));
+        return addModule.then(function () {
+          var src, node;
+          try { src = ctx.createMediaStreamSource(stream); }
+          catch (e) { return failStart(e, 'source'); }
+          try {
+            /* v72: AudioWorkletNode is a GLOBAL constructor —
+               new AudioWorkletNode(ctx, name, opts). ctx.AudioWorkletNode
+               is undefined in real browsers (v71 used the ctx form,
+               which would have thrown TypeError the moment the mic
+               opened — it never surfaced because the session error
+               hit first). Resolve the global, fall back to the ctx
+               property only if a host provides it. */
+            var AWN = (typeof root !== 'undefined' && root.AudioWorkletNode) || ctx.AudioWorkletNode || null;
+            if (!AWN) throw new Error('AudioWorkletNode unavailable');
+            node = new AWN(ctx, 'stt-ear-tap', {
+              processorOptions: { inputRate: ctx.sampleRate || 48000 },
+              numberOfInputs: 1, numberOfOutputs: 0,
+            });
+          } catch (e) { return failStart(e, 'worklet'); }
+          node.port.onmessage = function (ev) {
+            if (ev && ev.data && ev.data.type === 'frame') feed(ev.data);
+          };
+          src.connect(node);
+          S.workletNode = node;
+          S.started = true;
+          setState({ started: true });
+          log('stt-ear: mic tap live (worklet 16 kHz, echoCancellation on)');
+          startMicWatchdog(); // F5: timer samples the track directly
+          prime(); // lazy model load on first live use
+          return getState();
+        }).catch(function (e) { return failStart(e, 'worklet'); });
+      });
+    }
+    function waitDuplexSettled() {
+      // v72: NEVER open a second capture while the duplex engine is
+      // mid-open. iOS allows one capture at a time; a second gUM
+      // while the first is arming mutes/kills the first track
+      // (WebKit #179363). Poll until duplex is live, degraded or
+      // off — max 3 s — then proceed.
+      return new Promise(function (resolve) {
+        var t0 = Date.now();
+        (function poll() {
+          var settled = true;
+          try {
+            var d = root.__claudiaFullDuplex;
+            if (d) {
+              if (typeof d.isLive === 'function' && d.isLive()) return resolve();
+              if (typeof d.micStream === 'function' && d.micStream()) return resolve();
+              if (typeof d.state === 'function') {
+                var st = d.state();
+                if (st === 'listening' && !(d.isLive && d.isLive())) settled = false; // arming
+              }
+            }
+          } catch (e) {}
+          if (settled || Date.now() - t0 >= 3000) return resolve();
+          setTimeout(poll, 100);
+        })();
+      });
+    }
+    function openOwnMic(nav, attempt) {
+      // v72: flip the session FIRST (speak paths leave it on
+      // 'playback'), then open. An InvalidStateError here IS the
+      // session — flip it back and try once more, in-gesture.
+      flipCaptureSession();
+      return nav.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+        .then(function (s) { return attachStream(s, true); })
+        .catch(function (e) {
+          if (e && e.name === 'InvalidStateError' && attempt === 0) {
+            log('stt-ear: gUM InvalidStateError — session flip retry');
+            return openOwnMic(nav, 1);
+          }
+          return failStart(e, 'gum');
         });
-        node.port.onmessage = function (ev) {
-          if (ev && ev.data && ev.data.type === 'frame') feed(ev.data);
-        };
-        src.connect(node);
-        S.workletNode = node;
-        S.started = true;
-        setState({ started: true });
-        log('stt-ear: mic tap live (worklet 16 kHz, echoCancellation on)');
-        startMicWatchdog(); // F5: timer samples the track directly
-        prime(); // lazy model load on first live use
-        return getState();
-      }).catch(failStart);
     }
     function start() {
       if (S.started) return Promise.resolve(getState());
@@ -640,29 +787,64 @@
       if (!nav || !nav.mediaDevices || !nav.mediaDevices.getUserMedia) {
         // No mic at all: skip straight to the floor. Never silence —
         // the button still works, and the state says so plainly.
-        try { if (onError) onError({ type: 'mic-denied', error: 'no getUserMedia' }); } catch (e) {}
+        try { if (onError) onError({ type: 'mic-denied', code: 'mic-no-gum', error: 'no getUserMedia' }); } catch (e) {}
         try { S.downgrades.push({ from: S.ear, to: 'v64', reason: 'no getUserMedia', at: now() }); } catch (e) {}
-        emit('downgrade', { to: 'v64', reason: 'no getUserMedia' });
+        emit('downgrade', { to: 'v64', reason: 'no getUserMedia', code: 'mic-no-gum' });
         S.ear = 'v64';
         setState({ ear: 'v64', started: false });
         log('stt-ear: no getUserMedia — v64 rung (button only)');
         return Promise.resolve(getState());
       }
-      // v71: ONE mic stream. If the duplex engine already owns a live
-      // mic (the normal case — he tapped Live Talk / the mic), reuse
-      // it; never open a second getUserMedia stream.
-      var duplexStream = null;
+      // v72: wait for duplex to settle, then reuse its ONE mic
+      // stream (the normal case); open our own ONLY when duplex
+      // has none — never a second getUserMedia while duplex arms.
+      return waitDuplexSettled().then(function () {
+        var duplexStream = null;
+        try {
+          var d = root.__claudiaFullDuplex;
+          if (d && typeof d.micStream === 'function') duplexStream = d.micStream();
+        } catch (e) {}
+        if (duplexStream) {
+          try { return attachStream(duplexStream, false); }
+          catch (e) { return Promise.resolve(failStart(e, 'source')); }
+        }
+        return openOwnMic(nav, 0);
+      });
+    }
+    function teardownMic() {
+      // v72: tear down ONLY what the ear owns, so a retry starts
+      // from a clean slate. The duplex-shared stream is NEVER
+      // stopped here — duplex owns it. The old AudioContext is
+      // closed, never reused: a wedged context stays wedged.
+      try { if (S.micWatchdog) { clearInterval(S.micWatchdog); S.micWatchdog = 0; } } catch (e) {}
+      try { if (S.wsWatchdog) { clearTimeout(S.wsWatchdog); S.wsWatchdog = 0; } } catch (e) {}
+      try { if (S.workletNode) { S.workletNode.disconnect(); } } catch (e) {} S.workletNode = null;
       try {
-        var d = root.__claudiaFullDuplex;
-        if (d && typeof d.micStream === 'function') duplexStream = d.micStream();
+        if (S.audioCtx && S.ctxOwned && typeof S.audioCtx.close === 'function') {
+          var p = S.audioCtx.close(); if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
       } catch (e) {}
-      if (duplexStream) {
-        try { return attachStream(duplexStream); }
-        catch (e) { return Promise.resolve(failStart(e)); }
-      }
-      return nav.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
-        .then(attachStream)
-        .catch(failStart);
+      S.audioCtx = null;
+      try {
+        if (S.stream && S.streamOwned) S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      } catch (e) {}
+      if (S.streamOwned) S.stream = null;
+      S.streamOwned = false;
+      S.started = false;
+      S.micTrackState = 'unknown';
+      S.lastFrameAt = 0;
+    }
+    function retryFromGesture() {
+      // v72: THE gesture retry path. A tap (Try again / the mic)
+      // tears the wedged context down, climbs back to the ondevice
+      // rung, and re-runs start() with a FRESH AudioContext — never
+      // reuse a wedged one, never silently stay on v64.
+      teardownMic();
+      if (S.ear === 'v64') S.ear = 'ondevice';
+      S.sttState = 'idle';
+      setState({ ear: S.ear, started: false });
+      log('stt-ear: gesture retry — fresh context, back to ondevice');
+      return start();
     }
     function stop() {
       try { if (S.wsWatchdog) { clearTimeout(S.wsWatchdog); S.wsWatchdog = 0; } } catch (e) {}
@@ -672,10 +854,11 @@
       stopWebSpeech(true);
       if (S.worker) { try { S.worker.terminate(); } catch (e) {} S.worker = null; }
       if (S.workletNode) { try { S.workletNode.disconnect(); } catch (e) {} S.workletNode = null; }
-      if (S.stream) {
+      if (S.stream && S.streamOwned) {
         try { S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
-        S.stream = null;
       }
+      if (S.streamOwned) S.stream = null;
+      S.streamOwned = false;
       S.started = false;
       S.above = 0;
       setState({ started: false });
@@ -855,6 +1038,7 @@
     return {
       start: start,
       stop: stop,
+      retryFromGesture: retryFromGesture, // v72: gesture retry — fresh context, back to ondevice
       prime: prime,
       attachStream: attachStream,
       applyConfig: applyConfig,

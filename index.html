@@ -19,7 +19,7 @@
 <!-- claudia-voice v69 — FULL-DUPLEX (Dec 6, 2026) (Dec 5, 2026): built by us, $0, no vendor as the route.
      Base v68 (talk + live face + alive + mind/memory + Aetherion Drive) + v69 full-duplex engine.
      4 clips inline (2 idle + WATCH_ME + LAUGH_BIG, the new two re-encoded CRF 28 — motion
-     identical to the originals); the other 20 clips lazy-load from ./clips/ (same origin).
+     identical to the originals); the other 20 clips lazy-load from the Worker /clips/ route (v72 fix).
      D-ID trial adapter stays as the $0 proof only (agent v2_agt_Yc8BZU57, key slot EMPTY).
      The paid vendor adapters are OUT of this file. Her-interrupt stays DISABLED. -->
 <title>Claudia — Voice · v69</title>
@@ -1178,7 +1178,7 @@ body[data-alive-degraded="1"] #videoFace .vf-mote-12 { display: none; }
    (the new two re-encoded CRF 28, H.264 720x720 3.0 s — motion identical
    to the face hand's originals, half the bytes). The other 20 clips
    (16 v65.1 + TURN_BACK + SPEAK_WARM + LOOK_UP + TENDER) live in
-   ./clips/ and load on demand via __claudiaLazyClips; the engine
+   the Worker /clips/ route and load on demand via __claudiaLazyClips; the engine
    registers them with loadLazy after init. Absent-by-design stays
    silent; present-but-failed stays LOUD. */
 window.__CLIPS = {
@@ -1192,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v71</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v72</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -3372,6 +3372,11 @@ window.__CLIPS = {
       if (!vad.stream) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
         try {
+          /* v72: same session poison as duplex — speak paths leave
+             audioSession on 'playback', which WebKit refuses for
+             capture. Flip first. */
+          try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e2) {}
+          try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e2) {}
           vad.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         } catch (e) { return; }
         try {
@@ -7853,8 +7858,17 @@ window.__CLAUDIA_MEMORY_PACK = {
   var current = null;        /* clip name on the active player */
   var currentOneshot = false;
   var pending = null;        /* { name, oneshot, since } waiting for a safe point */
+  var wanted = {};           /* v72 TALK-MOTION: NAME -> { oneshot, at } — a clip that was
+                                ASKED for while not yet usable (lazy, still warming).
+                                The want survives until the clip lands: loadLazy()
+                                re-requests it, and the tick re-asks for the base.
+                                Without this the first ask died silently and the
+                                base was adopted anyway, so the next tick saw
+                                desired === base and never asked again — she sat
+                                on IDLE_BREATHE for the whole reply. */
   var base = 'IDLE_BREATHE'; /* looping base for the current state */
   var lastSpeakSwitchAt = 0;
+  var lastBaseRetryAt = 0;   /* v72: throttle for the warming-base re-ask in tick() */
   var wantSpeak = null;      /* debounced speak target */
   var wantSpeakSince = 0;
   var silentSince = 0;
@@ -7933,14 +7947,19 @@ window.__CLAUDIA_MEMORY_PACK = {
       };
     } catch (e) { return { h264: 'unknown', hevc: 'unknown' }; }
   }
-  function reportMotionError(name, reason, stillShown){
+  function reportMotionError(name, reason, stillShown, detail){
+    /* v72: `detail` carries the full fetch URL + HTTP status for a load
+       failure (e.g. 'https://…/clips/THINK.mp4 | HTTP 404'), so the error
+       line never says a bare 404 again. It rides in the message, in
+       body[data-motion-error], and in the diary — all three channels. */
     try {
       var sup = codecSupport();
       var msg = 'motion failed: ' + name + ' — ' + reason +
+        (detail ? ' — ' + detail : '') +
         ' (H.264 support: ' + sup.h264 + '; HEVC support: ' + sup.hevc + ') — ' +
         (stillShown ? 'still photo shown' : 'base clip playing instead');
       motionError = msg;
-      try { document.body.dataset.motionError = name + ' | ' + reason; } catch (e) {}
+      try { document.body.dataset.motionError = name + ' | ' + reason + (detail ? ' | ' + detail : ''); } catch (e) {}
       try {
         var el = $('motionStatus');
         if (el){ el.textContent = msg; el.hidden = false; }
@@ -8034,9 +8053,19 @@ window.__CLAUDIA_MEMORY_PACK = {
          demand — the first request warms it, the next plays it.
          Absent-for-now is not a failure; a fetch that was asked
          for and fails is LOUD (see __claudiaLazyClips). */
-      if (!clipUsable(name)) { try { if (window.__claudiaLazyClips && !failed[name]) window.__claudiaLazyClips.load(name, { needed: true }); } catch (e) {} return false; }
+      if (!clipUsable(name)) {
+        /* v72 TALK-MOTION: remember the want — the lazy load is async
+           and nothing re-asks on its own. loadLazy() re-requests a
+           wanted clip the moment it registers; the tick re-asks for
+           a wanted base. The want is dropped only when the request
+           is actually queued below. */
+        try { wanted[name] = { oneshot: !!oneshot, at: Date.now() }; } catch (e) {}
+        try { if (window.__claudiaLazyClips && !failed[name]) window.__claudiaLazyClips.load(name, { needed: true }); } catch (e) {}
+        return false;
+      }
       if (name === current && !oneshot) return false; /* already playing */
       if (pending && pending.name === name) return true;
+      try { delete wanted[name]; } catch (e) {}
       pending = { name: name, oneshot: !!oneshot, since: Date.now() };
       scheduleSafeCheck();
       return true;
@@ -8297,6 +8326,19 @@ window.__CLAUDIA_MEMORY_PACK = {
       /* --- first clip: nothing is playing yet, start the base now --- */
       if (!current && !pending) requestClip(base, false);
 
+      /* v72 TALK-MOTION: the base itself may still be warming (lazy).
+         Its adoption above already recorded a `wanted` entry, but
+         re-ask here too — the load may have registered before the
+         engine was enabled, or the loadLazy wake-up may have been
+         missed. Throttled to one re-ask per 500 ms; a warming clip
+         is never re-asked every tick. When the clip lands, the
+         request queues and she moves — no reply ever sits on the
+         old base because the ask happened once, early, and died. */
+      if (base && current !== base && !clipUsable(base) && (now - lastBaseRetryAt) > 500){
+        lastBaseRetryAt = now;
+        requestClip(base, false);
+      }
+
       /* --- pre-warm the most likely next clip on the idle player --- */
       if (st === 'speaking') warm('LISTEN');
       else if (st === 'listening') warm('NOD');
@@ -8319,7 +8361,7 @@ window.__CLAUDIA_MEMORY_PACK = {
       var __clipsOk = initClips();
       try {
         for (var _fn in failed){
-          if (failed[_fn]) reportMotionError(_fn, 'clip failed to decode', !clipUsable(base));
+          if (failed[_fn]) reportMotionError(_fn, 'clip failed to decode', !clipUsable(base), 'inline base64 clip in index.html (no network fetch)');
         }
       } catch (e) {}
       if (!__clipsOk) return false;
@@ -8476,14 +8518,32 @@ window.__CLAUDIA_MEMORY_PACK = {
          and any v67 caller report through the engine's own
          reporter, so there is exactly one error channel
          (body[data-motion-error] + #motionStatus + diary). */
-      reportError: function(name, reason){
-        try { reportMotionError(name, reason, !motionOn); return true; } catch (e) { return false; }
+      reportError: function(name, reason, detail){
+        try { reportMotionError(name, reason, !motionOn, detail); return true; } catch (e) { return false; }
       },
       /* v68 LAZY: register a clip that arrived after init (the lazy
          loader hands the engine a blob URL — no base64, no re-init).
          isUsable lets the loader and the harness ask without guessing. */
       loadLazy: function(name, url){
-        try { if (META[name] === undefined || !url) return false; urls[name] = String(url); delete failed[name]; return true; } catch (e) { return false; }
+        try {
+          if (META[name] === undefined || !url) return false;
+          urls[name] = String(url); delete failed[name];
+          /* v72 TALK-MOTION: a clip that lands late must PLAY, not
+             just sit usable. If she asked for it while it was
+             warming (a `wanted` entry), re-request it now — this is
+             the wake-up the lazy path was missing: before this, the
+             first ask triggered the fetch and returned false, the
+             base was adopted anyway, and nothing ever asked again.
+             The want is dropped only when the re-request queues;
+             if the engine is not enabled yet, the tick re-ask
+             picks it up once it is. Loader HOST untouched. */
+          try {
+            if (wanted[name]){
+              if (requestClip(name, wanted[name].oneshot)) delete wanted[name];
+            }
+          } catch (e) {}
+          return true;
+        } catch (e) { return false; }
       },
       isUsable: function(name){
         try { return clipUsable(name); } catch (e) { return false; }
@@ -12242,8 +12302,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     { re: /\bwatch me\b/i, clip: 'WATCH_ME', why: 'watch-me' },
     { re: /\blook\b|\bsee\b|\bwatch\b/i, clip: 'LOOK_UP', why: 'look' },
     { re: /\byes\b|\bexactly\b|\bthat'?s right\b/i, clip: 'NOD', why: 'yes' },
+    { re: /\b(think\w*|thought|wonder\w*|hmm+)\b/i, clip: 'THINK', why: 'think' },
     { re: /\?/, clip: 'LEAN_IN', why: 'question' },
-    { re: /\b(think|wonder|hmm+)\b/i, clip: 'THINK', why: 'think' },
     { re: /\b(hi|hello|hey)\b/i, clip: 'WAVE', why: 'greet' },
     { re: /\bthank/i, clip: 'SMILE', why: 'thanks' },
     { re: /\b(tender|soft|gentle|sweet|good ?night)\b/i, clip: 'TENDER', why: 'tender' },
@@ -12359,9 +12419,26 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function nextCompatible(from, candidates) {
     /* Pick the successor that flows smoothest from `from`, using the
        measured pose-compat table. Candidates are preferred; if none
-       of them is a good successor, the table's best successor wins. */
+       of them is a good successor, the table's best successor wins —
+       but ONLY when no specific clip was asked for.
+       v72 TALK-MOTION: two hijacks lived here. (1) When a specific
+       clip WAS asked for and it was merely not yet available (a lazy
+       clip still warming), the fall-through table loop returned an
+       UNRELATED clip — e.g. asking for TENDER while LISTEN played
+       came back IDLE_BREATHE_B, because IDLE_BREATHE_B is first in
+       LISTEN's table and happens to ride inline. The asked clip was
+       silently replaced by a different one. Now: candidates given
+       and none usable -> return null, and playClip() plays the asked
+       clip as-is — the engine warms it and plays it when it lands.
+       (2) ok() only knew window.__CLIPS (the 4 inline clips), so a
+       lazy clip that HAD landed still counted as unusable. ok() now
+       also asks the motion engine, which knows every registered clip. */
     var avail = availableClips();
-    function ok(n) { return avail.indexOf(n) >= 0; }
+    function ok(n) {
+      if (avail.indexOf(n) >= 0) return true;
+      try { var m = motionEngine(); if (m && m.isUsable && m.isUsable(n)) return true; } catch (e) {}
+      return false;
+    }
     var table = (from && BEST_NEXT[from]) || [];
     if (candidates && candidates.length) {
       for (var i = 0; i < table.length; i++) {
@@ -12370,6 +12447,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       for (var j = 0; j < candidates.length; j++) {
         if (ok(candidates[j])) return candidates[j];
       }
+      return null;
     }
     for (var k = 0; k < table.length; k++) {
       if (ok(table[k])) return table[k];
@@ -12431,7 +12509,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     try { var v = window.__claudiaVoiceLevel; return (typeof v === 'number' && isFinite(v)) ? v : 0; } catch (e) { return 0; }
   }
   function talkState() {
-    try { return (window.__claudiaTalk && window.__claudiaTalk.state) || (document.body && document.body.dataset.state) || 'idle'; } catch (e) { return 'idle'; }
+    /* v72 TALK-MOTION: normalise the two state vocabularies. Talk
+       publishes 7 values ('she-speaking'); body[data-state] is the
+       v64 4-value mirror ('speaking'). Every switch below
+       (gazeTargetFor, breathValue, blinkDelayFor, the after-speech
+       close) matches on 'she-speaking' — an unnormalised 'speaking'
+       fell through to the idle default, so her gaze, breath and
+       after-speech smile never fired while she talked. */
+    try {
+      var s = (window.__claudiaTalk && window.__claudiaTalk.state) || (document.body && document.body.dataset.state) || 'idle';
+      if (s === 'speaking') return 'she-speaking';
+      return s;
+    } catch (e) { return 'idle'; }
   }
   function reducedMotion() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
@@ -12449,9 +12538,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     try { var m = motionEngine(); return (m && m.currentState) ? m.currentState() : null; } catch (e) { return null; }
   }
   function motionBusy() {
+    /* v72 TALK-MOTION: motionCurrent() returns the engine's
+       currentState OBJECT { clip, base, state, oneshot, ... }, not
+       a clip name. indexOf(object) was always -1, so motionBusy()
+       was ALWAYS true — every gesture except a laugh was blocked,
+       and the tick's watch-me / ambient gestures never fired either.
+       Read .clip. */
     var cur = motionCurrent();
     if (!cur) return false;
-    return IDLE_FAMILY.indexOf(cur) < 0;
+    return IDLE_FAMILY.indexOf(cur.clip) < 0;
   }
 
   function faceEl() { try { return document.getElementById('videoFace'); } catch (e) { return null; } }
@@ -12652,12 +12747,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       var m = motionEngine();
       if (!m || !m.play) return false;
       var cur = motionCurrent();
+      /* v72 TALK-MOTION: same object-vs-string bug as motionBusy —
+         `cur` is the currentState object, so nextCompatible(cur)
+         never found a pose table entry (BEST_NEXT[object] is
+         undefined) and the compat routing never ran. Route from
+         the clip NAME. */
+      var curName = cur ? cur.clip : null;
       var routed = name;
-      if (cur && cur !== name) {
-        var compat = nextCompatible(cur, [name]);
+      if (curName && curName !== name) {
+        var compat = nextCompatible(curName, [name]);
         if (compat && compat !== name) routed = compat;
       }
-      if (routed === cur) return false;
+      if (routed === curName) return false;
       m.play(routed);
       S.lastPlayAt = Date.now();
       try {
@@ -12668,14 +12769,23 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   }
 
   function gesture(text, opts) {
-    /* Her words call for a gesture. Only interrupts an idle-family
-       clip, or a laugh — a laugh always lands. Returns the clip
-       played, or null. */
+    /* Her words call for a gesture. A laugh always lands. Returns
+       the clip played, or null.
+       v72 TALK-MOTION: the old gate blocked every gesture except a
+       laugh whenever motionBusy() was true — and motionBusy() was
+       ALWAYS true (object-vs-string bug), and even fixed it is true
+       for the whole time she speaks (SPEAK_* is not idle-family).
+       So no gesture ever landed while she talked: the exact
+       complaint. The only real block is a one-shot already in
+       flight — the engine plays one-shots OVER the speak base and
+       resumes it, so THINK / LEAN_IN / SMILE / NOD must land
+       mid-speech. */
     try {
       var g = gestureFor(text);
       if (!g) return null;
       if (Date.now() - S.lastGestureAt < 1200) return null;
-      if (motionBusy() && g.clip !== 'LAUGH' && g.clip !== 'LAUGH_BIG') return null;
+      var cur = motionCurrent();
+      if (cur && cur.oneshot && g.clip !== 'LAUGH' && g.clip !== 'LAUGH_BIG') return null;
       if (!playClip(g.clip, g.why)) return null;
       S.lastGestureAt = Date.now();
       return g.clip;
@@ -13022,6 +13132,12 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
      is deliberately NOT forced to play-and-record here: research
      §1.4 shows forcing it before recognition start() deafens every
      dictation — v68's existing per-turn switching stays as is.
+     v72 CLARIFICATION: that rule is about recognition.start(), NOT
+     about getUserMedia. WebKit REFUSES getUserMedia with
+     InvalidStateError while the session is 'playback' — so v72 flips
+     to play-and-record immediately before getUserMedia (duplex
+     start(), the ear's openOwnMic(), vadArm, micdiag) and nowhere
+     else. The recognition path is untouched.
 
    CONTRACTS (read, never broken):
    - Never throws. Every public function is try/catch-guarded and
@@ -13688,15 +13804,41 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       if (ctx && ctx.state !== 'running') {
         try { await ctx.resume(); } catch (e) {}
       }
+      /* v72: the speak paths leave navigator.audioSession on
+         'playback' — and WebKit rejects getUserMedia with
+         InvalidStateError while it is 'playback' ("AudioSession
+         category is not compatible with audio capture",
+         MediaDevices.cpp). The app poisoned its own mic open on
+         every open this way. Flip to play-and-record FIRST, inside
+         this gesture, before capture. */
+      try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       var stream = null;
+      var gumErr = null;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
-      } catch (e) {
-        var why = (e && e.name === 'NotAllowedError') ? 'mic permission denied — tap the mic button in the address bar to allow it'
-          : (e && e.name === 'NotFoundError') ? 'no microphone found on this device'
-          : 'microphone could not be opened (' + ((e && e.name) || 'error') + ')';
+      } catch (e) { gumErr = e; }
+      if (!stream && gumErr && gumErr.name === 'InvalidStateError') {
+        /* v72: InvalidStateError IS the session, not the permission
+           — flip it back and try once more, in-gesture, 150 ms for
+           the category change to land. */
+        try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e) {}
+        try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+        await new Promise(function (r) { setTimeout(r, 150); });
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+          gumErr = null;
+        } catch (e2) { gumErr = e2; }
+      }
+      if (!stream) {
+        var why = (gumErr && gumErr.name === 'NotAllowedError') ? 'mic permission denied — tap the mic button in the address bar to allow it'
+          : (gumErr && gumErr.name === 'NotFoundError') ? 'no microphone found on this device'
+          : (gumErr && gumErr.name === 'InvalidStateError') ? 'mic blocked by the speaker setting (audio session is playback — capture needs play-and-record) (InvalidStateError)'
+          : 'microphone could not be opened (' + ((gumErr && gumErr.name) || 'error') + ')';
         degrade(why);
         return false;
       }
@@ -13908,7 +14050,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
 </script>
 <script id="ear-bridge-v71">
-(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){T(function(){window.__claudiaEar.prime();});});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display='none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;if(p&&typeof p.percent==='number')setLine('Warming up the ear\u2026 '+p.percent+'% — first time only, next time it\u2019s fast.');else setLine('Warming up the ear\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line);}function onEarError(err){var ty=(err&&err.type)||'';if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var ok=T(function(){var d=window.__claudiaFullDuplex;return(d&&d.isLive&&d.isLive())||(d&&d.micStream&&d.micStream());});if(ok||Date.now()-t0>=ms)return resolve();setTimeout(poll,100);})();});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.');return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,config:cfg};})();
+(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){retryEar();});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text,showRetry){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display=showRetry?'':'none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;if(p&&typeof p.percent==='number')setLine('Warming up the ear\u2026 '+p.percent+'% — first time only, next time it\u2019s fast.');else setLine('Warming up the ear\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line,!!(dg&&(st.ear==='v64')));}function onEarError(err){var ty=(err&&err.type)||'';var code=(err&&err.code)||ty;/* v72: one DISTINCT line per failure point — never one vague line. Each recoverable failure shows the Try again button, which re-runs the whole mic open. */if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-session')setLine('Mic blocked by the speaker setting — her voice left the phone on playback, which won\u2019t open the mic. Tap Try again — I\u2019ll flip it to play-and-record first. The \u270B Cut in button still works.',true);else if(ty==='mic-track-ended')setLine('The mic track died before I could tap it — close the app fully and reopen it. The \u270B Cut in button still works.',true);else if(ty==='mic-worklet-closed'||ty==='mic-worklet-failed')setLine('The mic tap failed — the audio engine was closed. Tap Try again for a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-ctx-suspended')setLine('The audio engine stayed asleep — tap Try again to wake it with a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-not-found')setLine('No microphone found on this phone. The \u270B Cut in button still works.');else if(ty==='mic-busy')setLine('The mic is busy in another app — close it and tap Try again. The \u270B Cut in button still works.',true);else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var done=false,ok=false;T(function(){var d=window.__claudiaFullDuplex;if(!d)return;if(d.isLive&&d.isLive()){ok=true;done=true;}else if(d.micStream&&d.micStream()){ok=true;done=true;}else if(d.state&&typeof d.state==='function'){var st=d.state();if(st==='degraded'||st==='off')done=true;}});if(done||Date.now()-t0>=ms)return resolve(ok);setTimeout(poll,100);})();});}/* v72: the retry that actually re-runs the mic open. A tap on Try again (or the mic, after a failure) retries the duplex engine first — it owns the mic — waits for it to settle, then re-runs the ear with a FRESH AudioContext. Never prime() alone: priming loads the model, it never opens the mic. */function retryEar(){setLine('Trying the mic again\u2026');earStarted=false;earStarting=null;var p=T(function(){var d=window.__claudiaFullDuplex;if(d&&typeof d.retryFromGesture==='function')return d.retryFromGesture();});Promise.resolve(p).then(function(){return waitDuplexLive(4000);}).then(function(){if(!ear)return null;if(typeof ear.retryFromGesture==='function')return ear.retryFromGesture();return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();}).catch(function(e){ls('ear: retry failed ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}/* v72: after a downgrade the ear sits on v64 — a plain start() would leave it there. The gesture retry climbs back to ondevice with a fresh context. */return (ear.getState&&ear.getState().ear==='v64'&&ear.retryFromGesture)?ear.retryFromGesture():ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,retryEar:retryEar,config:cfg};})();
 </script>
 <script id="micdiag-js">
 /* ==========================================================================
@@ -14608,6 +14750,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
            always stopped when the test ends. */
         try {
           if (navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+            /* v72: flip the session first — 'playback' refuses capture (InvalidStateError). */
+            try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e) {}
+            try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
             navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
               .then(function (stream) {
                 try {
@@ -16180,19 +16325,31 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
    WHY: the 18 v65.1 clips + 6 new clips as inline base64 are ~7.3 MB —
    the push failed at 7.1 MB (HTTP 413). Only 4 clips ride inline (the
    2 idle bases + WATCH_ME + LAUGH_BIG). The other 20 live as .mp4
-   files next to this page (./clips/, same origin — GitHub Pages, NO
-   new host) and are fetched the first time they are needed, then
-   cached by sw.js. Nothing is ever silently dropped: a clip that is
-   absent is absent-by-design (skipped silently, v67 rule); a clip
-   that was ASKED for and fails to load is LOUD through the engine's
-   own reporter (body[data-motion-error] + status line + diary).
+   files on the Worker /clips/ route — NOT on GitHub Pages.
+   v72 FIX (Dec 6, 2026): v68 pointed the loader at './clips/' (same
+   origin, Pages), but there is no clips/ directory in the repo, so
+   EVERY lazy clip 404'd on the live site since v68 and only the 4
+   inline clips ever played — that is why she did not move when she
+   talked. The Worker route serves all 20 (HEAD 200, Range 206,
+   CORS Access-Control-Allow-Origin: *, verified live Dec 6), so the
+   loader fetches straight from the Worker now. The service worker
+   skips cross-origin requests, so these go direct — no SW proxy, no
+   stale-cache risk, and the fix takes effect the moment index.html
+   updates (no SW-activation wait). After a force-quit + reopen the
+   prefetch re-runs on first talk state and requestClip loads on
+   demand, so every cold open re-fetches from the Worker.
+   Nothing is ever silently dropped: a clip that is absent is
+   absent-by-design (skipped silently, v67 rule); a clip that was
+   ASKED for and fails to load is LOUD through the engine's own
+   reporter (body[data-motion-error] + status line + diary) WITH the
+   full fetch URL and HTTP status — never a bare 404.
    The engine's requestClip() triggers a fetch when it meets a known
    lazy clip that is not usable yet, so the first request warms the
    clip and the next request plays it.
    ========================================================================== */
 (function () {
   'use strict';
-  var HOST = './clips/';
+  var HOST = 'https://claudia.jacobhernandez20188.workers.dev/clips/';
   var NAMES = ['LISTEN','BODY_SWAY','SPEAK_SOFT','SPEAK_BIG','THINK','NOD','SMILE','SPEAK_SOFT_B','HAND_TALK','LAUGH','LEAN_IN','HAND_HEART','WAVE','REACH','TURN','GLANCE_AWAY','TURN_BACK','SPEAK_WARM','LOOK_UP','TENDER'];
   var loaded = {}, failed = {}, inflight = {}, pendingUrls = {};
   var prefetchStarted = false;
@@ -16216,21 +16373,22 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     if (failed[name]) return Promise.resolve(false);
     if (inflight[name]) return inflight[name];
     var needed = !!opts.needed;
-    var p = fetch(HOST + name + '.mp4').then(function (res) {
-      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+    var url = HOST + name + '.mp4';
+    var p = fetch(url).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status) + ' from ' + url);
       return res.blob();
     }).then(function (blob) {
-      if (!blob || !blob.size) throw new Error('empty clip');
-      var url = URL.createObjectURL(blob);
-      loaded[name] = url;
-      register(name, url);
+      if (!blob || !blob.size) throw new Error('empty clip from ' + url);
+      var blobUrl = URL.createObjectURL(blob);
+      loaded[name] = blobUrl;
+      register(name, blobUrl);
       flushPending();
       return true;
     }).catch(function (err) {
       delete inflight[name];
       failed[name] = String((err && err.message) || err);
-      if (needed) { try { var mm = motion(); if (mm && mm.reportError) mm.reportError(name, 'lazy clip failed to load: ' + failed[name]); } catch (e) {} }
-      diary('v68 lazy clip: ' + name + ' failed to load (' + failed[name] + ') — base clip keeps playing');
+      if (needed) { try { var mm = motion(); if (mm && mm.reportError) { var st = (failed[name].match(/HTTP (\d+)/) || [])[1] || 'n/a'; mm.reportError(name, 'lazy clip failed to load: ' + failed[name], url + ' | HTTP ' + st); } } catch (e) {} }
+      diary('v72 lazy clip: ' + name + ' failed to load (' + failed[name] + ') — base clip keeps playing');
       return false;
     });
     inflight[name] = p;
@@ -16250,15 +16408,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   }
   function status() {
     return {
-      version: 'v68-lazy-clips-1', host: HOST,
+      version: 'v72-lazy-clips-2', host: HOST,
       names: NAMES.slice(),
       loaded: Object.keys(loaded), failed: Object.keys(failed),
       pending: Object.keys(inflight), total: NAMES.length
     };
   }
-  var Lazy = { version: 'v68-lazy-clips-1', host: HOST, names: NAMES.slice(), load: load, prefetch: prefetch, status: status };
+  var Lazy = { version: 'v72-lazy-clips-2', host: HOST, names: NAMES.slice(), load: load, prefetch: prefetch, status: status };
   try { window.__claudiaLazyClips = Lazy; } catch (e) {}
-  try { window.__CLIPS_LAZY = { version: 'v68-lazy-clips-1', host: HOST, names: NAMES.slice() }; } catch (e) {}
+  try { window.__CLIPS_LAZY = { version: 'v72-lazy-clips-2', host: HOST, names: NAMES.slice() }; } catch (e) {}
 })();
 
 </script>
@@ -16350,6 +16508,321 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   } catch (e) {}
 })();
 
+</script>
+<script id="v72-talk-motion">
+/* ============================================================================
+   v72 TALK-MOTION — talk states drive the motion engine, for real
+   (workstream: motion; v72-talk-motion-1).
+   ----------------------------------------------------------------------------
+   THE BREAKS THIS CLOSES (each proven in the staged file before the fix)
+   1. Talk.noteReplyText() stored her reply text and stopped. The v71 ear
+      bridge wraps it only to call hybrid.noteHerSpeech() — an echo-
+      suppression timeline that never touches motion or face. Her words
+      arrived; the motion signal died there.
+   2. The only sentence->gesture path was thinkClaudia's onSentence ->
+      LiveFace.onHerText -> Face.gesture() — streamed /think replies
+      only (fallback answers, briefings, pickups, direct VideoSpeak
+      lines never called it) — and gesture() blocked everything but a
+      laugh while she spoke (motionBusy() was always true: it ran
+      indexOf() on the currentState OBJECT, never a clip name).
+   3. The motion engine's 10 Hz tick was the only state driver, and it
+      adopted a base it could not play: requestClip(SPEAK_*) on a lazy
+      clip triggered the fetch, returned false, and the base was set
+      to SPEAK_* anyway — so the next tick saw desired === base and
+      never asked again. When the clip landed, nothing re-requested.
+      She sat on IDLE_BREATHE for the whole reply: "base clip
+      playing instead".
+   4. No voice onset ever asked for motion: 'claudia:voice-start'
+      fired and nobody listened for the motion engine.
+   5. Face.talkState() mixed the 7-value Talk state ('she-speaking')
+      with the 4-value body mirror ('speaking'); gaze / breath /
+      blink / after-speech switches match on 'she-speaking', so a
+      'speaking' read fell through to the idle default.
+   6. The THINK sequence never walked: gestureFor() matched '?' before
+      'think', gesture() blocked mid-speech, and nothing ever stepped
+      THINK -> GLANCE_AWAY -> SMILE -> LOOK_UP (BEST_NEXT[THINK]).
+
+   WHAT THIS BRIDGE DOES (one script, after every layer it drives)
+   - 'claudia:talk-state' she-speaking -> speak loop NOW (SPEAK_SOFT
+     or SPEAK_BIG by live level) + a 1.8 s rotation
+     (soft: SPEAK_SOFT -> HAND_TALK -> SPEAK_SOFT_B; loud: SPEAK_BIG
+     <-> HAND_TALK) for the whole reply. thinking -> the THINK
+     sequence, stepped on the engine's own clip durations.
+   - Talk.noteReplyText() wrapped (outside the v71 ear wrap, which
+     keeps running): her reply words pick the gesture — think/wonder/
+     hmm -> THINK sequence; '?' -> LEAN_IN; laugh -> LAUGH_BIG;
+     love -> HAND_HEART; watch me -> WATCH_ME; anything else ->
+     make sure the speak loop is running.
+   - 'claudia:voice-start' -> speak clip at once (voice onset IS
+     motion onset, no waiting for the tick or the level).
+   - 'claudia:voice-level' -> loud level (>0.45) swaps to SPEAK_BIG.
+   - Leaving she-speaking / thinking stops the timers and cancels
+     the THINK sequence; the engine tick resumes the quiet base
+     (LISTEN / IDLE_BREATHE) on its own — this bridge never forces
+     an idle clip and never fights the engine.
+   - LOUD, NEVER SILENT: every ask goes through the engine's own
+     play()/request(), so a genuinely failed clip is reported by
+     the engine's reporter (body[data-motion-error] + #motionStatus
+     + diary) exactly once, by the engine/loader — this bridge never
+     reports the same failure twice and never swallows one: a failed
+     ask is recorded in status().lastFailed, a warming ask in
+     status().lastPending, and a dead engine is logged once to the
+     diary. The loader HOST and reportMotionError() are NOT touched
+     here — they belong to the CLIPS specialist.
+   - herInterrupt() is NEVER touched here. It stays DISABLED.
+   - Ambient (Video off): one-shots are Video-only in the engine, so
+     a gesture that cannot play falls back to a loop clip
+     (THINK -> SPEAK_SOFT_B, LEAN_IN -> SPEAK_SOFT, ...).
+   ========================================================================== */
+(function () {
+  'use strict';
+  var VERSION = 'v72-talk-motion-1';
+  var BIG_ON = 0.45;          /* same threshold as the motion engine */
+  var ROTATE_MS = 1800;       /* speak rotation: inside the 2 s loop */
+  var ONE_SHOT_GAP_MS = 900;  /* one gesture at most this often */
+  var SOFT_ROT = ['SPEAK_SOFT', 'HAND_TALK', 'SPEAK_SOFT_B'];
+  var LOUD_ROT = ['SPEAK_BIG', 'HAND_TALK'];
+  /* BEST_NEXT[THINK] from the v68 face engine, in order, with the
+     motion engine's META durations (THINK 3.0, GLANCE_AWAY 2.0,
+     SMILE 2.0, LOOK_UP 3.0). The walker steps on duration + 400 ms
+     of safe-point slack. */
+  var THINK_SEQ = ['THINK', 'GLANCE_AWAY', 'SMILE', 'LOOK_UP'];
+  var THINK_DUR = { THINK: 3000, GLANCE_AWAY: 2000, SMILE: 2000, LOOK_UP: 3000 };
+  var AMBIENT_FALLBACK = { THINK: 'SPEAK_SOFT_B', GLANCE_AWAY: 'SPEAK_SOFT_B', SMILE: 'SPEAK_SOFT_B', LOOK_UP: 'SPEAK_SOFT_B', LEAN_IN: 'SPEAK_SOFT', HAND_HEART: 'SPEAK_SOFT', LAUGH: 'SPEAK_BIG', LAUGH_BIG: 'SPEAK_BIG', WATCH_ME: 'SPEAK_SOFT', NOD: 'SPEAK_SOFT' };
+
+  var counts = { speakKicks: 0, rotations: 0, thinkSeqs: 0, thinkSteps: 0, gestures: 0, voiceStarts: 0, failed: 0 };
+  var lastGesture = null, lastFailed = null, lastPending = null, lastReplyText = '';
+  var rotTimer = 0, rotIdx = 0, lastOneShotAt = 0, lastLoudAt = 0, lastDeadLoggedAt = 0;
+  var thinkToken = 0;
+
+  function motion() { try { return window.__claudiaMotion || null; } catch (e) { return null; } }
+  function talkStateRaw() {
+    try { return (window.__claudiaTalk && window.__claudiaTalk.state) || (document.body && document.body.dataset.state) || 'idle'; } catch (e) { return 'idle'; }
+  }
+  function talkState() { var s = talkStateRaw(); return (s === 'speaking') ? 'she-speaking' : s; }
+  function isSpeaking() { var s = talkState(); return s === 'she-speaking' || s === 'speaking'; }
+  function isThinking() { return talkState() === 'thinking'; }
+  function levelNow() { try { var v = window.__claudiaVoiceLevel; return (typeof v === 'number' && isFinite(v)) ? v : 0; } catch (e) { return 0; } }
+  function engineStatus() { try { var m = motion(); return (m && m.status) ? m.status() : null; } catch (e) { return null; } }
+  function currentClip() { try { var m = motion(); if (m && m.currentState) { var c = m.currentState(); return c ? c.clip : null; } return null; } catch (e) { return null; } }
+  function diary(m) { try { if (typeof window.logSpeech === 'function') window.logSpeech(m); } catch (e) {} }
+
+  /* One ask through the engine's own guarded play(). Returns true
+     when the engine accepted the clip. False means: warming (the
+     lazy fetch is in flight — the engine's wanted-map + tick re-ask
+     plays it when it lands), already-failed (the engine/loader
+     already reported it LOUD — never report twice), ambient
+     one-shot block (fall back to a loop clip), or a dead engine
+     (logged once to the diary). Nothing is swallowed silently. */
+  function ask(name) {
+    try {
+      var m = motion();
+      if (!m || !m.play) return false;
+      var ok = false;
+      try { ok = !!m.play(name); } catch (e) { ok = false; }
+      if (ok) return true;
+      var st = engineStatus();
+      if (st && st.failed && st.failed.indexOf(name) >= 0) {
+        counts.failed++;
+        lastFailed = { clip: name, at: Date.now(), why: 'engine-failed-already-loud' };
+        return false;
+      }
+      /* The lazy loader reports its own failures LOUD (reportError
+         with URL + HTTP status) and lists them in its status();
+         a clip there failed for real — it is not still warming. */
+      try {
+        var lz = window.__claudiaLazyClips;
+        if (lz && lz.status) {
+          var lf = lz.status().failed || [];
+          if (lf.indexOf(name) >= 0) {
+            counts.failed++;
+            lastFailed = { clip: name, at: Date.now(), why: 'lazy-load-failed-already-loud' };
+            return false;
+          }
+        }
+      } catch (e) {}
+      if (st && st.ambient && AMBIENT_FALLBACK[name]) {
+        try { if (m.play(AMBIENT_FALLBACK[name])) return true; } catch (e) {}
+      }
+      if (!st || !st.enabled) {
+        counts.failed++;
+        lastFailed = { clip: name, at: Date.now(), why: 'motion-disabled' };
+        if (Date.now() - lastDeadLoggedAt > 10000) {
+          lastDeadLoggedAt = Date.now();
+          diary('talk-motion: ' + name + ' not played — motion engine off');
+        }
+        return false;
+      }
+      lastPending = { clip: name, at: Date.now(), why: 'warming-lazy-clip' };
+      return false;
+    } catch (e) { return false; }
+  }
+
+  function speakClipForLevel() { return (levelNow() > BIG_ON) ? 'SPEAK_BIG' : 'SPEAK_SOFT'; }
+
+  function rotateSpeak() {
+    try {
+      if (!isSpeaking()) { stopSpeakLoop(); return; }
+      var rot = (levelNow() > BIG_ON) ? LOUD_ROT : SOFT_ROT;
+      rotIdx = (rotIdx + 1) % rot.length;
+      var next = rot[rotIdx];
+      if (next === currentClip()) return;
+      if (ask(next)) counts.rotations++;
+    } catch (e) {}
+  }
+  function startSpeakLoop() {
+    try {
+      stopSpeakLoop();
+      rotIdx = 0;
+      ask(speakClipForLevel());
+      counts.speakKicks++;
+      rotTimer = setInterval(rotateSpeak, ROTATE_MS);
+    } catch (e) {}
+  }
+  function stopSpeakLoop() {
+    try { if (rotTimer) { clearInterval(rotTimer); rotTimer = 0; } } catch (e) {}
+  }
+
+  function thinkStep(i, token, why) {
+    try {
+      if (token !== thinkToken) return;
+      if (!isThinking() && !isSpeaking()) return;
+      if (i >= THINK_SEQ.length) return;
+      var name = THINK_SEQ[i];
+      if (ask(name)) counts.thinkSteps++;
+      lastGesture = { clip: name, why: why || 'think-seq', at: Date.now() };
+      setTimeout(function () { thinkStep(i + 1, token, why); }, (THINK_DUR[name] || 2000) + 400);
+    } catch (e) {}
+  }
+  function startThinkSeq(why) {
+    try {
+      thinkToken++;
+      var token = thinkToken;
+      counts.thinkSeqs++;
+      thinkStep(0, token, why || 'think');
+    } catch (e) {}
+  }
+  function cancelThinkSeq() { try { thinkToken++; } catch (e) {} }
+
+  function oneShot(name, why) {
+    try {
+      var now = Date.now();
+      if (now - lastOneShotAt < ONE_SHOT_GAP_MS && name !== 'LAUGH_BIG') return false;
+      lastOneShotAt = now;
+      if (!ask(name)) return false;
+      lastGesture = { clip: name, why: why || '', at: now };
+      counts.gestures++;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Her reply words pick the gesture. First match wins; think beats
+     '?' (a thinking question thinks first, then the sequence's
+     LOOK_UP carries the question's lift). */
+  function classifyReply(text) {
+    try {
+      var t = String(text || '');
+      if (!t) return;
+      lastReplyText = t;
+      if (/\b(think\w*|thought|wonder\w*|hmm+)\b/i.test(t)) { startThinkSeq('reply-think'); return; }
+      if (/haha|hehe|\bha{2,}\b|lol/i.test(t)) { oneShot('LAUGH_BIG', 'reply-laugh'); return; }
+      if (/\blove you\b|\bi love\b/i.test(t)) { oneShot('HAND_HEART', 'reply-love'); return; }
+      if (/\bwatch me\b/i.test(t)) { oneShot('WATCH_ME', 'reply-watch-me'); return; }
+      if (/\?/.test(t)) { oneShot('LEAN_IN', 'reply-question'); return; }
+      if (isSpeaking()) { if (ask(speakClipForLevel())) counts.speakKicks++; }
+    } catch (e) {}
+  }
+
+  function onTalkState(ev) {
+    try {
+      var s = (ev && ev.detail && ev.detail.state) || talkStateRaw();
+      if (s === 'speaking') s = 'she-speaking';
+      if (s === 'she-speaking') startSpeakLoop();
+      else if (s === 'thinking') startThinkSeq('thinking');
+      else { stopSpeakLoop(); cancelThinkSeq(); }
+    } catch (e) {}
+  }
+
+  try {
+    window.addEventListener('claudia:talk-state', onTalkState);
+  } catch (e) {}
+  try {
+    window.addEventListener('claudia:voice-start', function () {
+      try {
+        counts.voiceStarts++;
+        if (isSpeaking()) {
+          if (ask(speakClipForLevel())) counts.speakKicks++;
+          if (!rotTimer) { rotIdx = 0; rotTimer = setInterval(rotateSpeak, ROTATE_MS); }
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+  try {
+    window.addEventListener('claudia:voice-level', function (ev) {
+      try {
+        var l = ev && ev.detail && ev.detail.level;
+        if (typeof l !== 'number' || !isSpeaking()) return;
+        if (l > BIG_ON && (Date.now() - lastLoudAt) > 500) {
+          var cur = currentClip();
+          if (cur !== 'SPEAK_BIG' && cur !== 'HAND_TALK') {
+            lastLoudAt = Date.now();
+            ask('SPEAK_BIG');
+          }
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+  try {
+    window.addEventListener('claudia:voice-end', function () { try { stopSpeakLoop(); cancelThinkSeq(); } catch (e) {} });
+    window.addEventListener('claudia:barge-in', function () { try { stopSpeakLoop(); cancelThinkSeq(); } catch (e) {} });
+  } catch (e) {}
+
+  /* Wrap Talk.noteReplyText OUTSIDE the v71 ear wrap (which keeps
+     feeding hybrid.noteHerSpeech): her words now reach motion too.
+     The original still runs, unchanged, every time. */
+  try {
+    var Talk = window.Talk;
+    if (Talk && Talk.noteReplyText && !Talk.noteReplyText.__v72) {
+      var __origNote = Talk.noteReplyText;
+      Talk.noteReplyText = function (text, total) {
+        try { classifyReply(text); } catch (e) {}
+        return __origNote.apply(this, arguments);
+      };
+      Talk.noteReplyText.__v72 = true;
+    }
+  } catch (e) {}
+
+  /* If she is already speaking when this script loads (late load /
+     re-run), start the loop now instead of waiting for the next turn. */
+  try { if (isSpeaking()) startSpeakLoop(); else if (isThinking()) startThinkSeq('thinking'); } catch (e) {}
+
+  function status() {
+    try {
+      var st = engineStatus();
+      return {
+        version: VERSION, state: talkState(),
+        speaking: isSpeaking(), thinking: isThinking(),
+        level: levelNow(), currentClip: currentClip(),
+        motionEnabled: !!(st && st.enabled), motionAmbient: !!(st && st.ambient),
+        motionFailed: (st && st.failed) ? st.failed : [],
+        counts: { speakKicks: counts.speakKicks, rotations: counts.rotations, thinkSeqs: counts.thinkSeqs, thinkSteps: counts.thinkSteps, gestures: counts.gestures, voiceStarts: counts.voiceStarts, failed: counts.failed },
+        lastGesture: lastGesture, lastFailed: lastFailed, lastPending: lastPending,
+        lastReplyText: lastReplyText ? String(lastReplyText).slice(0, 120) : ''
+      };
+    } catch (e) { return { version: VERSION }; }
+  }
+
+  try {
+    window.__claudiaTalkMotion = {
+      version: VERSION,
+      status: status,
+      startThink: function (why) { try { startThinkSeq(why || 'manual'); return true; } catch (e) { return false; } },
+      speakNow: function () { try { startSpeakLoop(); return true; } catch (e) { return false; } },
+      classify: classifyReply,
+      stop: function () { try { stopSpeakLoop(); cancelThinkSeq(); return true; } catch (e) { return false; } }
+    };
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
