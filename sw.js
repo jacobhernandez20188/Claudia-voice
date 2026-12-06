@@ -8,7 +8,7 @@
 // in CORE. The gate reads live files (inbox/queue/system/lessons) — those
 // stay network-only (v53 rule), and there is no Worker call from this page
 // at all, so nothing here can be served stale as live.
-const CACHE = 'claudia-v63';
+const CACHE = 'claudia-v64';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html'];
 
 self.addEventListener('install', function (e) {
