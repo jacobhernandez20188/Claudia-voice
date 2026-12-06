@@ -600,10 +600,10 @@
     {
       "cycle": "guardrails",
       "date_utc": "2026-12-06T01:41:00Z",
-      "link": "",
+      "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/41d3f6223c7d94c5a2079a8b870a066b82ab5548",
       "link_label": "commit",
       "neurons_spent": 0,
-      "status": "ready",
+      "status": "live",
       "title": "CLEAR PASSAGE",
       "version": "v79.2",
       "what": "Two fixes, one point release. (1) The collide-gate guardrail fix: Q3 run 1 (Dec 5, 7:05 PM EST) was blocked 403 by the recipient check on a phantom destination — 'device', parsed out of 'Fill in the brackets with the device'. The collide call is internal (the claim goes to the ledger, own-ground), so the gate passes recipient: null and guardrailCheckAction skips the recipient check for kind 'accelerator-deep' only; redline, secret, and the model judge still run, and every other gate is untouched. (2) The dream-line fix (hourly cycle 92): dreamLine() returns the whole dream instead of cutting it at 80 chars mid-sentence. Harness 1119/1119 GREEN; proof tests 7/7 offline, 0 neurons. Unblocks the v80 proof — Q3 run 1 re-fires after this ships, as a separate step."
