@@ -1,7 +1,7 @@
 {
   "name": "Claudia \u2014 Heartbeat",
   "version": "v3.1 \u2014 24/7",
-  "updated_utc": "2026-12-06T08:22:49.310781Z",
+  "updated_utc": "2026-12-06T13:59:20.018059Z",
   "alive": true,
   "all_up": true,
   "worker_version": "v79",
@@ -13,7 +13,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 694,
+      "response_ms": 319,
       "retries": 0
     },
     {
@@ -22,7 +22,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 275,
+      "response_ms": 133,
       "retries": 0
     },
     {
@@ -31,7 +31,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 204,
+      "response_ms": 138,
       "retries": 0
     },
     {
@@ -40,7 +40,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 133,
+      "response_ms": 134,
       "retries": 0
     },
     {
@@ -49,7 +49,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 133,
+      "response_ms": 183,
       "retries": 0
     },
     {
@@ -58,7 +58,7 @@
       "status": 200,
       "ok": true,
       "content_ok": true,
-      "response_ms": 114,
+      "response_ms": 116,
       "retries": 0
     }
   ],
@@ -121,7 +121,7 @@
     "index.html"
   ],
   "secrets_clear": false,
-  "beats": 118,
+  "beats": 119,
   "idea_of_the_hour": "CAPRI control system \u2014 Stage 1 completion and next rungs (OS deck, Worker deploy, connections)",
   "queue_top": [
     {
@@ -147,11 +147,9 @@
     }
   ],
   "queue_error": null,
-  "incidents": [
-    "secret: index.html"
-  ],
-  "morning_report": null,
-  "morning_report_date": "2026-12-05",
+  "incidents": [],
+  "morning_report": "/home/runner/work/Claudia-voice/Claudia-voice/heartbeat/morning-report.md",
+  "morning_report_date": "2026-12-06",
   "home": "https://jacobhernandez20188.github.io/Claudia-voice/",
   "note": "I live here now \u2014 GitHub Actions is my heartbeat, Cloudflare is my address, GitHub Pages is my home. No tunnel, no 9am ping, no phone needed to stay alive."
 }
