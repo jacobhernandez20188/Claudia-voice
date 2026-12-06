@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,8 +36,8 @@
   @keyframes roomIn{from{opacity:0}to{opacity:1}}
   header{display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 16px 4px}
   header h1{flex:1;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;font-weight:500;letter-spacing:2px;color:var(--gold)}
-  header h1 .badge{font-family:var(--mono);font-size:.62rem;font-weight:600;vertical-align:middle;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.45);color:var(--gold);border-radius:6px;padding:3px 8px;margin-left:6px;letter-spacing:1px;text-transform:uppercase}
-  .status{font-size:.78rem;color:var(--dim);margin-top:4px;text-align:center;min-height:1rem}
+  header h1 .badge{font-family:var(--mono);font-size:.75rem;font-weight:600;vertical-align:middle;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.45);color:var(--gold);border-radius:6px;padding:3px 8px;margin-left:6px;letter-spacing:1px;text-transform:uppercase}
+  .status{font-size:1rem;font-weight:600;color:var(--dim);margin-top:4px;text-align:center;min-height:2.4em}
   /* v60: THE NEW LOOK — telemetry strip: live readouts from /health, mono, never invented (— until the first fetch lands) */
   #telemetry{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:2px 4px 0;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);opacity:.55}
   
@@ -52,7 +52,7 @@
   .msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:.95rem;line-height:1.45;white-space:pre-wrap}
   .claudia{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-self:flex-start;border-radius:16px;border-bottom-left-radius:4px}
   .jacob{background:linear-gradient(135deg,#d4af37,#92600e);color:#1a0e06;align-self:flex-end;border-bottom-right-radius:4px}
-  .jacob.draft{opacity:.55}
+  .jacob.draft{opacity:1;border-bottom:2px dotted rgba(255,255,255,.7)}
   .sys{align-self:center;color:var(--dim);font-size:.75rem;background:none;padding:2px}
   #controls{flex:none;width:100%;max-width:680px;margin:0 auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
   #mic{width:168px;height:168px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fecdd3,#e11d48 55%,#881337);box-shadow:0 6px 24px rgba(225,29,72,.45),inset 0 0 18px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;transition:transform .15s}
@@ -65,14 +65,14 @@
   #typeBox{flex:1;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(30,13,17,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:.95rem;outline:none}
   #typeBox:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(225,29,72,.18)}
   #sendBtn{width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
-  #voiceTest{background:none;border:none;color:var(--accent);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:4px}
+  #voiceTest{background:none;border:none;color:var(--accent);font-size:.9rem;text-decoration:underline;cursor:pointer;padding:12px;min-height:44px;min-width:44px}
   /* v39: CUT IN — barge-in you can see. Hidden until I'm speaking or thinking;
      then it's a big visible target, not a secret mic trick. */
-  #cutIn{display:none;width:auto;padding:9px 18px;border-radius:999px;border:1px solid rgba(244,63,94,.45);background:rgba(244,63,94,.12);color:var(--ink);font-size:.82rem;font-weight:600;letter-spacing:.3px;cursor:pointer}
+  #cutIn{display:none;width:auto;padding:12px 18px;min-height:44px;border-radius:999px;border:1px solid rgba(244,63,94,.45);background:rgba(244,63,94,.12);color:var(--ink);font-size:.82rem;font-weight:600;letter-spacing:.3px;cursor:pointer}
   #cutIn:active{transform:scale(.98)}
   body[data-state=speaking] #cutIn, body[data-state=thinking] #cutIn{display:block}
   /* v42: CAPRI MODE — one tap, talk anytime. The pill is the state made visible; the button is the only switch. */
-  #capriBtn{width:auto;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
+  #capriBtn{width:auto;padding:12px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
   #capriBtn:active{transform:scale(.98)}
   #capriBtn.on{border-color:var(--crimson);background:rgba(244,63,94,.14);color:var(--ink)}
   #capriState{display:none;font-size:.75rem;color:var(--gold);letter-spacing:.4px}
@@ -96,7 +96,7 @@
   .home-note{font-size:.78rem;color:var(--dim);line-height:1.55;text-align:center;max-width:420px}
   .home-note b{color:var(--glow);font-weight:600}
   .hint{font-size:.78rem;color:var(--dim)}
-  #settingsBtn{flex:none;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;cursor:pointer}
+  #settingsBtn{flex:none;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px;min-width:44px;font-size:.9rem;cursor:pointer}
   #settings{position:fixed;inset:0;background:rgba(10,5,7,.88);display:flex;align-items:flex-end;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
   #settings.open{opacity:1;pointer-events:auto}
   .sheet{background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-bottom:none;width:100%;border-radius:20px 20px 0 0;padding:22px 18px 34px;max-height:75vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,.28,1)}
@@ -221,7 +221,7 @@
   /* v63 pass 2: the opening compacts in two steps, pure CSS — the greeting steps aside once her briefing is flowing (3+ messages), and the orb settles smaller once Jacob has spoken (.msg.jacob), so the conversation takes the room. Until then she stays big: the first look is her, large and breathing. The gate still says hello first, every time.
      v63 fix — GREETING LINGER: the message-count rule is the FALLBACK only. While #stage carries .greeting-linger (the ~7s after entering, every open — see greetingLingerStart), the greeting stays visible even with 3+ restored messages, because the greeting sets the mood before any task and Jacob's normal case always holds history. */
   #stage:not(.greeting-linger):has(#chat .msg:nth-child(3)) #greeting{display:none}
-  #stage:has(#chat .msg.jacob) #orbWrap,#stage:has(#chat .msg.jacob) #mic{width:96px;height:96px}
+  #stage:has(#chat .msg.jacob) #orbWrap,#stage:has(#chat .msg.jacob) #mic{width:120px;height:120px}
   #stage:has(#chat .msg.jacob) #mic svg{width:44px;height:44px}
 /* v64 — mood tints the light (animation workstream, video-face.css:143-145).
      body[data-mood] is set by the app's setMode; these only filter the glow,
@@ -282,10 +282,10 @@ body[data-video="off"] #motionStatus[hidden]{display:none}
 #videoSelfView{display:none}
 
 /* --- the toggle: a quiet pill beside the mode chips (see room.html) --- */
-#videoToggle{width:auto;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
+#videoToggle{width:auto;padding:12px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
 #videoToggle:active{transform:scale(.98)}
 #videoToggle[aria-pressed="true"]{border-color:var(--crimson);background:rgba(244,63,94,.14);color:var(--ink)}
-#liveTalkBtn{width:auto;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
+#liveTalkBtn{width:auto;padding:12px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font-size:.85rem;font-weight:500;letter-spacing:.3px;cursor:pointer}
 #liveTalkBtn:active{transform:scale(.98)}
 #liveTalkBtn[aria-pressed="true"]{border-color:var(--crimson);background:rgba(244,63,94,.14);color:var(--ink)}
 
@@ -789,6 +789,18 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
 }
 #liveFaceStatus { bottom: 44px; }
 </style>
+<style id="ear-v71-css">
+/* v71 ear status UI */
+#earStatusWrap{width:100%;max-width:680px;margin:0 auto;padding:0 16px;text-align:center}
+#earState{font-size:1rem;font-weight:600;color:var(--ink);min-height:1.4em;margin-top:4px}
+#earState button{min-height:44px;padding:10px 18px;margin-left:10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:.9rem;cursor:pointer}
+#hearingLine{font-size:1rem;color:var(--ink);margin-top:4px;min-height:1.4em}
+#earCutLine{font-size:1rem;font-weight:600;color:#ffe9b0;margin-top:4px;min-height:1.4em}
+#earStatusWrap #duplexStatus{position:static;font-size:.95rem;margin:6px auto 0;max-width:680px}
+#earStatusWrap #hybridStatus{position:static;font-size:.95rem;margin:6px auto 0;color:#bfe9ff}
+.msg.just-final{outline:2px solid #d4af37cc;outline-offset:2px}
+@media (max-width:500px){.micdiag-row{grid-template-columns:1fr}}
+</style>
 <style id="micdiag-css">
 /* v70 MIC DIAGNOSTICS — the mic screen (mic-diag.css, v70-micdiag-1).
    The overlay + meter for mic-diag.js. Reuses the app's own CSS vars
@@ -801,6 +813,7 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
 #micDiagBtn {
   width: 100%;
   margin-top: 8px;
+  min-height: 44px;
   padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
@@ -827,7 +840,7 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
 .micdiag-sheet {
   max-width: 560px;
   margin: 24px auto 48px;
-  padding: 18px 16px 24px;
+  padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
   border-radius: 16px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
   background: #14101a;
@@ -847,7 +860,9 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
   color: var(--dim, #9a8f96);
   font-size: 1.1rem;
   cursor: pointer;
-  padding: 2px 8px;
+  padding: 10px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .micdiag-verdict {
@@ -988,9 +1003,9 @@ body[data-motion="on"] #videoFace .vf-lid{display:none}
 
 .micdiag-foot {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.55;
-  color: var(--dim, #9a8f96);
+  color: #c9bcbd;
 }
 </style>
 <style id="alive-css">
@@ -1177,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v69</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v71</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -1245,8 +1260,9 @@ window.__CLIPS = {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z" fill="#fff"/></svg>
   </button></div>
   <div class="status" id="status">Tap the mic and talk to me</div>
-  <div class="status" id="micDiagLine" style="color:var(--glow)">🎙️ mic: not tested yet — tap the mic and talk, or run “Test my mic” in ⚙️ diagnostics.</div>
-  <div id="pwaBanner" style="display:none;margin:8px 16px 0;padding:10px 12px;border:1px solid rgba(255,196,120,.5);border-radius:12px;background:rgba(20,8,8,.72);color:#ffd9a0;font-size:.82rem;line-height:1.5;text-align:center">⚠️ You’re in the installed app — iPhone blocks voice recognition in installed apps, so I can’t hear you here. <a href="#" target="_blank" rel="noopener" style="color:#ffe9b0;font-weight:700">Open me in Safari to talk →</a></div>
+  <div id="earStatusWrap"></div>
+  <div class="status" id="micDiagLine" style="color:var(--glow)">🎙️ mic: not tested yet — tap 🎙️ Mic check, then Test mic.</div>
+  <div id="pwaBanner" style="display:none;margin:8px 16px 0;padding:10px 12px;border:1px solid rgba(255,196,120,.5);border-radius:12px;background:rgba(20,8,8,.72);color:#ffd9a0;font-size:.82rem;line-height:1.5;text-align:center">⚠️ You’re in the installed app — iPhone blocks voice recognition in installed apps, so I can’t hear you here. <a href="#" target="_blank" rel="noopener" style="display:block;min-height:44px;line-height:44px;margin-top:8px;border:1px solid rgba(255,196,120,.6);border-radius:10px;background:rgba(255,196,120,.14);color:#ffe9b0;font-weight:700;text-decoration:none">Open in Safari →</a></div>
 <div id="videoStandout" aria-label="Why she is yours">
   <!-- 1. SHE REMEMBERS HIM — FIRST under the face, per Anya's
        order (memory first). Filled ONLY from his own diary words
@@ -1905,7 +1921,7 @@ window.__CLIPS = {
   };
   var STATES = { idle: 1, listening: 1, thinking: 1, speaking: 1 };
   var STATE_LINES = {
-    idle: '', listening: 'Listening…', thinking: 'Thinking…', speaking: ''
+    idle: '', listening: 'I’m listening — just talk', thinking: 'Thinking…', speaking: ''
   };
 
   /* ---------------- element handles (all nullable, all guarded) ---------------- */
@@ -2983,19 +2999,19 @@ window.__CLIPS = {
       if (talk.state === 'listening' || talk.state === 'idle') setState('he-speaking', 'interim');
       preWarm();
       maybeEarlyThink(txt, baseUrl);
-      /* 600 ms stall rule: interim stopped growing and is a real
-         fragment — force the final instead of waiting on iOS's own
-         600–1,500 ms end-of-speech detection. stop() still delivers
-         the final result; if he resumes, the next session picks up. */
+      /* v71 G3: 300 ms stall rule (was 600 ms) — interim stopped
+         growing, force the final instead of waiting on iOS's own
+         end-of-speech detection; 600 ms stays only as the backstop.
+         G9: a single word is a complete short answer (>= 1 word). */
       try { clearTimeout(stallTimer); } catch (e) {}
       stallText = txt; stallFn = stopFn || null;
       stallTimer = setTimeout(function () {
         try {
           if (talk.state !== 'he-speaking') return;
           var w = String(stallText || '').trim().split(/\s+/).filter(Boolean);
-          if (w.length >= 2 && stallFn) stallFn();
+          if (w.length >= 1 && stallFn) stallFn();
         } catch (e) {}
-      }, 600);
+      }, 300);
     } catch (e) {}
   }
 
@@ -3004,13 +3020,14 @@ window.__CLIPS = {
       try { clearTimeout(stallTimer); } catch (e) {}
       talk.turn++;
       T.final = Date.now(); T.thinkStart = 0; T.reply = 0; T.firstAudio = 0;
+      try { T.stallMs = Math.max(0, T.final - (talk.heSpeaking.lastGrowthAt || T.final)); } catch (e) {}
       talk.heSpeaking.interim = ''; talk.heSpeaking.interimLen = 0;
       transcriptPush({ turn: talk.turn, who: 'him', text: String(text || ''), cut: false, at: Date.now() });
       setState('thinking', 'final');
     } catch (e) {}
   }
 
-  function noteReply() { try { T.reply = Date.now(); } catch (e) {} }
+  function noteReply() { try { T.reply = Date.now(); T.firstTokenMs = (T.final && T.reply) ? (T.reply - T.final) : 0; } catch (e) {} }
 
   function noteFirstAudio() {
     try {
@@ -3019,13 +3036,17 @@ window.__CLIPS = {
       var brain = (T.reply && T.final) ? (T.reply - T.final) : 0;
       var voice = (T.reply && T.firstAudio) ? (T.firstAudio - T.reply) : 0;
       var total = T.firstAudio - T.final;
-      /* recognition 600 ms is the stall-rule floor (ESTIMATE — iOS
-         end-of-speech, not measured in code); playback 50 ms is the
-         scheduling headroom (ESTIMATE). Brain + voice are MEASURED. */
-      var stages = { recognition: 600, brain: brain, voice: voice, playback: 50 };
+      /* v71 G3: recognition is the MEASURED stall (final minus last
+         interim growth), not the old 600 ms estimate; first-token is the
+         measured final-to-first-token split. Playback 50 ms is the
+         scheduling headroom (ESTIMATE). Brain + voice are MEASURED.
+         NOTE: no 650 ms final-to-first-audio figure is claimed anywhere
+         — the latency hunter could not re-locate it in the v70 shell;
+         the on-phone run re-measures from these logs. */
+      var stages = { recognition: T.stallMs || 600, brain: brain, voice: voice, playback: 50, firstToken: T.firstTokenMs || 0 };
       talk.latency.lastTurnMs = total;
       talk.latency.lastStages = stages;
-      log('talk: turn ' + talk.turn + ' — her voice in ' + total + 'ms (brain ' + brain + 'ms, voice ' + voice + 'ms) — target 1500ms ' + (total <= 1500 ? '✓' : '✗'));
+      log('talk: turn ' + talk.turn + ' — her voice in ' + total + 'ms (brain ' + brain + 'ms, voice ' + voice + 'ms) — target 1500ms ' + (total <= 1500 ? '✓' : '✗') + ' (stall ' + (T.stallMs || 0) + 'ms, first-token ' + (T.firstTokenMs || 0) + 'ms)');
     } catch (e) {}
   }
 
@@ -3091,7 +3112,7 @@ window.__CLIPS = {
     try {
       if (!baseUrl) return;
       var words = String(interim || '').trim().split(/\s+/).filter(Boolean);
-      var longEnough = videoOn() ? words.length >= 6 : words.length >= 10;
+      var longEnough = words.length >= 4; /* v71 G3/G9: provisional /think at >= 4 words, all modes */
       if (!longEnough) return;
       if (early.firedTurn === talk.turn) return;
       early.firedTurn = talk.turn;
@@ -3581,7 +3602,7 @@ window.__CLIPS = {
         if (window.__claudiaLiveTrial && window.__claudiaLiveTrial.status && window.__claudiaLiveTrial.status().sessionLive) return;
       } catch (e) {}
       fillerUsedTurn = talk.turn;
-      if (typeof window.enqueueSpeech === 'function') window.enqueueSpeech('Mm.', true, true);
+      if (typeof window.enqueueSpeech === 'function') window.enqueueSpeech('One sec —', true, true);
     } catch (e) {}
   }
 
@@ -3685,6 +3706,16 @@ window.__CLIPS = {
                     if (m && !/(Mr|Mrs|Ms|Dr|e\.g|i\.e|vs|etc)\.$/i.test(m[1].trim().split(/\s+/).pop() || '')) {
                       var sent = m[1]; full = m[3];
                       flushSentence(sent);
+                    } else {
+                      /* v71 G3: clause-level flush — once ~8 words have
+                         accumulated, split on , ; or — too, so she starts
+                         speaking mid-sentence instead of waiting for the
+                         whole sentence. */
+                      var wc = full.trim().split(/\s+/).filter(Boolean).length;
+                      if (wc >= 8) {
+                        var cm = full.match(/^(.*?(?:,|;| — ))(\s+)(.*)$/s);
+                        if (cm) { var cl = cm[1].trim(); full = cm[3]; flushSentence(cl); }
+                      }
                     }
                   }
                   if (d && d.done === true) {
@@ -8683,6 +8714,7 @@ let speechGen = 0;         // bumped by cancelSpeech — orphaned fetches check 
 let selectedVoice = null;
 let voiceEngineReady = false;   // v42: true when the phone actually has a voice for her
 let busy = false;            // thinking or speaking — mic tap = barge-in
+let tapExempt = false;         // v71 F4: a mic tap / barge-in started this turn — the wake gate must not drop it
 let bargeAt = 0;             // v39: when a cut-in tap landed — the diary measures tap → mic-live latency
 let draftBubble = null;
 
@@ -8715,10 +8747,10 @@ function showDraft(text){
 }
 function finalizeDraft(text){
   try{ if (window.Human) window.Human.resetInterim(); }catch(e){}
-  if (draftBubble){ draftBubble.textContent = text; draftBubble.classList.remove('draft'); draftBubble = null; }
+  if (draftBubble){ draftBubble.textContent = text; draftBubble.classList.remove('draft'); var __b = draftBubble; draftBubble = null; try { __b.classList.add('just-final'); setTimeout(function(){ try{ __b.classList.remove('just-final'); }catch(e){} }, 1000); } catch(e){} }
   else addMsg(text, 'jacob');
 }
-function discardDraft(){ try{ if (window.Human) window.Human.resetInterim(); }catch(e){} if (draftBubble){ draftBubble.remove(); draftBubble = null; } }
+function discardDraft(){ try{ if (window.Human) window.Human.resetInterim(); }catch(e){} if (draftBubble){ draftBubble.textContent = draftBubble.textContent + ' — I didn’t catch that, say it again.'; draftBubble = null; } } /* v71 A2: never silently delete his words — the last interim stays visible with the note */
 
 /* ---------- voice output ---------- */
 /* v51: GROWN VOICES ONLY — Jacob heard teen voices when he opened the app.
@@ -8804,15 +8836,31 @@ function noteSpoken(t){
   const n = normalizeSay(t);
   if (n){ lastSpoken.push(n); if (lastSpoken.length > 8) lastSpoken.shift(); }
 }
+let lastEchoRule = '';
 function isEcho(transcript, strict){
   const t = normalizeSay(transcript);
-  if (t.length < 2) return true;                                   // 1-char noise blips
-  if (/^(the|a|uh|um|umm|hm|hmm|mm|er|eh|ah|oh)$/.test(t)) return true;
-  if (lastSpoken.some(s => s && (s === t || (t.length >= 8 && (s.includes(t) || t.includes(s)))))) return true;
+  if (t.length < 2) { lastEchoRule = 'too-short'; return true; }      // 1-char noise blips
+  if (/^(the|a|uh|um|umm|hm|hmm|mm|er|eh|ah|oh)$/.test(t)) { lastEchoRule = 'filler'; return true; }
+  if (lastSpoken.some(s => s && (s === t || (t.length >= 8 && (s.includes(t) || t.includes(s)))))) { lastEchoRule = 'her-sentence'; return true; }
   /* v36 strict: right after my voice, even a 4-char overlap with what I just said is speaker bleed */
   /* v42: strict, but not paranoid — a 4-char overlap that is only a stopword fragment (' me ', ' to ', ' the ')
      is normal speech, not speaker bleed; bleed repeats her CONTENT. Skip fragments with no 3-letter content word. */
-  if (strict && lastSpoken.some(s => { if (!s) return false; for (let i = 0; i + 4 <= s.length; i++){ const frag = s.substr(i, 4); if (/[a-z]{3}/.test(frag) && t.includes(frag)) return true; } return false; })) return true;
+  /* v71 F5: one 4-char overlap NEVER kills a turn — the strict test
+     needs >= 2 distinct 4-char content fragments, or one fragment >= 6
+     chars, or >= 60% token overlap with her sentence. A single "deli"
+     or "stop" must never kill a turn. Which rule fired is kept in
+     lastEchoRule for the diary line. */
+  if (strict && lastSpoken.some(s => {
+    if (!s) return false;
+    var fragments = 0;
+    for (let i = 0; i + 4 <= s.length; i++){ const frag = s.substr(i, 4); if (/[a-z]{3}/.test(frag) && t.includes(frag)) fragments++; }
+    if (fragments >= 2) { lastEchoRule = 'strict-overlap-2frags'; return true; }
+    for (let j = 0; j + 6 <= s.length; j++){ const frag6 = s.substr(j, 6); if (/[a-z]{4}/.test(frag6) && t.includes(frag6)) { lastEchoRule = 'strict-overlap-6char'; return true; } }
+    var toks = t.split(' ').filter(Boolean), stoks = s.split(' ').filter(Boolean);
+    var tokenOverlap = toks.length ? toks.filter(function (w) { return stoks.indexOf(w) >= 0; }).length / toks.length : 0;
+    if (tokenOverlap >= 0.6) { lastEchoRule = 'strict-overlap-tokens'; return true; }
+    return false;
+  })) return true;
   return false;
 }
 
@@ -9516,7 +9564,7 @@ function initRecognition(){
   r.lang = 'en-US';
   r.interimResults = true;
   r.maxAlternatives = 1;
-  r.onstart = () => { try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteStart(); }catch(e){} listening = true; micBtn.classList.add('listening'); statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'Listening...')); setState('listening');
+  r.onstart = () => { try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteStart(); }catch(e){} listening = true; micBtn.classList.add('listening'); if (!window.__claudiaDeadEar) statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'I’m listening — just talk')); setState('listening');
     if (bargeAt){ logSpeech('barge: mic live in ' + (Date.now() - bargeAt) + 'ms'); bargeAt = 0; } };   // v39: the cut-in latency, measured on his phone
   r.onend = () => {
     try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteEnd(); }catch(e){}
@@ -9525,7 +9573,7 @@ function initRecognition(){
     lastRecEnd = Date.now();
     recognition = null; // sessions are single-use — the next tap builds fresh
     discardDraft();
-    if (!busy) statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me'));
+    if (!busy && !window.__claudiaDeadEar) statusEl.textContent = (wakeArmed && !capriOn ? '👂 Listening for my name — just say “Claudia”' : (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me'));
     setState(busy ? 'thinking' : 'idle');
     /* v44: wake-word mode never pauses on quiet — a silent room means she
        goes back to listening for her name, not off. Re-arm forever (unless
@@ -9594,6 +9642,7 @@ function initRecognition(){
       if (isEcho(said, convMode === 'live' && Date.now() - lastPlayEnd < 2500)){
         discardDraft();
         try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteDrop('echo'); }catch(e){}
+        logSpeech('echo: dropped "' + said.slice(0, 30) + '" — overlap with her "' + (lastSpoken[lastSpoken.length - 1] || '').slice(0, 30) + '" (' + (typeof lastEchoRule !== 'undefined' ? lastEchoRule : 'strict') + ')');
         statusEl.textContent = 'Heard my own echo — ignoring 😅';
         setTimeout(() => { if (!busy) statusEl.textContent = (convMode === 'live' ? '☎️ live — just talk' : 'Tap the mic and talk to me'); }, 1400);
         try{ if (window.Talk) Talk.falseAlarm('echo'); }catch(e){}
@@ -9613,7 +9662,7 @@ function initRecognition(){
          "Claudia" alone is one word, and one word is exactly how you
          call someone. Her own voice never reaches this point — the echo
          wall and isEcho above already stopped it. */
-      if (wakeArmed && !capriOn && !busy){
+      if (wakeArmed && !capriOn && !busy && !tapExempt){
         if (wakeHeard(said)){ wakeUp(said); return; }
         /* v45: she asked about him — his next words are his answer, even
            without her name. Let it through to sendToClaudia, which knows
@@ -9627,17 +9676,20 @@ function initRecognition(){
         }
         discardDraft();
         try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteDrop('wake-no-name'); }catch(e){}
-        logSpeech('wake: heard "' + said.slice(0, 40) + '" — no name, still listening');
+        logSpeech('wake: heard "' + said.slice(0, 40) + '" — no name, still listening (say "Claudia" or tap the mic)');
+        try{ var __st2 = document.getElementById('status'); if (__st2 && !window.__claudiaDeadEar) __st2.textContent = 'Heard “' + said.slice(0, 20) + '” — I only wake when you say my name.'; }catch(e){}
         return;
       }
       /* v36 hands-free discipline: thin blips and low-confidence ghosts never send */
       if (convMode === 'live'){
         const c = (e.results && e.results[e.results.length-1] && e.results[e.results.length-1][0] && typeof e.results[e.results.length-1][0].confidence === 'number') ? e.results[e.results.length-1][0].confidence : 1;
-        const thin = said.replace(/[^a-zA-Z0-9 ]/g, '').length < 6 || said.trim().split(/\s+/).length < 2;
+        const norm = said.trim().toLowerCase();
+        const thin = !tapExempt && !['yes','no','yeah','yep','nope','ok','okay','sure','stop','what','time','go','on','off'].includes(norm) && (said.replace(/[^a-zA-Z0-9 ]/g, '').length < 6 || said.trim().split(/\s+/).length < 2);
         if (c < 0.45 || thin){
           discardDraft();
           try{ if(window.__claudiaRecDiag) window.__claudiaRecDiag.noteDrop('thin'); }catch(e){}
-          logSpeech('conv: thin/low-confidence blip ignored — "' + said.slice(0, 30) + '"');
+          logSpeech('conv: dropped short/low-confidence turn "' + said.slice(0, 30) + '" — too short to send (one-word answers like yes/no/ok/stop pass when you tap the mic)');
+          try{ var __st3 = document.getElementById('status'); if (__st3 && !window.__claudiaDeadEar) __st3.textContent = 'Heard “' + said.slice(0, 20) + '” — too short to send, say a full sentence.'; }catch(e){}
           try{ if (window.Talk) Talk.falseAlarm('thin'); }catch(e){}
           return;
         }
@@ -9704,6 +9756,7 @@ function startListening(barge){
    and anything heard over my own voice is speaker bleed); the ✋ button is
    the honest version of the same door. */
 function cutIn(){
+  tapExempt = true;
   if (!busy) return;
   bargeAt = Date.now();
   streamDone = true;
@@ -9718,6 +9771,7 @@ function cutIn(){
 
 micBtn.onclick = () => {
   unlockAudio();
+  tapExempt = true;
   if (busy){                              // barge-in: cut me off, it's your turn
     cutIn();
     return;
@@ -9725,7 +9779,7 @@ micBtn.onclick = () => {
   if (document.getElementById('autoListen').checked || capriOn || wakeOn) convMode = 'live';   // v36: one tap wakes hands-free — v42: Capri mode resumes it too — v44: wake mode too
   startListening();
 };
-document.getElementById('cutIn').onclick = () => { unlockAudio(); cutIn(); };
+document.getElementById('cutIn').onclick = () => { unlockAudio(); tapExempt = true; cutIn(); };
 document.addEventListener('keydown', (e) => {
   if (e.code !== 'Space' || !busy) return;
   const t = e.target;
@@ -10698,7 +10752,7 @@ function thinkClaudia(text, bubble){
   var settled = false;
   function fail(){ if (!settled){ settled = true; thinkFallback('down'); } }
   var timer = setTimeout(function(){ fail(); }, 20000);   // a thought that takes more than a breath falls back — she never leaves him staring at silence
-  var __v66filler = setTimeout(function(){ try{ if (window.Talk) Talk.thinkingFiller(gen, function(){ return gen === speechGen; }); }catch(e){} }, 3000);   // v67: one soft filler, >3s only, device voice only
+  var __v66filler = setTimeout(function(){ try{ if (window.Talk) Talk.thinkingFiller(gen, function(){ return gen === speechGen; }); }catch(e){} }, 800);   // v71 G3: one audible filler at 800 ms with no token (was 3000 ms)
   (window.Talk && Talk.thinkFetch ? Talk.thinkFetch(text, thinkHistory(text), WORKER_BASE, gen, {
     onSentence: function(s){
         try{ bubble.textContent = (bubble.textContent || '') + s; }catch(e){}
@@ -10713,7 +10767,7 @@ function thinkClaudia(text, bubble){
         }catch(e){}
         try{ VideoSpeak(s); }catch(e){}
       },
-    onFirstToken: function(){ try{ clearTimeout(timer); }catch(e){} }
+    onFirstToken: function(){ try{ clearTimeout(timer); clearTimeout(__v66filler); }catch(e){} }
   }) : fetch(WORKER_BASE + '/think', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -10831,6 +10885,7 @@ function stopCapri(){
 document.getElementById('capriBtn').onclick = function(){ unlockAudio(); if (capriOn) stopCapri(); else startCapri(); };
 
 async function sendToClaudia(text){
+  tapExempt = false; // the tap's turn is sent; the wake gate re-arms for the next one
   try{ if (window.__claudiaCamera) window.__claudiaCamera.onTurnBoundary(); }catch(e){}
   /* v45: she asked about him — his next words are his answer. Remember
      what he told her, thank him warmly, then give him the briefing she
@@ -13014,7 +13069,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
      seconds; digital silence sustained this long is a dead ear. */
   var SILENCE_RMS = 0.0005;      /* below this = digital silence, not a quiet room */
   var ALIVE_RMS = 0.002;         /* above this = the mic is demonstrably alive */
-  var SILENCE_WATCH_MS = 5000;   /* sustained digital silence before the loud degrade */
+  var SILENCE_WATCH_MS = 2000;   /* v71 G8: sustained digital silence before the loud degrade (was 5000) */
   var SILENCE_RECOVER_MS = 1000; /* sustained live mic before recovery is declared */
   var GRACE_MS = 80;             /* syllable-gap grace on the barge-in tripwire */
 
@@ -13033,7 +13088,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     aboveSince: 0, belowSince: 0, duckedAt: 0, lastCutAt: 0, ducked: false,
     rafId: 0, intervalId: 0, loopRunning: false,
     firstSoundMs: null, speakStartedAt: 0, lastTalkState: '',
-    caps: null, degradeReasons: [],
+    caps: null, degradeReasons: [], micWanted: false, lastDegradeKind: '',
     cuts: 0, ducks: 0, falseAlarms: 0, restores: 0,
     statusEl: null, statusWritten: ''
   };
@@ -13102,10 +13157,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           el = document.createElement('div');
           el.id = 'duplexStatus';
           el.setAttribute('aria-live', 'polite');
-          var face = null;
-          try { face = document.getElementById('videoFace'); } catch (e2) {}
-          if (face) face.appendChild(el);
-          else if (document.body) document.body.appendChild(el);
+          var wrap = null;
+          try { wrap = document.getElementById('earStatusWrap'); } catch (e2) {}
+          if (wrap) wrap.appendChild(el);
+          else {
+            var face = null;
+            try { face = document.getElementById('videoFace'); } catch (e2) {}
+            if (face) face.appendChild(el);
+            else if (document.body) document.body.appendChild(el);
+          }
         } catch (e3) { return null; }
       }
       S.statusEl = el;
@@ -13126,25 +13186,32 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function degrade(reason, diary) {
     try {
       if (S.degradeReasons.indexOf(reason) < 0) S.degradeReasons.push(reason);
+      S.lastDegradeKind = (String(reason || '').indexOf('denied') >= 0) ? 'denied' : 'transient';
       S.state = 'degraded';
       S.duplex = 'degraded';
-      setStatus('Full-duplex off — ' + reason + ' · near-duplex still works: the Cut in button always interrupts her.', 'degraded');
+      var __plain = (String(reason || '').indexOf('denied') >= 0) ? 'the mic is blocked — tap the mic and tap Allow' : (String(reason || '').indexOf('no microphone API') >= 0) ? 'this browser has no mic' : (String(reason || '').indexOf('secure page') >= 0) ? 'the mic needs a secure page' : String(reason || 'unavailable');
+      setStatus('Talk and listen at the same time is off — ' + __plain + (S.lastDegradeKind === 'transient' ? ' — tap the mic to try again' : '') + '. The ✋ Cut in button still works.', 'degraded');
       if (diary !== false) log('duplex: DEGRADED — ' + reason + ' — near-duplex fallback (v68 VAD + Cut in) still live');
       emit('claudia:duplex-degraded', { reason: reason, caps: S.caps });
     } catch (e) {}
+  }
+  function retryFromGesture() {
+    /* v71 F2: the way back from 'degraded' — reset first, then start(),
+       all inside the gesture that called it. */
+    try { if (S.state === 'degraded') { S.state = 'off'; S.duplex = 'off'; S.degradeReasons = []; } return start(); } catch (e) { return false; }
   }
   function statusLine() {
     /* One plain-words line for the status element, refreshed on every state change. */
     try {
       if (S.state === 'degraded') {
-        return 'Full-duplex off — ' + (S.degradeReasons[S.degradeReasons.length - 1] || 'unavailable') + ' · near-duplex still works: the Cut in button always interrupts her.';
+        return 'Talk and listen at the same time is off — ' + (S.degradeReasons[S.degradeReasons.length - 1] || 'unavailable') + '. The ✋ Cut in button still works.';
       }
-      if (S.state === 'off') return 'Full-duplex standby — tap Talk live to open the mic.';
-      if (S.state === 'arming') return 'Full-duplex starting — opening the mic…';
-      var base = 'Full-duplex live — I hear you while I speak';
-      if (S.caps && S.caps.ios) base += ' · iOS: your words are caught when I pause (WebKit #321436) — the Cut in button works instantly';
-      if (S.duplex === 'barge-soft') base = 'You spoke — I softened, still listening…';
-      if (S.duplex === 'barge-cut') base = 'You cut in — your turn, go ahead.';
+      if (S.state === 'off') return 'Talk + listen standby — tap Talk live to open the mic.';
+      if (S.state === 'arming') return 'Talk + listen starting — opening the mic…';
+      var base = 'Talking and listening at the same time — live';
+      if (S.caps && S.caps.ios) base += ' · iOS: your words are caught when I pause — the Cut in button works instantly';
+      if (S.duplex === 'barge-soft') base = 'You spoke — I\u2019m quieting down';
+      if (S.duplex === 'barge-cut') base = 'You spoke — I stopped';
       return base;
     } catch (e) { return 'Full-duplex live.'; }
   }
@@ -13530,14 +13597,20 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         return;
       }
 
-      var thr = thresholdFor(S.herLevel);
+      /* v71 G7: ONE tripwire owner — the hybrid. Its tick() runs the
+         calibrated echo floor + band-excess tripwire and returns the same
+         {trip, threshold} this machine already consumes. Absent hybrid
+         (or an error) falls back to the duplex's own threshold. */
+      var __trip = null;
+      try { var __hyb = window.__claudiaHybrid; if (__hyb && typeof __hyb.tick === 'function') __trip = __hyb.tick(n, { hisRaw: S.hisRaw, herLevel: S.herLevel, speaking: speaking }); } catch (e) {}
+      var thr = (__trip && typeof __trip.threshold === 'number') ? __trip.threshold : thresholdFor(S.herLevel);
       /* TRIPWIRE — raw his level, not the smoothed one, with an 80 ms
          grace for syllable gaps. He stops -> the raw level falls the
          next frame, the grace expires, she restores — a 200 ms
          interruption can never become a cut. He pauses 150 ms
          mid-sentence -> the grace expires, she restores, and ducks
          again when he resumes: a flutter, never a cut, nothing lost. */
-      var above = S.hisRaw > thr;
+      var above = (__trip && typeof __trip.trip === 'boolean') ? __trip.trip : (S.hisRaw > thr);
       if (above) {
         S.belowSince = 0;
         if (!S.aboveSince) S.aboveSince = n;
@@ -13603,6 +13676,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   async function start() {
     try {
       if (S.state === 'live' || S.state === 'arming') return S.state === 'live';
+      if (S.state === 'degraded') { S.state = 'off'; S.duplex = 'off'; S.degradeReasons = []; } /* v71 F2: a fresh start() retries from degraded */
       probeCaps();
       if (!S.caps.getUserMedia) { degrade('no microphone API in this browser (getUserMedia missing)'); return false; }
       if (!S.caps.audioContext) { degrade('no Web Audio in this browser (AudioContext missing)'); return false; }
@@ -13754,7 +13828,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       /* Probe is free and silent. The mic itself opens only on a user
          gesture (iOS demands one for audio) — the Live Talk tap, the
          Video toggle, the Cut in button, or the mic button. */
-      var kick = function () { try { if (S.state === 'off') start(); } catch (e) {} };
+      var kick = function () { try { if (S.state === 'off' || S.state === 'degraded') retryFromGesture(); } catch (e) {} };
       var ids = ['liveTalkBtn', 'videoToggle', 'cutIn', 'mic'];
       for (var i = 0; i < ids.length; i++) {
         try {
@@ -13764,12 +13838,11 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       }
       try {
         window.addEventListener('claudia:talk-state', function () {
-          try {
-            /* A turn started after a gesture somewhere — try the mic.
-               If no gesture has happened yet, start() fails closed and
-               degrades LOUD instead of silently staying deaf. */
-            if (S.state === 'off') start();
-          } catch (e) {}
+          /* v71 F2: this listener must NEVER open the mic — it fires
+             outside any user gesture, so getUserMedia rejects and the
+             engine degrades forever. It only records that a mic was
+             wanted; the next real gesture opens it. */
+          try { S.micWanted = true; } catch (e) {}
         });
       } catch (e) {}
       try {
@@ -13790,6 +13863,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     version: VERSION,
     start: start,
     stop: stop,
+    retryFromGesture: retryFromGesture,
     status: status,
     diagnostics: diagnostics,
     attachHerGain: attachHerGain,
@@ -13798,6 +13872,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     isDucked: function () { try { return !!S.ducked; } catch (e) { return false; } },
     micStream: function () { try { return S.micStream; } catch (e) { return null; } },
     micAnalyser: function () { try { return S.micAnalyser; } catch (e) { return null; } },
+    herAnalyser: function () { try { return S.herAnalyser; } catch (e) { return null; } }, /* v71 G6: the her-gain tap, single source of truth for her level */
     herLevel: function () { try { return S.herLevel; } catch (e) { return 0; } },
     hisLevel: function () { try { return S.hisLevel; } catch (e) { return 0; } },
     state: function () { try { return S.duplex; } catch (e) { return 'off'; } },
@@ -13831,6 +13906,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   try { window.__claudiaFullDuplex = Duplex; } catch (e) {}
 })();
 
+</script>
+<script id="ear-bridge-v71">
+(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){T(function(){window.__claudiaEar.prime();});});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display='none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;if(p&&typeof p.percent==='number')setLine('Warming up the ear\u2026 '+p.percent+'% — first time only, next time it\u2019s fast.');else setLine('Warming up the ear\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line);}function onEarError(err){var ty=(err&&err.type)||'';if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var ok=T(function(){var d=window.__claudiaFullDuplex;return(d&&d.isLive&&d.isLive())||(d&&d.micStream&&d.micStream());});if(ok||Date.now()-t0>=ms)return resolve();setTimeout(poll,100);})();});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.');return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,config:cfg};})();
 </script>
 <script id="micdiag-js">
 /* ==========================================================================
@@ -14244,15 +14322,19 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var st = duplexStatus();
     var silero = S.silero;
     var cutEar = live
-      ? 'Always-open mic + VAD — it cuts her voice when you talk' + (silero === 'on' ? ' (Silero confirming)' : silero === 'loading' ? ' (Silero loading…)' : ' (energy VAD' + (silero === 'failed' ? ', Silero failed — energy only' : '') + ')')
-      : 'v68 fallback VAD — armed only while she speaks in Video mode';
+      ? 'Always-open mic + voice tripwire — it cuts her voice when you talk' + (silero === 'on' ? ' (the second listener confirming)' : silero === 'loading' ? ' (the second listener loading…)' : ' (energy voice tripwire' + (silero === 'failed' ? ', the second listener failed — energy only' : '') + ')')
+      : 'v68 fallback voice tripwire — armed only while she speaks in Video mode';
     var sr = speechRecognitionPresent();
     var wordsEar = sr
-      ? 'Web Speech API — Apple hears the words' + (recognizerLive() ? ' (listening now)' : ' (idle — tap the mic)')
-      : 'No speech recognizer in this browser — typing only';
-    var onDevice = 'Not built yet — the on-device ear (research Route 2) is the next build, not this one';
+      ? 'Apple\'s ear — Apple hears the words' + (recognizerLive() ? ' (listening now)' : ' (idle — tap the mic)')
+      : 'No ear in this browser — typing only';
+    var earState = null;
+    try { earState = (window.__claudiaEar && typeof window.__claudiaEar.getState === 'function') ? window.__claudiaEar.getState() : null; } catch (e) {}
+    var onDevice = earState
+      ? ('the ear on your phone — ' + earState.ear + (earState.sttState === 'ready' ? ' (ready)' : earState.sttState === 'loading' ? ' (warming up…)' : ' (' + earState.sttState + ')'))
+      : 'Not built yet — the ear on your phone is the next build, not this one';
     var iosNote = '';
-    if (isIOS() && isWebKitSafari()) iosNote = 'On this iPhone, Apple\'s recognizer can\'t hear while she speaks (WebKit #321436) — the ✋ Cut in button is the way in.';
+    if (isIOS() && isWebKitSafari()) iosNote = 'On this iPhone, Apple\'s ear can\'t hear while she speaks — the phone silenced the mic with no error. The ✋ Cut in button is the way in.';
     return { live: live, cutEar: cutEar, wordsEar: wordsEar, onDevice: onDevice, iosNote: iosNote, duplexState: st ? (st.duplex || st.state || '') : '' };
   }
 
@@ -14395,8 +14477,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       try { N.thr.style.left = (levelToPct(S.threshold)) + '%'; } catch (e) {}
       try { N.peakMark.style.left = (levelToPct(S.peak)) + '%'; } catch (e) {}
       setText(N.pct, 'pct', String(S.pct));
-      setText(N.rmsText, 'rms', 'RMS ' + S.rms.toFixed(3) + ' · peak ' + S.peak.toFixed(2) + ' · line ' + S.threshold.toFixed(2));
-      setText(N.srcText, 'src', read.source === 'none' ? 'no live mic source — tap Test mic' : 'live from ' + (read.source === 'duplex-analyser' ? 'her duplex mic analyser' : read.source === 'own-tap' ? 'a passive tap on the mic stream' : read.source === 'test-stream' ? 'the test mic stream' : 'the duplex level publish'));
+      setText(N.rmsText, 'rms', 'Loudest: ' + Math.round(S.peak * 100) + ' · the line is ' + Math.round(S.threshold * 100) + ' — talk louder to cross it');
+      setText(N.srcText, 'src', read.source === 'none' ? 'no live mic source — tap Test mic' : 'live from ' + (read.source === 'duplex-analyser' ? 'the mic meter' : read.source === 'own-tap' ? 'a passive tap on the mic stream' : read.source === 'test-stream' ? 'the test mic stream' : 'the mic meter'));
       drawSpark();
 
       /* Verdict — the line Jacob reads first. */
@@ -14412,9 +14494,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
       /* Track. */
       var trText;
-      if (!trackInfo.present) trText = 'no mic track open right now — tap Test mic (or Talk live)';
+      if (!trackInfo.present) trText = 'Mic: closed — tap Test mic to open it again';
       else {
-        trText = 'readyState ' + trackInfo.readyState + ' · ' + (trackInfo.muted ? '🔴 MUTED' : 'not muted') + ' · ' + (trackInfo.enabled ? 'enabled' : 'disabled');
+        trText = 'Mic: ' + (trackInfo.readyState === 'ended' ? 'closed — tap Test mic to open it again' : 'open') + ' · ' + (trackInfo.muted ? '🔴 silenced' : 'not silenced') + ' · ' + (trackInfo.enabled ? 'on' : 'off');
         if (trackInfo.label) trText += ' · “' + trackInfo.label + '”';
         if (S.trackEvent.kind) trText += ' · last event: ' + S.trackEvent.kind + ' ' + fmtTime(S.trackEvent.at);
       }
@@ -14422,18 +14504,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
       /* AudioContext. */
       var ctx = audioCtxObj();
-      var ctxText = !ctx ? 'unknown — no shared audio context yet (tap Test mic to wake audio)'
-        : 'state ' + (ctx.state || 'unknown') + ' · ' + (ctx.sampleRate ? (ctx.sampleRate / 1000) + ' kHz' : '') + (ctx.state === 'suspended' ? ' — suspended means no sound in or out until a tap wakes it' : ctx.state === 'running' ? ' — audio is live' : '');
+      var ctxText = !ctx ? 'unknown — no sound engine yet (tap Test mic to wake it)'
+        : (ctx.state === 'running' ? 'Sound is live' : ctx.state === 'suspended' ? 'Sound is asleep — tap anywhere to wake it' : 'Sound: ' + (ctx.state || 'unknown'));
       setText(N.ctx, 'ctx', ctxText);
 
       /* VAD. */
       var vadText = S.vadState === 'tripped' ? '🔔 TRIPPED — your voice crossed the line, she should cut in'
         : S.vadState === 'listening' ? '👂 listening — waiting for your voice'
         : S.vadState === 'armed' ? '👂 armed — listening while she speaks (v68 fallback)'
-        : S.vadState === 'off' ? '⛔ off — duplex degraded, VAD not running'
+        : S.vadState === 'off' ? '⛔ off — talk + listen is not working right, the voice tripwire is not running'
         : '😶 silent — mic open, nothing over the line yet';
-      vadText += ' · line ' + S.threshold.toFixed(2) + ' (her voice ×2.2, floor ' + (ear.live ? DUPLEX_VAD_FLOOR : V68_VAD_FLOOR).toFixed(2) + ')';
-      vadText += ' · Silero ' + (S.silero === 'on' ? 'on (confirming)' : S.silero === 'loading' ? 'loading…' : S.silero === 'failed' ? 'failed — energy only' : 'off — energy only');
+      vadText += ' · the line your voice must cross is ' + Math.round(S.threshold * 100);
+      vadText += ' · the second listener ' + (S.silero === 'on' ? 'on (confirming)' : S.silero === 'loading' ? 'loading…' : S.silero === 'failed' ? 'failed — energy only' : 'off — energy only');
       setText(N.vad, 'vad', vadText);
 
       /* Watchdog. */
@@ -14453,6 +14535,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         ? '“' + S.lastHeard.text + '” — ' + S.lastHeard.source + (S.lastHeard.at ? ' · ' + fmtTime(S.lastHeard.at) : '')
         : 'Nothing heard yet — no words have reached her this session.';
       setText(N.lastHeard, 'lastHeard', lh);
+
+      /* V1: words I heard but dropped — visible on the mic screen. */
+      try {
+        var dg = (typeof window !== 'undefined' && window.__claudiaRecDiag && typeof window.__claudiaRecDiag.snapshot === 'function') ? window.__claudiaRecDiag.snapshot().drops : null;
+        var dText = (!dg || (!dg.thin && !dg['wake-no-name'] && !dg.echo)) ? 'None — every word I heard reached her.'
+          : 'Words I heard but dropped: short answers ' + (dg.thin || 0) + ' · no name ' + (dg['wake-no-name'] || 0) + ' · echoes ' + (dg.echo || 0);
+        setText(N.drops, 'drops', dText);
+      } catch (e) {}
 
       /* Duplex state line. */
       var dsText = st ? ('duplex ' + (st.state || '?') + ' / ' + (st.duplex || '?') + (st.counts ? ' · cuts ' + st.counts.cuts + ' · ducks ' + st.counts.ducks + ' · false alarms ' + st.counts.falseAlarms : '')) : 'duplex engine not loaded';
@@ -14547,6 +14637,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         } catch (e) {}
       }
       if (!S.loopRunning) { S.loopRunning = true; scheduleFrame(); }
+      /* F2: the probe tap IS a gesture — retry the duplex engine from
+         'degraded' here, in-gesture, so a denied-then-allowed mic
+         recovers instead of staying stuck. */
+      try { if (window.__claudiaFullDuplex && typeof window.__claudiaFullDuplex.start === 'function') window.__claudiaFullDuplex.start(); } catch (e) {}
       log('micdiag: test started — say something, 4 seconds');
       return true;
     } catch (e) { return false; }
@@ -14710,7 +14804,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       var pctEl = makeEl('span', 'micdiag-pct', '0');
       try { pctEl.id = 'micDiagPct'; } catch (e) {}
       var pctLabel = makeEl('span', 'micdiag-pct-label', ' / 100');
-      var rmsEl = makeEl('span', 'micdiag-rms', 'RMS 0.000');
+      var rmsEl = makeEl('span', 'micdiag-rms', 'Loudest: 0');
       try { rmsEl.id = 'micDiagRms'; } catch (e) {}
       try { numRow.appendChild(pctEl); numRow.appendChild(pctLabel); numRow.appendChild(rmsEl); meterWrap.appendChild(numRow); } catch (e) {}
       var spark = null;
@@ -14743,7 +14837,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       r = makeRow('Ear — on-device'); N.earOnDevice = r.value; try { rows.appendChild(r.row); } catch (e) {}
       r = makeRow('iPhone note'); N.earNote = r.value; try { rows.appendChild(r.row); } catch (e) {}
       r = makeRow('Last words heard'); N.lastHeard = r.value; try { rows.appendChild(r.row); } catch (e) {}
-      r = makeRow('Full-duplex'); N.duplex = r.value; try { rows.appendChild(r.row); } catch (e) {}
+      r = makeRow('Words I heard but dropped'); N.drops = r.value; try { rows.appendChild(r.row); } catch (e) {}
+      r = makeRow('Talk + listen'); N.duplex = r.value; try { rows.appendChild(r.row); } catch (e) {}
       try { sheet.appendChild(rows); } catch (e) {}
 
       /* Test mic. */
@@ -14774,13 +14869,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         btn = makeEl('button', '', '🎙️ Mic check');
         try { btn.id = 'micDiagBtn'; } catch (e) {}
         var placed = false;
+        /* A13: first-class control, pinned directly under the mic
+           (next to #status) — never after #cutIn, which hides and
+           moves the button. */
         try {
-          var cutIn = document.getElementById('cutIn');
-          if (cutIn && cutIn.parentNode && cutIn.parentNode.insertBefore) {
-            cutIn.parentNode.insertBefore(btn, cutIn.nextSibling || null);
+          var st = document.getElementById('status');
+          if (st && st.parentNode && st.parentNode.insertBefore) {
+            st.parentNode.insertBefore(btn, st.nextSibling || null);
             placed = true;
           }
         } catch (e) {}
+        if (!placed) {
+          try {
+            var cutIn = document.getElementById('cutIn');
+            if (cutIn && cutIn.parentNode && cutIn.parentNode.insertBefore) {
+              cutIn.parentNode.insertBefore(btn, cutIn.nextSibling || null);
+              placed = true;
+            }
+          } catch (e) {}
+        }
         if (!placed) {
           try {
             var vt = document.getElementById('voiceTest');
@@ -15134,7 +15241,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           var v = snap.verdict;
           var txt = '🎙️ mic: ' + v.title + ' — ' + v.detail;
           if (snap.drops.thin || snap.drops['wake-no-name'] || snap.drops.echo) {
-            txt += ' · dropped: thin ' + snap.drops.thin + ', no-name ' + snap.drops['wake-no-name'] + ', echo ' + snap.drops.echo;
+            txt += ' · Words I heard but dropped: short answers ' + snap.drops.thin + ' · no name ' + snap.drops['wake-no-name'] + ' · echoes ' + snap.drops.echo;
           }
           if (lineEl) lineEl.textContent = txt;
           /* Feed the mic-level screen when it is present: its verdict
@@ -15152,7 +15259,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       function onDead() {
         try {
           var statusEl = document.getElementById('status');
-          if (statusEl) statusEl.textContent = '🎙️ I can’t hear you — the mic went silent (iOS blocked recognition). Force-quit the app, then open me in Safari.';
+          try { window.__claudiaDeadEar = true; } catch (e) {}
+          if (statusEl) statusEl.textContent = '🎙️ I can’t hear you — the phone silenced the mic with no error. Close the app fully and reopen it, then open me in Safari.';
           log('rec-diag: DEAD EAR — recognition started, no result/error/end for ' + (DEAD_MS / 1000) + 's (WebKit #321436 hang) — Safari escape hatch shown');
           if (bannerEl) bannerEl.style.display = 'block';
           render();

@@ -12,9 +12,10 @@
 // in CORE. The gate reads live files (inbox/queue/system/lessons) — those
 // stay network-only (v53 rule), and there is no Worker call from this page
 // at all, so nothing here can be served stale as live.
-const CACHE = 'claudia-v70';
+// v71 — THE EAR: cache bump (claudia-v70 → claudia-v71) + ear files in CORE.
+const CACHE = 'claudia-v71';
 // v65.1 — THE CODEC FIX: cache bump only (claudia-v64 → claudia-v65.1).
-const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html'];
+const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html', './measure.html', './stt-ear.js', './stt-worker.js', './stt-ear-worklet.js', './hybrid-echo.js', './stt/transformers.web.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

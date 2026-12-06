@@ -53,11 +53,16 @@
   .countdown { font-size: 44px; font-weight: 800; text-align: center; color: #fde68a; margin: 8px 0; }
   .meter { height: 12px; background: #26263a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
   .meter > div { height: 100%; width: 0%; background: #22c55e; }
-  .answer { font-size: 17px; font-weight: 700; text-align: center; color: #fde68a; margin: 10px 0; min-height: 24px; }
+  .answer { font-size: 17px; font-weight: 700; text-align: center; color: #fde68a; margin: 10px 0; min-height: 24px; position: sticky; top: 0; z-index: 5; background: #0b0b12; padding: 10px 0; }
+  .verdict-box { font-size: 20px; font-weight: 700; line-height: 1.4; border-radius: 12px; padding: 14px; margin: 0 0 12px; border: 2px solid #6d28d9; background: #101018; color: #e5e7eb; }
+  .verdict-box[data-level="ok"] { border-color: #22c55e; color: #b8f5cd; }
+  .verdict-box[data-level="warn"] { border-color: #f59e0b; color: #ffe9b0; }
+  #meterBar { text-align: center; color: #fff; font-size: 12px; line-height: 20px; white-space: nowrap; overflow: hidden; }
+  .hint { font-size: 0.85rem; color: #9a8f96; margin: 6px 0 0; }
 </style>
 </head>
 <body>
-<h1>Claudia v70 — STT Ear Measurement</h1>
+<h1>Claudia v71 — Can your phone hear you on its own?</h1>
 <p class="sub">For Jacob's iPhone 14. One tap runs every probe in order, then gives you a
 summary to screenshot. This page only <b>measures</b> — it changes nothing on the
 phone, sends no audio anywhere, and needs no account or key. The only downloads
@@ -65,6 +70,8 @@ are the speech-model files in the last probe (from Hugging Face, free open
 models), cached by the browser afterwards.</p>
 
 <button id="btnStart">▶&nbsp; Start measurement</button>
+<button id="btnStop" class="btn" disabled>■ Stop</button>
+<button class="btn" onclick="location.href='./index.html'">← Back to Claudia</button>
 <div id="progress"></div>
 <div class="meter hidden" id="meterWrap"><div id="meterBar"></div></div>
 <div class="countdown hidden" id="countdown"></div>
@@ -76,11 +83,14 @@ models), cached by the browser afterwards.</p>
 <div id="rows"></div>
 
 <h2>Summary — screenshot this</h2>
+<div id="verdictBox" class="verdict-box">Not run yet.</div>
 <pre id="summary">Not run yet. Tap “Start measurement”.</pre>
 <button id="btnCopy" class="btn" disabled>Copy summary text</button>
 <button id="btnDownload" class="btn alt" disabled>Download summary (.txt)</button>
+<button class="btn" onclick="location.href='./index.html'">← Back to Claudia</button>
+<p class="hint" id="copyHint">Run the measurement first — then copy or download the summary.</p>
 
-<h2>Log</h2>
+<h2>What happened, step by step</h2>
 <div id="log"></div>
 
 <script>
@@ -96,14 +106,14 @@ models), cached by the browser afterwards.</p>
 
 var R = {};            // results store: key -> {status, detail}
 var ROWS = [
-  { id: 'device',    title: '1 · iOS + Safari version', why: 'Decides WebGPU-by-default (iOS 26+) vs flag-gated (17.4–18.7), and whether the iOS 27.0–27.1 crackle bug can be on this phone.' },
-  { id: 'webgpu',    title: '2 · WebGPU fast path (navigator.gpu)', why: 'WebGPU = the fast STT path. No WebGPU means the model runs on WASM (slower, still works).' },
-  { id: 'adapter',   title: '3 · WebGPU adapter + WASM SIMD', why: 'Adapter info confirms the GPU is real and usable; WASM SIMD is what the fallback path needs.' },
-  { id: 'worklet',   title: '4 · AudioWorklet 128-sample glitch check', why: 'The ear taps mic audio through an AudioWorklet. If 128-sample blocks glitch on this phone, the ear needs a different capture shape.' },
-  { id: 'crackle',   title: '5 · Crackle test — mic open + her voice playing', why: 'WebKit bug 326286: on iOS 27.0–27.1 her voice crackles whenever the mic is open with echo cancellation. Fixed in 27.2. Only your ears can judge this one.' },
-  { id: 'quality',   title: '6 · Voice quality while the mic is open', why: 'WebKit bug 311451: with the mic open, her voice can go mono / thinner (longstanding, no workaround). We measure how bad it sounds to you.' },
-  { id: 'video',     title: '7 · Mic vs waiting-to-autoplay video', why: 'WebKit bug 325272: a <video> waiting to autoplay can halt mic capture. The face uses video clips, so this must be checked on this phone.' },
-  { id: 'stt',       title: '8 · On-device STT cold run (Moonshine tiny, Whisper fallback)', why: 'The real question: how long does the ear take to load, how fast are the first words, and what did it hear — on this exact phone.' },
+  { id: 'device',    title: '1 · Your phone + Safari version', why: 'Decides WebGPU-by-default (iOS 26+) vs flag-gated (17.4–18.7), and whether the iOS 27.0–27.1 crackle bug can be on this phone.' },
+  { id: 'webgpu',    title: '2 · The fast way to hear you', why: 'WebGPU = the fast STT path. No WebGPU means the model runs on WASM (slower, still works).' },
+  { id: 'adapter',   title: '3 · The phone\'s sound chip + the slow way', why: 'Adapter info confirms the GPU is real and usable; WASM SIMD is what the fallback path needs.' },
+  { id: 'worklet',   title: '4 · Does the mic cut out?', why: 'The ear taps mic audio through an AudioWorklet. If 128-sample blocks glitch on this phone, the ear needs a different capture shape.' },
+  { id: 'crackle',   title: '5 · Does her voice crackle while the mic is open?', why: 'WebKit bug 326286: on iOS 27.0–27.1 her voice crackles whenever the mic is open with echo cancellation. Fixed in 27.2. Only your ears can judge this one.' },
+  { id: 'quality',   title: '6 · How does she sound while the mic is open?', why: 'WebKit bug 311451: with the mic open, her voice can go mono / thinner (longstanding, no workaround). We measure how bad it sounds to you.' },
+  { id: 'video',     title: '7 · Does a waiting video stop the mic?', why: 'WebKit bug 325272: a <video> waiting to autoplay can halt mic capture. The face uses video clips, so this must be checked on this phone.' },
+  { id: 'stt',       title: '8 · The ear, first run', why: 'The real question: how long does the ear take to load, how fast are the first words, and what did it hear — on this exact phone.' },
 ];
 
 var $ = function (id) { return document.getElementById(id); };
@@ -117,10 +127,11 @@ function log(msg) {
   el.scrollTop = el.scrollHeight;
 }
 function progress(msg, pct) {
-  $('progress').textContent = msg;
+  $('progress').textContent = msg + ((typeof pct === 'number') ? ' — ' + Math.round(pct) + '%' : '');
   if (typeof pct === 'number') {
     $('meterWrap').classList.remove('hidden');
     $('meterBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    $('meterBar').textContent = Math.round(pct) + '%';
   }
 }
 function buildRows() {
@@ -142,7 +153,7 @@ function setRow(id, status, detail) {
   if (badge) {
     badge.className = 'badge ' + status;
     badge.textContent = status === 'pass' ? 'PASS' : status === 'fail' ? 'FAIL' :
-      status === 'info' ? 'INFO' : status === 'ask' ? 'YOUR CALL' : '…';
+      status === 'info' ? 'INFO' : status === 'ask' ? 'YOU DECIDE' : '…';
   }
   if (det) det.textContent = detail;
   R[id] = { status: status, detail: detail };
@@ -265,7 +276,7 @@ function askUser(question, choices) {
     var host = $('answers');
     host.innerHTML = '';
     host.classList.remove('hidden');
-    $('answer').textContent = question;
+    $('answer').textContent = question + ' — You decide — tap one of the buttons below.';
     choices.forEach(function (c) {
       var b = document.createElement('button');
       b.className = 'btn ' + (c.cls || '');
@@ -455,7 +466,7 @@ async function probeWorkletGlitch() {
     'Mic RMS seen by AnalyserNode while you spoke: max ' + maxRms.toFixed(4) + (spoke ? ' (voice detected)' : ' (NO VOICE DETECTED — you may have been silent)') + '\n' +
     'Mic track: ' + micTrackState();
   var verdict, status;
-  if (!spoke) { status = 'info'; verdict = 'UNCLEAR — no voice was detected during the 5 s, so a glitch could have hidden in silence. Re-run and count out loud.'; }
+  if (!spoke) { status = 'info'; verdict = 'Not clear — I didn\'t hear you talk during that step. Run it again and count out loud.'; }
   else if (last.zeroBlocks === 0 && AU.stalls === 0) { status = 'pass'; verdict = 'PASS — no dropouts, no stalls while you spoke.'; }
   else { status = 'fail'; verdict = 'FAIL — glitches seen on this phone (see counts above).'; }
   setRow('worklet', status, detail + '\n' + verdict);
@@ -610,8 +621,8 @@ async function probeVideoMic() {
     'Mic track before: ' + trackBefore + '\n' +
     'Mic track after: ' + trackAfter;
   var status, verdict;
-  if (!spoke) { status = 'info'; verdict = 'UNCLEAR — almost no voice in the baseline window, so a halt could have hidden in silence. Re-run and talk through it.'; }
-  else if (halted) { status = 'fail'; verdict = 'FAIL — mic capture HALTED while the video waited (bug 325272 reproduced on this phone). Clip <video> elements must never sit autoplay-waiting while the mic is live.'; }
+  if (!spoke) { status = 'info'; verdict = 'Not clear — I didn\'t hear you talk during that step. Run it again and count out loud.'; }
+  else if (halted) { status = 'fail'; verdict = 'FAIL — a video waiting to play stopped the mic. Clip <video> elements must never sit autoplay-waiting while the mic is live.'; }
   else { status = 'pass'; verdict = 'PASS — mic stayed live while the video waited (RMS held at ' + (base.mean > 0 ? (ratio * 100).toFixed(0) + '%' : 'n/a') + ' of baseline).'; }
   setRow('video', status, detail + '\n' + verdict);
   R.video = { baseMean: base.mean, baseMax: base.max, afterMean: after.mean, afterMax: after.max, ratio: ratio, halted: halted, spoke: spoke, videoState: videoState };
@@ -620,14 +631,15 @@ async function probeVideoMic() {
 <script>
 'use strict';
 /* ================= PROBE 8 — on-device STT cold run =================
-   Moonshine tiny first (streaming-first, smallest download), Whisper
-   tiny.en fallback if Moonshine fails — same recorded utterance for both,
-   so the two are comparable. Library: @huggingface/transformers@3.8.1
-   from jsDelivr (pinned: the 4.x line breaks int8 encoder-decoder ASR).
+   The small ear first (Moonshine tiny, 27M params, streaming-first,
+   smallest download), the backup ear (Whisper tiny.en, 39M params) if
+   it fails — same recorded utterance for both, so the two are
+   comparable. Library: @huggingface/transformers@4.3.2 from jsDelivr
+   (pinned — the same version the live ear uses).
    Models come from the Hugging Face Hub (onnx-community). No key. */
 var TRANSFORMERS_URLS = [
-  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1',
-  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js',
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2',
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',
 ];
 var MOONSHINE_ID = 'onnx-community/moonshine-tiny-ONNX';
 var WHISPER_ID = 'onnx-community/whisper-tiny.en';
@@ -720,11 +732,11 @@ async function loadTransformers(progressCb) {
 async function probeSTT() {
   var lines = [];
   var device = R.webgpu ? 'webgpu' : 'wasm';
-  var dtype = R.webgpu ? 'fp16' : 'q8';
+  var dtype = 'q8'; // v71 G12: the live ear runs q8 on every device — measure what ships
   lines.push('Chosen backend: ' + device.toUpperCase() + ' (WebGPU ' + (R.webgpu ? 'present' : 'absent') + ')' +
-    ' · dtype ' + dtype + ' · transformers.js 3.8.1 (pinned) from jsDelivr.');
+    ' · dtype ' + dtype + ' · transformers.js 4.3.2 (pinned) from jsDelivr.');
   if (!AU.workletReady) {
-    setRow('stt', 'fail', lines.join('\n') + '\nSTT cold run NOT RUN — the AudioWorklet capture the ear needs could not load on this phone (see probe 4).');
+    setRow('stt', 'fail', lines.join('\n') + '\nEar first run NOT RUN — the AudioWorklet capture the ear needs could not load on this phone (see probe 4).');
     R.stt = { ran: false, reason: 'worklet unavailable' };
     return;
   }
@@ -764,8 +776,8 @@ async function probeSTT() {
   var attempts = [];
   var result = null;
   var models = [
-    { id: MOONSHINE_ID, label: 'Moonshine tiny', note: 'primary — streaming-first, smallest download (WASM ~27–32 MB, WebGPU ~53–79 MB published)' },
-    { id: WHISPER_ID, label: 'Whisper tiny.en', note: 'fallback — best accuracy at this size (WASM ~39–44 MB published)' },
+    { id: MOONSHINE_ID, label: 'the small ear', note: 'primary — streaming-first, smallest download, 27M params (about 30 MB)' },
+    { id: WHISPER_ID, label: 'the backup ear', note: 'fallback — best accuracy at this size, 39M params (about 41 MB)' },
   ];
   for (var m = 0; m < models.length; m++) {
     var model = models[m];
@@ -777,8 +789,8 @@ async function probeSTT() {
         device: device,
         dtype: dtype,
         progress_callback: function (p) {
-          if (p && p.status === 'progress' && p.file) {
-            progress(model.label + ': ' + p.file + ' — ' + Math.round(p.progress || 0) + '%', 95);
+          if (p && p.status === 'progress') {
+            progress('Getting the ear ready… ' + Math.round(p.progress || 0) + '% — first time only, next time it\u2019s fast.', 95);
           }
         },
       });
@@ -797,7 +809,7 @@ async function probeSTT() {
     } catch (e) {
       attempts.push(model.label + ': FAILED — ' + e.message);
       log(model.label + ' failed: ' + e.message);
-      if (m === 0) progress('Probe 8 of 8 — Moonshine failed, trying Whisper tiny.en…', 96);
+      if (m === 0) progress('Probe 8 of 8 — the small ear failed, trying the backup ear…', 96);
     }
   }
   if (!result) {
@@ -806,11 +818,23 @@ async function probeSTT() {
     R.stt = { ran: false, reason: 'both models failed', attempts: attempts };
     return;
   }
+  // M3: warm load — a second pipeline() call, served from the cache
+  // transformers.js pinned explicitly in the worker (useBrowserCache /
+  // cacheKey / useWasmCache). Cold vs warm is the number that proves
+  // the cache works.
+  var warmMs = null;
+  try {
+    progress('Probe 8 of 8 — loading the ear a second time (cached)…', 98);
+    var tWarm0 = now();
+    await transformers.pipeline('automatic-speech-recognition', result.model, { device: device, dtype: dtype });
+    warmMs = now() - tWarm0;
+    lines.push('Warm load time (cached, second run): ' + secs(warmMs) + '.');
+  } catch (e) { log('warm load re-measure failed: ' + (e && e.message)); }
   var onsetToWords = oe.onset >= 0 ? ((result.recLenS - oe.onset) * 1000 + result.infMs) : null;
   var endToWords = oe.end >= 0 ? ((result.recLenS - oe.end) * 1000 + result.infMs) : null;
   lines.push('Attempts: ' + attempts.join(' '));
   lines.push('MODEL THAT RAN: ' + result.label + ' (' + result.model + ') on ' + device.toUpperCase() + ' / ' + dtype + '.');
-  lines.push('Cold load time (first run, incl. download): ' + secs(result.loadMs) + ' — second run will be faster (browser cache).');
+  lines.push('First-run load time (incl. download): ' + secs(result.loadMs) + ' — second run will be faster (browser cache).');
   lines.push('Model download measured: ' + result.dl + '.');
   lines.push('Inference on your ' + result.recLenS.toFixed(1) + ' s utterance: ' + secs(result.infMs) + '.');
   lines.push('First-word latency — speech onset → words on screen: ' + (onsetToWords != null ? secs(onsetToWords) : 'n/a (no speech energy found)') + '.');
@@ -819,45 +843,52 @@ async function probeSTT() {
   lines.push(ramReport());
   var ok = result.text.length > 0;
   setRow('stt', ok ? 'pass' : 'info', lines.join('\n') +
-    (ok ? '\nPASS — the ear works on this phone.' : '\nINFO — the model ran but heard nothing (check the speech-energy line above — you may have been silent).'));
+    (ok ? '\nPASS — the ear works on this phone.' : '\nThe ear ran but heard nothing — you may have been quiet. Try again and talk through it.'));
   R.stt = { ran: true, model: result.model, label: result.label, device: device, dtype: dtype,
-    loadMs: result.loadMs, infMs: result.infMs, onsetToWordsMs: onsetToWords, endToWordsMs: endToWords,
+    loadMs: result.loadMs, warmMs: warmMs, infMs: result.infMs, onsetToWordsMs: onsetToWords, endToWordsMs: endToWords,
     text: result.text, dl: result.dl, onset: oe.onset, end: oe.end };
 }
 
 /* ================= SUMMARY ================= */
 function buildSummary() {
   var L = [];
-  L.push('CLAUDIA v70 STT EAR — iPHONE 14 MEASUREMENT');
+  L.push('CLAUDIA v71 EAR — iPHONE 14 MEASUREMENT');
   L.push('Date: ' + new Date().toString());
-  L.push('Page: measure.html (v70 prepare-only probe)');
+  L.push('Page: measure.html (v71 prepare-only probe)');
   L.push('');
   L.push('1. iOS: ' + (R.ios || 'n/a') + ' · Safari: ' + (R.safari || 'n/a') + ' · iPhone/iPad: ' + (R.isIOS ? 'yes' : 'NO — not an iPhone') + '');
   L.push('2. WebGPU (navigator.gpu): ' + (R.webgpu ? 'YES' : 'NO'));
   L.push('3. Adapter: ' + (R.adapterInfo || 'n/a') + ' · WASM SIMD: ' + (R.simd ? 'YES' : 'NO') + ' · SharedArrayBuffer: ' + (R.sab ? 'YES' : 'NO'));
   if (R.worklet) L.push('4. AudioWorklet glitch: ' + (R.worklet.reason ? 'COULD NOT RUN — ' + R.worklet.reason : (R.worklet.zeroBlocks + ' zero-blocks, ' + R.worklet.stalls + ' stalls in ' + R.worklet.blocks + ' blocks (' + R.worklet.sampleRate + ' Hz)' + (R.worklet.spoke ? '' : ' — NO VOICE DETECTED, re-run and talk'))));
   else L.push('4. AudioWorklet glitch: NOT RUN');
-  L.push('5. Crackle (mic open + her voice): ' + (R.crackle || 'NOT ANSWERED') + (R.crackleMethod ? ' [' + R.crackleMethod + ']' : ''));
-  L.push('6. Voice quality, mic open: ' + (R.quality || 'NOT ANSWERED'));
+  L.push('5. Crackle (mic open + her voice): ' + (R.crackle || 'Not answered yet') + (R.crackleMethod ? ' [' + R.crackleMethod + ']' : ''));
+  L.push('6. Voice quality, mic open: ' + (R.quality || 'Not answered yet'));
   if (R.video) L.push('7. Video-waiting mic halt: ' + (R.video.halted ? 'YES — HALTED (bug 325272)' : 'NO — mic stayed live') + ' (RMS before ' + R.video.baseMean.toFixed(4) + ' → while waiting ' + R.video.afterMean.toFixed(4) + ', ratio ' + (R.video.baseMean > 0 ? (R.video.ratio * 100).toFixed(0) + '%' : 'n/a') + ')' + (R.video.spoke ? '' : ' — NO VOICE IN BASELINE, re-run and talk'));
-  else L.push('7. Video-waiting mic halt: NOT RUN');
+  else L.push('7. Video-waiting mic halt: Not run yet');
   if (R.stt && R.stt.ran) {
-    L.push('8. STT: ' + R.stt.label + ' on ' + R.stt.device.toUpperCase() + '/' + R.stt.dtype +
-      ' · cold load ' + secs(R.stt.loadMs) + ' · inference ' + secs(R.stt.infMs) +
+    L.push('8. The ear: ' + R.stt.label + ' on ' + R.stt.device.toUpperCase() + '/' + R.stt.dtype +
+      ' · first-run load ' + secs(R.stt.loadMs) + (R.stt.warmMs != null ? ' · warm load ' + secs(R.stt.warmMs) : '') + ' · inference ' + secs(R.stt.infMs) +
       ' · onset→words ' + (R.stt.onsetToWordsMs != null ? secs(R.stt.onsetToWordsMs) : 'n/a') +
       ' · end→words ' + (R.stt.endToWordsMs != null ? secs(R.stt.endToWordsMs) : 'n/a'));
     L.push('   Heard: “' + (R.stt.text || '(nothing)') + '”');
     L.push('   Download: ' + R.stt.dl);
-  } else if (R.stt) L.push('8. STT: NOT MEASURED — ' + (R.stt.reason || 'unknown'));
-  else L.push('8. STT: NOT RUN');
+  } else if (R.stt) L.push('8. The ear: Not measured — ' + (R.stt.reason || 'unknown'));
+  else L.push('8. The ear: Not run yet');
   L.push('');
   L.push('RAM: ' + ((performance.memory && performance.memory.usedJSHeapSize != null)
     ? 'JS heap used ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + ' MB'
     : 'n/a on Safari (performance.memory is Chrome-only)'));
   L.push('');
-  L.push('READ: WebGPU YES + Moonshine loads fast = Moonshine on WebGPU. WebGPU NO = WASM path (slower, still works). Crackle = iOS 27.0–27.1 zone. Video halt = never leave a clip video autoplay-waiting while the mic is live.');
+  L.push('READ: Fast way YES + the small ear loads fast = the small ear on the fast way. Fast way NO = slow way (slower, still works). Crackle = iOS 27.0–27.1 zone. Video halt = never leave a clip video autoplay-waiting while the mic is live.');
   var text = L.join('\n');
   $('summary').textContent = text;
+  /* M1: plain-words verdict box above the summary. */
+  var vb = $('verdictBox');
+  if (vb) {
+    if (R.stt && R.stt.ran && R.stt.text) { vb.textContent = '✅ Your phone can hear you on its own — fast ear ready.'; vb.setAttribute('data-level', 'ok'); }
+    else if (R.stt && R.stt.ran) { vb.textContent = '⚠️ Your phone can hear, but the ear heard nothing — try again and talk through it.'; vb.setAttribute('data-level', 'warn'); }
+    else { vb.textContent = '⚠️ Your phone can\u2019t run the ear on its own — I\u2019ll use the backup.'; vb.setAttribute('data-level', 'warn'); }
+  }
   $('btnCopy').disabled = false;
   $('btnDownload').disabled = false;
   return text;
@@ -865,9 +896,14 @@ function buildSummary() {
 
 /* ================= RUN ALL ================= */
 var running = false;
+var stopRequested = false;
 async function runAll() {
   if (running) return;
   running = true;
+  stopRequested = false;
+  try { $('btnStop').disabled = false; } catch (e) {}
+  var __wl = null;
+  try { if (navigator.wakeLock && navigator.wakeLock.request) __wl = await navigator.wakeLock.request('screen'); } catch (e) {}
   $('btnStart').disabled = true;
   $('btnStart').textContent = 'Measuring… keep the phone awake';
   buildRows();
@@ -875,7 +911,7 @@ async function runAll() {
   try {
     // Mic + audio unlock FIRST, inside the tap gesture. The measurement
     // itself still happens inside each probe, in listed order.
-    progress('Opening the mic (one permission prompt)…', 5);
+    progress('Next I\u2019ll ask to use your mic — tap Allow.', 5);
     try { await primeAudio(); log('Mic open. AudioContext ' + (AU.ctx ? AU.ctx.sampleRate + ' Hz' : '?') + ', worklet ' + (AU.workletReady ? 'ready' : 'FAILED TO LOAD')); }
     catch (e) {
       setRow('worklet', 'fail', 'Mic permission was not granted: ' + e.message + '\nProbes 4–8 need the mic. Tap Start again and allow the microphone.');
@@ -899,7 +935,8 @@ async function runAll() {
     await probeCrackle();
     await probeOutputQuality();
     await probeVideoMic();
-    await probeSTT();
+    if (stopRequested) { progress('Stopped — the summary below covers what ran.', 100); }
+    else await probeSTT();
   } catch (e) {
     log('UNEXPECTED ERROR: ' + (e && e.stack || e));
   } finally {
@@ -908,12 +945,15 @@ async function runAll() {
     $('btnStart').disabled = false;
     $('btnStart').textContent = '↻  Run again';
     running = false;
+    try { if (__wl) __wl.release(); } catch (e) {}
+    try { $('btnStop').disabled = true; } catch (e) {}
     try { if (AU.stream) AU.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
 }
 
 $('btnStart').addEventListener('click', runAll);
+$('btnStop').addEventListener('click', function () { stopRequested = true; $('btnStop').disabled = true; });
 $('btnCopy').addEventListener('click', function () {
   var text = $('summary').textContent;
   function done(ok) { $('btnCopy').textContent = ok ? 'Copied ✓' : 'Copy failed — select the text manually'; setTimeout(function () { $('btnCopy').textContent = 'Copy summary text'; }, 2500); }
@@ -931,7 +971,7 @@ $('btnDownload').addEventListener('click', function () {
   var blob = new Blob([$('summary').textContent], { type: 'text/plain' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'claudia-v70-ear-measurement.txt';
+  a.download = 'claudia-v71-ear-measurement.txt';
   document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 });
