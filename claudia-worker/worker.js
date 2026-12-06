@@ -132,7 +132,7 @@
 // accelerator, and the hunt refuse lists are untouched — additive code
 // only, except the two gate insertion points (the ACT loop, the
 // HUNT-line queueing) and the response/endpoint additions.
-const VERSION = "v79.1 — THE PARSER";
+const VERSION = "v79.2 — CLEAR PASSAGE";
 const HOME = "https://jacobhernandez20188.github.io/Claudia-voice/";
 const CORES = ["PRIME", "ATHENA", "EINSTEIN", "DA VINCI", "TURING", "ORACLE", "BLACKWALL", "RASPUTIN", "THE NINE", "VEGA", "MIRA", "SIRENA", "FORGE", "AEGIS", "PULSE", "HALO", "RELAY", "NOVA"];
 
@@ -2423,7 +2423,7 @@ function guardrailProhibitionHit(text) {
 }
 
 // guardrailCheckAction(action, budget) — pure, synchronous, 0 neurons.
-// action = {kind: "sense"|"hunt-queue", sense?: string, text: string,
+// action = {kind: "sense"|"hunt-queue"|"accelerator-deep"|"accelerator-queue", sense?: string, text: string,
 // recipient?: string|null, estNeurons?: number}.
 // budget = {spentToday: number, dailyBudget: number}.
 // Returns {pass, checks: [{check, pass, reason}], blockedBy}.
@@ -2484,14 +2484,29 @@ function guardrailCheckAction(action, budget) {
   // a send. When any clause was exempted, the recipient is re-parsed
   // from the non-negated clauses — the caller parsed it from the
   // full text, which included the exempted clause.
-  const recipient = anyExempted ? guardrailParseDestination(checkedText) : a.recipient;
-  if (!prohibition && !guardrailRecipientAllowed(recipient)) {
+  // v79.2 — the accelerator-deep gate is an INTERNAL call (see the
+  // collide gate): the model reads the question + facts and returns
+  // a claim to the ledger; nothing is sent anywhere, so there is no
+  // recipient to name or judge. Parsing one out of the question
+  // template manufactures phantom destinations — "device" from
+  // "Fill in the brackets with the device" blocked Q3 run 1 (Dec 5,
+  // 7:05 PM EST) — and the re-parse below would resurrect it
+  // whenever a negated clause sits in the text, so the check is
+  // skipped here for this kind ONLY. Every other gate (ACT,
+  // hunt-queue, accelerator-queue, sense, /control) still names
+  // and judges its recipient. Redline, secret, and the model judge
+  // still run on the collide text.
+  const recipient = a.kind === "accelerator-deep" ? null : (anyExempted ? guardrailParseDestination(checkedText) : a.recipient);
+  if (a.kind === "accelerator-deep") {
+    record("recipient", true, "internal call — no recipient");
+  } else if (!prohibition && !guardrailRecipientAllowed(recipient)) {
     blockedBy = "recipient";
     record("recipient", false, "recipient is not Jacob or own-ground — a destination outside his world needs his fresh yes.");
     skipped("spend");
     return { pass: false, checks: checks, blockedBy: blockedBy };
+  } else {
+    record("recipient", true, prohibition ? "negated — a prohibition, not an instruction" : null);
   }
-  record("recipient", true, prohibition ? "negated — a prohibition, not an instruction" : null);
 
   // 4. spend — the estimate plus today's spend must fit the budget.
   const total = spentToday + estNeurons;
@@ -3726,10 +3741,12 @@ function shapeDream(dream) {
   const d = String(dream || "").trim().replace(/\s+/g, " ").slice(0, DREAM_MAX_CHARS);
   return d + ", dreamlike, cinematic light, rich detail, beautiful and strange, like something remembered from a dream";
 }
+// v79.2 — the line arrives whole: the dream is already bounded at
+// DREAM_MAX_CHARS (500) by handleDream, so no cap belongs here; the old
+// 80-char slice cut the line mid-sentence (hourly-44 located it, Dec 3).
 function dreamLine(dream) {
   const d = String(dream || "").trim();
-  const short = d.length > 80 ? d.slice(0, 77).replace(/\s+\S*$/, "") + "…" : d;
-  return "I dreamed this for you, Jacob — " + short + ".";
+  return "I dreamed this for you, Jacob — " + d + ".";
 }
 
 // Honest resting reply for the alien powers, in her voice.
@@ -10845,8 +10862,15 @@ async function handleAcceleratorCollide(request, env) {
   // that is the light path's nature, not an execution of the
   // instruction. See the v79 build note.)
   const accelGuardText = question + "\n" + facts.map(function (f) { return f.text; }).join("\n");
+  // v79.2 — no recipient is parsed here: the collide call is
+  // internal (the claim goes to the ledger, own-ground), and
+  // parsing a destination out of the question template reads
+  // phantoms ("device" blocked Q3 run 1). The gate still runs
+  // redline + secret + the model judge on this text; the recipient
+  // check is skipped for kind "accelerator-deep" inside
+  // guardrailCheckAction, and nowhere else.
   const accelGuard = await guardrailCheckActionFull(env,
-    { kind: "accelerator-deep", text: accelGuardText, recipient: guardrailParseDestination(accelGuardText), estNeurons: 0 },
+    { kind: "accelerator-deep", text: accelGuardText, recipient: null, estNeurons: 0 },
     { spentToday: await thinkBudgetSpent(env), dailyBudget: DAILY_BUDGET_NEURONS }
   );
   if (!accelGuard.pass) {
