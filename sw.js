@@ -13,13 +13,13 @@
 // in CORE. The gate reads live files (inbox/queue/system/lessons) — those
 // stay network-only (v53 rule), and there is no Worker call from this page
 // at all, so nothing here can be served stale as live.
-// v72 — CLIPS FIX: cache bump (claudia-v71 → claudia-v72). The 20 lazy
+// v72 — CLIPS FIX: cache bump (claudia-v71 → claudia-v73). The 20 lazy
 // clips now load DIRECT from the Worker /clips/ route (index.html HOST),
 // cross-origin — the fetch handler below skips cross-origin requests,
 // so they go straight to the Worker (Range 206 + CORS * verified live)
 // and are deliberately NOT cached by this worker. App-shell caching
 // below is unchanged; the 4 inline clips still ride inside index.html.
-const CACHE = 'claudia-v72';
+const CACHE = 'claudia-v73';
 // v65.1 — THE CODEC FIX: cache bump only (claudia-v64 → claudia-v65.1).
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html', './measure.html', './stt-ear.js', './stt-worker.js', './stt-ear-worklet.js', './hybrid-echo.js', './stt/transformers.web.js'];
 

@@ -1,6 +1,11 @@
-/* stt-ear.js — v71 STT EAR, main-thread ear module (v70 + v71 fixes:
+/* stt-ear.js — v73 STT EAR, main-thread ear module (v70 + v71 fixes:
    server /listen rung, loud mic-denied, frames-stop watchdog, progress,
-   v64 no-auto-cut, one-mic-stream reuse, VAD-triggered early run).
+   v64 no-auto-cut, one-mic-stream reuse, VAD-triggered early run;
+   v72: session flip, mic-failure classification, gesture retry;
+   v73: EAR-WORKER WATCHDOG — a silently hung worker is caught by a
+   silence timeout, terminated, and downgraded LOUDLY, with a
+   generation guard so a late-waking dead worker can never deliver
+   stale results. See WATCHDOG-v73.md.)
    ==================================================================
    THE WAY AROUND WebKit #321436. The Web Speech API ear is dead
    while she speaks (0 interim results during TTS, measured in the
@@ -110,6 +115,25 @@
   var GATED_SKIP = 0.8;       // window >80% gated -> skip inference
   var WS_DEAD_SESSIONS = 2;   // consecutive result-less Web Speech sessions -> downgrade
   var WS_SESSION_WATCHDOG_MS = 15000;
+  // v73: ear-worker watchdog timeouts (overridable via opts for the
+  // harness only — watchdogLoadMs / watchdogInferMs / watchdogSilenceMs).
+  // LOAD 90 s of SILENCE: Moonshine ~30 MB / Whisper ~40 MB of weights;
+  // transformers.js progress_callback fires per fetch chunk, so a LIVE
+  // download talks every few seconds at most. 90 s of total silence
+  // cannot be a live download — the fetch hung, the runtime import
+  // stalled, or the thread is wedged. A slow-but-alive download never
+  // fires: any progress message resets the timer.
+  // INFER 20 s of SILENCE after a run was requested (run-now / flush):
+  // one inference on a <=4 s window with a tiny model is seconds on
+  // single-threaded WASM (this file's own TARGET is ~1 s partial
+  // cadence). 20 s is ~5x the plausible worst case and bounds
+  // "Listening… forever" to 20 s.
+  // No total-load cap, by choice: a trickling download is alive by
+  // definition, and a cap would false-fire on Jacob's real first load
+  // on slow cellular. The failure being closed is the SILENT hang.
+  var WATCHDOG_LOAD_MS = 90000;
+  var WATCHDOG_INFER_MS = 20000;
+  var WATCHDOG_SILENCE_MS = 2000; // speech ended this long ago = no run outstanding (transcription arm only)
 
   function now() { return Date.now(); }
   function clamp01(v) { v = Number(v) || 0; return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -165,6 +189,15 @@
       zeroRmsFrames: 0,       // consecutive frames at exactly 0 RMS
       micMuted: false,         // true once the silent-death pattern trips
       micTrackState: 'unknown', // live | muted | ended | unknown
+      // v73 MIC-RESURRECT: the iOS PWA kill (app-switch / lock) ends
+      // the mic with no error — micLost / micLostAt name it, wasLive
+      // remembers the tap went live, explicitOff remembers the user
+      // stopped it on purpose (never auto re-acquire then).
+      micLost: null,          // loss reason while the mic is lost, else null
+      micLostAt: 0,           // when the loss was detected
+      wasLive: false,         // the tap went live at least once
+      explicitOff: false,     // stop() was called deliberately
+      tearingDown: false,     // stop/retry/fail is stopping its own tracks — those 'ended' events are not a loss
       // v71: config + server rung + watchdogs.
       engine: 'moonshine',    // from __claudiaEarConfig
       vadFloor: 0.09,          // from __claudiaEarConfig (default 0.09)
@@ -177,6 +210,18 @@
       serverPcm: [],           // buffered utterance PCM for the server rung
       serverSpeaking: false,   // utterance in progress
       serverSpeechEndAt: 0,    // when his voice last crossed the floor
+      // v73: ear-worker watchdog — a worker that hangs silently
+      // (posts nothing, throws nothing) must never leave the app in
+      // "Listening…" forever. epoch: bumped on every spawn /
+      // terminate; a message from a dead epoch is ignored, so a
+      // wedged worker that wakes up late can never deliver stale
+      // results into the live conversation.
+      epoch: 0,                // live ear-worker generation
+      watchdog: null,          // {phase, what, armedAt, timer} while armed
+      lastWorkerAt: 0,         // last message from ANY worker epoch
+      lastHimAt: 0,            // last above-floor frame (speech recency)
+      watchdogTimeouts: 0,     // watchdog fires this session
+      lastWatchdog: null,      // {at, phase, what, quietMs, fellBackTo}
     };
     // Apply the v71 config object (defaults above; opts win).
     try {
@@ -186,6 +231,12 @@
       if (typeof opts.vadFloor === 'number') S.vadFloor = opts.vadFloor;
       S.listenUrl = listenUrl;
     } catch (e) {}
+    // v73: harness-only timeout overrides (opts.watchdogLoadMs /
+    // watchdogInferMs / watchdogSilenceMs). The shipped defaults
+    // above (90 s / 20 s / 2 s) are never changed live.
+    var wdLoadMs = (typeof opts.watchdogLoadMs === 'number' && opts.watchdogLoadMs > 0) ? opts.watchdogLoadMs : WATCHDOG_LOAD_MS;
+    var wdInferMs = (typeof opts.watchdogInferMs === 'number' && opts.watchdogInferMs > 0) ? opts.watchdogInferMs : WATCHDOG_INFER_MS;
+    var wdSilenceMs = (typeof opts.watchdogSilenceMs === 'number' && opts.watchdogSilenceMs > 0) ? opts.watchdogSilenceMs : WATCHDOG_SILENCE_MS;
 
     function emit(name, detail) {
       try {
@@ -206,9 +257,15 @@
         cuts: S.cuts, partials: S.partials, finals: S.finals,
         downgrades: S.downgrades.slice(), primed: S.primed,
         micMuted: S.micMuted, micTrackState: S.micTrackState,
+        micLost: S.micLost, wasLive: S.wasLive, explicitOff: S.explicitOff,
         zeroRmsFrames: S.zeroRmsFrames,
         engine: S.engine, vadFloor: S.vadFloor,
         loadProgress: S.loadProgress, serverListens: S.serverListens,
+        // v73: watchdog state, for the mic diagnostics screen.
+        watchdog: S.watchdog ? { phase: S.watchdog.phase, what: S.watchdog.what, armedAt: S.watchdog.armedAt, state: 'armed' } : null,
+        lastWatchdog: S.lastWatchdog,
+        workerEpoch: S.epoch,
+        watchdogTimeouts: S.watchdogTimeouts,
       };
     }
     function echoFloor() {
@@ -287,11 +344,20 @@
       }
 
       // 1) VAD tripwire — the instant decision, never waits for STT.
-      if (isHim) { S.above++; } else { S.above = 0; }
+      if (isHim) { S.above++; S.lastHimAt = now(); } else { S.above = 0; }
       if (isHim && S.above === 1 && S.worker) {
         // G1: first above-floor frame — ask the worker for an early
         // partial run now, don't wait for the 500 ms cadence.
         try { S.worker.postMessage({ type: 'run-now' }); } catch (e) {}
+        // v73: a run was requested — the worker owes an answer.
+        // (Arms only once ready; while loading, the load timer owns
+        // the watchdog.) A partial slides it; speech ending ends it.
+        wdArm('infer', 'transcription');
+      } else if (!isHim && S.watchdog && S.watchdog.phase === 'infer' && S.watchdog.what !== 'final confirmation' && S.lastHimAt && now() - S.lastHimAt > wdSilenceMs) {
+        // v73: speech ended 2 s ago and no flush re-armed the
+        // timer — nothing is outstanding, so the transcription arm
+        // stands down instead of firing on a healthy idle worker.
+        wdDisarm();
       }
       if (S.above >= SUSTAIN_FRAMES) {
         S.above = 0;
@@ -353,7 +419,99 @@
       // the final words for the ring it has buffered.
       if (S.worker && S.sttState === 'ready') {
         try { S.worker.postMessage({ type: 'flush' }); } catch (e) {}
+        // v73: the final was requested — the worker owes an answer
+        // (final, or infer-error). This arm is NOT stood down by
+        // silence: Jacob is silent by definition after a flush.
+        wdArm('infer', 'final confirmation');
       }
+    }
+
+    /* ---- v73: ear-worker watchdog --------------------------------- */
+    // The v71 residual: a worker that hangs silently — posts
+    // nothing, throws nothing — had no timeout-driven downgrade,
+    // so the app sat in "Listening…" forever with no error
+    // anywhere. The watchdog is a SILENCE detector, not a wall
+    // clock: any worker message resets it. It only fires when the
+    // worker is truly quiet past the limit.
+    //
+    // TWO PHASES, two different limits (the values are honest):
+    // - 'load': armed by prime() when work is sent. Any progress /
+    //   runtime-loaded message slides the deadline 90 s out, so a
+    //   slow-but-alive download on bad cellular never fires.
+    // - 'infer': armed only when a run is actually requested
+    //   (run-now on the first above-floor frame, flush on speech
+    //   end) and only once the model is ready. Idle silence never
+    //   arms it — a quiet worker with nothing to do is healthy.
+    //   A partial slides it while speech is live; a final or an
+    //   infer-error ends the run; 2 s of below-floor frames after
+    //   speech ends stands the transcription arm down (nothing is
+    //   outstanding — the flush re-arms if one is owed). The flush
+    //   arm ('final confirmation') is never stood down by silence:
+    //   Jacob is silent by definition after a flush, and the worker
+    //   owes an answer.
+    function wdArm(phase, what) {
+      // Only the on-device rung owns a worker. Never arm an infer
+      // timer while the model is still loading — the load timer
+      // owns the watchdog until 'ready'.
+      if (S.ear !== 'ondevice' || !S.worker) return false;
+      if (phase === 'infer' && S.sttState !== 'ready') return false;
+      wdDisarm();
+      var wd = { phase: phase, what: what, armedAt: now(), timer: 0 };
+      var limit = (phase === 'load') ? wdLoadMs : wdInferMs;
+      wd.timer = setTimeout(function () {
+        // The closure holds THIS watchdog object: if a newer arm
+        // replaced it, this fire is stale and does nothing.
+        if (S.watchdog !== wd) return;
+        wdFire(wd);
+      }, limit);
+      S.watchdog = wd;
+      return true;
+    }
+    function wdDisarm() {
+      if (S.watchdog && S.watchdog.timer) { try { clearTimeout(S.watchdog.timer); } catch (e) {} }
+      S.watchdog = null;
+    }
+    function wdNoteActivity(msgType) {
+      // Any worker message proves liveness — slide the deadline
+      // (or end the run, for terminal answers).
+      S.lastWorkerAt = now();
+      if (!S.watchdog) return;
+      if (msgType === 'ready' || msgType === 'stt-unavailable' || msgType === 'runtime-unavailable' || msgType === 'final' || msgType === 'infer-error' || msgType === 'worker-error') { wdDisarm(); return; }
+      if (msgType === 'partial') {
+        // A partial while a FLUSH is outstanding is the worker still
+        // working on the final — keep sliding. A partial on a
+        // transcription arm only slides while speech is recent;
+        // after speech ends the run is over (the flush re-arms).
+        if (S.watchdog.phase === 'infer' && S.watchdog.what !== 'final confirmation' && now() - S.lastHimAt > wdSilenceMs) { wdDisarm(); return; }
+      }
+      // progress / runtime-loaded / partial (speech live): slide.
+      wdArm(S.watchdog.phase, S.watchdog.what);
+    }
+    function terminateWorker() {
+      // Terminate the wedged worker AND bump the epoch before any
+      // retry: a worker that wakes up late must never deliver stale
+      // results — its messages carry the dead epoch and are dropped.
+      var w = S.worker;
+      S.worker = null;
+      S.epoch++;
+      if (w) { try { w.terminate(); } catch (e) {} }
+      wdDisarm();
+    }
+    function wdFire(wd) {
+      if (!wd || S.watchdog !== wd || S.ear !== 'ondevice') return;
+      var quietMs = now() - wd.armedAt;
+      var quietLabel = (quietMs < 10000) ? ((Math.round(quietMs / 100) / 10) + ' s') : (Math.round(quietMs / 1000) + ' s');
+      var next = FALLBACK_ORDER[FALLBACK_ORDER.indexOf(S.ear) + 1] || 'v64';
+      S.watchdogTimeouts++;
+      S.lastWatchdog = { at: now(), phase: wd.phase, what: wd.what, quietMs: quietMs, fellBackTo: next };
+      // LOUD, three channels: diary (log -> logSpeech), onError
+      // (the ear line), and the downgrade record (the mic screen).
+      log('stt-ear: WATCHDOG — the on-phone ear stopped answering during ' + wd.what + ' (no worker message for ' + quietLabel + ') — worker terminated, switching to the backup listener (' + next + ')');
+      try { if (onError) onError({ type: 'ear-timeout', code: 'ear-timeout', phase: wd.phase, what: wd.what, quietMs: quietMs, fellBackTo: next, at: now() }); } catch (e) {}
+      emit('watchdog', { phase: wd.phase, what: wd.what, quietMs: quietMs, fellBackTo: next });
+      setState({ sttState: 'failed' });
+      terminateWorker();
+      downgrade('ear-timeout: ' + wd.what + ' — no worker message for ' + quietLabel);
     }
 
     /* ---- on-device STT worker ------------------------------------- */
@@ -363,8 +521,21 @@
         var WorkerCtor = (typeof root !== 'undefined' && root.Worker) ? root.Worker : null;
         if (!WorkerCtor) throw new Error('Worker unavailable');
         var w = new WorkerCtor(opts.workerUrl || WORKER_URL, { type: 'module' });
-        w.onmessage = onWorkerMessage;
+        // v73: generation guard — this worker's messages are only
+        // honoured while its epoch is the live one. A terminated
+        // worker that wakes up late (its terminate raced its post)
+        // is ignored, never downgraded, never transcribed.
+        S.epoch++;
+        var myEpoch = S.epoch;
+        w.onmessage = function (ev) {
+          if (myEpoch !== S.epoch) {
+            log('stt-ear: ignoring message from dead ear-worker epoch ' + myEpoch + ' (live epoch ' + S.epoch + ')');
+            return;
+          }
+          onWorkerMessage(ev);
+        };
         w.onerror = function (e) {
+          if (myEpoch !== S.epoch) return;
           log('stt-ear: worker error — ' + ((e && e.message) || 'unknown'));
           downgrade('STT worker error');
         };
@@ -379,6 +550,10 @@
     function onWorkerMessage(ev) {
       var msg = (ev && ev.data) || {};
       try {
+        // v73: ANY worker message proves liveness — slide (or end)
+        // the watchdog deadline. The epoch guard already ran in the
+        // spawnWorker wrapper, so every message here is live.
+        wdNoteActivity(msg.type);
         if (msg.type === 'ready') {
           S.model = msg.model || null;
           S.device = msg.device || null;
@@ -455,6 +630,10 @@
       setState({ sttState: 'loading' });
       try { w.postMessage({ type: 'config', prefer: S.engine || 'moonshine', backend: (cfg.backend || opts.backend || 'auto'), partialMs: (cfg.chunkMs || opts.chunkMs || 500) }); } catch (e) {}
       try { w.postMessage({ type: 'load' }); } catch (e) {}
+      // v73: the load watchdog starts the moment work is sent — a
+      // worker that never answers (not even progress) is caught
+      // after 90 s of silence, never "loading" forever.
+      wdArm('load', 'model load');
       log('stt-ear: priming on-device STT (lazy fetch, Cache API — first use only)');
     }
 
@@ -568,6 +747,7 @@
       if (S.ear === 'ondevice' && S.worker) {
         try { S.worker.postMessage({ type: 'stop' }); } catch (e) {}
       }
+      if (S.ear === 'ondevice') wdDisarm(); // v73: the worker is no longer the ear — its watchdog stands down
       if (S.ear === 'webspeech') stopWebSpeech(true);
       if (S.ear === 'server') stopServerRec();
       S.ear = next;
@@ -582,6 +762,7 @@
       // Manual override, for the measurement page and for Jacob.
       if (FALLBACK_ORDER.indexOf(rung) < 0) return false;
       if (S.ear === 'ondevice' && S.worker) { try { S.worker.postMessage({ type: 'stop' }); } catch (e) {} }
+      if (S.ear === 'ondevice') wdDisarm(); // v73: leaving the on-device rung — its watchdog stands down
       if (S.ear === 'webspeech') stopWebSpeech(true);
       if (S.ear === 'server') stopServerRec();
       S.ear = rung;
@@ -655,6 +836,7 @@
       return 'mic/worklet failed: ' + ((c && c.name) || c.message || 'error');
     }
     function failStart(e, where) {
+      S.tearingDown = true; // v73: the owned tracks stop below — their 'ended' events are not a loss
       // F4: a mic/worklet failure lands LOUD — onError + a
       // downgrade record + an event — never a silent v64. v72: the
       // error is classified FIRST, so the line names the real cause.
@@ -669,6 +851,29 @@
       S.ear = 'v64';
       setState({ ear: 'v64', started: false });
       return getState();
+    }
+    function micLost(reason) {
+      // v73 MIC-RESURRECT: the ONE loss path for the ear. The iOS PWA
+      // kill (app-switch / lock) arrives as a track 'ended', a ctx
+      // 'interrupted' / 'suspended', or the watchdog's frames-stop —
+      // never an error. Record it, say it (onError + event), and mark
+      // the ear not-live so nothing downstream claims "Listening".
+      // Deliberately NOT a setState() call: setState would run the
+      // integrator's onState and repaint the ear line with the rung's
+      // "Listening…" line. The coordinator (index.html,
+      // #v73-mic-resurrect) owns the loud lines + the re-acquire.
+      reason = String(reason || 'background');
+      if (S.micLost) return false; // first reason wins; dedupe
+      if (S.tearingDown) return false; // v73: stop/retry/fail stops its own tracks — stopping a track fires 'ended' synchronously, and that event is NOT a loss
+      try { var __mr = (typeof root !== 'undefined') ? root.__claudiaMicResurrect : null; if (__mr && typeof __mr.state === 'function' && __mr.state().explicitOff) return false; } catch (e) {} // v73: a deliberate stop anywhere (duplex stop() stops the shared stream too) is not a loss
+      if (!S.started && !S.wasLive) return false; // never live — nothing lost
+      S.micLost = reason; S.micLostAt = now(); S.wasLive = S.wasLive || !!S.started;
+      S.started = false;
+      log('stt-ear: MIC LOST (' + reason + ') — v73 resurrect will re-acquire');
+      try { if (onError) onError({ type: 'mic-lost', code: reason, error: reason, where: 'v73-resurrect' }); } catch (e) {}
+      emit('mic-lost', { reason: reason, wasLive: S.wasLive });
+      try { if (typeof root !== 'undefined' && root.__claudiaMicResurrect && typeof root.__claudiaMicResurrect.micLost === 'function') root.__claudiaMicResurrect.micLost(reason, true); } catch (e) {}
+      return true;
     }
     function attachStream(stream, owned) {
       // The worklet tap on a stream the caller owns. Used by start()
@@ -733,6 +938,23 @@
           S.workletNode = node;
           S.started = true;
           setState({ started: true });
+          S.wasLive = true; S.micLost = null; // v73: a live tap clears any earlier loss
+          S.tearingDown = false; // v73: the tap is live — later 'ended' events are real again
+          try {
+            // v73: the track ends SILENTLY on iOS PWA app-switch/lock
+            // — addEventListener, never onended (micdiag overwrites
+            // the onended property with its own stamp).
+            var __tr = stream && stream.getAudioTracks && stream.getAudioTracks()[0];
+            if (__tr && typeof __tr.addEventListener === 'function') __tr.addEventListener('ended', function () { micLost('track-ended'); });
+          } catch (e) {}
+          try {
+            // v73: the context is interrupted/suspended by the same
+            // kill. Only while the tap is live — a suspended context
+            // at open is failStart's mic-ctx-suspended, not a loss.
+            if (ctx && typeof ctx.addEventListener === 'function') ctx.addEventListener('statechange', function () {
+              try { if (S.started && (ctx.state === 'interrupted' || ctx.state === 'suspended')) micLost(ctx.state === 'interrupted' ? 'ctx-interrupted' : 'ctx-suspended'); } catch (e2) {}
+            });
+          } catch (e) {}
           log('stt-ear: mic tap live (worklet 16 kHz, echoCancellation on)');
           startMicWatchdog(); // F5: timer samples the track directly
           prime(); // lazy model load on first live use
@@ -782,6 +1004,8 @@
         });
     }
     function start() {
+      S.explicitOff = false; // v73: a start is a deliberate on
+      S.tearingDown = false; // v73: a fresh open — 'ended' events are real again
       if (S.started) return Promise.resolve(getState());
       var nav = (typeof root !== 'undefined' && root.navigator) ? root.navigator : null;
       if (!nav || !nav.mediaDevices || !nav.mediaDevices.getUserMedia) {
@@ -812,6 +1036,7 @@
       });
     }
     function teardownMic() {
+      S.tearingDown = true; // v73: the owned tracks stop below — their 'ended' events are not a loss
       // v72: tear down ONLY what the ear owns, so a retry starts
       // from a clean slate. The duplex-shared stream is NEVER
       // stopped here — duplex owns it. The old AudioContext is
@@ -835,6 +1060,7 @@
       S.lastFrameAt = 0;
     }
     function retryFromGesture() {
+      S.micLost = null; S.explicitOff = false; // v73: a retry is a deliberate on — clear any earlier loss
       // v72: THE gesture retry path. A tap (Try again / the mic)
       // tears the wedged context down, climbs back to the ondevice
       // rung, and re-runs start() with a FRESH AudioContext — never
@@ -847,12 +1073,19 @@
       return start();
     }
     function stop() {
+      // v73: a deliberate stop is an explicit off — never auto
+      // re-acquire after it. Tell the coordinator, and clear the
+      // loss memory (there is no loss — the user stopped it).
+      S.explicitOff = true; S.wasLive = false; S.micLost = null;
+      S.tearingDown = true; // v73: the tracks stop below — their 'ended' events are not a loss
+      try { if (typeof root !== 'undefined' && root.__claudiaMicResurrect && typeof root.__claudiaMicResurrect.noteExplicitOff === 'function') root.__claudiaMicResurrect.noteExplicitOff(); } catch (e) {}
+      emit('stopped', {});
       try { if (S.wsWatchdog) { clearTimeout(S.wsWatchdog); S.wsWatchdog = 0; } } catch (e) {}
       try { if (S.micWatchdog) { clearInterval(S.micWatchdog); S.micWatchdog = 0; } } catch (e) {}
       stopServerRec();
       S.serverPcm = []; S.serverSpeaking = false;
       stopWebSpeech(true);
-      if (S.worker) { try { S.worker.terminate(); } catch (e) {} S.worker = null; }
+      terminateWorker(); // v73: terminate + bump the epoch — late messages from the dead worker die
       if (S.workletNode) { try { S.workletNode.disconnect(); } catch (e) {} S.workletNode = null; }
       if (S.stream && S.streamOwned) {
         try { S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
@@ -882,12 +1115,14 @@
                 log('stt-ear: mic track ' + st + ' — the mic got stuck until the app is fully closed (WebKit #331737)');
                 try { if (onError) onError({ type: 'mic-track-' + st }); } catch (e) {}
                 emit('mic-track', { state: st });
+                micLost(st === 'ended' ? 'track-ended' : 'track-muted'); // v73: the watchdog's verdict IS a loss
               }
             }
             if (S.lastFrameAt && now() - S.lastFrameAt > 2000) {
               log('stt-ear: MIC STOPPED — no worklet frames for 2 s while the mic is open (WebKit #331737) — close the app fully and reopen it');
               try { if (onError) onError({ type: 'mic-stopped' }); } catch (e) {}
               emit('mic-stopped', { at: now() });
+              micLost('frames-stopped'); // v73: no frames for 2 s IS a loss
               S.lastFrameAt = 0; // say it once per stall, not every second
             }
           } catch (e) {}
@@ -1039,6 +1274,7 @@
       start: start,
       stop: stop,
       retryFromGesture: retryFromGesture, // v72: gesture retry — fresh context, back to ondevice
+      micLost: micLost, // v73: the one loss path (track ended / ctx interrupted / watchdog)
       prime: prime,
       attachStream: attachStream,
       applyConfig: applyConfig,
@@ -1055,6 +1291,8 @@
       FALLBACK_ORDER: FALLBACK_ORDER.slice(),
       SAMPLE_RATE: SAMPLE_RATE,
       FRAME_SAMPLES: FRAME_SAMPLES,
+      WATCHDOG_LOAD_MS: wdLoadMs,   // v73: effective load silence limit (default 90,000 ms)
+      WATCHDOG_INFER_MS: wdInferMs, // v73: effective infer silence limit (default 20,000 ms)
       // Test-only introspection (harness). Not part of the live API.
       _test: {
         echoFloor: echoFloor,

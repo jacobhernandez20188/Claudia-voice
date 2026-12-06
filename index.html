@@ -1192,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v72</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v73</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -7708,7 +7708,7 @@ window.__CLAUDIA_MEMORY_PACK = {
                     HAND_TALK (expressive hand gestures); soft cycles
                     SPEAK_SOFT -> HAND_TALK -> SPEAK_SOFT_B
        thinking  -> THINK (one-shot, re-issued while still thinking)
-   - One-shots (interrupt the base at the next safe point, play once,
+   - One-shots (interrupt the base at the next video frame, play once,
      return home, base resumes):
        NOD         <- Human backchannel (data-backchannel="nod" on #videoFace)
        LEAN_IN     <- Human 'watch' beat, alternating HAND_HEART per reply
@@ -7722,12 +7722,19 @@ window.__CLAUDIA_MEMORY_PACK = {
        REACH       <- she notices him arriving (#videoFace.sight-noticed
                       rising edge — reaching gently toward the camera)
        WAVE        <- once when Video mode opens (a warm wave/hello)
-   - ANCHOR-POSE RULE: every clip starts/ends at the same neutral home
-     pose, so a switch is only ever made at a safe point — the current
-     clip's final ~0.4 s, or a loop boundary. Worst-case switch latency
-     is one loop length; speaking loops are 2 s for exactly this reason.
-     A safety valve forces the switch after one loop + 500 ms so a stuck
-     clip can never block a speak switch.
+   - ANCHOR-POSE RULE (v73 MOTION-FLOW: the safe-point wait is GONE):
+     every clip starts/ends at the same neutral home pose, and the
+     incoming player always starts at its home pose — so a switch is
+     made at the NEXT VIDEO FRAME BOUNDARY (requestAnimationFrame,
+     ~16 ms), never at a "safe point". The A/B crossfade (~250 ms
+     opacity) covers the cut: no hard cut, no tear, no black frame, no
+     frozen frame. Worst-case switch latency is one frame + play()
+     start, not one loop length. The old safe-point wait (final 0.4 s /
+     5.5 s valve) made gestures land up to ~2 s late; it is removed.
+     The only switch that still waits is a clip that has not loaded
+     yet (lazy, still warming) — the current clip keeps playing,
+     moving, until it lands. A one-shot already playing is never cut
+     for a base change: the base resumes when the one-shot ends.
    - LOOP RESTART: when a looping clip ends, it restarts via the OTHER
      player with a crossfade — no visible seam, no <video> loop-attribute
      stutter.
@@ -7737,7 +7744,13 @@ window.__CLAUDIA_MEMORY_PACK = {
    - SPEAKING / AMPLITUDE: RMS from the existing analyser. Hysteresis
      (BIG above 0.45, SOFT below 0.15, hold between) + 300 ms debounce +
      minimum 1 s dwell per speak loop. Silence > 400 ms while the state
-     still reads 'speaking' falls back to LISTEN/IDLE.
+     still reads 'speaking' is a MID-REPLY PAUSE, not the end of the
+     reply: she steps to a soft speak-continuation clip (breath) and
+     stays in the reply — the base NEVER becomes LISTEN here. Only a
+     true end-of-reply (talk state leaves 'speaking') settles her to
+     LISTEN/IDLE_BREATHE. Safety net: 8 s of unbroken silence while
+     'speaking' means the state machine is stuck, and only then does
+     the base settle to LISTEN.
    - FALLBACK (LOUD — v65.1): any clip that fails to load or play is
      marked failed and skipped; if no clip can play at all, the engine
      stands down (body[data-motion] cleared) and the v64 still + CSS
@@ -7837,15 +7850,15 @@ window.__CLAUDIA_MEMORY_PACK = {
     LOOK_UP:       { dur: 3.0, loop: false },
     TENDER:        { dur: 3.0, loop: false }
   };
-  var SAFE_TAIL_S = 0.4;     /* switch inside the final 0.4 s of a clip */
-  var MAX_WAIT_MS = 5500;    /* safety valve: force the switch after this */
+  var FLOW = 'v73-motion-flow-1'; /* v73: prompt frame-boundary switching + pause-continuation */
   var CROSSFADE_MS = 250;    /* matches motion.css opacity transition */
   var BIG_ON = 0.45;         /* RMS above this -> SPEAK_BIG */
   var BIG_OFF = 0.30;        /* RMS below this -> leave BIG */
   var SOFT_ON = 0.15;        /* RMS below this -> SPEAK_SOFT */
   var DEBOUNCE_MS = 300;     /* level must hold before a speak switch */
   var DWELL_MS = 1000;       /* minimum 1 s per speak loop */
-  var SILENCE_MS = 400;      /* silence this long while 'speaking' -> LISTEN */
+  var SILENCE_MS = 400;      /* v73: silence this long while 'speaking' -> speak-continuation (NOT LISTEN) */
+  var SILENCE_DEAD_MS = 8000;/* v73: silence this long while 'speaking' -> the reply is dead, settle to LISTEN */
   var IDLE_GLANCE_MS = 20000;/* idle this long -> one GLANCE_AWAY */
 
   var enabled = false;       /* engine running (Video on + clips OK) */
@@ -7857,7 +7870,15 @@ window.__CLAUDIA_MEMORY_PACK = {
   var activeIdx = 0;         /* index of the visible player */
   var current = null;        /* clip name on the active player */
   var currentOneshot = false;
-  var pending = null;        /* { name, oneshot, since } waiting for a safe point */
+  var prompt = null;         /* v73: { name, oneshot, at } — the latest ask, waiting for the next video frame */
+  var promptRaf = 0;         /* v73: rAF / timer id for the scheduled frame, 0 = none scheduled */
+  var promptRafIsRaf = false;/* v73: promptRaf is a real requestAnimationFrame id (else a setTimeout id) */
+  var switching = false;     /* v73: a switchNow play() is unsettled — the next ask queues as nextSwitch */
+  var nextSwitch = null;     /* v73: { name, oneshot, at } — the latest ask that arrived mid-switch; latest wins */
+  var oneShotSince = 0;      /* v73: when the current one-shot started playing (missed-'ended' watchdog) */
+  var lastSwitch = null;     /* v73: { name, askedAt, landedAt, latencyMs, via } — the last switch, for proof */
+  var lastPause = null;      /* v73: { at, silentMs, decision, clip, state } — the last pause-handling decision */
+  var pauseStepDone = false; /* v73: the continuation step already fired for this pause (once per pause) */
   var wanted = {};           /* v72 TALK-MOTION: NAME -> { oneshot, at } — a clip that was
                                 ASKED for while not yet usable (lazy, still warming).
                                 The want survives until the clip lands: loadLazy()
@@ -7882,7 +7903,6 @@ window.__CLAUDIA_MEMORY_PACK = {
   var waved = false;         /* WAVE played once this Video session */
   var warmed = null;         /* clip pre-loaded on the idle player */
   var tickTimer = null;
-  var waitTimer = null;
   var playGuardTimer = null;
   var initDone = false;
   var motionOn = false;      /* body[data-motion] is 'on' (a clip is showing) */
@@ -7921,6 +7941,15 @@ window.__CLAUDIA_MEMORY_PACK = {
   }
 
   function clipUsable(name){ return !!urls[name] && !failed[name]; }
+
+  /* v73 MOTION-FLOW: record the last pause-handling decision, so the
+     on-phone proof (and the harness) can read what the engine did with
+     a silence gap instead of guessing from the picture. */
+  function notePause(now, silentMs, decision, clip){
+    try {
+      lastPause = { at: now, silentMs: Math.round(silentMs), decision: decision, clip: clip || null, state: stateNow() };
+    } catch (e) {}
+  }
 
   /* ---- motion flag: the single switch between still and video ---- */
   function setMotionFlag(on){
@@ -7985,36 +8014,50 @@ window.__CLAUDIA_MEMORY_PACK = {
       var p = idlePlayer();
       if (!p) return;
       /* Only warm when the idle player is not about to be used for a
-         pending switch, and never steal the active player's src. */
-      if (pending) return;
+         queued / in-flight switch, and never steal the active player's src. */
+      if (prompt || switching) return;
       if (p.src !== urls[name]){ p.src = urls[name]; try { p.load(); } catch (e) {} }
       warmed = name;
     } catch (e) {}
   }
 
-  /* ---- the switch: crossfade the incoming player in ---- */
-  function switchNow(name, oneshot){
+  /* ---- the switch: crossfade the incoming player in (v73 MOTION-FLOW:
+     the switch lands at the NEXT VIDEO FRAME, not at a safe point) ---- */
+  function switchNow(name, oneshot, askedAt){
     var incoming = idlePlayer();
     var outgoing = activePlayer();
-    if (!incoming || !clipUsable(name)) return false;
+    if (!incoming || !clipUsable(name)){ switching = false; drainNextSwitch(); return false; }
     try {
       if (incoming.src !== urls[name]) incoming.src = urls[name];
       incoming.currentTime = 0;
       var playP = null;
       try { playP = incoming.play(); } catch (e) { playP = null; }
       var done = false;
+      var via = 'raf-sync';
       var finish = function(ok){
         if (done) return; done = true;
         try { if (playGuardTimer){ clearTimeout(playGuardTimer); playGuardTimer = null; } } catch (e) {}
-        if (!ok){ failed[name] = true; onClipFailed(name); return; }
+        switching = false;
+        if (!ok){ failed[name] = true; onClipFailed(name); drainNextSwitch(); return; }
         try {
           incoming.classList.add('motion-active');
           if (outgoing) outgoing.classList.remove('motion-active');
         } catch (e) {}
         activeIdx = 1 - activeIdx;
         current = name; currentOneshot = !!oneshot;
+        if (oneshot) oneShotSince = Date.now(); else oneShotSince = 0;
         warmed = null;
         setMotionFlag(true);
+        /* v73: record the switch latency — asked (requestClip) to
+           landed (this clip actually showing). via: 'raf+play' (the
+           normal path), 'raf-sync' (old WebKit, play() returned
+           nothing), 'play-guard' (the promise never settled and the
+           1.5 s guard called it). Read it in status().lastSwitch. */
+        try {
+          var landed = Date.now();
+          lastSwitch = { name: name, askedAt: askedAt || landed, landedAt: landed,
+            latencyMs: landed - (askedAt || landed), via: via };
+        } catch (e) {}
         /* The outgoing player stops at the end of the fade so a
            half-faded frame never lingers underneath. */
         if (outgoing){
@@ -8022,8 +8065,10 @@ window.__CLAUDIA_MEMORY_PACK = {
             try { outgoing.pause(); } catch (e) {}
           }, CROSSFADE_MS + 50);
         }
+        drainNextSwitch();
       };
       if (playP && typeof playP.then === 'function'){
+        via = 'raf+play';
         playP.then(function(){ finish(true); }, function(){ finish(false); });
       } else {
         /* play() returned nothing (old WebKit): trust 'playing' + a guard. */
@@ -8036,16 +8081,18 @@ window.__CLAUDIA_MEMORY_PACK = {
         playGuardTimer = setTimeout(function(){
           if (done) return;
           try {
-            if (incoming.paused || incoming.readyState < 2) finish(false);
-            else finish(true);
-          } catch (e) { finish(false); }
+            if (incoming.paused || incoming.readyState < 2){ via = 'play-guard'; finish(false); }
+            else { via = 'play-guard'; finish(true); }
+          } catch (e) { via = 'play-guard'; finish(false); }
         }, 1500);
       } catch (e) {}
       return true;
-    } catch (e) { failed[name] = true; onClipFailed(name); return false; }
+    } catch (e) { switching = false; failed[name] = true; onClipFailed(name); drainNextSwitch(); return false; }
   }
 
-  /* ---- safe-point wait: only switch at a loop boundary / final 0.4 s ---- */
+  /* ---- prompt switch (v73 MOTION-FLOW): the ask lands at the next
+     video frame, never at a safe point. The A/B crossfade is the tear
+     protection; the only ask that still waits is an unloaded clip. ---- */
   function requestClip(name, oneshot){
     try {
       if (!enabled) return false;
@@ -8064,50 +8111,83 @@ window.__CLAUDIA_MEMORY_PACK = {
         return false;
       }
       if (name === current && !oneshot) return false; /* already playing */
-      if (pending && pending.name === name) return true;
+      if (currentOneshot && !oneshot){
+        /* v73 MOTION-FLOW: a one-shot already playing is never cut for
+           a base change — the base resumes when the one-shot ends
+           (onEnded), so the ask is accepted (true), not lost: the base
+           variable already holds it, and the one-shot's return plays
+           it. One-shot asks (a laugh over a laugh) still cut through. */
+        return true;
+      }
       try { delete wanted[name]; } catch (e) {}
-      pending = { name: name, oneshot: !!oneshot, since: Date.now() };
-      scheduleSafeCheck();
+      /* v73 MOTION-FLOW: PROMPT SWITCH — no safe-point wait. A switch
+         already in flight takes the newest ask (latest wins, the older
+         one is superseded before it ever shows); otherwise the switch
+         is scheduled for the next video frame boundary
+         (requestAnimationFrame, ~16 ms) and the A/B crossfade covers
+         the cut, so the picture never tears, freezes, or goes black.
+         The only ask that still waits is an unloaded clip (above):
+         the current clip keeps playing — moving — until it lands. */
+      if (switching){
+        nextSwitch = { name: name, oneshot: !!oneshot, at: Date.now() };
+        return true;
+      }
+      prompt = { name: name, oneshot: !!oneshot, at: Date.now() };
+      scheduleFrame();
       return true;
     } catch (e) { return false; }
   }
 
-  function scheduleSafeCheck(){
+  /* ---- frame scheduler: one switch per video frame, latest ask wins ---- */
+  function onFrame(){
+    promptRaf = 0;
     try {
-      if (waitTimer) return;
-      var check = function(){
-        waitTimer = null;
-        try {
-          if (!enabled || !pending) return;
-          var p = activePlayer();
-          var safe = false;
-          if (!p || !current) safe = true;
-          else {
-            try {
-              var dur = p.duration;
-              var t = p.currentTime;
-              if (!isFinite(dur) || dur <= 0) safe = true;
-              else if (p.ended || p.paused) safe = true;
-              else if (dur - t <= SAFE_TAIL_S) safe = true;
-            } catch (e) { safe = true; }
-          }
-          var forced = (Date.now() - pending.since) > MAX_WAIT_MS;
-          if (safe || forced){
-            var req = pending; pending = null;
-            switchNow(req.name, req.oneshot);
-          } else {
-            waitTimer = setTimeout(check, 100);
-          }
-        } catch (e) { pending = null; }
-      };
-      waitTimer = setTimeout(check, 0);
+      var p = prompt; prompt = null;
+      if (!p || !enabled){ switching = false; drainNextSwitch(); return; }
+      switching = true;
+      switchNow(p.name, p.oneshot, p.at);
+    } catch (e) { switching = false; drainNextSwitch(); }
+  }
+  function scheduleFrame(){
+    try {
+      if (promptRaf) return;
+      if (typeof requestAnimationFrame === 'function'){
+        promptRafIsRaf = true;
+        promptRaf = requestAnimationFrame(onFrame);
+      } else {
+        promptRafIsRaf = false;
+        promptRaf = setTimeout(onFrame, 16);
+      }
+    } catch (e) {
+      try { promptRafIsRaf = false; promptRaf = setTimeout(onFrame, 16); } catch (e2) {}
+    }
+  }
+  function cancelFrame(){
+    if (!promptRaf) return;
+    try {
+      if (promptRafIsRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(promptRaf);
+      else clearTimeout(promptRaf);
+    } catch (e) {}
+    promptRaf = 0;
+  }
+  function drainNextSwitch(){
+    try {
+      if (nextSwitch && !prompt){
+        var nx = nextSwitch; nextSwitch = null;
+        prompt = nx;
+        scheduleFrame();
+      }
+      /* If a prompt is already queued (e.g. the failure fallback's
+         base request), nextSwitch stays queued: the next finish()
+         drains it. Nothing is lost; latest wins when its frame comes. */
     } catch (e) {}
   }
 
   /* ---- a clip failed: LOUD (v65.1), skip it, fall back, or stand down ---- */
   function onClipFailed(name){
     try {
-      if (pending && pending.name === name) pending = null;
+      if (prompt && prompt.name === name) prompt = null;
+      if (nextSwitch && nextSwitch.name === name) nextSwitch = null;
       /* v65.1 LOUD: say it on all three channels before doing anything
          else — the still must never arrive unexplained again. */
       var stillShown = !clipUsable(base);
@@ -8200,7 +8280,7 @@ window.__CLAUDIA_MEMORY_PACK = {
               if (cur) cur.classList.remove('motion-active');
             } catch (e) {}
             activeIdx = 1 - activeIdx;
-            current = next; currentOneshot = false;
+            current = next; currentOneshot = false; oneShotSince = 0;
             setMotionFlag(true);
           };
           if (pp && typeof pp.then === 'function') pp.then(function(){ finish(true); }, function(){ finish(false); });
@@ -8275,10 +8355,22 @@ window.__CLAUDIA_MEMORY_PACK = {
       if (st !== lastState){
         lastState = st;
         if (st === 'idle') idleSince = now;
-        if (st === 'speaking'){ silentSince = 0; wantSpeak = null; }
+        if (st === 'speaking'){ silentSince = 0; wantSpeak = null; pauseStepDone = false; }
+        else { silentSince = 0; pauseStepDone = false; }
       }
       if (st === 'idle' && !idleSince) idleSince = now;
       if (st !== 'idle') idleSince = now;
+
+      /* v73 MOTION-FLOW: a one-shot whose 'ended' never fired (missed
+         event) must not hold the base hostage forever. The old 5.5 s
+         safe-point valve used to force a pending switch in this case;
+         its replacement, scoped to one-shots only: once the one-shot
+         has played past its own duration + 1 s, treat it as ended and
+         resume the base. Loop clips just keep looping — they need no
+         valve. */
+      if (current && currentOneshot && oneShotSince && (now - oneShotSince) > (metaOf(current).dur * 1000 + 1000)){
+        try { onEnded(); } catch (e) {}
+      }
 
       /* --- idle dwell: one glance away / turn, alternating, then reset --- */
       if (st === 'idle' && idleSince && (now - idleSince) > IDLE_GLANCE_MS){
@@ -8292,10 +8384,46 @@ window.__CLAUDIA_MEMORY_PACK = {
       if (st === 'speaking'){
         if (level < 0.05){
           if (!silentSince) silentSince = now;
-          if ((now - silentSince) > SILENCE_MS) desired = 'LISTEN';
-          else desired = baseForState('speaking', level);
+          var silentMs = now - silentSince;
+          if (silentMs > SILENCE_DEAD_MS){
+            /* v73 MOTION-FLOW: the reply is DEAD, not pausing — the
+               talk state has read 'speaking' through 8 s of silence,
+               far past any between-beats breath (<= ~650 ms) or
+               streamed-line gap. Settle to LISTEN so a stuck state
+               never holds a speak pose forever. This is the ONLY
+               silence path that leaves the reply. */
+            desired = 'LISTEN';
+            notePause(now, silentMs, 'dead-reply-settle', 'LISTEN');
+          } else if (silentMs > SILENCE_MS){
+            /* v73 MOTION-FLOW: a MID-REPLY PAUSE (device-voice breath
+               between beats, or a gap between streamed lines). The
+               talk state still reads 'speaking', so the reply is NOT
+               over: the base never becomes LISTEN here. Once per pause
+               she steps to the next soft speak loop — a breath, not a
+               held pose — then holds it until her voice resumes. */
+            desired = base;
+            if (!pauseStepDone){
+              pauseStepDone = true;
+              if (current && isSpeakLoop(current)){
+                var cont = nextSpeakLoop(current);
+                if (cont !== current && clipUsable(cont)){
+                  requestClip(cont, false);
+                  notePause(now, silentMs, 'speak-continuation', cont);
+                } else {
+                  notePause(now, silentMs, 'speak-continuation-hold', current);
+                }
+              } else {
+                /* Base still warming, or a one-shot over the base:
+                   hold whatever is showing — it is already moving
+                   (loop or one-shot), never a still frame. */
+                notePause(now, silentMs, 'speak-continuation-hold', current);
+              }
+            }
+          } else {
+            desired = baseForState('speaking', level);
+          }
         } else {
-          silentSince = 0;
+          silentSince = 0; pauseStepDone = false;
           var want = (level > BIG_ON) ? 'SPEAK_BIG'
             : (level < SOFT_ON) ? 'SPEAK_SOFT'
             : (base === 'SPEAK_BIG' && level > BIG_OFF) ? 'SPEAK_BIG' : 'SPEAK_SOFT';
@@ -8324,7 +8452,7 @@ window.__CLAUDIA_MEMORY_PACK = {
       }
 
       /* --- first clip: nothing is playing yet, start the base now --- */
-      if (!current && !pending) requestClip(base, false);
+      if (!current && !prompt && !switching && !nextSwitch) requestClip(base, false);
 
       /* v72 TALK-MOTION: the base itself may still be warming (lazy).
          Its adoption above already recorded a `wanted` entry, but
@@ -8406,9 +8534,9 @@ window.__CLAUDIA_MEMORY_PACK = {
       videoOn = false;
       ambient = false;
       if (tickTimer){ clearInterval(tickTimer); tickTimer = null; }
-      if (waitTimer){ clearTimeout(waitTimer); waitTimer = null; }
+      try { cancelFrame(); } catch (e) {}
       if (playGuardTimer){ clearTimeout(playGuardTimer); playGuardTimer = null; }
-      pending = null;
+      prompt = null; nextSwitch = null; switching = false; oneShotSince = 0;
       current = null; currentOneshot = false;
       warmed = null;
       waved = false;           /* next Video session waves hello again */
@@ -8492,11 +8620,13 @@ window.__CLAUDIA_MEMORY_PACK = {
         try {
           var fl = [];
           for (var k in failed) if (failed[k]) fl.push(k);
-          return { version: VERSION, enabled: enabled, videoOn: videoOn,
+          return { version: VERSION, flow: FLOW, enabled: enabled, videoOn: videoOn,
             state: stateNow(), current: current, base: base,
             oneshot: currentOneshot, motionOn: motionOn, ambient: ambient,
             failed: fl, clips: Object.keys(urls).length,
             motionError: motionError,
+            lastSwitch: lastSwitch, lastPause: lastPause,
+            replyDead: (function(){ try { return stateNow() === 'speaking' && !!silentSince && (Date.now() - silentSince) > SILENCE_DEAD_MS; } catch (e) { return false; } })(),
             level: levelNow() };
         } catch (e) { return { version: VERSION, enabled: false }; }
       },
@@ -13791,7 +13921,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   /* ---------------- mic: open once, keep open ----------------------------- */
   async function start() {
     try {
-      if (S.state === 'live' || S.state === 'arming') return S.state === 'live';
+      /* v73: a 'live' engine with a dead mic is NOT live — iOS PWA kills
+         the capture on app-switch/lock without telling us (the track
+         ends, the context is interrupted/suspended) while S.state
+         stays 'live', so a retry must REOPEN the mic, not no-op.
+         A retry that no-ops here is the "still screen pretending
+         to listen". */
+      if (S.state === 'live' || S.state === 'arming') {
+        var __dead = false;
+        try { if (S.micTrack && S.micTrack.readyState === 'ended') __dead = true; } catch (e) {}
+        try { if (S.ctx && (S.ctx.state === 'interrupted' || S.ctx.state === 'suspended')) __dead = true; } catch (e) {}
+        if (!__dead) return S.state === 'live';
+        try { log('duplex: v73 — phantom-live (dead mic, state still live) — reopening'); } catch (e) {}
+        S.state = 'off'; S.duplex = 'off';
+        /* Stop the old frame loop first — start() below schedules a
+           fresh one, and two loops would double-drive duplexTick. */
+        S.loopRunning = false;
+        try { if (S.rafId && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(S.rafId); } catch (e) {}
+        S.rafId = 0;
+      }
       if (S.state === 'degraded') { S.state = 'off'; S.duplex = 'off'; S.degradeReasons = []; } /* v71 F2: a fresh start() retries from degraded */
       probeCaps();
       if (!S.caps.getUserMedia) { degrade('no microphone API in this browser (getUserMedia missing)'); return false; }
@@ -13845,6 +13993,32 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       if (!stream) { degrade('microphone returned nothing'); return false; }
       S.micStream = stream;
       try { S.micTrack = stream.getAudioTracks ? stream.getAudioTracks()[0] : null; } catch (e) { S.micTrack = null; }
+      /* v73: the PWA kill arrives here with no error — the track ends
+         (addEventListener, never onended: micdiag overwrites the
+         onended property) or the context is interrupted/suspended.
+         Both go to the ONE micLost path; the ctx guard is S.state
+         live, so a suspend at open (before 'live') never fires. */
+      try {
+        if (S.micTrack && typeof S.micTrack.addEventListener === 'function') {
+          S.micTrack.addEventListener('ended', function () {
+            try { if (window.__claudiaMicResurrect && typeof window.__claudiaMicResurrect.micLost === 'function') window.__claudiaMicResurrect.micLost('track-ended', true); } catch (e) {}
+            try { emit('claudia:mic-lost', { reason: 'track-ended' }); } catch (e2) {}
+          });
+        }
+      } catch (e) {}
+      try {
+        if (ctx && typeof ctx.addEventListener === 'function' && !ctx.__v73MicLostWired) {
+          ctx.__v73MicLostWired = true;
+          ctx.addEventListener('statechange', function () {
+            try {
+              if (S.state === 'live' && (ctx.state === 'interrupted' || ctx.state === 'suspended')) {
+                if (window.__claudiaMicResurrect && typeof window.__claudiaMicResurrect.micLost === 'function') window.__claudiaMicResurrect.micLost(ctx.state === 'interrupted' ? 'ctx-interrupted' : 'ctx-suspended', true);
+                emit('claudia:mic-lost', { reason: 'ctx-' + ctx.state });
+              }
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
       if (!ctx) { degrade('Web Audio context could not be created'); return false; }
       var src = null, an = null;
       try {
@@ -13875,6 +14049,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     }
   }
   function stop() {
+    try { if (window.__claudiaMicResurrect && typeof window.__claudiaMicResurrect.noteExplicitOff === 'function') window.__claudiaMicResurrect.noteExplicitOff(); } catch (e) {} // v73: FIRST, before the tracks stop below — a deliberate stop is an explicit off, never auto re-acquire (and the tracks' own 'ended' events must not record a loss)
     try {
       S.loopRunning = false;
       try { if (S.rafId && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(S.rafId); } catch (e) {}
@@ -14050,8 +14225,362 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
 </script>
 <script id="ear-bridge-v71">
-(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){retryEar();});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text,showRetry){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display=showRetry?'':'none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;if(p&&typeof p.percent==='number')setLine('Warming up the ear\u2026 '+p.percent+'% — first time only, next time it\u2019s fast.');else setLine('Warming up the ear\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line,!!(dg&&(st.ear==='v64')));}function onEarError(err){var ty=(err&&err.type)||'';var code=(err&&err.code)||ty;/* v72: one DISTINCT line per failure point — never one vague line. Each recoverable failure shows the Try again button, which re-runs the whole mic open. */if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-session')setLine('Mic blocked by the speaker setting — her voice left the phone on playback, which won\u2019t open the mic. Tap Try again — I\u2019ll flip it to play-and-record first. The \u270B Cut in button still works.',true);else if(ty==='mic-track-ended')setLine('The mic track died before I could tap it — close the app fully and reopen it. The \u270B Cut in button still works.',true);else if(ty==='mic-worklet-closed'||ty==='mic-worklet-failed')setLine('The mic tap failed — the audio engine was closed. Tap Try again for a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-ctx-suspended')setLine('The audio engine stayed asleep — tap Try again to wake it with a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-not-found')setLine('No microphone found on this phone. The \u270B Cut in button still works.');else if(ty==='mic-busy')setLine('The mic is busy in another app — close it and tap Try again. The \u270B Cut in button still works.',true);else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var done=false,ok=false;T(function(){var d=window.__claudiaFullDuplex;if(!d)return;if(d.isLive&&d.isLive()){ok=true;done=true;}else if(d.micStream&&d.micStream()){ok=true;done=true;}else if(d.state&&typeof d.state==='function'){var st=d.state();if(st==='degraded'||st==='off')done=true;}});if(done||Date.now()-t0>=ms)return resolve(ok);setTimeout(poll,100);})();});}/* v72: the retry that actually re-runs the mic open. A tap on Try again (or the mic, after a failure) retries the duplex engine first — it owns the mic — waits for it to settle, then re-runs the ear with a FRESH AudioContext. Never prime() alone: priming loads the model, it never opens the mic. */function retryEar(){setLine('Trying the mic again\u2026');earStarted=false;earStarting=null;var p=T(function(){var d=window.__claudiaFullDuplex;if(d&&typeof d.retryFromGesture==='function')return d.retryFromGesture();});Promise.resolve(p).then(function(){return waitDuplexLive(4000);}).then(function(){if(!ear)return null;if(typeof ear.retryFromGesture==='function')return ear.retryFromGesture();return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();}).catch(function(e){ls('ear: retry failed ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}/* v72: after a downgrade the ear sits on v64 — a plain start() would leave it there. The gesture retry climbs back to ondevice with a fresh context. */return (ear.getState&&ear.getState().ear==='v64'&&ear.retryFromGesture)?ear.retryFromGesture():ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,retryEar:retryEar,config:cfg};})();
+(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){retryEar();});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text,showRetry){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display=showRetry?'':'none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;var rebuilding=!!(st.lastWatchdog);if(p&&typeof p.percent==='number')setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026 '+p.percent+'% — '+(rebuilding?'the last ear stopped answering, this is a fresh one.':'first time only, next time it\u2019s fast.'));else setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason&&dg.reason.indexOf('ear-timeout:')===0){setLine('The on-phone ear stopped answering — switching to the backup listener. '+line,true);return;}if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line,!!(dg&&(st.ear==='v64')));}function onEarError(err){var ty=(err&&err.type)||'';var code=(err&&err.code)||ty;/* v72: one DISTINCT line per failure point — never one vague line. Each recoverable failure shows the Try again button, which re-runs the whole mic open. */if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-session')setLine('Mic blocked by the speaker setting — her voice left the phone on playback, which won\u2019t open the mic. Tap Try again — I\u2019ll flip it to play-and-record first. The \u270B Cut in button still works.',true);else if(ty==='mic-track-ended')setLine('The mic track died before I could tap it — close the app fully and reopen it. The \u270B Cut in button still works.',true);else if(ty==='mic-worklet-closed'||ty==='mic-worklet-failed')setLine('The mic tap failed — the audio engine was closed. Tap Try again for a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-ctx-suspended')setLine('The audio engine stayed asleep — tap Try again to wake it with a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-not-found')setLine('No microphone found on this phone. The \u270B Cut in button still works.');else if(ty==='mic-busy')setLine('The mic is busy in another app — close it and tap Try again. The \u270B Cut in button still works.',true);else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty==='ear-timeout')setLine('The on-phone ear stopped answering — switching to the backup listener.',true);else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var done=false,ok=false;T(function(){var d=window.__claudiaFullDuplex;if(!d)return;if(d.isLive&&d.isLive()){ok=true;done=true;}else if(d.micStream&&d.micStream()){ok=true;done=true;}else if(d.state&&typeof d.state==='function'){var st=d.state();if(st==='degraded'||st==='off')done=true;}});if(done||Date.now()-t0>=ms)return resolve(ok);setTimeout(poll,100);})();});}/* v72: the retry that actually re-runs the mic open. A tap on Try again (or the mic, after a failure) retries the duplex engine first — it owns the mic — waits for it to settle, then re-runs the ear with a FRESH AudioContext. Never prime() alone: priming loads the model, it never opens the mic. */function retryEar(){setLine('Trying the mic again\u2026');earStarted=false;earStarting=null;var p=T(function(){var d=window.__claudiaFullDuplex;if(d&&typeof d.retryFromGesture==='function')return d.retryFromGesture();});Promise.resolve(p).then(function(){return waitDuplexLive(4000);}).then(function(){if(!ear)return null;if(typeof ear.retryFromGesture==='function')return ear.retryFromGesture();return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();}).catch(function(e){ls('ear: retry failed ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}/* v72: after a downgrade the ear sits on v64 — a plain start() would leave it there. The gesture retry climbs back to ondevice with a fresh context. */return (ear.getState&&ear.getState().ear==='v64'&&ear.retryFromGesture)?ear.retryFromGesture():ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,retryEar:retryEar,config:cfg};})();
 </script>
+
+<script id="v73-mic-resurrect">
+/* v73 MIC-RESURRECT — make the mic SURVIVE app-switch / lock.
+   v72 made the mic OPEN (session flip). v73 makes it SURVIVE.
+   Root cause: in iOS PWA mode the microphone stops working when the
+   user switches apps or locks the iPhone, while the same app in
+   Safari keeps the mic working (world-memory fact 2026-12-06-006,
+   Apple Developer Forums thread 733229, fetched live Dec 6 13:00
+   EST). WebKit kills the capture SILENTLY — no error, no event the
+   app was listening for: the MediaStreamTrack ends, or the
+   AudioContext is interrupted/suspended, and the duplex loop keeps
+   claiming "live" with a dead track (S.state stays 'live', the
+   status line still says "Talking and listening at the same time").
+   This block is the ONE micLost(reason) path: every loss signal
+   funnels here, it says so LOUD on screen the moment it happens,
+   and it re-acquires on foreground return — v72 session flip FIRST,
+   then the duplex retry + the ear retry with a fresh AudioContext.
+   Max 3 attempts per foreground return, one in flight, backoff
+   between retries, then it stops and shows the exact error code +
+   Try again. It NEVER auto re-acquires after a deliberate stop.
+   PREPARE-ONLY v73: nothing here pushes, deploys, spends, or signs
+   up. herInterrupt() untouched (still DISABLED). */
+(function () {
+  'use strict';
+  var MAX_ATTEMPTS = 3;
+  var BACKOFF_MS = [0, 700, 1500]; // attempt 1 at once, then 700 ms, then 1.5 s
+  var REASSERT_MS = 500;           // while lost, re-assert the lost line (other writers repaint "Listening")
+  var VISIBLE_RETRY_MS = 600;      // loss while visible: one quick retry after the platform settles
+  var POLL_MS = 250;               // re-acquire poll step (retryEar returns no promise — poll for live)
+  var POLL_TIMEOUT_MS = 5000;      // per attempt: v72's waitDuplexLive alone can take 4 s
+  var R = {
+    lost: false, lostReason: '', lostAt: 0, wasLive: false,
+    explicitOff: false, inFlight: false, attempts: 0, gaveUp: false,
+    lastFailCode: '', hiddenAt: 0, wasLiveAtHide: false,
+    reassertTimer: 0, retryTimer: 0
+  };
+  function T(fn) { try { return fn(); } catch (e) { return undefined; } }
+  function log(m) { T(function () { if (typeof logSpeech === 'function') logSpeech(m); }); }
+  function el(id) { return T(function () { return document.getElementById(id); }); }
+  function duplex() { return T(function () { return window.__claudiaFullDuplex; }); }
+  function ear() { return T(function () { return window.__claudiaEar; }); }
+  function earBridge() { return T(function () { return window.__claudiaEarBridge; }); }
+  function isVisible() { try { return !document.hidden; } catch (e) { return true; } }
+  function earState() {
+    var e = ear();
+    if (!e || typeof e.getState !== 'function') return null;
+    return T(function () { return e.getState(); });
+  }
+  function duplexLive() { var d = duplex(); return !!(d && typeof d.isLive === 'function' && d.isLive()); }
+  function earLive() { var st = earState(); return !!(st && st.started); }
+  function trackEnded() {
+    // The duplex owns the shared mic stream in the normal case.
+    return !!T(function () {
+      var d = duplex();
+      if (!d || typeof d.micStream !== 'function') return false;
+      var s = d.micStream();
+      if (!s || typeof s.getAudioTracks !== 'function') return false;
+      var tr = s.getAudioTracks()[0];
+      return !!(tr && tr.readyState === 'ended');
+    });
+  }
+  function wasMicLive() {
+    // The ear reporting a loss IS proof it was live (it clears
+    // started before it calls us) — trust its own flags too.
+    var st = earState();
+    if (st && (st.micLost || st.wasLive)) return true;
+    return duplexLive() || earLive();
+  }
+  function micHealthyNow() {
+    // Healthy = duplex live on a live track AND the ear running.
+    // v64 (button-only) is NOT healthy: the ear fell back, the
+    // retry climbs it back to ondevice — that is v72's design.
+    if (!duplexLive()) return false;
+    if (trackEnded()) return false;
+    var st = earState();
+    if (st) {
+      if (st.micLost) return false;
+      if (!st.started) return false;
+    }
+    return true;
+  }
+  function flipSession() {
+    // v72's flip, FIRST — before any getUserMedia in the attempt.
+    try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e) {}
+    try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    log('mic-resurrect: session flipped to play-and-record before re-acquire');
+  }
+  function reasonLine(reason) {
+    if (reason === 'track-ended') return 'Mic paused \u2014 the mic track ended when you switched apps / locked the phone. Getting it back\u2026';
+    if (reason === 'track-muted') return 'Mic paused \u2014 the phone muted the mic when you switched apps / locked it. Getting it back\u2026';
+    if (reason === 'ctx-interrupted') return 'Mic paused \u2014 the phone interrupted the mic (app switch / lock). Getting it back\u2026';
+    if (reason === 'ctx-suspended') return 'Mic paused \u2014 the audio engine went to sleep when you switched apps / locked the phone. Getting it back\u2026';
+    if (reason === 'audio-session-playback') return 'Mic paused \u2014 the phone flipped the audio to playback. Getting it back\u2026';
+    if (reason === 'frames-stopped') return 'Mic paused \u2014 the mic went silent with no error. Getting it back\u2026';
+    if (reason === 'mic-silence') return 'Mic paused \u2014 I hear digital silence. Getting it back\u2026';
+    return 'Mic paused \u2014 you switched apps / phone locked. Getting it back\u2026';
+  }
+  function failLine() {
+    return 'Mic didn\u2019t come back (' + (R.lastFailCode || 'mic-unknown') + ') \u2014 tap Try again. The \u270B Cut in button still works.';
+  }
+  function writeLostLines() {
+    // LOUD, on every surface that could claim "Listening".
+    var line = R.gaveUp ? failLine() : reasonLine(R.lostReason);
+    var e = el('earStateText');
+    if (e) e.textContent = line;
+    var rb = el('earRetry');
+    if (rb) rb.style.display = R.gaveUp ? '' : 'none';
+    var ds = el('duplexStatus');
+    if (ds) {
+      ds.textContent = line;
+      try { ds.setAttribute('data-duplex-kind', 'mic-lost'); } catch (e2) {}
+    }
+    var s = el('status');
+    if (s && /listening/i.test(s.textContent || '')) s.textContent = 'Mic paused \u2014 getting it back\u2026';
+    var m = el('mic');
+    if (m && m.classList && typeof m.classList.remove === 'function') m.classList.remove('listening');
+    try {
+      if (document.body) {
+        document.body.dataset.micLost = '1';
+        document.body.setAttribute('data-duplex', 'mic-lost');
+      }
+    } catch (e3) {}
+  }
+  function startReassert() {
+    stopReassert();
+    try {
+      R.reassertTimer = setInterval(function () { if (R.lost) writeLostLines(); }, REASSERT_MS);
+      if (R.reassertTimer && R.reassertTimer.unref) { try { R.reassertTimer.unref(); } catch (e) {} }
+    } catch (e) {}
+  }
+  function stopReassert() {
+    try { if (R.reassertTimer) { clearInterval(R.reassertTimer); R.reassertTimer = 0; } } catch (e) {}
+  }
+  function clearRetryTimer() {
+    try { if (R.retryTimer) { clearTimeout(R.retryTimer); R.retryTimer = 0; } } catch (e) {}
+  }
+  function scheduleRetry(ms) {
+    clearRetryTimer();
+    R.retryTimer = setTimeout(function () { R.retryTimer = 0; maybeReacquire(); }, ms);
+  }
+  function micLost(reason, trusted) {
+    reason = String(reason || 'background');
+    if (R.explicitOff) return false; // the user stopped it on purpose — never resurrect
+    if (R.lost) return false;        // first reason wins; every later signal dedupes here
+    if (!trusted && !wasMicLive()) return false; // nothing was live — nothing lost
+    R.lost = true; R.lostReason = reason; R.lostAt = Date.now();
+    R.wasLive = true; R.attempts = 0; R.gaveUp = false; R.lastFailCode = '';
+    log('mic-resurrect: LOST (' + reason + ') \u2014 was live, re-acquiring on return');
+    writeLostLines();
+    startReassert();
+    if (isVisible()) scheduleRetry(VISIBLE_RETRY_MS);
+    return true;
+  }
+  function noteExplicitOff() {
+    // A deliberate stop (duplex stop() / ear stop()). Standing down
+    // beats resurrecting: no more attempts, no more lost lines.
+    R.explicitOff = true;
+    if (R.lost) {
+      R.lost = false; R.gaveUp = false; R.inFlight = false;
+      stopReassert(); clearRetryTimer();
+      var e = el('earStateText');
+      if (e) e.textContent = 'Mic off \u2014 tap the mic to talk.';
+      try {
+        if (document.body) {
+          delete document.body.dataset.micLost;
+          document.body.setAttribute('data-duplex', 'off');
+        }
+      } catch (e2) {}
+      log('mic-resurrect: explicit off \u2014 standing down');
+    }
+  }
+  function recovered() {
+    if (!R.lost) return;
+    var att = R.attempts, rsn = R.lostReason;
+    R.lost = false; R.gaveUp = false; R.inFlight = false; R.attempts = 0; R.explicitOff = false;
+    stopReassert(); clearRetryTimer();
+    var back = 'Mic is back \u2014 listening.';
+    var e = el('earStateText');
+    if (e) e.textContent = back;
+    var rb = el('earRetry');
+    if (rb) rb.style.display = 'none';
+    var ds = el('duplexStatus');
+    if (ds) {
+      ds.textContent = back;
+      try { ds.setAttribute('data-duplex-kind', 'live'); } catch (e2) {}
+    }
+    var s = el('status');
+    if (s && /mic paused/i.test(s.textContent || '')) s.textContent = back;
+    try {
+      if (document.body) {
+        delete document.body.dataset.micLost;
+        var d = duplex();
+        var dv = 'live';
+        try { if (d && typeof d.status === 'function') dv = d.status().duplex || 'live'; } catch (e3) {}
+        document.body.setAttribute('data-duplex', dv);
+      }
+    } catch (e4) {}
+    log('mic-resurrect: BACK (' + rsn + ') \u2014 mic live again after ' + att + ' attempt(s)');
+  }
+  function giveUp() {
+    R.gaveUp = true; R.inFlight = false;
+    log('mic-resurrect: GAVE UP after ' + R.attempts + ' attempt(s) (' + (R.lastFailCode || 'mic-unknown') + ') \u2014 Try again shown');
+    writeLostLines(); // now the fail line, with the Try again button
+  }
+  function attemptFailed() {
+    if (!R.lost) return;
+    log('mic-resurrect: re-acquire attempt ' + R.attempts + '/' + MAX_ATTEMPTS + ' failed' + (R.lastFailCode ? ' (' + R.lastFailCode + ')' : ''));
+    if (R.attempts >= MAX_ATTEMPTS) { giveUp(); return; }
+    scheduleRetry(BACKOFF_MS[R.attempts] || 1500);
+  }
+  function maybeReacquire() {
+    if (!R.lost || R.explicitOff || R.inFlight) return false;
+    if (R.attempts >= MAX_ATTEMPTS) { giveUp(); return false; }
+    if (!isVisible()) return false; // wait for the foreground return
+    R.inFlight = true;
+    R.attempts++;
+    log('mic-resurrect: re-acquire attempt ' + R.attempts + '/' + MAX_ATTEMPTS + ' \u2014 session flip first');
+    flipSession();
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true; R.inFlight = false;
+      if (ok) recovered(); else attemptFailed();
+    }
+    // v72's retry: duplex first (it owns the mic), then the ear
+    // with a FRESH AudioContext (teardownMic closes the wedged one).
+    try {
+      var b = earBridge();
+      if (b && typeof b.retryEar === 'function') { try { b.retryEar(); } catch (e) {} }
+      else {
+        var d = duplex();
+        try { if (d && typeof d.retryFromGesture === 'function') d.retryFromGesture(); } catch (e2) {}
+        var er = ear();
+        try {
+          if (er && typeof er.retryFromGesture === 'function') er.retryFromGesture();
+          else if (er && typeof er.start === 'function') er.start();
+        } catch (e3) {}
+      }
+    } catch (e4) {}
+    // retryEar returns no promise — poll for a live mic.
+    var t0 = Date.now();
+    (function poll() {
+      if (!R.lost) { finish(true); return; }
+      if (micHealthyNow()) { finish(true); return; }
+      if (Date.now() - t0 >= POLL_TIMEOUT_MS) { finish(false); return; }
+      setTimeout(poll, POLL_MS);
+    })();
+    return true;
+  }
+  function state() {
+    return {
+      lost: R.lost, lostReason: R.lostReason, lostAt: R.lostAt, wasLive: R.wasLive,
+      explicitOff: R.explicitOff, inFlight: R.inFlight, attempts: R.attempts,
+      gaveUp: R.gaveUp, lastFailCode: R.lastFailCode, maxAttempts: MAX_ATTEMPTS
+    };
+  }
+  try {
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (document.hidden) {
+          R.hiddenAt = Date.now();
+          R.wasLiveAtHide = wasMicLive();
+        } else {
+          // Foreground return — the moment the PWA kill is undone.
+          if (R.lost) {
+            // A fresh return is a fresh episode: the cap resets.
+            R.attempts = 0; R.gaveUp = false;
+            maybeReacquire();
+            return;
+          }
+          // Silent kill with NO event: the mic was live at hide —
+          // check it now instead of trusting the "live" claim.
+          if (R.wasLiveAtHide && !micHealthyNow()) micLost('background');
+          R.wasLiveAtHide = false;
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+  try {
+    // Every loss signal the platform gives us, to the one path.
+    window.addEventListener('stt-ear:mic-lost', function (ev) { try { micLost(ev && ev.detail && ev.detail.reason, true); } catch (e) {} });
+    window.addEventListener('stt-ear:mic-track', function (ev) {
+      try {
+        var st = ev && ev.detail && ev.detail.state;
+        if (st === 'ended' || st === 'muted') micLost('track-' + st, true);
+      } catch (e) {}
+    });
+    window.addEventListener('stt-ear:mic-stopped', function () { try { micLost('frames-stopped', true); } catch (e) {} });
+    window.addEventListener('claudia:mic-lost', function (ev) { try { micLost(ev && ev.detail && ev.detail.reason, true); } catch (e) {} });
+    window.addEventListener('claudia:duplex-degraded', function (ev) {
+      // Only the mic-silence degrade is a loss; a degrade at open
+      // (denied, no mic) never had a live mic to lose.
+      try { if (ev && ev.detail && ev.detail.kind === 'mic-silence') micLost('mic-silence', true); } catch (e) {}
+    });
+    window.addEventListener('stt-ear:downgrade', function (ev) {
+      // Capture the exact v72 classifyMicError() code for the fail line.
+      try { if (ev && ev.detail && ev.detail.code) R.lastFailCode = ev.detail.code; } catch (e) {}
+    });
+    window.addEventListener('stt-ear:state', function (ev) {
+      try {
+        var st = ev && ev.detail;
+        if (!st) return;
+        if (R.lost) {
+          if (st.started && !st.micLost) recovered(); // the ear came back (incl. a manual Try again)
+          else writeLostLines(); // onEarState just repainted "Listening" — re-assert
+        }
+        if (st.started) R.explicitOff = false;
+      } catch (e) {}
+    });
+    window.addEventListener('claudia:duplex-live', function () {
+      try {
+        R.explicitOff = false;
+        if (R.lost && micHealthyNow()) recovered();
+      } catch (e) {}
+    });
+  } catch (e) {}
+  try {
+    // navigator.audioSession 'change', IF the platform has it. Guard:
+    // the speak paths flip to 'playback' on EVERY utterance, so a
+    // bare playback flip while visible is normal operation, never a
+    // loss. Only a flip that arrives across a backgrounding counts.
+    var __as = (typeof navigator !== 'undefined') ? navigator.audioSession : null;
+    if (__as && typeof __as.addEventListener === 'function') {
+      __as.addEventListener('change', function () {
+        try {
+          var t = '';
+          try { t = __as.type || ''; } catch (e) {}
+          if (t === 'playback' && (document.hidden || R.wasLiveAtHide)) micLost('audio-session-playback');
+        } catch (e) {}
+      });
+    }
+  } catch (e) {}
+  try {
+    window.__claudiaMicResurrect = {
+      micLost: micLost,
+      noteExplicitOff: noteExplicitOff,
+      maybeReacquire: maybeReacquire,
+      state: state,
+      _test: {
+        setBackoff: function (arr) { if (arr && arr.length) BACKOFF_MS = arr.slice(); },
+        setTimings: function (t) {
+          if (!t) return;
+          if (typeof t.visibleRetryMs === 'number') VISIBLE_RETRY_MS = t.visibleRetryMs;
+          if (typeof t.pollMs === 'number') POLL_MS = t.pollMs;
+          if (typeof t.pollTimeoutMs === 'number') POLL_TIMEOUT_MS = t.pollTimeoutMs;
+          if (typeof t.reassertMs === 'number') { REASSERT_MS = t.reassertMs; if (R.lost) startReassert(); }
+        },
+        get R() { return R; }
+      }
+    };
+  } catch (e) {}
+})();
+</script>
+
 <script id="micdiag-js">
 /* ==========================================================================
    v70 MIC DIAGNOSTICS — the mic screen (mic-diag.js, v70-micdiag-1)
@@ -14475,6 +15004,19 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var onDevice = earState
       ? ('the ear on your phone — ' + earState.ear + (earState.sttState === 'ready' ? ' (ready)' : earState.sttState === 'loading' ? ' (warming up…)' : ' (' + earState.sttState + ')'))
       : 'Not built yet — the ear on your phone is the next build, not this one';
+    /* v73: the ear WORKER state on the mic screen — live / loading %
+       / timed-out + fell back / rebuilding. Built from the watchdog
+       fields getState() now exposes (watchdog / lastWatchdog). */
+    if (earState) {
+      var wd = earState.watchdog || null;
+      var lw = earState.lastWatchdog || null;
+      if (earState.sttState === 'loading' && earState.loadProgress && typeof earState.loadProgress.percent === 'number') onDevice += ' · ear worker loading ' + earState.loadProgress.percent + '%';
+      else if (earState.sttState === 'loading') onDevice += ' · ear worker loading…';
+      else if (earState.sttState === 'ready') onDevice += ' · ear worker live';
+      else if (wd && wd.state === 'armed') onDevice += ' · ear worker ' + wd.phase + ' watchdog armed';
+      if (lw && earState.sttState === 'loading') onDevice += ' (rebuilding — the last ear stopped answering)';
+      else if (lw) onDevice += ' · ear worker timed out (' + (lw.what || lw.phase || 'no answer') + ') — fell back to ' + earState.ear;
+    }
     var iosNote = '';
     if (isIOS() && isWebKitSafari()) iosNote = 'On this iPhone, Apple\'s ear can\'t hear while she speaks — the phone silenced the mic with no error. The ✋ Cut in button is the way in.';
     return { live: live, cutEar: cutEar, wordsEar: wordsEar, onDevice: onDevice, iosNote: iosNote, duplexState: st ? (st.duplex || st.state || '') : '' };
@@ -16573,6 +17115,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
    - Ambient (Video off): one-shots are Video-only in the engine, so
      a gesture that cannot play falls back to a loop clip
      (THINK -> SPEAK_SOFT_B, LEAN_IN -> SPEAK_SOFT, ...).
+   - v73 MOTION-FLOW (this workstream): switches are prompt now — the
+     engine lands them at the next video frame (no safe-point wait),
+     so the THINK walker steps on clip durations alone (no +400 ms
+     slack); voice-end no longer stops the speak loop mid-reply (it
+     is a line boundary while Talk stays she-speaking); the loop
+     stops itself when the engine calls the reply dead; status()
+     mirrors the engine's lastSwitch + lastPause for the on-phone
+     proof. No new script block: these are surgical edits to the
+     v72 bridge + the v65.1 engine in place.
    ========================================================================== */
 (function () {
   'use strict';
@@ -16584,8 +17135,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   var LOUD_ROT = ['SPEAK_BIG', 'HAND_TALK'];
   /* BEST_NEXT[THINK] from the v68 face engine, in order, with the
      motion engine's META durations (THINK 3.0, GLANCE_AWAY 2.0,
-     SMILE 2.0, LOOK_UP 3.0). The walker steps on duration + 400 ms
-     of safe-point slack. */
+     SMILE 2.0, LOOK_UP 3.0). v73 MOTION-FLOW: the walker steps on
+     duration alone — the old + 400 ms of safe-point slack is gone
+     with the safe-point wait (switches land at the next frame now). */
   var THINK_SEQ = ['THINK', 'GLANCE_AWAY', 'SMILE', 'LOOK_UP'];
   var THINK_DUR = { THINK: 3000, GLANCE_AWAY: 2000, SMILE: 2000, LOOK_UP: 3000 };
   var AMBIENT_FALLBACK = { THINK: 'SPEAK_SOFT_B', GLANCE_AWAY: 'SPEAK_SOFT_B', SMILE: 'SPEAK_SOFT_B', LOOK_UP: 'SPEAK_SOFT_B', LEAN_IN: 'SPEAK_SOFT', HAND_HEART: 'SPEAK_SOFT', LAUGH: 'SPEAK_BIG', LAUGH_BIG: 'SPEAK_BIG', WATCH_ME: 'SPEAK_SOFT', NOD: 'SPEAK_SOFT' };
@@ -16663,6 +17215,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function rotateSpeak() {
     try {
       if (!isSpeaking()) { stopSpeakLoop(); return; }
+      /* v73 MOTION-FLOW: the engine called the reply dead (8 s of
+         silence while 'speaking') and settled the base to LISTEN —
+         do not fight that settle by re-asking speak clips. */
+      try { var es = engineStatus(); if (es && es.replyDead) { stopSpeakLoop(); return; } } catch (e) {}
       var rot = (levelNow() > BIG_ON) ? LOUD_ROT : SOFT_ROT;
       rotIdx = (rotIdx + 1) % rot.length;
       var next = rot[rotIdx];
@@ -16691,7 +17247,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       var name = THINK_SEQ[i];
       if (ask(name)) counts.thinkSteps++;
       lastGesture = { clip: name, why: why || 'think-seq', at: Date.now() };
-      setTimeout(function () { thinkStep(i + 1, token, why); }, (THINK_DUR[name] || 2000) + 400);
+      setTimeout(function () { thinkStep(i + 1, token, why); }, (THINK_DUR[name] || 2000));
     } catch (e) {}
   }
   function startThinkSeq(why) {
@@ -16773,7 +17329,21 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     });
   } catch (e) {}
   try {
-    window.addEventListener('claudia:voice-end', function () { try { stopSpeakLoop(); cancelThinkSeq(); } catch (e) {} });
+    /* v73 MOTION-FLOW: voice-end is a LINE boundary, not necessarily
+       the end of the reply — the real-voice stream ends per line while
+       Talk stays she-speaking into the next line. Stop the loop only
+       when the reply is actually over (talk state left she-speaking,
+       or the engine called the reply dead); between lines keep
+       rotating speak-continuation clips so she never stills in the
+       gap. The state flip stops the loop a moment later via
+       onTalkState. */
+    window.addEventListener('claudia:voice-end', function () {
+      try {
+        if (!isSpeaking()) { stopSpeakLoop(); cancelThinkSeq(); return; }
+        var es2 = engineStatus();
+        if (es2 && es2.replyDead) { stopSpeakLoop(); cancelThinkSeq(); }
+      } catch (e) {}
+    });
     window.addEventListener('claudia:barge-in', function () { try { stopSpeakLoop(); cancelThinkSeq(); } catch (e) {} });
   } catch (e) {}
 
@@ -16807,6 +17377,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         motionFailed: (st && st.failed) ? st.failed : [],
         counts: { speakKicks: counts.speakKicks, rotations: counts.rotations, thinkSeqs: counts.thinkSeqs, thinkSteps: counts.thinkSteps, gestures: counts.gestures, voiceStarts: counts.voiceStarts, failed: counts.failed },
         lastGesture: lastGesture, lastFailed: lastFailed, lastPending: lastPending,
+        lastSwitch: (st && st.lastSwitch) || null, lastPause: (st && st.lastPause) || null,
+        flow: (st && st.flow) || null,
         lastReplyText: lastReplyText ? String(lastReplyText).slice(0, 120) : ''
       };
     } catch (e) { return { version: VERSION }; }
