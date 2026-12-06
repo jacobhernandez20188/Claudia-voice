@@ -30,6 +30,15 @@ binding = "AI"
 binding = "BUDGET_KV"
 id = "1d1fe8fdef7346c0a58f90d68c38b730"
 
+# v69 — FIRST LIVE: the lazy motion clips. Namespace CLAUDIA_CLIPS,
+# created 2026-12-05 via the connected Cloudflare account
+# (account jacobhernandez20188@gmail.com). 20 clips, 100 chunk keys,
+# 4,436,721 B of the 1 GB free tier. The Worker code (handleClips)
+# reads CLIPS_KV when bound and answers 503 LOUD when it is not.
+[[kv_namespaces]]
+binding = "CLIPS_KV"
+id = "61d98aae83004798af5b0f0c0baee622"
+
 # v76 — THE SCHEDULER (+ Heartbeat v2 dispatch, merged): ONE Cron Trigger,
 # the hourly spine tick. The single scheduled() dispatcher routes it to the
 # Heartbeat v2 dispatch first, then the scheduler sweep. One trigger, one

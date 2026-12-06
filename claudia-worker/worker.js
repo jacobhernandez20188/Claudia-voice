@@ -11343,6 +11343,102 @@ fetch('${HOME}heartbeat/heartbeat.json').then(function(r){ return r.json(); }).t
 </body>
 </html>`;
 
+async function handleClips(request, env) {
+  const CORS = { "access-control-allow-origin": "*" };
+  const TEXT = { "content-type": "text/plain; charset=utf-8" };
+  let name;
+  try {
+    name = decodeURIComponent(new URL(request.url).pathname.slice(7));
+  } catch (e) {
+    return new Response("bad clip name", {
+      status: 400,
+      headers: { ...CORS, ...TEXT },
+    });
+  }
+  // Strict allow-list: UPPER_SNAKE.mp4 only. Kills every traversal
+  // (../, %2e%2e%2f, ..%2f, backslashes, lowercase, extra dots) before
+  // it can reach a KV key — the key is built ONLY from this name.
+  if (!/^[A-Z_0-9]+\.mp4$/.test(name)) {
+    return new Response("bad clip name: " + name, {
+      status: 400,
+      headers: { ...CORS, ...TEXT },
+    });
+  }
+  const kv = env && env.CLIPS_KV;
+  if (!kv) {
+    return new Response("clips unavailable: CLIPS_KV binding is not bound on this Worker", {
+      status: 503,
+      headers: { ...CORS, ...TEXT },
+    });
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("method not allowed", {
+      status: 405,
+      headers: { ...CORS, ...TEXT, allow: "GET, HEAD" },
+    });
+  }
+  // Read chunks in order until the first miss (max 32 parts — the
+  // biggest lazy clip needs 10). A zero-length part ends the clip.
+  const parts = [];
+  for (let i = 0; i < 32; i++) {
+    const part = await kv.get(name + "." + i, "arrayBuffer");
+    if (part === null || part === undefined) break;
+    if (part.byteLength === 0) break;
+    parts.push(part);
+  }
+  if (!parts.length) {
+    return new Response("clip not found: " + name + " — no chunks in CLAUDIA_CLIPS", {
+      status: 404,
+      headers: { ...CORS, ...TEXT, "x-claudia-clips": "miss" },
+    });
+  }
+  const total = parts.reduce((n, p) => n + p.byteLength, 0);
+  // Reassemble once (biggest clip 465,515 B — far under Worker limits)
+  // so the whole-clip and the Range paths share one byte-exact source.
+  const full = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) { full.set(new Uint8Array(p), off); off += p.byteLength; }
+  const headers = {
+    ...CORS,
+    "content-type": "video/mp4",
+    "accept-ranges": "bytes",
+    "cache-control": "public, max-age=31536000, immutable",
+    "content-length": String(total),
+    "x-claudia-clips": "hit",
+    "x-clips-parts": String(parts.length),
+  };
+  if (request.method === "HEAD") {
+    return new Response(null, { status: 200, headers });
+  }
+  // Single-range request: bytes=start-end, either end may be open.
+  // Malformed Range is ignored (whole clip, 200); an unsatisfiable
+  // one is a loud 416 with the total, per RFC 9110.
+  const range = request.headers.get("range");
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (m && (m[1] !== "" || m[2] !== "")) {
+      let start = m[1] === "" ? Math.max(0, total - parseInt(m[2], 10)) : parseInt(m[1], 10);
+      let end = m[2] === "" ? total - 1 : parseInt(m[2], 10);
+      if (start < total && end >= start) {
+        end = Math.min(end, total - 1);
+        return new Response(full.subarray(start, end + 1), {
+          status: 206,
+          headers: {
+            ...headers,
+            "content-length": String(end - start + 1),
+            "content-range": "bytes " + start + "-" + end + "/" + total,
+          },
+        });
+      }
+      return new Response("range not satisfiable", {
+        status: 416,
+        headers: { ...CORS, ...TEXT, "content-range": "bytes */" + total },
+      });
+    }
+  }
+  return new Response(full, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     // v74.1 — the budget helpers default to this request's env (see the
@@ -11362,6 +11458,14 @@ export default {
           "access-control-max-age": "86400",
         },
       });
+    }
+
+    // v69 — FIRST LIVE: GET /clips/:name serves the lazy motion clips
+    // from KV (namespace CLAUDIA_CLIPS, binding CLIPS_KV). Chunks are
+    // <NAME>.mp4.0, .1, ... (<=48 KB each), reassembled in order.
+    // A missing clip 404s LOUD, a bad name 400s, a missing binding 503s.
+    if (url.pathname.startsWith("/clips/")) {
+      return handleClips(request, env);
     }
 
     const base = {
