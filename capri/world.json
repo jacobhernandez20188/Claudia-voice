@@ -1,27 +1,16 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-06T19:01:36Z",
-  "learned_today": 7,
+  "updated_utc": "2026-12-06T22:49:14Z",
+  "learned_today": 8,
   "entries": [
-    {
-      "id": "2026-12-04-010",
-      "learned_utc": "2026-12-04T23:58:30Z",
-      "date": "2026-12-04",
-      "topic": "LLM-as-a-judge evaluation",
-      "fact": "LLM-as-a-judge is an evaluation method that uses a large language model to score an AI system's output against defined criteria \u2014 such as whether a response follows a policy \u2014 measuring qualities deterministic tests cannot reliably assess, like helpfulness, factual accuracy, instruction following, and tone. A judge needs three inputs (the output, evidence to check it against, and a rubric) and returns a judgment such as pass/fail, a category, or a numerical score. Best practice is to validate the judge against human-labeled examples before relying on its scores, and to review false passes and false failures separately.",
-      "source": "https://www.langchain.com/resources/llm-as-a-judge",
-      "source_name": "LangChain \u2014 What is LLM-as-a-Judge & How Can it Evaluate AI Agents?",
-      "neurons_used": 66.96,
-      "verified": true
-    },
     {
       "id": "2026-12-04-011",
       "learned_utc": "2026-12-05T01:00:57Z",
       "date": "2026-12-04",
       "topic": "Freezing a test baseline",
-      "fact": "Freezing a test baseline is a deliberate, recorded action that locks the build identity, approved test-suite revisions, dataset versions, and environment configuration as the reference for a release train. It is not a green suite and does not authorize a release \u2014 it creates a reviewable reference for go/no-go evidence. Freeze after the suite revisions and baseline build are approved and identified immutably, and before the first release candidate you expect to compare against it; it does not replace candidate evidence on changed areas.",
+      "fact": "Freezing a test baseline is a deliberate, recorded action that locks the build identity, approved test-suite revisions, dataset versions, and environment configuration as the reference for a release train. It is not a green suite and does not authorize a release — it creates a reviewable reference for go/no-go evidence. Freeze after the suite revisions and baseline build are approved and identified immutably, and before the first release candidate you expect to compare against it; it does not replace candidate evidence on changed areas.",
       "source": "https://www.loopiqblogs.com/post/freezing-a-test-baseline-for-a-release-train",
-      "source_name": "LoopIQ Blogs \u2014 How to Freeze a Test Baseline for a Release Train",
+      "source_name": "LoopIQ Blogs — How to Freeze a Test Baseline for a Release Train",
       "neurons_used": 19.85,
       "verified": true
     },
@@ -32,7 +21,7 @@
       "topic": "Prompt injection",
       "fact": "Prompt injection is a type of cyberattack against large language models where hackers disguise malicious inputs as legitimate prompts, manipulating the AI into leaking sensitive data, spreading misinformation, or worse. It works because LLM applications do not clearly distinguish between developer instructions and user inputs, so carefully crafted prompts can override developer instructions and make the model do the attacker's bidding.",
       "source": "https://www.ibm.com/think/topics/prompt-injection",
-      "source_name": "IBM Think \u2014 What Is a Prompt Injection Attack?",
+      "source_name": "IBM Think — What Is a Prompt Injection Attack?",
       "neurons_used": 68.09,
       "verified": true
     },
@@ -41,9 +30,9 @@
       "learned_utc": "2026-12-06T04:58:15Z",
       "date": "2026-12-06",
       "topic": "Tripleta sandwich",
-      "fact": "The tripleta sandwich is a Puerto Rican standard that combines 3 meats \u2014 cold lunch meat, cooked pork, and chicken \u2014 with cheese and fresh vegetables, making a hot, filling sandwich. It is traditionally served topped with fries or crispy potato sticks.",
+      "fact": "The tripleta sandwich is a Puerto Rican standard that combines 3 meats — cold lunch meat, cooked pork, and chicken — with cheese and fresh vegetables, making a hot, filling sandwich. It is traditionally served topped with fries or crispy potato sticks.",
       "source": "https://inthekitch.net/tripleta-sandwich/",
-      "source_name": "In the Kitch \u2014 Puerto Rican Tripleta Sandwich",
+      "source_name": "In the Kitch — Puerto Rican Tripleta Sandwich",
       "neurons_used": 34.51,
       "verified": true
     },
@@ -54,7 +43,7 @@
       "topic": "Speech recognition on iOS Safari",
       "fact": "iOS Safari and iOS Chrome do not support the Web Speech API's SpeechRecognition (speech-to-text), because Apple requires all iOS browsers to use the WebKit engine, which has not implemented it; speech-to-text attempts on iOS fail silently or throw errors, while SpeechSynthesis (text-to-speech) is widely supported including on iOS.",
       "source": "https://www.xjavascript.com/blog/add-ios-speech-recognition-support-for-web-app/",
-      "source_name": "xjavascript.com \u2014 How to Add iOS Speech Recognition Support to Your Web App",
+      "source_name": "xjavascript.com — How to Add iOS Speech Recognition Support to Your Web App",
       "neurons_used": 78.13,
       "verified": true
     },
@@ -65,7 +54,7 @@
       "topic": "Speech-to-text fallback on iOS Safari",
       "fact": "A web app can do speech-to-text on iOS Safari by falling back to a third-party speech-to-text API such as Google Cloud Speech-to-Text when the Web Speech API is unsupported: record audio from the microphone with MediaRecorder, send the audio blob to a backend server, and have the backend transcribe it with the API and return the transcript.",
       "source": "https://www.xjavascript.com/blog/add-ios-speech-recognition-support-for-web-app/",
-      "source_name": "xjavascript.com \u2014 How to Add iOS Speech Recognition Support to Your Web App",
+      "source_name": "xjavascript.com — How to Add iOS Speech Recognition Support to Your Web App",
       "neurons_used": 73.93,
       "verified": true
     },
@@ -76,7 +65,7 @@
       "topic": "On-device speech-to-text in the browser with Whisper",
       "fact": "A web app can run on-device speech-to-text in the browser by loading OpenAI's Whisper model locally with Transformers.js: a dual approach pairs the Web Speech API for real-time recording with Whisper (via Transformers.js) for high-quality file transcription. Whisper offers state-of-the-art accuracy, supports 99 languages, and generates timestamps; the tiny model is about a 75 MB download.",
       "source": "https://dev.to/linmingren/building-a-browser-based-speech-to-text-system-with-whisper-ai-23e5",
-      "source_name": "DEV Community \u2014 Building a Browser-Based Speech-to-Text System with Whisper AI",
+      "source_name": "DEV Community — Building a Browser-Based Speech-to-Text System with Whisper AI",
       "neurons_used": 77.12,
       "verified": true
     },
@@ -87,7 +76,7 @@
       "topic": "Moonshine speech-to-text in the browser",
       "fact": "Moonshine's speech-to-text runs live in the browser: the demo page lets you start listening and shows your words as you speak, with live transcription in your language. Its models run comfortably in real time on a laptop, and bigger models are more accurate but take longer to download.",
       "source": "https://www.moonshine.ai/stt/",
-      "source_name": "Moonshine Voice \u2014 Speech to Text",
+      "source_name": "Moonshine Voice — Speech to Text",
       "neurons_used": 35.95,
       "verified": true
     },
@@ -98,7 +87,7 @@
       "topic": "Microphone stops working in iOS PWA",
       "fact": "In PWA mode on iOS, the microphone stops working when the user switches to another app or locks the iPhone, while the same web app running in Safari keeps the microphone working.",
       "source": "https://developer.apple.com/forums/thread/733229",
-      "source_name": "Apple Developer Forums \u2014 Microphone stops working in PWA on iOS",
+      "source_name": "Apple Developer Forums — Microphone stops working in PWA on iOS",
       "neurons_used": 79.69,
       "verified": true
     },
@@ -109,8 +98,19 @@
       "topic": "InvalidStateError in Safari Web Audio",
       "fact": "In Safari, calling stop() or start() on an AudioBufferSourceNode that has already finished playing throws InvalidStateError; an AudioBufferSourceNode can only be played once, so a web app must create a new node for each play, while the underlying AudioBuffer can be reused.",
       "source": "https://stackoverflow.com/questions/53100047/why-state-can-be-invalid-in-web-audio-in-safari-after-resume",
-      "source_name": "Stack Overflow \u2014 Why state can be invalid in Web Audio in Safari after resume?",
+      "source_name": "Stack Overflow — Why state can be invalid in Web Audio in Safari after resume?",
       "neurons_used": 76.85,
+      "verified": true
+    },
+    {
+      "id": "2026-12-06-008",
+      "learned_utc": "2026-12-06T22:49:14Z",
+      "date": "2026-12-06",
+      "topic": "getUserMedia mic failure after iOS audio daemon reset",
+      "fact": "On iOS 26, when the system audio daemon (audiomxd) crashes and resets, Safari's getUserMedia permanently fails to obtain the microphone with 'NotAllowedError: No AVAudioSessionCaptureDevice', even though microphone permission was granted — video capture still works, and retrying getUserMedia in the same page keeps failing; only a full reload after audiomxd has restarted recovers audio. The same underlying cause also surfaces on the WebAudio path as 'InvalidStateError: Failed to start the audio device'.",
+      "source": "https://bugs.webkit.org/show_bug.cgi?id=319706",
+      "source_name": "WebKit Bug 319706 — getUserMedia audio permanently fails with NotAllowedError after an audiomxd media-services reset on iOS 26",
+      "neurons_used": 76.34,
       "verified": true
     }
   ]
