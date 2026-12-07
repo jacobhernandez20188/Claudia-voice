@@ -1192,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v73</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v74</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -3378,7 +3378,13 @@ window.__CLIPS = {
           try { if (typeof window.setSession === 'function') window.setSession('play-and-record'); } catch (e2) {}
           try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e2) {}
           vad.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-        } catch (e) { return; }
+        } catch (e) {
+          /* v74: the VAD fallback opens its own mic — a dead daemon
+             (WebKit #319706) fails here too. Say so plainly + show
+             the reload path; no retry (same-page retries keep failing). */
+          try { var __v74vc = (typeof window.__claudiaClassifyMicError === 'function') ? window.__claudiaClassifyMicError(e) : null; if (__v74vc && (__v74vc.code === 'mic-audiodaemon' || __v74vc.code === 'mic-device-start') && typeof window.__claudiaNoteAudioDaemon === 'function') window.__claudiaNoteAudioDaemon(__v74vc.code, e); } catch (e2) {}
+          return;
+        }
         try {
           var ctx = (typeof window.audioCtx === 'function') ? window.audioCtx() : null;
           if (!ctx) return;
@@ -6062,6 +6068,18 @@ window.__CLAUDIA_MEMORY_PACK = {
 
   function start() {
     try {
+      /* v74 WARP/EYES FIX: the v68 live face (window.__claudiaLiveFace,
+         script below) owns the warp now — it draws the same canvas
+         with blink + gaze + jaw. This older v67 warp used to run a
+         SECOND canvas underneath it with its own blink tiles; the top
+         canvas is opaque so the lower one is normally invisible, but
+         whenever the top warp's source is momentarily null (a clip
+         switch landing) it clearRects and the lower warp's frame —
+         with its own tiles, from a different video frame — flashes
+         through for a frame. Standing down here removes that second
+         tile source. If the live face is ever absent, this warp runs
+         exactly as before. */
+      if (typeof window !== 'undefined' && window.__claudiaLiveFace) return false;
       if (S.on || reducedMotion()) return false;
       if (trialLive()) return false;
       if (!ensureCanvas() || !S.ctx) return false;
@@ -6078,7 +6096,7 @@ window.__CLAUDIA_MEMORY_PACK = {
       if (S.canvas) S.canvas.style.display = 'none';
     } catch (e) {}
   }
-  function show() { try { if (S.canvas) S.canvas.style.display = 'block'; if (!S.on) start(); } catch (e) {} }
+  function show() { try { if (typeof window !== 'undefined' && window.__claudiaLiveFace) return; if (S.canvas) S.canvas.style.display = 'block'; if (!S.on) start(); } catch (e) {} }
 
   /* ---- FaceMesh progressive enhancement (landmark-refined bands) ---- */
   function loadScript(src) {
@@ -7851,6 +7869,7 @@ window.__CLAUDIA_MEMORY_PACK = {
     TENDER:        { dur: 3.0, loop: false }
   };
   var FLOW = 'v73-motion-flow-1'; /* v73: prompt frame-boundary switching + pause-continuation */
+  var WARM_START = 'v74-warm-start-1'; /* v74: pre-warm the speak clips on first mic tap / Video-on */
   var CROSSFADE_MS = 250;    /* matches motion.css opacity transition */
   var BIG_ON = 0.45;         /* RMS above this -> SPEAK_BIG */
   var BIG_OFF = 0.30;        /* RMS below this -> leave BIG */
@@ -7902,6 +7921,12 @@ window.__CLAUDIA_MEMORY_PACK = {
   var sightSeen = false;     /* #videoFace.sight-noticed currently up */
   var waved = false;         /* WAVE played once this Video session */
   var warmed = null;         /* clip pre-loaded on the idle player */
+  var SPEAK_WARM = ['SPEAK_SOFT', 'SPEAK_BIG', 'HAND_TALK', 'SPEAK_SOFT_B']; /* v74 WARM-START: the speak rotation set (668,001 B total) */
+  var speakWarmArmed = false;   /* v74: a warm trigger has fired (mic tap / Video-on) */
+  var speakWarmPending = false; /* v74: the first reply has not played a speak clip yet — keep SPEAK_SOFT decoded on the idle player */
+  var speakWarmArmedAt = 0;     /* v74: when the warm was armed (120 s stickiness cap) */
+  var speakWarmRequested = {};  /* v74: NAME -> true — a warm load already fired for this clip (never duplicate-fetch) */
+  var lastWarmSpeak = null;     /* v74: { at, trigger, requested, warmed, failed } — the last warm, for proof */
   var tickTimer = null;
   var playGuardTimer = null;
   var initDone = false;
@@ -8021,6 +8046,71 @@ window.__CLAUDIA_MEMORY_PACK = {
     } catch (e) {}
   }
 
+  /* ---- v74 WARM-START: pre-warm the speak clips on the first mic tap
+     (or Video-on), so the first reply's first switch has pixels already
+     decoded. The ear prime already downloads ~30 MB of models on that
+     same gesture, so the 4 speak clips (668,001 B total) are negligible.
+     Rules: warm NEVER touches the active player (warm() only sets the
+     idle player's src); a clip already loaded/loading is never
+     re-fetched (clipUsable + speakWarmRequested + the loader's own
+     inflight/loaded dedupe); a warm miss is SILENT — loads fire WITHOUT
+     { needed: true }, so the loader only writes a diary line on failure
+     and never shouts. The existing loud fallback still covers a real
+     switch failure, and a failed warm leaves the cold path unchanged. */
+  function warmSpeak(trigger){
+    try {
+      speakWarmArmed = true;
+      if (!speakWarmArmedAt) speakWarmArmedAt = Date.now();
+      speakWarmPending = true;
+      lastWarmSpeak = { at: Date.now(), trigger: trigger || 'manual', requested: [], warmed: null, failed: [] };
+      if (!enabled) return false; /* armed — the tick pass fires the loads once the engine is up */
+      for (var i = 0; i < SPEAK_WARM.length; i++){
+        var n = SPEAK_WARM[i];
+        if (clipUsable(n)){ if (lastWarmSpeak.requested.indexOf(n) < 0) lastWarmSpeak.requested.push(n); continue; }
+        if (failed[n]){ lastWarmSpeak.failed.push(n); continue; }
+        if (!speakWarmRequested[n]){
+          speakWarmRequested[n] = true;
+          lastWarmSpeak.requested.push(n);
+          try { if (window.__claudiaLazyClips) window.__claudiaLazyClips.load(n); } catch (e) {}
+        }
+      }
+      if (clipUsable('SPEAK_SOFT') && current !== 'SPEAK_SOFT') warm('SPEAK_SOFT');
+      try { if (warmed === 'SPEAK_SOFT') lastWarmSpeak.warmed = 'SPEAK_SOFT'; } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---- v74 WARM-START tick pass: fire any load the first call could
+     not (lazy loader absent then), and keep SPEAK_SOFT decoded on the
+     idle player until the first speak clip plays. Called from tick()
+     every 100 ms while armed; cheap (4 clipUsable checks) once warm. */
+  function warmSpeakTick(){
+    try {
+      if (!speakWarmArmed || !enabled) return;
+      for (var i = 0; i < SPEAK_WARM.length; i++){
+        var n = SPEAK_WARM[i];
+        if (!clipUsable(n) && !failed[n] && !speakWarmRequested[n]){
+          speakWarmRequested[n] = true;
+          try { if (window.__claudiaLazyClips) window.__claudiaLazyClips.load(n); } catch (e) {}
+        }
+      }
+      /* SPEAK_SOFT failed to load: the warm is over — fall back to the
+         normal LISTEN/NOD warming and the cold path. */
+      if (failed['SPEAK_SOFT']){
+        speakWarmPending = false;
+        try { if (lastWarmSpeak && lastWarmSpeak.failed.indexOf('SPEAK_SOFT') < 0) lastWarmSpeak.failed.push('SPEAK_SOFT'); } catch (e) {}
+        return;
+      }
+      /* Cap the stickiness: after 120 s with no reply, resume the normal
+         warming — the warm was for the first reply, not forever. */
+      if (speakWarmPending && speakWarmArmedAt && (Date.now() - speakWarmArmedAt) > 120000) speakWarmPending = false;
+      if (speakWarmPending && clipUsable('SPEAK_SOFT') && current !== 'SPEAK_SOFT'){
+        warm('SPEAK_SOFT');
+        try { if (warmed === 'SPEAK_SOFT' && lastWarmSpeak) lastWarmSpeak.warmed = 'SPEAK_SOFT'; } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
   /* ---- the switch: crossfade the incoming player in (v73 MOTION-FLOW:
      the switch lands at the NEXT VIDEO FRAME, not at a safe point) ---- */
   function switchNow(name, oneshot, askedAt){
@@ -8047,6 +8137,7 @@ window.__CLAUDIA_MEMORY_PACK = {
         current = name; currentOneshot = !!oneshot;
         if (oneshot) oneShotSince = Date.now(); else oneShotSince = 0;
         warmed = null;
+        if (SPEAK_WARM.indexOf(name) >= 0) speakWarmPending = false; /* v74: a speak clip played — the warm did its job, normal warming resumes */
         setMotionFlag(true);
         /* v73: record the switch latency — asked (requestClip) to
            landed (this clip actually showing). via: 'raf+play' (the
@@ -8468,9 +8559,17 @@ window.__CLAUDIA_MEMORY_PACK = {
       }
 
       /* --- pre-warm the most likely next clip on the idle player --- */
-      if (st === 'speaking') warm('LISTEN');
-      else if (st === 'listening') warm('NOD');
-      else warm('LISTEN');
+      warmSpeakTick();
+      /* v74 WARM-START: while the first reply is still pending, the idle
+         player keeps SPEAK_SOFT decoded — the tick's LISTEN/NOD warm must
+         not overwrite it before the first switch. Once a speak clip has
+         played (or the warm failed / timed out), the normal warming
+         resumes below. */
+      if (!speakWarmPending){
+        if (st === 'speaking') warm('LISTEN');
+        else if (st === 'listening') warm('NOD');
+        else warm('LISTEN');
+      }
     } catch (e) { /* the tick must never throw: the still is the fallback */ }
   }
 
@@ -8481,7 +8580,7 @@ window.__CLAUDIA_MEMORY_PACK = {
         /* v67: mode switch without restart — Video on = full mode,
            Video off = ambient mode (the home screen keeps moving). */
         if (amb && !ambient){ ambient = true; videoOn = false; base = 'IDLE_BREATHE'; requestClip(base, false); }
-        else if (!amb){ ambient = false; videoOn = true; }
+        else if (!amb){ ambient = false; videoOn = true; warmSpeak('video-on'); }
         return true;
       }
       if (reducedMotion()) return false;
@@ -8522,6 +8621,12 @@ window.__CLAUDIA_MEMORY_PACK = {
         waved = true;
         requestClip('WAVE', true);
       }
+      /* v74 WARM-START: Video on is the second trigger (the first is the
+         mic tap, via the ear gesture hook) — fetch the 4 speak clips now
+         and warm SPEAK_SOFT onto the idle player, so the first reply's
+         first switch has pixels already decoded. Best-effort and silent
+         on failure; the cold path is unchanged. */
+      if (!amb) warmSpeak('video-on');
       if (tickTimer) clearInterval(tickTimer);
       tickTimer = setInterval(tick, 100);
       return true;
@@ -8539,6 +8644,7 @@ window.__CLAUDIA_MEMORY_PACK = {
       prompt = null; nextSwitch = null; switching = false; oneShotSince = 0;
       current = null; currentOneshot = false;
       warmed = null;
+      speakWarmArmed = false; speakWarmPending = false; speakWarmArmedAt = 0; /* v74: next Video session re-arms via startEngine */
       waved = false;           /* next Video session waves hello again */
       sightSeen = false;
       for (var i = 0; i < 2; i++){
@@ -8626,6 +8732,8 @@ window.__CLAUDIA_MEMORY_PACK = {
             failed: fl, clips: Object.keys(urls).length,
             motionError: motionError,
             lastSwitch: lastSwitch, lastPause: lastPause,
+            warmed: warmed, warmStart: WARM_START,
+            warmSpeak: (function(){ try { return { armed: speakWarmArmed, pending: speakWarmPending, requested: Object.keys(speakWarmRequested), warmed: warmed, last: lastWarmSpeak }; } catch (e) { return null; } })(),
             replyDead: (function(){ try { return stateNow() === 'speaking' && !!silentSince && (Date.now() - silentSince) > SILENCE_DEAD_MS; } catch (e) { return false; } })(),
             level: levelNow() };
         } catch (e) { return { version: VERSION, enabled: false }; }
@@ -8677,6 +8785,12 @@ window.__CLAUDIA_MEMORY_PACK = {
       },
       isUsable: function(name){
         try { return clipUsable(name); } catch (e) { return false; }
+      },
+      /* v74 WARM-START: pre-warm the speak clips (mic tap / Video-on
+         trigger). Idempotent: loads already fired are never re-fired,
+         usable clips are never re-fetched. Returns true when armed. */
+      warmSpeak: function(trigger){
+        try { return warmSpeak(trigger || 'manual'); } catch (e) { return false; }
       }
     };
   } catch (e) {}
@@ -12618,6 +12732,65 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     return { sx: band.x0 * W, sy: band.y0 * H, sw: (band.x1 - band.x0) * W, sh: (band.y1 - band.y0) * H };
   }
 
+  /* ---- v74 WARP/EYES FIX: feathered tiles (root cause + fix) ----
+     ROOT CAUSE (Jacob's Dec 6 photo): the eye re-paste was a HARD-EDGED
+     opaque rectangle. drawImage() copied the whole eye band and pasted
+     it back shifted by the gaze (eyeDx/eyeDy, up to ~0.016W / ~0.012H
+     on his phone) and squashed toward its centre (blink + a permanent
+     smile-crinkle of 0.0504, always over the 0.03 trigger). The shifted
+     skin inside the tile never matches the unshifted skin outside it,
+     so every frame with any gaze displacement tore a visible rectangle
+     around each eye — the eyes moved, but as glitchy blocks, exactly
+     as photographed. The mouth stayed clean because the jaw only
+     re-pastes while she speaks (jaw > 0.03) and its left/right/top
+     edges are identity with the base frame.
+     FIX: every re-pasted band (eyes, cheek, jaw) now goes through
+     drawFeatheredTile(): the band is drawn once into a small offscreen
+     tile, masked with a soft elliptical alpha falloff (opaque in the
+     central 62% of the radius, fading to transparent at the edge), and
+     only the masked tile is composited onto the frame. Where the tile
+     matches the base the blend is invisible; where it differs (the
+     gaze shift) the difference fades out across a feather zone wider
+     than the largest gaze displacement, so there is no hard edge left
+     to see. If the offscreen tile cannot be made, the tile is SKIPPED
+     (the base frame already shows the eye whole) — never a hard rect.
+     The eye re-paste is also gated: crinkle alone no longer triggers
+     it; it fires only on a real blink (blink > 0.03) or a real gaze
+     move (|eyeDx| or |eyeDy| > 0.5 px). Blink, gaze, saccades, jaw,
+     breath, lean/sway and drive glow are otherwise unchanged. */
+  var tileCanvas = null, tileCtx = null;
+  function drawFeatheredTile(src, sx, sy, sw, sh, dx, dy, dw, dh) {
+    try {
+      var mctx = S.ctx;
+      if (!mctx || dw <= 0 || dh <= 0 || sw <= 0 || sh <= 0) return false;
+      var F = Math.max(6, Math.min(24, Math.round(0.22 * Math.min(dw, dh))));
+      var tw = Math.ceil(dw) + F * 2, th = Math.ceil(dh) + F * 2;
+      if (tw < 4 || th < 4) return false;
+      if (!tileCanvas) {
+        tileCanvas = document.createElement('canvas');
+        tileCtx = tileCanvas.getContext('2d');
+      }
+      if (!tileCanvas || !tileCtx) return false;
+      if (tileCanvas.width !== tw || tileCanvas.height !== th) { tileCanvas.width = tw; tileCanvas.height = th; }
+      var tc = tileCtx;
+      tc.clearRect(0, 0, tw, th);
+      tc.drawImage(src, sx, sy, sw, sh, F, F, dw, dh);
+      tc.globalCompositeOperation = 'destination-in';
+      tc.save();
+      tc.translate(tw / 2, th / 2);
+      tc.scale(tw / 2, th / 2);
+      var g = tc.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      tc.fillStyle = g;
+      tc.fillRect(-1, -1, 2, 2);
+      tc.restore();
+      tc.globalCompositeOperation = 'source-over';
+      mctx.drawImage(tileCanvas, dx - F, dy - F, tw, th);
+      return true;
+    } catch (e) { return false; }
+  }
+
   /* ---- engine state ---- */
   var S = {
     on: false, raf: 0, lastFrame: 0, prevFrame: 0, lastTick: 0,
@@ -12816,36 +12989,39 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         stretch = 1 + S.jaw * __vom * JAW_MAX_STRETCH;
         var __dsw = jr.sw * __vw, __dsx = jr.sx + (jr.sw - __dsw) / 2;
         var __ssw = ssw * __vw, __ssx = ssx + (ssw - __ssw) / 2;
-        ctx.drawImage(src, __ssx, ssy, __ssw, ssh, __dsx, jr.sy, __dsw, jr.sh * stretch);
+        /* v74: feathered tile — the stretched jaw band used to end in
+           a hard horizontal seam where it ran past the band's bottom
+           edge. A failed tile is skipped; the base frame already
+           shows her mouth. */
+        drawFeatheredTile(src, __ssx, ssy, __ssw, ssh, __dsx, jr.sy, __dsw, jr.sh * stretch);
       }
-      /* Blink + smile crinkle: squash each eye band toward its centre. */
+      /* Blink + smile crinkle: squash each eye band toward its centre.
+         v74: feathered tiles, and crinkle alone no longer triggers a
+         re-paste — only a real blink or a real gaze move does. The
+         hard opaque re-paste was the glitch: it shifted the whole eye
+         band by (eyeDx, eyeDy) and left a rectangular seam wherever
+         the shifted skin met the unshifted face. */
       var squash = blink * EYE_MAX_SQUASH + crinkle;
-      if (squash > 0.03) {
+      var gazeMoves = Math.abs(eyeDx) > 0.5 || Math.abs(eyeDy) > 0.5;
+      if (blink > 0.03 || gazeMoves) {
         ['eyeL', 'eyeR'].forEach(function (k) {
           var er = bandRect(BANDS[k], W, H);
           var sq = 1 - Math.min(0.85, squash);
           var esx = (er.sx - dx) / scale, esy = (er.sy - dy) / scale;
           var esw = er.sw / scale, esh = er.sh / scale;
           var nH = er.sh * sq, nY = er.sy + (er.sh - nH) / 2 + eyeDy;
-          ctx.drawImage(src, esx, esy, esw, esh, er.sx + eyeDx, nY, er.sw, nH);
-        });
-      } else if (Math.abs(eyeDx) > 0.5 || Math.abs(eyeDy) > 0.5) {
-        /* Gaze only: her eyes move inside their bands even when
-           she is not blinking — that is what makes her look AT him. */
-        ['eyeL', 'eyeR'].forEach(function (k) {
-          var er2 = bandRect(BANDS[k], W, H);
-          var esx2 = (er2.sx - dx) / scale, esy2 = (er2.sy - dy) / scale;
-          var esw2 = er2.sw / scale, esh2 = er2.sh / scale;
-          ctx.drawImage(src, esx2, esy2, esw2, esh2, er2.sx + eyeDx, er2.sy + eyeDy, er2.sw, er2.sh);
+          drawFeatheredTile(src, esx, esy, esw, esh, er.sx + eyeDx, nY, er.sw, nH);
         });
       }
       /* Smile lift: the cheek band rises a breath — her smile has
-         warmth in it, not just a stretched mouth. */
+         warmth in it, not just a stretched mouth. v74: feathered tile
+         — the old hard re-paste left the same rectangular seam class
+         as the eyes, shifted up by `lift`. */
       if (lift > 0.5) {
         var cr = bandRect(BANDS.cheek, W, H);
         var csx = (cr.sx - dx) / scale, csy = (cr.sy - dy) / scale;
         var csw = cr.sw / scale, csh = cr.sh / scale;
-        ctx.drawImage(src, csx, csy, csw, csh, cr.sx, cr.sy - lift, cr.sw, cr.sh);
+        drawFeatheredTile(src, csx, csy, csw, csh, cr.sx, cr.sy - lift, cr.sw, cr.sh);
       }
       ctx.restore();
       /* Drive glow: a warm light over her face, breathing with the
@@ -13968,7 +14144,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
       } catch (e) { gumErr = e; }
-      if (!stream && gumErr && gumErr.name === 'InvalidStateError') {
+      /* v74: classify FIRST — 'Failed to start the audio device' is
+         the dead daemon (WebKit #319706), not the session: same-page
+         retries keep failing, so skip the v72 in-gesture retry for
+         it and go straight to the reload path below. */
+      var __v74first = null;
+      try { if (typeof window.__claudiaClassifyMicError === 'function') __v74first = window.__claudiaClassifyMicError(gumErr); } catch (e) {}
+      if (!stream && gumErr && gumErr.name === 'InvalidStateError' && !(__v74first && __v74first.code === 'mic-device-start')) {
         /* v72: InvalidStateError IS the session, not the permission
            — flip it back and try once more, in-gesture, 150 ms for
            the category change to land. */
@@ -13983,6 +14165,20 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         } catch (e2) { gumErr = e2; }
       }
       if (!stream) {
+        /* v74: classify by NAME + MESSAGE — the daemon errors carry
+           the same names as a denial / the session, only the message
+           tells them apart (WebKit #319706). */
+        var __v74cls = null;
+        try { if (typeof window.__claudiaClassifyMicError === 'function') __v74cls = window.__claudiaClassifyMicError(gumErr); } catch (e) {}
+        if (__v74cls && (__v74cls.code === 'mic-audiodaemon' || __v74cls.code === 'mic-device-start')) {
+          /* The mic is allowed and the session is right — the phone's
+             audio service is down. degrade() first (diary + state),
+             then the reload path re-asserts its own line on every
+             surface (degrade's status text would say "tap the mic"). */
+          degrade('phone audio service is down (' + __v74cls.code + ': ' + ((gumErr && gumErr.message) || (gumErr && gumErr.name) || 'error') + ') — reload the app once the audio service restarts');
+          try { if (typeof window.__claudiaNoteAudioDaemon === 'function') window.__claudiaNoteAudioDaemon(__v74cls.code, gumErr); } catch (e2) {}
+          return false;
+        }
         var why = (gumErr && gumErr.name === 'NotAllowedError') ? 'mic permission denied — tap the mic button in the address bar to allow it'
           : (gumErr && gumErr.name === 'NotFoundError') ? 'no microphone found on this device'
           : (gumErr && gumErr.name === 'InvalidStateError') ? 'mic blocked by the speaker setting (audio session is playback — capture needs play-and-record) (InvalidStateError)'
@@ -14225,7 +14421,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
 </script>
 <script id="ear-bridge-v71">
-(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){retryEar();});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text,showRetry){if(window.__claudiaDeadEar)return;ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display=showRetry?'':'none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;var rebuilding=!!(st.lastWatchdog);if(p&&typeof p.percent==='number')setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026 '+p.percent+'% — '+(rebuilding?'the last ear stopped answering, this is a fresh one.':'first time only, next time it\u2019s fast.'));else setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason&&dg.reason.indexOf('ear-timeout:')===0){setLine('The on-phone ear stopped answering — switching to the backup listener. '+line,true);return;}if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line,!!(dg&&(st.ear==='v64')));}function onEarError(err){var ty=(err&&err.type)||'';var code=(err&&err.code)||ty;/* v72: one DISTINCT line per failure point — never one vague line. Each recoverable failure shows the Try again button, which re-runs the whole mic open. */if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-session')setLine('Mic blocked by the speaker setting — her voice left the phone on playback, which won\u2019t open the mic. Tap Try again — I\u2019ll flip it to play-and-record first. The \u270B Cut in button still works.',true);else if(ty==='mic-track-ended')setLine('The mic track died before I could tap it — close the app fully and reopen it. The \u270B Cut in button still works.',true);else if(ty==='mic-worklet-closed'||ty==='mic-worklet-failed')setLine('The mic tap failed — the audio engine was closed. Tap Try again for a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-ctx-suspended')setLine('The audio engine stayed asleep — tap Try again to wake it with a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-not-found')setLine('No microphone found on this phone. The \u270B Cut in button still works.');else if(ty==='mic-busy')setLine('The mic is busy in another app — close it and tap Try again. The \u270B Cut in button still works.',true);else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty==='ear-timeout')setLine('The on-phone ear stopped answering — switching to the backup listener.',true);else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var done=false,ok=false;T(function(){var d=window.__claudiaFullDuplex;if(!d)return;if(d.isLive&&d.isLive()){ok=true;done=true;}else if(d.micStream&&d.micStream()){ok=true;done=true;}else if(d.state&&typeof d.state==='function'){var st=d.state();if(st==='degraded'||st==='off')done=true;}});if(done||Date.now()-t0>=ms)return resolve(ok);setTimeout(poll,100);})();});}/* v72: the retry that actually re-runs the mic open. A tap on Try again (or the mic, after a failure) retries the duplex engine first — it owns the mic — waits for it to settle, then re-runs the ear with a FRESH AudioContext. Never prime() alone: priming loads the model, it never opens the mic. */function retryEar(){setLine('Trying the mic again\u2026');earStarted=false;earStarting=null;var p=T(function(){var d=window.__claudiaFullDuplex;if(d&&typeof d.retryFromGesture==='function')return d.retryFromGesture();});Promise.resolve(p).then(function(){return waitDuplexLive(4000);}).then(function(){if(!ear)return null;if(typeof ear.retryFromGesture==='function')return ear.retryFromGesture();return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();}).catch(function(e){ls('ear: retry failed ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}/* v72: after a downgrade the ear sits on v64 — a plain start() would leave it there. The gesture retry climbs back to ondevice with a fresh context. */return (ear.getState&&ear.getState().ear==='v64'&&ear.retryFromGesture)?ear.retryFromGesture():ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,retryEar:retryEar,config:cfg};})();
+(function(){var LISTEN_URL='https://claudia.jacobhernandez20188.workers.dev/listen';var WORKER_BASE='https://claudia.jacobhernandez20188.workers.dev';function ls(m){try{if(typeof logSpeech==='function')logSpeech(m);}catch(e){}}function $(id){try{return document.getElementById(id);}catch(e){return null;}}function T(fn){try{return fn();}catch(e){}}var cfg={engine:'moonshine',backend:'auto',chunkMs:500,vadFloor:0.09,echoFloor:0.08,listenUrl:LISTEN_URL,setEngine:function(e){cfg.engine=e;cfg.applyConfig({engine:e});},setBackend:function(b){cfg.backend=b;cfg.applyConfig({backend:b});},applyConfig:function(c){if(!c)return;var k;for(k in c){if(k!=='setEngine'&&k!=='setBackend'&&k!=='applyConfig')cfg[k]=c[k];}T(function(){if(window.__claudiaEar)window.__claudiaEar.applyConfig(c);});T(function(){var h=window.__claudiaHybrid;if(h&&h.applyConfig)h.applyConfig(c);});}};try{window.__claudiaEarConfig=cfg;}catch(e){}var wrapEl=null,earEl=null,retryBtn=null,hearEl=null,cutEl=null,cutTimer=0;function ensureUI(){if(wrapEl)return wrapEl;wrapEl=$('earStatusWrap');if(!wrapEl){var st=$('status');wrapEl=document.createElement('div');wrapEl.id='earStatusWrap';if(st&&st.parentNode)st.parentNode.insertBefore(wrapEl,st.nextSibling);else if(document.body)document.body.appendChild(wrapEl);}if(wrapEl&&!$('earState')){wrapEl.innerHTML='<div id="earState" class="ear-state"><span id="earStateText"></span><button id="earRetry" type="button" style="display:none">Try again</button><button id="earReload" type="button" style="display:none">Reload the app</button></div><div id="hearingLine" class="hearing-line" style="display:none"></div><div id="earCutLine" class="ear-cut-line" style="display:none"></div>';retryBtn=$('earRetry');if(retryBtn)retryBtn.addEventListener('click',function(){retryEar();});}earEl=$('earStateText');retryBtn=$('earRetry');hearEl=$('hearingLine');cutEl=$('earCutLine');return wrapEl;}function setLine(text,showRetry){if(window.__claudiaDeadEar)return;if(window.__claudiaAudioDaemon&&window.__claudiaAudioDaemon.code){try{if(typeof window.__claudiaShowAudioDaemon==='function')window.__claudiaShowAudioDaemon();}catch(e){}return;}/* v74: daemon down — the reload line owns this surface, never repaint it with a progress line. */ensureUI();if(earEl)earEl.textContent=text;if(retryBtn)retryBtn.style.display=showRetry?'':'none';}function setHearing(text){ensureUI();if(!hearEl)return;if(text){hearEl.textContent=text;hearEl.style.display='';}else hearEl.style.display='none';}function setStatusLine(text){if(window.__claudiaDeadEar)return;var s=$('status');if(s)s.textContent=text;}function showCutLine(){ensureUI();if(!cutEl)return;cutEl.textContent='Stopped — what did you want?';cutEl.style.display='';try{clearTimeout(cutTimer);}catch(e){}cutTimer=setTimeout(function(){T(function(){cutEl.style.display='none';});},10000);}function rungLine(rung){if(rung==='webspeech')return'Listening with Apple\u2019s ear — I can only hear you between my sentences.';if(rung==='server')return'Listening with the backup ear on the server — words take a moment longer.';if(rung==='energy')return'Listening with the voice tripwire only — I\u2019ll cut in when you talk, but I won\u2019t catch your words.';if(rung==='v64')return'Button only — tap \u270B Cut in or the mic to talk.';return'Listening with the ear on your phone.';}function stripBug(r){return String(r||'').replace(/\s*\(WebKit#[0-9]+[^)]*\)/g,'');}var ear=null,earStarting=null,earStarted=false,earInterval=0;var segAt=0,lastPartialAt=0,lastSpeechAt=0,lastHis=0,flushed=true,loadSince=0;function earOwnsMic(){try{if(!ear||!earStarted)return false;var r=ear.getState().ear;return r==='ondevice'||r==='webspeech'||r==='server';}catch(e){return false;}}function onEarCut(detail){var t=window.__claudiaTalk;var speaking=!!(t&&(t.state==='she-speaking'||t.state==='speaking'));if(!speaking)return;var h=window.__claudiaHybrid;if(h&&h.requestCut){T(function(){h.requestCut('ear');});}else{T(function(){var Talk=window.Talk;if(Talk&&Talk.recordBarge)Talk.recordBarge('voice');});T(function(){cutIn();});}T(function(){var h2=window.__claudiaHybrid;if(h2&&h2.noteCut)h2.noteCut(detail.at||Date.now(),(detail.at||Date.now())-600,'ear');});showCutLine();}function onEarPartial(seg){var text=seg&&seg.text?String(seg.text):'';if(!text)return;var nowMs=Date.now();if(!segAt)segAt=nowMs;lastPartialAt=nowMs;lastSpeechAt=nowMs;var d=window.__claudiaFullDuplex;var energy=(d&&d.hisLevel)?d.hisLevel():0;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttPartial)h.onSttPartial({text:text,t0:segAt,t1:nowMs,energy:energy,partial:true});});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteInterim)Talk.noteInterim(text,null,WORKER_BASE);});T(function(){var lf=window.__claudiaLiveFace;if(lf&&lf.onHisText)lf.onHisText(text);});setHearing('Hearing you\u2026 '+text);}function routeTurn(text){var wArmed=wakeArmed,cOn=capriOn,b=busy,tapped=tapExempt;var named=/\bclaudia\b/i.test(text);T(function(){named=wakeHeard(text);});if(wArmed&&!cOn&&!b&&!tapped&&!named){T(function(){var rd=window.__claudiaRecDiag;if(rd&&rd.noteDrop)rd.noteDrop('wake-no-name');});ls('\uD83D\uDDD1\uFE0F dropped no-name turn: "'+text+'" (say "Claudia" or tap the mic)');setStatusLine('Heard \u201C'+text.slice(0,30)+'\u201D — I only wake when you say my name.');return;}T(function(){var Talk=window.Talk;if(Talk&&Talk.noteFinal)Talk.noteFinal(text);});T(function(){finalizeDraft(text);});T(function(){sendToClaudia(text);});T(function(){tapExempt=false;});}function onEarFinal(seg){var text=seg&&seg.text?String(seg.text).trim():'';var t0=segAt||(Date.now()-1000);segAt=0;setHearing('');if(!text){setHearing('I didn\u2019t catch that — say it again.');return;}var hr=null;T(function(){var h=window.__claudiaHybrid;if(h&&h.onSttFinal)hr=h.onSttFinal({text:text,t0:t0,t1:Date.now(),energy:lastHis||0.2});});if(hr&&hr.action==='suppress'){ls('ear: heard my own echo (\u201C'+text.slice(0,40)+'\u201D) — not sending');setLine('Heard my own echo — not sending. Say it again if that was you.');return;}routeTurn(text);}function onEarState(st){if(window.__claudiaDeadEar)return;if(window.__claudiaAudioDaemon&&window.__claudiaAudioDaemon.code){try{if(typeof window.__claudiaShowAudioDaemon==='function')window.__claudiaShowAudioDaemon();}catch(e){}return;}/* v74: daemon down — never repaint the reload line with a rung line. */if(st.sttState==='loading'){if(!loadSince)loadSince=Date.now();var p=st.loadProgress;var rebuilding=!!(st.lastWatchdog);if(p&&typeof p.percent==='number')setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026 '+p.percent+'% — '+(rebuilding?'the last ear stopped answering, this is a fresh one.':'first time only, next time it\u2019s fast.'));else setLine('Warming up the ear'+(rebuilding?' again':'')+'\u2026');return;}loadSince=0;var line=rungLine(st.ear||'ondevice');var dg=(st.downgrades&&st.downgrades.length)?st.downgrades[st.downgrades.length-1]:null;if(dg&&dg.reason&&dg.reason.indexOf('ear-timeout:')===0){setLine('The on-phone ear stopped answering — switching to the backup listener. '+line,true);return;}if(dg&&dg.reason)line='Switched to the backup — '+stripBug(dg.reason)+'. '+line;setLine(line,!!(dg&&(st.ear==='v64')));}function onEarError(err){var ty=(err&&err.type)||'';var code=(err&&err.code)||ty;if(window.__claudiaAudioDaemon&&window.__claudiaAudioDaemon.code){try{if(typeof window.__claudiaShowAudioDaemon==='function')window.__claudiaShowAudioDaemon();}catch(e){}return;}/* v74: daemon already noted (duplex saw the raw error first) — the ear's code is misclassified here, never let it repaint the reload line. *//* v72: one DISTINCT line per failure point — never one vague line. Each recoverable failure shows the Try again button, which re-runs the whole mic open. */if(ty==='mic-audiodaemon'||ty==='mic-device-start'){try{if(typeof window.__claudiaNoteAudioDaemon==='function')window.__claudiaNoteAudioDaemon(ty,null);}catch(e){}return;}/* v74: the daemon codes, if a future ear ever passes them through — reload path, not Try again. */else if(ty==='mic-denied')setLine('Mic blocked — tap the mic and tap Allow. The \u270B Cut in button still works.');else if(ty==='mic-session')setLine('Mic blocked by the speaker setting — her voice left the phone on playback, which won\u2019t open the mic. Tap Try again — I\u2019ll flip it to play-and-record first. The \u270B Cut in button still works.',true);else if(ty==='mic-track-ended')setLine('The mic track died before I could tap it — close the app fully and reopen it. The \u270B Cut in button still works.',true);else if(ty==='mic-worklet-closed'||ty==='mic-worklet-failed')setLine('The mic tap failed — the audio engine was closed. Tap Try again for a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-ctx-suspended')setLine('The audio engine stayed asleep — tap Try again to wake it with a fresh one. The \u270B Cut in button still works.',true);else if(ty==='mic-not-found')setLine('No microphone found on this phone. The \u270B Cut in button still works.');else if(ty==='mic-busy')setLine('The mic is busy in another app — close it and tap Try again. The \u270B Cut in button still works.',true);else if(ty==='mic-muted'||ty==='mic-stopped'||ty.indexOf('mic-track')===0)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');else if(ty==='ear-timeout')setLine('The on-phone ear stopped answering — switching to the backup listener.',true);else if(ty)setLine('Ear hiccup ('+ty+') — using the backup.');}function loadScript(src){return new Promise(function(resolve,reject){var s=document.createElement('script');s.src=src;s.async=true;s.onload=function(){resolve();};s.onerror=function(){reject(new Error('failed to load '+src));};document.head.appendChild(s);});}var earFilesPromise=null;function loadEarFiles(){if(earFilesPromise)return earFilesPromise;earFilesPromise=loadScript('./stt-ear.js').then(function(){return loadScript('./hybrid-echo.js');});return earFilesPromise;}function waitDuplexLive(ms){return new Promise(function(resolve){var t0=Date.now();(function poll(){var done=false,ok=false;T(function(){var d=window.__claudiaFullDuplex;if(!d)return;if(d.isLive&&d.isLive()){ok=true;done=true;}else if(d.micStream&&d.micStream()){ok=true;done=true;}else if(d.state&&typeof d.state==='function'){var st=d.state();if(st==='degraded'||st==='off')done=true;}});if(done||Date.now()-t0>=ms)return resolve(ok);setTimeout(poll,100);})();});}/* v72: the retry that actually re-runs the mic open. A tap on Try again (or the mic, after a failure) retries the duplex engine first — it owns the mic — waits for it to settle, then re-runs the ear with a FRESH AudioContext. Never prime() alone: priming loads the model, it never opens the mic. */function retryEar(){setLine('Trying the mic again\u2026');earStarted=false;earStarting=null;var p=T(function(){var d=window.__claudiaFullDuplex;if(d&&typeof d.retryFromGesture==='function')return d.retryFromGesture();});Promise.resolve(p).then(function(){return waitDuplexLive(4000);}).then(function(){if(!ear)return null;if(typeof ear.retryFromGesture==='function')return ear.retryFromGesture();return ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();}).catch(function(e){ls('ear: retry failed ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);});}function startEarInterval(){if(earInterval)return;earInterval=setInterval(function(){if(!ear)return;ear.syncHerLevel();var t=window.__claudiaTalk;ear.setSpeaking(!!(t&&(t.state==='she-speaking'||t.state==='speaking')));var d=window.__claudiaFullDuplex;var his=(d&&d.hisLevel)?d.hisLevel():0;lastHis=his;var nowMs=Date.now();if(his>0.09){lastSpeechAt=nowMs;flushed=false;}if(!flushed&&lastSpeechAt&&nowMs-lastSpeechAt>800&&his<0.05){flushed=true;T(function(){ear.flushSilence();});}if(hearEl&&hearEl.style.display!=='none'&&lastPartialAt&&nowMs-lastPartialAt>1500&&!segAt)setHearing('I didn\u2019t catch that — say it again.');if(loadSince&&nowMs-loadSince>60000){ensureUI();if(earEl)earEl.textContent='Still getting the ear ready — check you\u2019re online, or tap to try again.';if(retryBtn)retryBtn.style.display='';}if(window.__claudiaDeadEar)setLine('I can\u2019t hear you — the phone silenced the mic with no error. Close the app fully and reopen it.');},250);}function ensureEar(){if(ear&&earStarted)return Promise.resolve(ear);if(earStarting)return earStarting;setLine('Warming up the ear\u2026');earStarting=loadEarFiles().then(function(){return waitDuplexLive(2000);}).then(function(){if(!window.SttEar||!window.SttEar.create)throw new Error('SttEar not loaded');if(!ear){ear=window.SttEar.create({log:ls,onCut:onEarCut,onPartial:onEarPartial,onFinal:onEarFinal,onState:onEarState,onError:onEarError});window.__claudiaEar=ear;}/* v72: after a downgrade the ear sits on v64 — a plain start() would leave it there. The gesture retry climbs back to ondevice with a fresh context. */return (ear.getState&&ear.getState().ear==='v64'&&ear.retryFromGesture)?ear.retryFromGesture():ear.start();}).then(function(){earStarted=true;T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});startEarInterval();return ear;}).catch(function(e){earStarting=null;ls('ear: could not start ('+((e&&e.message)||e)+') — button only');setLine('Button only — tap \u270B Cut in or the mic to talk.',true);return null;});return earStarting;}T(function(){var ids=['liveTalkBtn','videoToggle','cutIn','mic'];for(var i=0;i<ids.length;i++){(function(id){var el=$(id);if(el&&el.addEventListener)el.addEventListener('click',function(){T(function(){tapExempt=true;});ensureEar();try{if(window.__claudiaMotion&&window.__claudiaMotion.warmSpeak)window.__claudiaMotion.warmSpeak('mic-tap');}catch(e){}},false);})(ids[i]);}});T(function(){window.addEventListener('claudia:duplex-barge',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteCut)h.noteCut(Date.now(),Date.now()-600,'duplex');});});window.addEventListener('claudia:voice-start',function(){T(function(){var h=window.__claudiaHybrid;if(h&&h.preseed)h.preseed();});});});T(function(){if(typeof startListening==='function'&&!startListening.__v71){var __orig=startListening;startListening=function(barge){if(earOwnsMic()){ls('ear: v64 recognizer stands down — the ear owns the mic');return;}return __orig.apply(this,arguments);};startListening.__v71=true;}});T(function(){var Talk=window.Talk;if(Talk&&Talk.noteReplyText&&!Talk.noteReplyText.__v71){var __origNote=Talk.noteReplyText;Talk.noteReplyText=function(text,total){T(function(){var h=window.__claudiaHybrid;if(h&&h.noteHerSpeech)h.noteHerSpeech(text);});return __origNote.apply(this,arguments);};Talk.noteReplyText.__v71=true;}});T(function(){ensureUI();});window.__claudiaEarBridge={ensureEar:ensureEar,earOwnsMic:earOwnsMic,retryEar:retryEar,config:cfg};})();
 </script>
 
 <script id="v73-mic-resurrect">
@@ -14261,7 +14457,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     lost: false, lostReason: '', lostAt: 0, wasLive: false,
     explicitOff: false, inFlight: false, attempts: 0, gaveUp: false,
     lastFailCode: '', hiddenAt: 0, wasLiveAtHide: false,
-    reassertTimer: 0, retryTimer: 0
+    reassertTimer: 0, retryTimer: 0,
+    audioDaemon: '', audioDaemonAt: 0
   };
   function T(fn) { try { return fn(); } catch (e) { return undefined; } }
   function log(m) { T(function () { if (typeof logSpeech === 'function') logSpeech(m); }); }
@@ -14370,6 +14567,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function micLost(reason, trusted) {
     reason = String(reason || 'background');
     if (R.explicitOff) return false; // the user stopped it on purpose — never resurrect
+    if (R.audioDaemon) return false; // v74: dead daemon — the reload path owns this, never a lost episode
     if (R.lost) return false;        // first reason wins; every later signal dedupes here
     if (!trusted && !wasMicLive()) return false; // nothing was live — nothing lost
     R.lost = true; R.lostReason = reason; R.lostAt = Date.now();
@@ -14397,6 +14595,26 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       } catch (e2) {}
       log('mic-resurrect: explicit off \u2014 standing down');
     }
+  }
+  function noteAudioDaemon(code) {
+    // v74: the phone's audio daemon (audiomxd) is dead — NOT a loss
+    // to resurrect. Stand down: stop the re-assert + retry timers,
+    // end any lost episode, burn 0 of the 3 foreground-return
+    // attempts. The v74 block owns the line + the Reload button.
+    // Same-page retries keep failing (WebKit #319706), so there is
+    // nothing to re-acquire until the daemon restarts + the page reloads.
+    code = String(code || 'mic-audiodaemon');
+    R.audioDaemon = code; R.audioDaemonAt = Date.now();
+    if (R.lost) { R.lost = false; R.gaveUp = false; R.inFlight = false; }
+    stopReassert(); clearRetryTimer();
+    log('mic-resurrect: AUDIO DAEMON DOWN (' + code + ') — standing down, 0 re-acquire attempts (reload path shown instead)');
+    return true;
+  }
+  function clearAudioDaemon() {
+    if (!R.audioDaemon) return false;
+    R.audioDaemon = ''; R.audioDaemonAt = 0;
+    log('mic-resurrect: audio daemon back — resurrect armed again');
+    return true;
   }
   function recovered() {
     if (!R.lost) return;
@@ -14438,7 +14656,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     scheduleRetry(BACKOFF_MS[R.attempts] || 1500);
   }
   function maybeReacquire() {
-    if (!R.lost || R.explicitOff || R.inFlight) return false;
+    if (!R.lost || R.explicitOff || R.inFlight || R.audioDaemon) return false; // v74: dead daemon — never burn a re-acquire attempt on it
     if (R.attempts >= MAX_ATTEMPTS) { giveUp(); return false; }
     if (!isVisible()) return false; // wait for the foreground return
     R.inFlight = true;
@@ -14480,7 +14698,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     return {
       lost: R.lost, lostReason: R.lostReason, lostAt: R.lostAt, wasLive: R.wasLive,
       explicitOff: R.explicitOff, inFlight: R.inFlight, attempts: R.attempts,
-      gaveUp: R.gaveUp, lastFailCode: R.lastFailCode, maxAttempts: MAX_ATTEMPTS
+      gaveUp: R.gaveUp, lastFailCode: R.lastFailCode, maxAttempts: MAX_ATTEMPTS,
+      audioDaemon: R.audioDaemon, audioDaemonAt: R.audioDaemonAt
     };
   }
   try {
@@ -14523,7 +14742,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     });
     window.addEventListener('stt-ear:downgrade', function (ev) {
       // Capture the exact v72 classifyMicError() code for the fail line.
-      try { if (ev && ev.detail && ev.detail.code) R.lastFailCode = ev.detail.code; } catch (e) {}
+      try { if (R.audioDaemon) return; if (ev && ev.detail && ev.detail.code) R.lastFailCode = ev.detail.code; } catch (e) {} // v74: the daemon code is the fail code — a later misclassified downgrade must not overwrite it
     });
     window.addEventListener('stt-ear:state', function (ev) {
       try {
@@ -14563,6 +14782,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     window.__claudiaMicResurrect = {
       micLost: micLost,
       noteExplicitOff: noteExplicitOff,
+      noteAudioDaemon: noteAudioDaemon,
+      clearAudioDaemon: clearAudioDaemon,
       maybeReacquire: maybeReacquire,
       state: state,
       _test: {
@@ -14576,6 +14797,201 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         },
         get R() { return R; }
       }
+    };
+  } catch (e) {}
+})();
+</script>
+
+<script id="v74-mic-audiodaemon">
+/* v74 MIC-AUDIODAEMON — the phone's audio service died, not the permission.
+   World-memory fact 2026-12-06-008 (learned Dec 6, 5:00 PM EST, verified
+   on WebKit Bug 319706): on iOS 26, when the system audio daemon
+   (audiomxd) crashes and resets, Safari's getUserMedia PERMANENTLY fails
+   to obtain the microphone with 'NotAllowedError: No AVAudioSessionCaptureDevice',
+   even though microphone permission was granted. Video capture still
+   works. Retrying getUserMedia in the same page keeps failing; only a
+   full reload AFTER audiomxd has restarted recovers audio. The same
+   underlying cause also surfaces on the WebAudio path as
+   'InvalidStateError: Failed to start the audio device'.
+   Why v72 wasn't enough: v72 fixed the 'playback' session poison
+   (mic-session) — the app flipping its own session. This is a SECOND
+   cause in the same family: a dead audio daemon. Jacob's v71 error was
+   InvalidStateError, retries kept failing, and force-quit + reopen did
+   NOT fix it (a reopen only helps if audiomxd has restarted by then).
+   The v73 stt-ear.js classifier cannot tell these apart — it maps every
+   NotAllowedError to mic-denied and every gum InvalidStateError to
+   mic-session without reading the message — so the classification lives
+   HERE, in the shell, at the three call sites that still see the raw
+   error (duplex start(), vadArm, micdiag testMic): NAME + MESSAGE
+   substring, never name alone. The ear's own misclassified repaint is
+   suppressed once the daemon is noted (guards in #ear-bridge-v71
+   onEarError / onEarState / setLine); the stt-ear.js classifier itself
+   is unchanged in this build — see BUILD-NOTE-v74-MIC.md for the
+   follow-up one-liner and the narrow ear-first-hit residual.
+   Recovery: NO silent retry loop for this cause (same-page retries keep
+   failing by the fact). The v73 resurrect STANDS DOWN (noteAudioDaemon
+   on __claudiaMicResurrect): 0 foreground-return attempts burned. The
+   app says so PLAINLY on the mic line + duplex status + diary, and
+   offers ONE-TAP FULL RELOAD (#earReload -> location.reload(), exactly
+   once per tap, never automatic, never looped). If audiomxd hasn't
+   restarted yet, the reload fails the same way and the line still
+   shows the exact code. After a reload the normal path resumes
+   (session flip first, then open). PREPARE-ONLY v74: nothing here
+   pushes, deploys, spends, or signs up. herInterrupt() untouched
+   (still DISABLED). */
+(function () {
+  'use strict';
+  function isDaemonCode(code) { return code === 'mic-audiodaemon' || code === 'mic-device-start'; }
+  function classifyMicError(err) {
+    // Pure: NAME + MESSAGE substring. Order matters — the daemon
+    // substrings are checked BEFORE the generic name rules, or the
+    // daemon errors collapse into mic-denied / mic-session (v72/v73).
+    // Bare InvalidStateError stays mic-session: in the gum context
+    // that is the v72 session cause, and the daemon's InvalidStateError
+    // always carries 'Failed to start the audio device'.
+    var name = '', msg = '';
+    try {
+      if (err && typeof err === 'object') { name = String(err.name || ''); msg = String(err.message || ''); }
+      else if (typeof err === 'string') { msg = err; }
+      else if (err != null) { msg = String(err); }
+    } catch (e) {}
+    var m = msg.toLowerCase();
+    var out = { code: 'mic-error', cause: 'mic open failed', retryable: true, name: name, message: msg };
+    function set(code, cause, retryable) { out.code = code; out.cause = cause; out.retryable = retryable; return out; }
+    if (name === 'NotAllowedError' && (m.indexOf('avaudiosessioncapturedevice') >= 0 || m.indexOf('audiomxd') >= 0 || m.indexOf('audio daemon') >= 0))
+      return set('mic-audiodaemon', 'dead audio daemon (audiomxd) — the phone audio service crashed', false);
+    if (name === 'InvalidStateError' && m.indexOf('failed to start the audio device') >= 0)
+      return set('mic-device-start', 'dead audio daemon (audiomxd) — the audio device would not start', false);
+    if (name === 'NotAllowedError') return set('mic-denied', 'mic permission denied', true);
+    if (name === 'NotFoundError') return set('mic-not-found', 'no microphone found', false);
+    if (name === 'NotReadableError') return set('mic-busy', 'mic busy in another app', true);
+    if (name === 'OverconstrainedError') return set('mic-constraints', 'mic constraints impossible', false);
+    if (name === 'InvalidStateError' && (m.indexOf('not compatible with audio capture') >= 0 || m.indexOf('category') >= 0))
+      return set('mic-session', 'speaker setting left the session on playback', true);
+    if (name === 'InvalidStateError' && (m.indexOf('track ended') >= 0 || m.indexOf('media stream track') >= 0))
+      return set('mic-track-ended', 'mic track already ended', true);
+    if (name === 'InvalidStateError' && (m.indexOf('audio context closed') >= 0 || m.indexOf('audiocontext closed') >= 0))
+      return set('mic-worklet-closed', 'audio engine was closed', true);
+    if (name === 'InvalidStateError') return set('mic-session', 'speaker setting left the session on playback', true);
+    if (name === 'SecurityError') return set('mic-denied', 'mic permission denied', true);
+    return out;
+  }
+  function daemonLine(code) {
+    if (code === 'mic-device-start') return 'The phone\u2019s audio service is down (' + code + ') \u2014 it would not start the audio device. Wait a moment, then tap Reload the app. If it still fails, the service hasn\u2019t restarted yet \u2014 wait and reload again. The \u270B Cut in button still works.';
+    return 'The phone\u2019s audio service is down (' + code + ') \u2014 the mic is allowed, but the phone has no audio device to give. Wait a moment, then tap Reload the app. If it still fails, the service hasn\u2019t restarted yet \u2014 wait and reload again. The \u270B Cut in button still works.';
+  }
+  var noted = null; // {code, message, at} once a daemon failure is seen on this page
+  var reassertTimer = 0;
+  function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function log(m) { try { if (typeof logSpeech === 'function') logSpeech(m); } catch (e) {} }
+  function onReloadTap() {
+    // ONE full reload per tap. The button disables itself first, so a
+    // double-tap cannot queue a second reload; nothing here ever
+    // reloads on its own — no timer, no loop, no auto-reload.
+    var rb = el('earReload');
+    try { if (rb) { if (rb.disabled) return; rb.disabled = true; rb.textContent = 'Reloading\u2026'; } } catch (e) {}
+    try { window.location.reload(); } catch (e) {}
+  }
+  function wireReloadBtn(rb) {
+    if (!rb || rb.__v74wired) return false;
+    try { rb.__v74wired = true; rb.addEventListener('click', onReloadTap); return true; } catch (e) { return false; }
+  }
+  function ensureReloadBtn() {
+    var rb = el('earReload');
+    if (rb) return rb;
+    // The ear UI is built lazily by #ear-bridge-v71; if it is not
+    // there yet, put the button next to the Try again button's home.
+    var retry = el('earRetry');
+    var state = el('earState');
+    try {
+      rb = document.createElement('button');
+      rb.id = 'earReload'; rb.type = 'button';
+      rb.textContent = 'Reload the app';
+      rb.style.display = 'none';
+      if (retry && retry.parentNode) retry.parentNode.insertBefore(rb, retry.nextSibling);
+      else if (state) state.appendChild(rb);
+      else if (document.body) document.body.appendChild(rb);
+    } catch (e) { return null; }
+    wireReloadBtn(rb);
+    return rb;
+  }
+  function showAudioDaemon() {
+    if (!noted) return false;
+    var line = daemonLine(noted.code);
+    var e = el('earStateText'); if (e) e.textContent = line;
+    var ds = el('duplexStatus'); if (ds) { ds.textContent = line; try { ds.setAttribute('data-duplex-kind', 'mic-audiodaemon'); } catch (e2) {} }
+    var s = el('status'); if (s) s.textContent = line;
+    var retry = el('earRetry'); if (retry) retry.style.display = 'none';
+    var rb = ensureReloadBtn(); if (rb) { rb.style.display = ''; wireReloadBtn(rb); }
+    try { if (document.body) { document.body.dataset.micAudiodaemon = noted.code; document.body.setAttribute('data-mic-audiodaemon', noted.code); } } catch (e3) {}
+    return true;
+  }
+  function startReassert() {
+    // Other writers repaint the ear line (v73 pattern, same 500 ms):
+    // while the daemon is down, the exact code stays on screen.
+    try {
+      if (reassertTimer) return;
+      reassertTimer = setInterval(function () { if (noted) showAudioDaemon(); }, 500);
+      if (reassertTimer && reassertTimer.unref) { try { reassertTimer.unref(); } catch (e) {} }
+    } catch (e) {}
+  }
+  function stopReassert() {
+    try { if (reassertTimer) { clearInterval(reassertTimer); reassertTimer = 0; } } catch (e) {}
+  }
+  function noteAudioDaemon(code, err) {
+    if (!isDaemonCode(code)) return false;
+    var msg = '';
+    try { msg = (err && err.message) || (err && String(err)) || ''; } catch (e) {}
+    if (!noted) {
+      noted = { code: code, message: String(msg || ''), at: Date.now() };
+      log('mic-audiodaemon: AUDIO DAEMON DOWN (' + code + ')' + (msg ? ' — ' + msg : '') + ' — no retry: same-page retries keep failing (WebKit #319706). Reload the app once the phone audio service restarts.');
+    } else if (noted.code !== code) {
+      noted.code = code; noted.message = String(msg || '');
+    }
+    // v73 resurrect STANDS DOWN: no burning its 3 foreground-return
+    // attempts on a dead daemon.
+    try { var R = window.__claudiaMicResurrect; if (R && typeof R.noteAudioDaemon === 'function') R.noteAudioDaemon(code); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('claudia:mic-audiodaemon', { detail: { code: code, message: noted.message } })); } catch (e2) {}
+    showAudioDaemon();
+    startReassert();
+    return true;
+  }
+  function clearAudioDaemon() {
+    if (!noted) return false;
+    noted = null;
+    stopReassert();
+    try { var R = window.__claudiaMicResurrect; if (R && typeof R.clearAudioDaemon === 'function') R.clearAudioDaemon(); } catch (e) {}
+    var rb = el('earReload'); if (rb) rb.style.display = 'none';
+    try { if (document.body) { delete document.body.dataset.micAudiodaemon; document.body.removeAttribute('data-mic-audiodaemon'); } } catch (e2) {}
+    return true;
+  }
+  function state() { return noted ? { code: noted.code, message: noted.message, at: noted.at } : null; }
+  // The daemon can restart on its own: a live mic after this page
+  // noted the daemon means the service is back — clear the flag so
+  // the normal lines resume. (A reload clears it anyway: fresh page.)
+  try {
+    window.addEventListener('claudia:duplex-live', function () { try { clearAudioDaemon(); } catch (e) {} });
+    window.addEventListener('stt-ear:state', function (ev) { try { var st = ev && ev.detail; if (st && st.started && !st.micLost) clearAudioDaemon(); } catch (e) {} });
+  } catch (e) {}
+  try {
+    var rb0 = el('earReload');
+    if (rb0) wireReloadBtn(rb0);
+    // If the ear UI builds AFTER this block, wire the button whenever
+    // it appears (the flag keeps it to exactly one listener).
+    if (typeof MutationObserver === 'function' && document.body) {
+      var __obs = new MutationObserver(function () { try { var b = el('earReload'); if (b) wireReloadBtn(b); } catch (e) {} });
+      try { __obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }
+  } catch (e) {}
+  try {
+    window.__claudiaClassifyMicError = classifyMicError;
+    window.__claudiaNoteAudioDaemon = noteAudioDaemon;
+    window.__claudiaShowAudioDaemon = showAudioDaemon;
+    window.__claudiaClearAudioDaemon = clearAudioDaemon;
+    window.__claudiaAudioDaemon = {
+      get code() { return noted ? noted.code : ''; },
+      get message() { return noted ? noted.message : ''; },
+      state: state, classify: classifyMicError, note: noteAudioDaemon, show: showAudioDaemon, clear: clearAudioDaemon
     };
   } catch (e) {}
 })();
@@ -15312,12 +15728,27 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
               })
               .catch(function (e) {
                 try {
-                  S.permission = (e && e.name === 'NotAllowedError') ? 'denied' : S.permission;
-                  S.test.verdict = verdictFor({ permission: S.permission, micOpen: false }).text;
-                  S.test.active = false;
-                  S.test.doneAt = now();
-                  setText(N.testOut, 'testOut', S.test.verdict);
-                  emit('claudia:micdiag-test-done', { verdict: S.test.verdict, peak: 0 });
+                  /* v74: classify by NAME + MESSAGE — a daemon failure
+                     (WebKit #319706) is NOT a denial even though its
+                     name is NotAllowedError. Never mark permission
+                     denied for it; show the exact code + the reload path. */
+                  var __v74mc = null;
+                  try { if (typeof window.__claudiaClassifyMicError === 'function') __v74mc = window.__claudiaClassifyMicError(e); } catch (e2) {}
+                  if (__v74mc && (__v74mc.code === 'mic-audiodaemon' || __v74mc.code === 'mic-device-start')) {
+                    try { if (typeof window.__claudiaNoteAudioDaemon === 'function') window.__claudiaNoteAudioDaemon(__v74mc.code, e); } catch (e3) {}
+                    S.test.verdict = '❌ I hear nothing — the phone audio service is down (' + __v74mc.code + ': ' + ((e && e.message) || (e && e.name) || 'error') + '). Wait a moment, then tap Reload the app; if it still fails, the service has not restarted yet.';
+                    S.test.active = false;
+                    S.test.doneAt = now();
+                    setText(N.testOut, 'testOut', S.test.verdict);
+                    emit('claudia:micdiag-test-done', { verdict: S.test.verdict, peak: 0 });
+                  } else {
+                    S.permission = (e && e.name === 'NotAllowedError') ? 'denied' : S.permission;
+                    S.test.verdict = verdictFor({ permission: S.permission, micOpen: false }).text;
+                    S.test.active = false;
+                    S.test.doneAt = now();
+                    setText(N.testOut, 'testOut', S.test.verdict);
+                    emit('claudia:micdiag-test-done', { verdict: S.test.verdict, peak: 0 });
+                  }
                 } catch (e2) {}
               });
           }
@@ -17378,6 +17809,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         counts: { speakKicks: counts.speakKicks, rotations: counts.rotations, thinkSeqs: counts.thinkSeqs, thinkSteps: counts.thinkSteps, gestures: counts.gestures, voiceStarts: counts.voiceStarts, failed: counts.failed },
         lastGesture: lastGesture, lastFailed: lastFailed, lastPending: lastPending,
         lastSwitch: (st && st.lastSwitch) || null, lastPause: (st && st.lastPause) || null,
+        warmSpeak: (st && st.warmSpeak) || null, warmStart: (st && st.warmStart) || null,
         flow: (st && st.flow) || null,
         lastReplyText: lastReplyText ? String(lastReplyText).slice(0, 120) : ''
       };

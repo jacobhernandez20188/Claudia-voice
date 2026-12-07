@@ -19,7 +19,7 @@
 // so they go straight to the Worker (Range 206 + CORS * verified live)
 // and are deliberately NOT cached by this worker. App-shell caching
 // below is unchanged; the 4 inline clips still ride inside index.html.
-const CACHE = 'claudia-v73';
+const CACHE = 'claudia-v74';
 // v65.1 — THE CODEC FIX: cache bump only (claudia-v64 → claudia-v65.1).
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html', './measure.html', './stt-ear.js', './stt-worker.js', './stt-ear-worklet.js', './hybrid-echo.js', './stt/transformers.web.js'];
 
