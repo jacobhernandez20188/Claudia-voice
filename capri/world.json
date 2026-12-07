@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-06T22:49:14Z",
-  "learned_today": 8,
+  "updated_utc": "2026-12-06T23:58:39Z",
+  "learned_today": 9,
   "entries": [
-    {
-      "id": "2026-12-04-011",
-      "learned_utc": "2026-12-05T01:00:57Z",
-      "date": "2026-12-04",
-      "topic": "Freezing a test baseline",
-      "fact": "Freezing a test baseline is a deliberate, recorded action that locks the build identity, approved test-suite revisions, dataset versions, and environment configuration as the reference for a release train. It is not a green suite and does not authorize a release — it creates a reviewable reference for go/no-go evidence. Freeze after the suite revisions and baseline build are approved and identified immutably, and before the first release candidate you expect to compare against it; it does not replace candidate evidence on changed areas.",
-      "source": "https://www.loopiqblogs.com/post/freezing-a-test-baseline-for-a-release-train",
-      "source_name": "LoopIQ Blogs — How to Freeze a Test Baseline for a Release Train",
-      "neurons_used": 19.85,
-      "verified": true
-    },
     {
       "id": "2026-12-05-001",
       "learned_utc": "2026-12-06T01:58:46Z",
@@ -111,6 +100,17 @@
       "source": "https://bugs.webkit.org/show_bug.cgi?id=319706",
       "source_name": "WebKit Bug 319706 — getUserMedia audio permanently fails with NotAllowedError after an audiomxd media-services reset on iOS 26",
       "neurons_used": 76.34,
+      "verified": true
+    },
+    {
+      "id": "2026-12-06-009",
+      "learned_utc": "2026-12-06T23:58:39Z",
+      "date": "2026-12-06",
+      "topic": "Reliable JSON output from LLMs",
+      "fact": "Large language models sometimes return JSON that fails to parse because their default output is human-readable — paragraphs and bullet points — which brings extra text, broken syntax, or wrong types. A 4-step prompt pattern reliably produces valid JSON: format instructions, a concrete JSON template, validation rules, and few-shot examples.",
+      "source": "https://dev.to/superorange0707/stop-parsing-nightmares-prompting-llms-to-return-clean-parseable-json-290o",
+      "source_name": "DEV Community — Stop Parsing Nightmares: Prompting LLMs to Return Clean, Parseable JSON",
+      "neurons_used": 87.57,
       "verified": true
     }
   ]
