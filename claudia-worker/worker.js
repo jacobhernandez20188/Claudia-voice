@@ -11397,6 +11397,175 @@ fetch('${HOME}heartbeat/heartbeat.json').then(function(r){ return r.json(); }).t
 </body>
 </html>`;
 
+// v75 — THE OTHER DOOR: GET /app/* serves the voice-app shell from
+// THIS origin (workers.dev) instead of github.io, so a phone whose
+// github.io copy is frozen can still reach her fresh. The Worker
+// fetches the shell + sibling assets from GitHub Pages SERVER-SIDE
+// (upstream is public Pages content, nothing private) and returns
+// them byte-identical with Cache-Control: no-store.
+//
+// Why this works where a new github.io path did not: a service
+// worker's scope is origin-bound. The frozen github.io SW (CACHE
+// 'claudia-v74', cache-first) can only intercept github.io URLs —
+// it cannot touch workers.dev, and no SW or cache for workers.dev
+// exists on Jacob's phone. A tap to /app/ therefore reaches a
+// fresh shell on the first load, guaranteed by the origin, not by
+// a cache-busting trick.
+//
+// What it does NOT do (stated plainly):
+// - It does NOT fix motion if the motion engine itself fails on
+//   his phone (case B). If /app/ loads and she still does not
+//   move, the engine is the problem, not delivery.
+// - It does NOT touch the brain/voice APIs: /think, /listen,
+//   /clips/, ElevenLabs stay on their absolute URLs.
+// - It does NOT touch any guardrail surface: no guardrailCheck
+//   call, no KV write, no CONTROL_NEEDS_JAKE change, no VERSION
+//   change. VERSION stays v79.3 (the Worker lineage); v75 is the
+//   delivery milestone, not a Worker version bump — the frozen
+//   v79 bar (harness 1119/1119 as recorded) is untouched.
+// - It does NOT change the app shell: Worker-side only, the
+//   shell's relative refs (./mind/*, ./stt-ear.js, ./sw.js, ...)
+//   resolve under /app/ and proxy through this same route.
+//
+// Service worker on the new origin: the shell at /app/ registers
+// ./sw.js -> /app/sw.js -> proxied here, scope /app/. First load
+// installs a FRESH worker on workers.dev running the v75
+// network-first handler from the live sw.js. The new origin's
+// cache therefore starts clean; future sw.js bumps (CACHE name)
+// still flow through because the SW update check fetches
+// /app/sw.js with no-store through this route. The staleness
+// trap is not abolished on the new origin — it is restarted
+// clean, and the update path is intact.
+//
+// Errors are LOUD, never stale: upstream 404 -> 404 with a
+// plain-words body; upstream down -> 502 plain-words; bad path
+// -> 400. A cached stale shell can never be served because
+// nothing here is ever cached (no-store on every answer, and
+// the route keeps no state of its own).
+const APP_CONTENT_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg",
+  ".mp4": "video/mp4",
+  ".webmanifest": "application/manifest+json",
+  ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8",
+  ".wasm": "application/wasm",
+};
+
+async function handleAppRoute(request) {
+  const TEXT = { "content-type": "text/plain; charset=utf-8" };
+  const BASE_HEADERS = {
+    "access-control-allow-origin": "*",
+    "cache-control": "no-store",
+    "x-claudia-app-route": "worker-route",
+  };
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("method not allowed", {
+      status: 405,
+      headers: { ...BASE_HEADERS, ...TEXT, allow: "GET, HEAD" },
+    });
+  }
+  const url = new URL(request.url);
+  // /app (no trailing slash) must redirect to /app/: without the
+  // slash, the shell's relative refs (./stt-ear.js, ./sw.js) would
+  // resolve to /stt-ear.js — outside the route, 404. The redirect
+  // keeps every relative ref inside /app/.
+  if (url.pathname === "/app") {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...BASE_HEADERS,
+        location: "/app/" + url.search,
+      },
+    });
+  }
+  let sub;
+  try {
+    sub = decodeURIComponent(url.pathname.slice(5)); // strip "/app/"
+  } catch (e) {
+    return new Response("bad app path", {
+      status: 400,
+      headers: { ...BASE_HEADERS, ...TEXT },
+    });
+  }
+  if (sub === "" || sub.endsWith("/")) sub += "index.html";
+  // Strict path check: safe characters only, no ".." segment, no
+  // backslash, no null byte. The upstream is public Pages content,
+  // but a traversal must never be able to reach outside the site.
+  if (!/^[A-Za-z0-9._\/-]+$/.test(sub)
+    || sub.split("/").indexOf("..") !== -1
+    || sub.indexOf("\\") !== -1
+    || sub.indexOf("\0") !== -1) {
+    return new Response("bad app path: " + sub, {
+      status: 400,
+      headers: { ...BASE_HEADERS, ...TEXT },
+    });
+  }
+  const upstream = HOME + sub + url.search;
+  // Forward Range (+ If-Range) so audio/video partial requests
+  // (first-words.mp3, Range probes) behave end-to-end; nothing
+  // else is forwarded — no cookies, no auth, no conditional
+  // headers that could resurrect a stale answer.
+  const init = {
+    method: request.method,
+    redirect: "follow",
+    signal: AbortSignal.timeout(10000),
+    headers: {},
+  };
+  const range = request.headers.get("range");
+  if (range) init.headers.range = range;
+  const ifRange = request.headers.get("if-range");
+  if (ifRange) init.headers["if-range"] = ifRange;
+  let res;
+  try {
+    res = await fetch(upstream, init);
+  } catch (e) {
+    return new Response(
+      "Claudia's app shell is unreachable right now — GitHub Pages did not answer for /" + sub + ". Try again in a moment; nothing stale was served.",
+      { status: 502, headers: { ...BASE_HEADERS, ...TEXT } },
+    );
+  }
+  if (!res.ok) {
+    // Upstream 404 (or any other error status) passes through as
+    // the same status with a plain-words body — never a stale
+    // shell, never a silent empty page.
+    return new Response(
+      "Claudia's app file /" + sub + " is not available right now (upstream answered " + res.status + "). Try again in a moment; nothing stale was served.",
+      { status: res.status, headers: { ...BASE_HEADERS, ...TEXT } },
+    );
+  }
+  // Success: stream the upstream body through byte-identical.
+  // Content-Type from upstream when present, else the extension
+  // map; Range passthrough headers (content-range,
+  // accept-ranges, etag, last-modified) copied so a 206 stays a
+  // coherent 206. Upstream cache headers are NEVER copied —
+  // every answer here is no-store.
+  const headers = { ...BASE_HEADERS };
+  const dot = sub.lastIndexOf(".");
+  const ext = dot === -1 ? "" : sub.slice(dot).toLowerCase();
+  headers["content-type"] =
+    res.headers.get("content-type")
+    || APP_CONTENT_TYPES[ext]
+    || "application/octet-stream";
+  for (const h of ["content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
+    const v = res.headers.get(h);
+    if (v !== null && v !== undefined) headers[h] = v;
+  }
+  return new Response(request.method === "HEAD" ? null : res.body, {
+    status: res.status,
+    headers,
+  });
+}
+
 async function handleClips(request, env) {
   const CORS = { "access-control-allow-origin": "*" };
   const TEXT = { "content-type": "text/plain; charset=utf-8" };
@@ -11520,6 +11689,14 @@ export default {
     // A missing clip 404s LOUD, a bad name 400s, a missing binding 503s.
     if (url.pathname.startsWith("/clips/")) {
       return handleClips(request, env);
+    }
+
+    // v75 — THE OTHER DOOR: GET /app/* serves the voice-app shell
+    // from this origin (workers.dev) — a different origin from
+    // github.io, so the frozen github.io service worker cannot
+    // intercept it. See handleAppRoute (above handleClips).
+    if (url.pathname === "/app" || url.pathname.startsWith("/app/")) {
+      return handleAppRoute(request);
     }
 
     const base = {
