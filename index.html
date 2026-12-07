@@ -1192,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v75</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v75.1</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -1218,10 +1218,28 @@ window.__CLIPS = {
 .diag-line b{flex:0 0 92px;font-weight:600;color:var(--dim,#aaa)}
 .diag-line span{flex:1;word-break:break-word}
 #diagFallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--mono,monospace);font-size:.72rem;background:rgba(0,0,0,.3);color:var(--ink,#fff);border:1px solid var(--line,rgba(212,175,55,.25));border-radius:8px;padding:8px}
+/* v75.1 COLLAPSED BY DEFAULT (Jacob, Dec 6, 8:16-8:18 PM EST: "I'm stuck on
+   this screen" / "No from the report" / "Too see Claudia") — the report
+   trapped him between him and her face. Now: slim bar only on open, face
+   first; one tap opens, one tap on the big x closes. The panel stays in
+   normal flow before <main id="stage"> (never fixed, never an overlay),
+   so it can never cover her face; the expanded body scrolls inside its
+   own bounded region (max-height 36vh). */
+#diagPanel.diag-collapsed #diagBody{display:none}
+#diagPanel.diag-collapsed #diagCopy,#diagPanel.diag-collapsed #diagClose{display:none}
+#diagBody{max-height:36vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#diagToggle{flex:1;min-height:44px;margin-left:0;padding:4px 0;text-align:left;background:none;border:none;border-radius:0;color:var(--ink,#fff);font-size:.8rem;cursor:pointer}
+#diagToggle .diag-toggle-title{font-weight:700;color:var(--gold,#d4af37);letter-spacing:.5px}
+#diagSummary{font-weight:400;color:var(--dim,#aaa)}
+#diagClose{flex:none;min-width:44px;min-height:44px;margin-left:auto;padding:0 10px;background:none;border:none;font-size:1.3rem;line-height:1;color:var(--ink,#fff);cursor:pointer}
+.diag-actions{display:flex;align-items:center;gap:8px;margin:6px 0}
+.diag-actions button{margin-left:0}
 </style>
-<section id="diagPanel" aria-label="How she's doing">
-  <div class="diag-head"><span>How she's doing</span><button id="diagCopy" type="button">Copy report</button><span id="diagCopied" hidden>Copied &#10003;</span></div>
-  <div class="diag-lines">
+<section id="diagPanel" class="diag-collapsed" aria-label="How she's doing">
+  <div class="diag-head"><button id="diagToggle" type="button" aria-expanded="false" aria-controls="diagBody"><span class="diag-toggle-title">How she's doing</span><span id="diagSummary"> &mdash; tap to open</span></button><button id="diagClose" type="button" aria-label="Close the report — back to Claudia">&times;</button></div>
+  <div id="diagBody">
+    <div class="diag-actions"><button id="diagCopy" type="button">Copy report</button><span id="diagCopied" hidden>Copied &#10003;</span></div>
+    <div class="diag-lines">
     <div class="diag-line"><b>App</b><span id="diagApp">checking&hellip;</span></div>
     <div class="diag-line"><b>Saved app</b><span id="diagSw">checking&hellip;</span></div>
     <div class="diag-line"><b>Moving</b><span id="diagMotion">checking&hellip;</span></div>
@@ -1230,6 +1248,7 @@ window.__CLIPS = {
     <div class="diag-line"><b>Brain</b><span id="diagWorker">checking&hellip;</span></div>
   </div>
   <textarea id="diagFallback" readonly hidden aria-label="Full diagnostic report"></textarea>
+  </div>
 </section>
 
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
@@ -18832,6 +18851,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 </script>
 <script id="v75-diag">
 /* v75 SELF-REPORTING DIAGNOSTICS — "How she's doing" (v75-diag-1).
+   v75.1: COLLAPSED BY DEFAULT — Jacob was stuck on the report with no exit
+   (Dec 6, 8:16-8:18 PM EST). Slim bar on open, one tap opens, big x closes.
    The failure this answers (Jacob, Dec 6, 7:09-7:12 PM EST): v74 shipped
    and verified on the server, but his phone still showed badge v73 and
    "she doesn't move at all" — and we were BLIND to it, learning only
@@ -18867,6 +18888,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   var swCache = null;         // string once the worker answers
   var swState = 'not-checked'; // 'ok' | 'unreachable' | 'unsupported' | 'not-checked'
   var swAskedAt = 0;
+  var collapsed = true; // v75.1: collapsed by default — face first, report on tap only
+  function setCollapsed(c) {
+    collapsed = !!c;
+    try {
+      var p = el('diagPanel');
+      if (p) {
+        if (collapsed) p.classList.add('diag-collapsed'); else p.classList.remove('diag-collapsed');
+        try { p.dataset.collapsed = collapsed ? '1' : '0'; } catch (e) {}
+      }
+    } catch (e) {}
+    try { var b = el('diagBody'); if (b) b.hidden = collapsed; } catch (e) {}
+    try {
+      var t = el('diagToggle');
+      if (t) { try { t.setAttribute('aria-expanded', collapsed ? 'false' : 'true'); } catch (e) {} }
+    } catch (e) {}
+  }
+  function diagExpand() { setCollapsed(false); try { render(); } catch (e) {} }
+  function diagCollapse() { setCollapsed(true); }
+  function diagToggleFn() { setCollapsed(!collapsed); try { render(); } catch (e) {} }
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function setLine(id, text) { var n = el(id); if (n) n.textContent = text; }
@@ -19118,6 +19158,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       setLine('diagMic', st.mic);
       setLine('diagError', st.lastError);
       setLine('diagWorker', st.worker);
+      try {
+        var s = el('diagSummary');
+        if (s) {
+          var mo1 = String(st.motion || '').split(' \u2014 ')[0] || 'checking';
+          var mi1 = String(st.mic || '').split(' \u2014 ')[0] || 'checking';
+          s.textContent = ' \u2014 ' + mo1 + ' \u00b7 ' + mi1 + (collapsed ? ' \u2014 tap to open' : '');
+        }
+      } catch (e) {}
     } catch (e) {}
   }
 
@@ -19175,6 +19223,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     if (btn) btn.addEventListener('click', function () { try { copyReport(); } catch (e) {} });
   } catch (e) {}
   try {
+    var tg = el('diagToggle');
+    if (tg) tg.addEventListener('click', function () { try { diagToggleFn(); } catch (e) {} });
+    var xc = el('diagClose');
+    if (xc) xc.addEventListener('click', function () { try { diagCollapse(); } catch (e) {} });
+  } catch (e) {}
+  try { setCollapsed(true); } catch (e) {}
+  try {
     if (navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function') {
       navigator.serviceWorker.addEventListener('controllerchange', function () { try { querySw(); } catch (e) {} });
     }
@@ -19186,6 +19241,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   try {
     window.__claudiaDiag = {
       version: 'v75-diag-1', state: state, text: buildText, render: render,
+      isCollapsed: function () { return collapsed; },
+      expand: diagExpand, collapse: diagCollapse, toggle: diagToggleFn,
       copy: copyReport, querySw: querySw,
       _test: { setSwTimeout: function (ms) { if (typeof ms === 'number' && ms > 0) SW_TIMEOUT_MS = ms; } }
     };
