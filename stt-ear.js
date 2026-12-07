@@ -805,7 +805,14 @@
       var name = (e && e.name) || '';
       var msg = (e && e.message) || String(e || '');
       var code = 'mic-error', type = 'mic-error';
-      if (name === 'NotAllowedError') { code = 'mic-denied'; type = 'mic-denied'; }
+      // v74.2: the daemon speaks through the MESSAGE, not the name —
+      // read it before the generic name rules, or a dead audiomxd
+      // shows as a permission denial (wrong) or a speaker-setting
+      // line (wrong). Case-insensitive: WebKit capitalises freely.
+      var low = String(msg || '').toLowerCase();
+      if (name === 'NotAllowedError' && (low.indexOf('avaudiosessioncapturedevice') !== -1 || low.indexOf('audiomxd') !== -1)) { code = 'mic-audiodaemon'; type = 'mic-audiodaemon'; }
+      else if (name === 'InvalidStateError' && low.indexOf('failed to start the audio device') !== -1) { code = 'mic-device-start'; type = 'mic-device-start'; }
+      else if (name === 'NotAllowedError') { code = 'mic-denied'; type = 'mic-denied'; }
       else if (name === 'NotFoundError') { code = 'mic-not-found'; type = 'mic-not-found'; }
       else if (name === 'NotReadableError') { code = 'mic-busy'; type = 'mic-busy'; }
       else if (name === 'OverconstrainedError') { code = 'mic-constraints'; type = 'mic-constraints'; }
@@ -823,6 +830,8 @@
       // One DISTINCT line per failure point — this is what the ear
       // line on Jacob's phone shows (via onEarState's downgrade).
       if (c.code === 'mic-denied') return 'mic denied — tap Allow: NotAllowedError';
+      if (c.code === 'mic-audiodaemon') return 'audio service is down (audiomxd) — the phone would not give up a capture device: NotAllowedError';
+      if (c.code === 'mic-device-start') return 'audio service is down (audiomxd) — it would not start the audio device: InvalidStateError';
       if (c.code === 'mic-session') return 'mic blocked by the speaker setting (audio session is playback — capture needs play-and-record): InvalidStateError';
       if (c.code === 'mic-track-ended') return 'shared mic track already ended: InvalidStateError';
       if (c.code === 'mic-worklet-closed') return 'worklet failed — AudioContext closed: InvalidStateError';
@@ -843,7 +852,7 @@
       var c = classifyMicError(e, where);
       var reason = micFailReason(c);
       log('stt-ear: mic open failed [' + c.code + '] (' + (c.name || c.message) + ') — v64 rung');
-      try { if (onError) onError({ type: c.type, code: c.code, error: c.name || c.message, where: c.where }); } catch (e2) {}
+      try { if (onError) onError({ type: c.type, code: c.code, error: c.name || c.message, message: c.message, where: c.where }); } catch (e2) {}
       try { S.downgrades.push({ from: S.ear, to: 'v64', reason: reason, at: now() }); } catch (e2) {}
       emit('downgrade', { to: 'v64', reason: reason, code: c.code });
       try { if (S.stream && S.streamOwned) S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) {} }); } catch (e2) {}

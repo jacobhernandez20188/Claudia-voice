@@ -1192,7 +1192,7 @@ window.__CLIPS = {
 <header>
   <button id="roomsBtn" aria-label="Rooms">☰ Rooms</button>
   <img class="portrait-mini" src="assets/claudia-portrait.jpg" alt="Claudia" onerror="this.style.display='none'">
-  <h1>Claudia 🎙️<span class="badge">v74</span></h1>
+  <h1>Claudia 🎙️<span class="badge">v75</span></h1>
   <button id="settingsBtn">⚙️</button>
 </header>
 <div id="telemetry" role="status" aria-label="System telemetry">
@@ -1201,6 +1201,37 @@ window.__CLIPS = {
   <span class="tchip"><i>NEURONS</i><b id="tNeurons">—</b></span>
   <span class="tchip"><i>MODE</i><b id="tMode">CLASSIC</b></span>
 </div>
+<style id="v75-diag-css">
+/* v75 SELF-REPORTING DIAGNOSTICS — "How she's doing": the visible readout
+   Jacob can read and paste back. Lives on the main screen, directly under
+   the telemetry strip — zero taps away. Plain words first; codes ride
+   along in brackets but never stand alone. Every line is re-asserted
+   once a second from the REAL sources (never a one-time paint, never a
+   hardcoded value); a source that does not answer reads "unknown". */
+#diagPanel{width:100%;max-width:680px;margin:6px auto 0;padding:8px 12px;border:1px solid var(--line,rgba(212,175,55,.25));border-radius:12px;background:rgba(0,0,0,.18);text-align:left}
+.diag-head{display:flex;align-items:center;gap:8px}
+.diag-head span{font-size:.8rem;font-weight:700;color:var(--gold,#d4af37);letter-spacing:.5px}
+.diag-head button{margin-left:auto;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,rgba(212,175,55,.4));background:none;color:var(--ink,#fff);font-size:.8rem;cursor:pointer}
+#diagCopied{font-size:.75rem;color:#7ee2a8}
+.diag-lines{margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.diag-line{display:flex;gap:8px;font-size:.78rem;line-height:1.4;color:var(--ink,#fff)}
+.diag-line b{flex:0 0 92px;font-weight:600;color:var(--dim,#aaa)}
+.diag-line span{flex:1;word-break:break-word}
+#diagFallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--mono,monospace);font-size:.72rem;background:rgba(0,0,0,.3);color:var(--ink,#fff);border:1px solid var(--line,rgba(212,175,55,.25));border-radius:8px;padding:8px}
+</style>
+<section id="diagPanel" aria-label="How she's doing">
+  <div class="diag-head"><span>How she's doing</span><button id="diagCopy" type="button">Copy report</button><span id="diagCopied" hidden>Copied &#10003;</span></div>
+  <div class="diag-lines">
+    <div class="diag-line"><b>App</b><span id="diagApp">checking&hellip;</span></div>
+    <div class="diag-line"><b>Saved app</b><span id="diagSw">checking&hellip;</span></div>
+    <div class="diag-line"><b>Moving</b><span id="diagMotion">checking&hellip;</span></div>
+    <div class="diag-line"><b>Mic</b><span id="diagMic">checking&hellip;</span></div>
+    <div class="diag-line"><b>Last problem</b><span id="diagError">checking&hellip;</span></div>
+    <div class="diag-line"><b>Brain</b><span id="diagWorker">checking&hellip;</span></div>
+  </div>
+  <textarea id="diagFallback" readonly hidden aria-label="Full diagnostic report"></textarea>
+</section>
+
 <div id="installHint" style="display:none;text-align:center;font-size:.78rem;color:var(--dim);padding:6px 16px 0">📲 Put me on your home screen: tap Share, then “Add to Home Screen” — I’ll live on your phone like a real app. <button id="installDismiss" style="background:none;border:none;color:var(--dim);font-size:.85rem;cursor:pointer">✕</button></div>
 <div id="wakeBanner">👂 SAY MY NAME<span class="wake-sub">I'm listening — just say “Claudia”</span></div>
 <div id="homeRow">
@@ -1260,6 +1291,7 @@ window.__CLIPS = {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z" fill="#fff"/></svg>
   </button></div>
   <div class="status" id="status">Tap the mic and talk to me</div>
+  <div id="updateBanner" style="display:none;margin:8px 16px 0;padding:12px;border:2px solid #ffc478;border-radius:12px;background:rgba(60,20,0,.88);color:#ffe9b0;font-size:.95rem;font-weight:700;line-height:1.5;text-align:center"><span id="updateBannerText"></span><button id="updateBtn" type="button" style="display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid #ffc478;border-radius:10px;background:#ffc478;color:#2a1500;font-weight:800;font-size:1rem">Update now</button></div>
   <div id="earStatusWrap"></div>
   <div class="status" id="micDiagLine" style="color:var(--glow)">🎙️ mic: not tested yet — tap 🎙️ Mic check, then Test mic.</div>
   <div id="pwaBanner" style="display:none;margin:8px 16px 0;padding:10px 12px;border:1px solid rgba(255,196,120,.5);border-radius:12px;background:rgba(20,8,8,.72);color:#ffd9a0;font-size:.82rem;line-height:1.5;text-align:center">⚠️ You’re in the installed app — iPhone blocks voice recognition in installed apps, so I can’t hear you here. <a href="#" target="_blank" rel="noopener" style="display:block;min-height:44px;line-height:44px;margin-top:8px;border:1px solid rgba(255,196,120,.6);border-radius:10px;background:rgba(255,196,120,.14);color:#ffe9b0;font-weight:700;text-decoration:none">Open in Safari →</a></div>
@@ -6351,7 +6383,14 @@ window.__CLAUDIA_MEMORY_PACK = {
             log('motion: probe OK — clip ' + (PROBE.current || '?') + ' playing on the home screen (hvc1=' + (PROBE.hvc1 || '""') + ' avc1=' + (PROBE.avc1 || '""') + ')');
           } else {
             var why = (PROBE.failed && PROBE.failed.length) ? ('clips failed: ' + PROBE.failed.join(',')) : 'idle clip never started playing';
-            loud('motion-play-failed', why + ' (hvc1=' + (PROBE.hvc1 || '""') + ' avc1=' + (PROBE.avc1 || '""') + ')');
+            /* v75 MOTION-TRUTH: an engine-reported failure is already
+               on screen with its exact facts (clip + URL + status) -
+               the probe must not overwrite it with its own poorer
+               summary. Report only when nothing is shown yet. */
+            var __already75 = false;
+            try { var __m75 = motion(); var __st75 = __m75 ? __m75.status() : null; __already75 = !!(__st75 && __st75.motionError) || !!(document.body && document.body.dataset.motionError); } catch (e75) {}
+            if (!__already75) loud('motion-play-failed', why + ' (hvc1=' + (PROBE.hvc1 || '""') + ' avc1=' + (PROBE.avc1 || '""') + ')');
+            else log('motion: probe found the engine already reporting - leaving its line alone (' + why + ')');
             /* Slow decode recovery: one recheck 5 s later. Only a
                probe-set error is cleared — engine errors are never
                touched here. */
@@ -7896,6 +7935,7 @@ window.__CLAUDIA_MEMORY_PACK = {
   var nextSwitch = null;     /* v73: { name, oneshot, at } — the latest ask that arrived mid-switch; latest wins */
   var oneShotSince = 0;      /* v73: when the current one-shot started playing (missed-'ended' watchdog) */
   var lastSwitch = null;     /* v73: { name, askedAt, landedAt, latencyMs, via } — the last switch, for proof */
+  var openingGesture = null; /* v75: { name, askedAt, landed } — the unmistakable opening wave, tracked for the truth module */
   var lastPause = null;      /* v73: { at, silentMs, decision, clip, state } — the last pause-handling decision */
   var pauseStepDone = false; /* v73: the continuation step already fired for this pause (once per pause) */
   var wanted = {};           /* v72 TALK-MOTION: NAME -> { oneshot, at } — a clip that was
@@ -8135,6 +8175,7 @@ window.__CLAUDIA_MEMORY_PACK = {
         } catch (e) {}
         activeIdx = 1 - activeIdx;
         current = name; currentOneshot = !!oneshot;
+        if (openingGesture && name === openingGesture.name) openingGesture.landed = true; /* v75: the opening wave landed */
         if (oneshot) oneShotSince = Date.now(); else oneShotSince = 0;
         warmed = null;
         if (SPEAK_WARM.indexOf(name) >= 0) speakWarmPending = false; /* v74: a speak clip played — the warm did its job, normal warming resumes */
@@ -8150,10 +8191,17 @@ window.__CLAUDIA_MEMORY_PACK = {
             latencyMs: landed - (askedAt || landed), via: via };
         } catch (e) {}
         /* The outgoing player stops at the end of the fade so a
-           half-faded frame never lingers underneath. */
+           half-faded frame never lingers underneath. v75: only if it
+           is STILL not the showing player when the timer fires - a
+           second switch inside the 300 ms window makes the captured
+           "outgoing" player the active one (the wave landing just
+           after the idle base, on open), and pausing it then froze
+           the new clip ~0.27 s in. A queued switch's play() un-pauses
+           anyway, so skipping the pause for the active player is
+           always safe. */
         if (outgoing){
           setTimeout(function(){
-            try { outgoing.pause(); } catch (e) {}
+            try { if (outgoing !== activePlayer()) outgoing.pause(); } catch (e) {}
           }, CROSSFADE_MS + 50);
         }
         drainNextSwitch();
@@ -8282,7 +8330,20 @@ window.__CLAUDIA_MEMORY_PACK = {
       /* v65.1 LOUD: say it on all three channels before doing anything
          else — the still must never arrive unexplained again. */
       var stillShown = !clipUsable(base);
-      reportMotionError(name, 'clip failed to load or play', stillShown);
+      /* v75 MOTION-TRUTH: a play failure carries the same facts as a
+         load failure (the v72 name+URL+status shape). A fetch that
+         failed never reaches here (the loader reports it loud with
+         the HTTP status); reaching here means the file arrived and
+         the player could not play it. */
+      var __detail75 = '';
+      try {
+        var __lz75 = (window.__claudiaLazyClips && window.__claudiaLazyClips.status) ? window.__claudiaLazyClips.status() : null;
+        var __host75 = '';
+        try { __host75 = (window.__CLIPS_LAZY && window.__CLIPS_LAZY.host) || (__lz75 && __lz75.host) || ''; } catch (e75b) {}
+        var __isLazy75 = !!(__lz75 && __lz75.names && __lz75.names.indexOf(name) !== -1);
+        __detail75 = (__isLazy75 ? (__host75 + name + '.mp4') : 'inline base64 clip in index.html') + ' | fetched OK, play() rejected (decode/playback)';
+      } catch (e75) { __detail75 = ''; }
+      reportMotionError(name, 'clip failed to load or play', stillShown, __detail75);
       if (name === current){
         /* The picture just died: drop back to the still NOW (never a
            black frame), then try the base clip on the other player. */
@@ -8615,10 +8676,16 @@ window.__CLAUDIA_MEMORY_PACK = {
       idleSince = Date.now();
       lastSpeakSwitchAt = 0;
       requestClip(base, false);
-      /* A warm wave/hello once when Video opens, over the base: the
-         one-shot returns home and the base resumes after it. */
-      if (!waved && !amb){
+      /* A warm wave/hello once when the engine starts - Video OR
+         ambient, over the base: the one-shot returns home and the base
+         resumes after it. v75: the first thing he sees on open must
+         OBVIOUSLY move (idle breathing alone reads as "nothing" on his
+         phone), so the wave plays on the home screen too, not only
+         when Video opens. If the wave never lands, the v75 truth
+         module says why (status().openingGesture). */
+      if (!waved){
         waved = true;
+        openingGesture = { name: 'WAVE', askedAt: Date.now(), landed: false };
         requestClip('WAVE', true);
       }
       /* v74 WARM-START: Video on is the second trigger (the first is the
@@ -8646,6 +8713,7 @@ window.__CLAUDIA_MEMORY_PACK = {
       warmed = null;
       speakWarmArmed = false; speakWarmPending = false; speakWarmArmedAt = 0; /* v74: next Video session re-arms via startEngine */
       waved = false;           /* next Video session waves hello again */
+      openingGesture = null;     /* v75: next start asks the wave again */
       sightSeen = false;
       for (var i = 0; i < 2; i++){
         try {
@@ -8732,6 +8800,7 @@ window.__CLAUDIA_MEMORY_PACK = {
             failed: fl, clips: Object.keys(urls).length,
             motionError: motionError,
             lastSwitch: lastSwitch, lastPause: lastPause,
+            openingGesture: openingGesture,
             warmed: warmed, warmStart: WARM_START,
             warmSpeak: (function(){ try { return { armed: speakWarmArmed, pending: speakWarmPending, requested: Object.keys(speakWarmRequested), warmed: warmed, last: lastWarmSpeak }; } catch (e) { return null; } })(),
             replyDead: (function(){ try { return stateNow() === 'speaking' && !!silentSince && (Date.now() - silentSince) > SILENCE_DEAD_MS; } catch (e) { return false; } })(),
@@ -8797,6 +8866,674 @@ window.__CLAUDIA_MEMORY_PACK = {
 })();
 </script>
 <!-- v65-motion-end:engine -->
+<script id="v75-motion-truth">
+/* ============================================================================
+   v75 MOTION TRUTH - if she isn't moving, the engine says WHY, on screen.
+   ----------------------------------------------------------------------------
+   Jacob, Dec 6, 7:09-7:12 PM EST, on his phone: "She doesn't move at all."
+   "Still don't move or do anything that's a disappointment." "To be honest
+   nothing happens." Every version v64-v74 was verified on the server and
+   in harnesses - yet when she sat still on his phone, the app said
+   NOTHING about why. We were blind to whether the motion engine even
+   started. This pillar ends the silent still picture.
+
+   His 7:18 PM screen recording (Safari, badge V65) adds the second half:
+   "All you do is this nothing" / "There nothing really moving or
+   nothing." v65 cannot move on his phone (HEVC clips, silent fallback
+   to the still) - and the parent's ruling: if v75's motion is as subtle
+   as idle breathing, he will still call it nothing. So the first thing
+   he sees on open must OBVIOUSLY move: the engine waves hello on ANY
+   start now (Video or ambient - see the startEngine change), and this
+   module watches that opening wave land. If it never lands, the line
+   says why.
+
+   WHAT IT DOES (read before touching)
+   - A 500 ms sampler watches the picture ACTUALLY change: a playing
+     clip's currentTime advancing, a switch landing, or the current
+     clip changing. If nothing has changed for 2,500 ms while she
+     should be moving, it diagnoses the cause and says it on screen
+     in plain words. The live-face warp's breathing does NOT count as
+     the picture moving: it is subtle by design, and when no clip
+     plays, Jacob calls that "nothing" - so the line says the clips
+     aren't playing even though the warp breathes over the still.
+   - Every stillness cause gets its own distinct reason, with the exact
+     diagnostic facts: clip name + full URL + HTTP status on a load
+     failure; function + message on a warp error; player id (motionA /
+     motionB) + paused/ended/readyState/currentTime on a video stall;
+     the exact start failure when the engine never started.
+   - It NEVER interrupts the engine: it only reads (status(), the DOM,
+     the lazy loader's status, body[data-liveface-error]) and only
+     writes through the existing loud channels. It never pauses a
+     player, never cancels a switch, never retries a fetch.
+   - It NEVER false-fires on a legitimate one-shot (a playing one-shot
+     advances currentTime; the 2.5 s window is longer than the <=1 s
+     gap the engine's own one-shot watchdog allows) or a genuine quiet
+     listen (the LISTEN loop advances currentTime; a still picture
+     during listen means the clip is loading or dead, and the line
+     says exactly that).
+   - Speaking / thinking / listening with the WRONG clip showing is a
+     second watch: if she speaks for 2.5 s with no speak clip playing
+     (or thinks with no THINK, or listens with no LISTEN), the line
+     names the missing clip and why it isn't there - failed (URL +
+     HTTP status), still loading (URL), or neither (the switch never
+     landed). The 8 s dead-reply cap is exempt: settling to LISTEN
+     after 8 s of silence is the engine working, not failing.
+   - The opening wave is a third watch: the engine records the ask in
+     status().openingGesture; if WAVE has not landed 5 s after the
+     ask, the line says whether it is still loading (URL), failed
+     (URL + HTTP status), or never landed with no failure recorded.
+
+   CHANNELS (the existing loud contract - nothing new is invented, so a
+   stale shell still reports its own stillness truthfully through the
+   same channels the diagnostics pillar reads)
+   - Failures go through the engine's own reporter (reportMotionError):
+     body[data-motion-error] + #motionStatus + speech diary, all three.
+   - Non-failure states (a clip still loading, a genuine listen, the
+     Reduce Motion preference) are NOT errors, so they are NOT put in
+     data-motion-error - that attribute means "motion error", and
+     calling a listen an error would lie to the diagnostics readout.
+     They go on the #motionStatus line + the diary, in the same plain
+     words. The diagnostics pillar reads the line verbatim either way.
+   - The module NEVER overwrites a line the engine (or another pillar)
+     already wrote: if body[data-motion-error] is set by someone else,
+     the truth module logs its own diagnosis to the diary only and
+     leaves the on-screen line alone. It only ever clears a line it
+     wrote itself (checked by the attribute value / line text it wrote).
+   - While the page is hidden (tab backgrounded, phone locked) the
+     sampler stands down: rAF stops and videos pause there, which is
+     not a failure. The baseline resets when the page is visible again.
+
+   v75 also closes two holes the diagnosis found (both in existing
+   code, both reporting-only in effect):
+   - LAZY LOADER: a clip that failed in prefetch (silent, diary-only)
+     and was later ASKED for returned false without ever reporting
+     loud - the needed ask died silently and she sat on the old base
+     for the whole reply. A needed ask for an already-failed clip now
+     re-reports loud with the stored URL + HTTP status. No re-fetch:
+     the failure stays permanent for the session, it just stops being
+     silent. The loader's status() also exposes failedDetail (clip ->
+     the stored failure message) so the diagnosis can name the exact
+     URL + status for a clip that failed earlier.
+   - ENGINE onClipFailed: a clip whose fetch SUCCEEDED but whose
+     play() was rejected (decode/playback) was reported loud with no
+     URL at all. It now carries the clip URL + 'fetched OK, play
+     rejected', the same name+URL+status shape as the v72 load
+     failure. The v68 face's failOnce now names the function and the
+     error message (drawFrame/loop/start), so a warp failure arrives
+     with its facts instead of a bare 'warp stopped'.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var VERSION = 'v75-motion-truth-1';
+  var POLL_MS = 500;        /* how often the picture is sampled */
+  var STILL_MS = 2500;      /* no frame change for this long = still */
+  var GRACE_MS = 6000;      /* after boot, the engine gets this long to start */
+  var WAVE_WAIT_MS = 5000;  /* the opening wave gets this long to land */
+  var HOST_FALLBACK = 'https://claudia.jacobhernandez20188.workers.dev/clips/';
+  var SPEAK_CLIPS = ['SPEAK_SOFT', 'SPEAK_BIG', 'SPEAK_SOFT_B', 'HAND_TALK'];
+
+  var bootedAt = 0;
+  try { bootedAt = Date.now(); } catch (e) {}
+  var lastChangeAt = bootedAt;
+  var lastPlayerTimes = {};
+  var lastClip = null;
+  var lastWarpError = ''; /* last mirrored data-liveface-error value ('' = none) */
+  var shownReason = null;   /* { key, code, text, isError, attr?, lineText?, diaryOnly? } */
+  var wrongClipSince = 0;   /* when the wrong-clip condition started */
+  var wrongClipActive = false; /* the wrong-clip condition holds right now
+     (set by wrongClipReason, read by the poll's reset branch) */
+  var timer = null;
+
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function motion() { try { return window.__claudiaMotion || null; } catch (e) { return null; } }
+  function diary(msg) { try { if (typeof window.logSpeech === 'function') window.logSpeech(msg); } catch (e) {} }
+  function statusEl() { return $('motionStatus'); }
+  function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function engineStatus() { try { var m = motion(); return m ? m.status() : null; } catch (e) { return null; } }
+  function faceStatus() { try { var f = window.__claudiaLiveFace; return (f && f.status) ? f.status() : null; } catch (e) { return null; } }
+  function livefaceError() { try { return (document.body && document.body.getAttribute('data-liveface-error')) || ''; } catch (e) { return ''; } }
+  function lazyStatus() { try { var l = window.__claudiaLazyClips; return (l && l.status) ? l.status() : null; } catch (e) { return null; } }
+  function lazyHost() {
+    try {
+      if (window.__CLIPS_LAZY && window.__CLIPS_LAZY.host) return window.__CLIPS_LAZY.host;
+      var lz = lazyStatus();
+      if (lz && lz.host) return lz.host;
+    } catch (e) {}
+    return HOST_FALLBACK;
+  }
+  function lazyNames() { try { var lz = lazyStatus(); return (lz && lz.names) || []; } catch (e) { return []; } }
+  function isLazyClip(name) {
+    try {
+      var names = lazyNames();
+      if (names.length) return names.indexOf(name) !== -1;
+      var clips = window.__CLIPS || {};
+      return !clips[name];
+    } catch (e) { return true; }
+  }
+  function clipUrl(name) {
+    try { return isLazyClip(name) ? (lazyHost() + name + '.mp4') : 'inline base64 clip in index.html'; } catch (e) { return name; }
+  }
+  /* The exact failure facts for a clip: its URL + a short status. The
+     loader's failedDetail carries the stored message ('HTTP 404 from
+     <url>' / 'empty clip from <url>'); an engine-side failure (the
+     file arrived but would not decode or play) says so plainly. */
+  function failedDetail(name) {
+    try {
+      var lz = lazyStatus();
+      var det = (lz && lz.failedDetail && lz.failedDetail[name]) || '';
+      var url = clipUrl(name);
+      var m = String(det).match(/HTTP (\d+)/);
+      if (m) return { url: url, status: 'HTTP ' + m[1] };
+      if (String(det).indexOf('empty clip') !== -1) return { url: url, status: 'empty clip (0 bytes)' };
+      if (det) return { url: url, status: String(det) };
+      if (isLazyClip(name)) return { url: url, status: 'fetched OK, play rejected (decode/playback)' };
+      return { url: url, status: 'failed to decode or play (inline base64)' };
+    } catch (e) { return { url: clipUrl(name), status: 'unknown' }; }
+  }
+  function failedList(names) {
+    try {
+      var parts = [];
+      for (var i = 0; i < names.length; i++) {
+        var fd = failedDetail(names[i]);
+        parts.push(names[i] + ' (' + fd.url + ' | ' + fd.status + ')');
+      }
+      return parts.join(', ');
+    } catch (e) { return names.join(', '); }
+  }
+  function playerEls() { var a = $('motionA'), b = $('motionB'); return [a, b]; }
+  function activePlayerEl() {
+    try {
+      var p = null;
+      try { p = document.querySelector('.motion-player.motion-active'); } catch (e) {}
+      if (p) return p;
+      var els = playerEls();
+      for (var i = 0; i < els.length; i++) {
+        try { if (els[i] && !els[i].paused) return els[i]; } catch (e) {}
+      }
+      return els[0] || null;
+    } catch (e) { return null; }
+  }
+  function playerFacts(p) {
+    try {
+      var ct = 0, rs = 0, paused = true, ended = false;
+      try { ct = p.currentTime || 0; } catch (e) {}
+      try { rs = p.readyState || 0; } catch (e) {}
+      try { paused = !!p.paused; } catch (e) {}
+      try { ended = !!p.ended; } catch (e) {}
+      return { id: (p && p.id) || 'unknown-player', ct: Math.round(ct * 100) / 100, rs: rs, paused: paused, ended: ended };
+    } catch (e) { return { id: 'unknown-player', ct: 0, rs: 0, paused: true, ended: false }; }
+  }
+  function playerFactsText(f) {
+    return 'player ' + f.id + ' | paused=' + f.paused + ' | ended=' + f.ended + ' | readyState=' + f.rs + ' | currentTime=' + f.ct + 's';
+  }
+
+  /* ---- the three channels, through the engine's own reporter when the
+     engine exists (the one loud mechanism), written directly in the
+     engine's own words when it never loaded. ---- */
+  function writeLoud(name, reason, detail, stillShown) {
+    try {
+      var m = motion();
+      if (m && typeof m.reportError === 'function') {
+        try { m.reportError(name, reason, detail || ''); return true; } catch (e) {}
+      }
+      var msg = 'motion failed: ' + name + ' - ' + reason + (detail ? ' - ' + detail : '') + ' - ' + (stillShown ? 'still photo shown' : 'base clip playing instead');
+      try { document.body.dataset.motionError = name + ' | ' + reason + (detail ? ' | ' + detail : ''); } catch (e) {}
+      try { var el = statusEl(); if (el) { el.textContent = msg; el.hidden = false; } } catch (e) {}
+      diary(msg);
+      return true;
+    } catch (e) { return false; }
+  }
+  function writeState(line) {
+    /* A non-error reason: the line + the diary. Never touches
+       body[data-motion-error] - that attribute means "motion error".
+       If a stale line of OURS was an error, clear its attribute first
+       (only when it still holds exactly what we wrote). */
+    try {
+      if (shownReason && shownReason.isError && shownReason.attr) {
+        try {
+          if (document.body && document.body.dataset.motionError === shownReason.attr) delete document.body.dataset.motionError;
+        } catch (e) {}
+      }
+      var el = statusEl();
+      if (el) { el.textContent = line; el.hidden = false; }
+    } catch (e) {}
+    diary(line);
+  }
+  function engineOwnsLine() {
+    /* The attribute is set by someone other than this module. Our own
+       loud writes leave shownReason.isError set; anything else in the
+       attribute belongs to the engine or another pillar. */
+    try {
+      var attr = document.body && document.body.dataset.motionError;
+      if (!attr) return false;
+      if (shownReason && shownReason.isError) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function showReason(r) {
+    /* r: { code, name, reason, detail, stillShown, isError, line }.
+       Writes once per distinct reason; never overwrites an
+       engine-owned line (diary only in that case, and re-tried on the
+       next poll once the engine line is gone). */
+    try {
+      var key = r.code + '|' + (r.name || '') + '|' + (r.reason || '') + '|' + (r.detail || '') + '|' + (r.line || '');
+      if (shownReason && shownReason.key === key && !shownReason.diaryOnly) return false;
+      if (engineOwnsLine()) {
+        /* Diary-only, and only once per distinct reason: without the
+           diaryLogged guard this branch re-logged the same line on
+           every 500 ms poll (the harness caught five identical
+           stand-down entries in one b3 run). */
+        if (!(shownReason && shownReason.key === key && shownReason.diaryLogged)) {
+          diary('motion truth: ' + (r.isError ? (r.name + ' - ' + r.reason + (r.detail ? ' - ' + r.detail : '')) : r.line) + ' (the on-screen line already shows the engine\'s own error)');
+        }
+        shownReason = { key: key, code: r.code, text: r.line || r.reason, isError: false, diaryOnly: true, diaryLogged: true };
+        return false;
+      }
+      if (r.isError) {
+        writeLoud(r.name, r.reason, r.detail || '', !!r.stillShown);
+        var attr = '';
+        try { attr = (document.body && document.body.dataset.motionError) || ''; } catch (e) {}
+        shownReason = { key: key, code: r.code, text: r.reason, isError: true, attr: attr };
+      } else {
+        writeState(r.line);
+        shownReason = { key: key, code: r.code, text: r.line, isError: false, lineText: r.line };
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function clearTruthLine(recoveredMsg) {
+    /* Hide a line this module wrote, now that the picture moves again
+       (or the right clip / the wave landed). Never touches a line
+       another writer owns: an error line is cleared only when the
+       attribute still holds exactly what we wrote; a state line only
+       when the text still matches what we wrote. */
+    try {
+      if (!shownReason || shownReason.diaryOnly) { shownReason = null; return; }
+      if (shownReason.isError) {
+        var cur = '';
+        try { cur = (document.body && document.body.dataset.motionError) || ''; } catch (e) {}
+        if (!shownReason.attr || cur !== shownReason.attr) { shownReason = null; return; }
+        try { delete document.body.dataset.motionError; } catch (e) {}
+      } else {
+        var el = statusEl();
+        var curText = el ? el.textContent : '';
+        if (!shownReason.lineText || curText !== shownReason.lineText) { shownReason = null; return; }
+      }
+      var el2 = statusEl();
+      if (el2) { el2.textContent = ''; el2.hidden = true; }
+      shownReason = null;
+      if (recoveredMsg) diary(recoveredMsg);
+    } catch (e) {}
+  }
+
+  /* ---- the warp failing is its own report, independent of stillness ---- */
+  function watchWarp() {
+    try {
+      var err = livefaceError();
+      if (err === lastWarpError) return;
+      lastWarpError = err;
+      if (!err) { diary('motion truth: the live-face warp is running again'); return; }
+      showReason({ code: 'warp-error', name: 'liveface',
+        reason: err + ' - the video clips keep playing underneath',
+        detail: '', stillShown: false, isError: true });
+    } catch (e) {}
+  }
+
+  /* ---- did the picture actually change since the last sample? ----
+     Only clip playback counts: a playing clip advances currentTime, a
+     switch changes the current clip. The warp's breathing is subtle
+     by design and does not count - when no clip plays, Jacob calls
+     that "nothing", so the line says the clips aren't playing even
+     though the warp breathes over the still. */
+  function sampleMovement(now) {
+    var moved = false;
+    try {
+      var st = engineStatus();
+      if (st && st.lastSwitch && (now - st.lastSwitch.landedAt) < POLL_MS + 100) moved = true;
+      if (st && st.current) {
+        if (lastClip !== null && st.current !== lastClip) moved = true;
+        lastClip = st.current;
+      }
+      var els = playerEls();
+      for (var i = 0; i < els.length; i++) {
+        var p = els[i];
+        if (!p) continue;
+        var t = 0;
+        try { t = p.currentTime || 0; } catch (e) {}
+        var key = p.id || ('p' + i);
+        var prev = lastPlayerTimes[key];
+        if (typeof prev === 'number' && t > prev + 0.001) moved = true;
+        lastPlayerTimes[key] = t;
+      }
+    } catch (e) {}
+    return moved;
+  }
+
+  function stateWord() {
+    try {
+      var s = (document.body && document.body.dataset.state) || 'idle';
+      if (s === 'speaking') return 'Speaking';
+      if (s === 'listening') return 'Listening';
+      if (s === 'thinking') return 'Thinking';
+      return 'Waiting';
+    } catch (e) { return 'Waiting'; }
+  }
+
+  /* ---- the diagnosis: every way she can sit still, each with its own
+     distinct reason and its exact facts. ---- */
+  function diagnoseStill(now, stillMs) {
+    try {
+      var m = motion();
+      var st = engineStatus();
+      var videoOn = false;
+      try { videoOn = !!((document.body && document.body.dataset.video) === 'on'); } catch (e) {}
+
+      /* 1. No engine at all. */
+      if (!m) {
+        return { code: 'engine-never-started', name: 'engine',
+          reason: 'motion engine never started - the engine script did not load (window.__claudiaMotion is missing); close the app fully and reopen it',
+          detail: '', stillShown: true, isError: true };
+      }
+      /* 2. Reduce Motion is a preference, not a failure - but it IS the
+         reason she sits still. */
+      if (reducedMotion()) {
+        return { code: 'reduced-motion', name: 'engine', reason: '', detail: '',
+          stillShown: true, isError: false,
+          line: 'Motion is off - your phone has Reduce Motion turned on, so the still photo is the honest face.' };
+      }
+      /* 3. Engine present but never enabled. */
+      if (!st || !st.enabled) {
+        if (!$('motionA') || !$('motionB')) {
+          return { code: 'engine-never-started', name: 'engine',
+            reason: 'motion engine never started - the video players (#motionA / #motionB) are missing from the page',
+            detail: '', stillShown: true, isError: true };
+        }
+        var amb = null;
+        try { amb = window.__v66Ambient || null; } catch (e) {}
+        if (!amb) {
+          return { code: 'engine-never-started', name: 'engine',
+            reason: 'motion engine never started - the autostart script never ran (window.__v66Ambient is missing), so startEngine was never called',
+            detail: '', stillShown: true, isError: true };
+        }
+        var failed = (st && st.failed) || [];
+        if (st && st.clips === 0 && failed.length) {
+          return { code: 'engine-never-started', name: 'engine',
+            reason: 'motion engine never started - no clip could be decoded: ' + failedList(failed),
+            detail: '', stillShown: true, isError: true };
+        }
+        if (st && st.clips === 0) {
+          return { code: 'engine-never-started', name: 'engine',
+            reason: 'motion engine never started - no clips decoded and the clip store is empty',
+            detail: '', stillShown: true, isError: true };
+        }
+        if (failed.length) {
+          return { code: 'engine-stood-down', name: failed[0],
+            reason: 'the motion engine stopped - ' + failedList(failed) + '; the still photo is showing',
+            detail: '', stillShown: true, isError: true };
+        }
+        return { code: 'engine-never-started', name: 'engine',
+          reason: 'motion engine never started - the engine is loaded but not running (startEngine was refused or never called); Video is ' + (videoOn ? 'on' : 'off'),
+          detail: '', stillShown: true, isError: true };
+      }
+      /* 4. Engine running but no clip showing. */
+      var warpErr = livefaceError();
+      var warpClause = warpErr ? ' - and the live-face warp stopped too (' + warpErr + ')' : '';
+      if (!st.current) {
+        var lz = lazyStatus();
+        var pend = (lz && lz.pending) || [];
+        var base = st.base || 'IDLE_BREATHE';
+        if (pend.indexOf(base) !== -1) {
+          return { code: 'clip-loading', name: base, reason: '', detail: '',
+            stillShown: true, isError: false,
+            line: stateWord() + ' - waiting for ' + base + ' to load from ' + clipUrl(base) + '; the still photo is showing until it lands' };
+        }
+        if ((st.failed || []).indexOf(base) !== -1) {
+          var fd = failedDetail(base);
+          return { code: 'clip-load-failed', name: base,
+            reason: 'no clip could load - ' + base + ' failed to load' + warpClause,
+            detail: fd.url + ' | ' + fd.status, stillShown: true, isError: true };
+        }
+        if (pend.length) {
+          return { code: 'clip-loading', name: pend[0], reason: '', detail: '',
+            stillShown: true, isError: false,
+            line: stateWord() + ' - waiting for ' + pend[0] + ' to load from ' + clipUrl(pend[0]) + '; the still photo is showing until it lands' };
+        }
+        var failedAll = st.failed || [];
+        if (failedAll.length) {
+          return { code: 'clip-load-failed', name: failedAll[0],
+            reason: 'no clip could load - ' + failedList(failedAll) + warpClause,
+            detail: '', stillShown: true, isError: true };
+        }
+        return { code: 'no-clip-showing', name: base,
+          reason: 'the engine is running but no clip is showing and none is loading - the switch never landed (base ' + base + ')' + warpClause,
+          detail: '', stillShown: true, isError: true };
+      }
+      /* 5. A clip should be showing - interrogate the player. But first:
+         if she should be showing a DIFFERENT clip and that clip is
+         still loading (or failed), the wrong-clip watch owns the
+         reason - it names the missing clip + URL. A finished one-shot
+         whose base never landed would otherwise flap against it every
+         poll (its ended player says 'player-ended', the missing clip
+         says 'still loading'). */
+      var __want75 = null, __set75 = null;
+      try {
+        var __sw75 = stateWord();
+        if (__sw75 === 'Speaking') { __set75 = SPEAK_CLIPS; __want75 = st.base || 'SPEAK_SOFT'; }
+        else if (__sw75 === 'Thinking') { __set75 = ['THINK']; __want75 = 'THINK'; }
+        else if (__sw75 === 'Listening') { __set75 = ['LISTEN']; __want75 = 'LISTEN'; }
+      } catch (e75) {}
+      if (__want75 && __set75 && __set75.indexOf(st.current) === -1) {
+        var __lz75 = lazyStatus();
+        var __pend75 = (__lz75 && __lz75.pending) || [];
+        var __fail75 = st.failed || [];
+        if (__pend75.indexOf(__want75) !== -1 || __fail75.indexOf(__want75) !== -1) return null;
+      }
+      var p = activePlayerEl();
+      if (!p) {
+        return { code: 'player-missing', name: st.current,
+          reason: 'the video player for ' + st.current + ' is missing from the page - no player element to play it' + warpClause,
+          detail: '', stillShown: true, isError: true };
+      }
+      var f = playerFacts(p);
+      var facts = playerFactsText(f);
+      var breathing = '';
+      try { var fs = faceStatus(); if (fs && fs.on) breathing = ' - the live face is still breathing over the frozen frame'; } catch (e) {}
+      if (f.ended) {
+        return { code: 'player-ended', name: st.current,
+          reason: 'the video ended and never restarted - player ' + f.id + ' (clip ' + st.current + ') ended at ' + f.ct + 's and the next clip never started' + breathing,
+          detail: facts, stillShown: true, isError: true };
+      }
+      if (f.paused) {
+        return { code: 'player-paused', name: st.current,
+          reason: 'the video stopped - player ' + f.id + ' (clip ' + st.current + ') is paused at ' + f.ct + 's, so the picture is frozen' + breathing,
+          detail: facts, stillShown: true, isError: true };
+      }
+      if (f.rs < 2) {
+        return { code: 'player-stalled', name: st.current,
+          reason: 'the video stalled - player ' + f.id + ' (clip ' + st.current + ') has no video data yet (readyState ' + f.rs + ', currentTime ' + f.ct + 's)' + breathing,
+          detail: facts, stillShown: true, isError: true };
+      }
+      return { code: 'player-stalled', name: st.current,
+        reason: 'the video stalled - player ' + f.id + ' (clip ' + st.current + ') is not paused but the picture has not advanced for ' + Math.round(stillMs / 1000) + 's (currentTime stuck at ' + f.ct + 's, readyState ' + f.rs + ')' + breathing,
+        detail: facts, stillShown: true, isError: true };
+    } catch (e) { return null; }
+  }
+
+  /* ---- the wrong clip while she should be moving: speaking without a
+     speak clip, thinking without THINK, listening without LISTEN. The
+     picture moves (the wrong clip plays), so the stillness check above
+     cannot see it - this one watches the state instead. ---- */
+  function wrongClipReason(now) {
+    try {
+      var st = engineStatus();
+      if (!st || !st.enabled || !st.current) { wrongClipActive = false; return null; }
+      if (st.oneshot) return null; /* suspended, not absent: keep the flag */
+      var state = '';
+      try { state = (document.body && document.body.dataset.state) || 'idle'; } catch (e) {}
+      var expected = null, kind = '';
+      if (state === 'speaking') { expected = SPEAK_CLIPS; kind = 'speaking'; }
+      else if (state === 'thinking') { expected = ['THINK']; kind = 'thinking'; }
+      else if (state === 'listening') { expected = ['LISTEN']; kind = 'listening'; }
+      else { wrongClipActive = false; return null; }
+      if (expected.indexOf(st.current) !== -1) { wrongClipActive = false; return null; }
+      if (st.replyDead) { wrongClipActive = false; return null; }
+      /* The condition holds from here on. The flag matters because this
+         function also returns null while the 2.5 s window is still
+         elapsing - and the poll's reset branch must NOT read that null
+         as "resolved" and zero the clock, or the window can never
+         elapse (the harness caught exactly that: the listening line
+         never fired while LISTEN was held). */
+      wrongClipActive = true;
+      if (!wrongClipSince) wrongClipSince = now;
+      if ((now - wrongClipSince) < STILL_MS) return null;
+      var want = (state === 'speaking') ? (st.base || 'SPEAK_SOFT') : expected[0];
+      var lz = lazyStatus();
+      var pend = (lz && lz.pending) || [];
+      var failed = st.failed || [];
+      if (failed.indexOf(want) !== -1) {
+        var fd = failedDetail(want);
+        return { code: 'speak-clip-failed', name: want,
+          reason: 'she is ' + kind + ' but the ' + kind + ' clip never played - ' + want + ' failed to load',
+          detail: fd.url + ' | ' + fd.status, stillShown: false, isError: true };
+      }
+      if (pend.indexOf(want) !== -1) {
+        return { code: 'speak-clip-loading', name: want, reason: '', detail: '',
+          stillShown: false, isError: false,
+          line: (kind === 'listening' ? 'Listening' : 'She is ' + kind) + ' - waiting for ' + want + ' to load from ' + clipUrl(want) + '; ' + st.current + ' is showing until it lands' };
+      }
+      return { code: 'speak-clip-missing', name: want,
+        reason: 'she is ' + kind + ' but the ' + kind + ' clip never played - ' + st.current + ' is showing instead and ' + want + ' is neither loading nor failed',
+        detail: '', stillShown: false, isError: true };
+    } catch (e) { return null; }
+  }
+
+  /* ---- the opening wave: unmistakable first motion, or the reason why ---- */
+  function waveReason(now) {
+    try {
+      var st = engineStatus();
+      if (!st || !st.enabled) return null;
+      var og = st.openingGesture || null;
+      if (!og || og.landed) return null;
+      if ((now - og.askedAt) < WAVE_WAIT_MS) return null;
+      var lz = lazyStatus();
+      var pend = (lz && lz.pending) || [];
+      var failed = st.failed || [];
+      if (failed.indexOf('WAVE') !== -1) {
+        var fd = failedDetail('WAVE');
+        return { code: 'opening-wave-failed', name: 'WAVE',
+          reason: 'the opening wave never played - WAVE failed to load',
+          detail: fd.url + ' | ' + fd.status, stillShown: false, isError: true };
+      }
+      if (pend.indexOf('WAVE') !== -1) {
+        return { code: 'opening-wave-loading', name: 'WAVE', reason: '', detail: '',
+          stillShown: false, isError: false,
+          line: 'The opening wave is still loading from ' + clipUrl('WAVE') + ' - she will wave the moment it lands' };
+      }
+      return { code: 'opening-wave-missing', name: 'WAVE',
+        reason: 'the opening wave never played - WAVE was asked for but never landed, and no failure was recorded',
+        detail: '', stillShown: false, isError: true };
+    } catch (e) { return null; }
+  }
+
+  var STILL_CODES = ['engine-never-started', 'engine-stood-down', 'reduced-motion', 'clip-load-failed', 'clip-loading', 'no-clip-showing', 'player-missing', 'player-paused', 'player-ended', 'player-stalled'];
+  var WRONG_CODES = ['speak-clip-failed', 'speak-clip-loading', 'speak-clip-missing'];
+  var WAVE_CODES = ['opening-wave-failed', 'opening-wave-loading', 'opening-wave-missing'];
+  function codeIn(code, list) { try { return list.indexOf(code) !== -1; } catch (e) { return false; } }
+
+  /* ---- the poll ---- */
+  function check() {
+    try {
+      var now = Date.now();
+      var hidden = false;
+      try { hidden = !!document.hidden; } catch (e) {}
+      if (hidden) { lastChangeAt = now; return; }
+
+      watchWarp();
+
+      var moved = sampleMovement(now);
+      var engSt = engineStatus();
+      var engRunning = !!(engSt && engSt.enabled);
+      var anyStill = false, anyWrong = false, anyWave = false;
+
+      if (moved) {
+        lastChangeAt = now;
+        if (shownReason && !shownReason.diaryOnly && codeIn(shownReason.code, STILL_CODES)) {
+          var cur = (engSt && engSt.current) || 'a clip';
+          clearTruthLine('motion truth: moving again - ' + cur + ' playing');
+        }
+      } else {
+        var stillMs = now - lastChangeAt;
+        if (stillMs >= STILL_MS && (engRunning || (now - bootedAt) >= GRACE_MS)) {
+          var r = diagnoseStill(now, stillMs);
+          if (r) { showReason(r); anyStill = true; }
+        }
+      }
+
+      /* Priority: STILL > WRONG-CLIP > WAVE. A lower-priority watch
+         never overwrites a higher-priority line that is showing, or
+         the line would flap between two true reasons every poll (and
+         spam the diary on every overwrite). The stillness diagnosis
+         already defers to the wrong-clip watch when the expected clip
+         is loading/failed (see diagnoseStill); these gates cover the
+         reverse direction. */
+      var stillShownNow = !!(shownReason && !shownReason.diaryOnly && codeIn(shownReason.code, STILL_CODES));
+      var w = null;
+      if (!stillShownNow) w = wrongClipReason(now);
+      if (w) { showReason(w); anyWrong = true; }
+      else if (!stillShownNow) {
+        /* A one-shot playing over the base only SUSPENDS the condition
+           (the wrong-clip check exempts one-shots) - it does not
+           resolve it. Do not reset the clock or clear the line for a
+           one-shot, or the line would vanish mid-laugh and have to
+           re-earn its 2.5 s window when the one-shot ends. The same
+           holds while the window is still elapsing: wrongClipReason
+           returns null then too, and wrongClipActive says the
+           condition is present, so the clock must stand. */
+        var __one75 = false;
+        try { var __st75b = engineStatus(); __one75 = !!(__st75b && __st75b.oneshot); } catch (e75b) {}
+        if (!__one75 && !wrongClipActive) {
+          wrongClipSince = 0;
+          if (shownReason && !shownReason.diaryOnly && codeIn(shownReason.code, WRONG_CODES)) {
+            clearTruthLine('motion truth: the right clip is playing now');
+          }
+        }
+      }
+
+      var higherShownNow = !!(shownReason && !shownReason.diaryOnly && (codeIn(shownReason.code, STILL_CODES) || codeIn(shownReason.code, WRONG_CODES)));
+      var wv = null;
+      if (!higherShownNow) wv = waveReason(now);
+      if (wv) { showReason(wv); anyWave = true; }
+      else if (!higherShownNow) {
+        if (shownReason && !shownReason.diaryOnly && codeIn(shownReason.code, WAVE_CODES)) {
+          var og2 = (engSt && engSt.openingGesture) || null;
+          if (og2 && og2.landed) clearTruthLine('motion truth: the opening wave landed');
+        }
+      }
+
+      if (!anyStill && !anyWrong && !anyWave && shownReason && shownReason.diaryOnly) shownReason = null;
+    } catch (e) {}
+  }
+
+  function status() {
+    try {
+      var st = engineStatus();
+      return { version: VERSION, pollMs: POLL_MS, stillMs: STILL_MS,
+        moving: (Date.now() - lastChangeAt) < STILL_MS,
+        stillForMs: Math.max(0, Date.now() - lastChangeAt),
+        reason: shownReason ? { code: shownReason.code, text: shownReason.text, isError: shownReason.isError } : null,
+        engine: st ? { enabled: st.enabled, current: st.current, base: st.base, failed: st.failed } : null,
+        openingGesture: st ? (st.openingGesture || null) : null,
+        warpError: livefaceError() || null };
+    } catch (e) { return { version: VERSION }; }
+  }
+
+  try {
+    window.__claudiaMotionTruth = { version: VERSION, status: status, check: check };
+  } catch (e) {}
+  try { timer = setInterval(check, POLL_MS); } catch (e) {}
+})();
+</script>
 <script>
 /* ============ Claudia Voice Interface — v2 (streaming) ============
    Built by Claudia for Jacob — v1 2026-09-15, v2 2026-10-10
@@ -13034,7 +13771,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         ctx.fillRect(0, 0, W, H);
       }
     } catch (e) {
-      failOnce('warp stopped after an error');
+      failOnce('warp stopped after an error in drawFrame: ' + ((e && e.message) || e));
       stop();
     }
   }
@@ -13044,7 +13781,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       if (!S.on) return;
       if (!S.lastFrame || now - S.lastFrame >= 33) { S.lastFrame = now; drawFrame(now); }
       S.raf = requestAnimationFrame(loop);
-    } catch (e) { stop(); }
+    } catch (e) { try { failOnce('warp loop stopped in loop: ' + ((e && e.message) || e)); } catch (e2) {} stop(); }
   }
 
   /* ---- behaviour: she is alive in every state, not just her turn ---- */
@@ -13165,13 +13902,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     try {
       if (S.on || reducedMotion()) return false;
       if (trialLive()) return false;
-      if (!ensureCanvas() || !S.ctx) return false;
+      if (!ensureCanvas() || !S.ctx) { try { failOnce('warp could not start in start: no canvas or 2d context'); } catch (e2) {} return false; }
       S.on = true; S.jaw = 0; S.nextBlink = 0; S.blinkStart = 0;
       S.gaze = { x: 0, y: 0 }; S.state = talkState(); S.stateSince = Date.now();
       S.raf = requestAnimationFrame(loop);
       setTimeout(tick, 250);
       return true;
-    } catch (e) { return false; }
+    } catch (e) { try { failOnce('warp start threw in start: ' + ((e && e.message) || e)); } catch (e2) {} return false; }
   }
   function stop() {
     try {
@@ -14997,6 +15734,252 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 })();
 </script>
 
+<script id="v75-forced-update">
+/* v75 FORCED UPDATE — the phone must never sit silently on a stale
+   service worker again. Jacob's words, Dec 6, 7:09-7:12 PM EST, on his
+   iPhone: v74 shipped live and verified on the server (badge v74), but
+   his phone STILL showed badge V73. "Still don't move or do anything
+   that's a disappointment." "To be honest nothing happens." "She
+   doesn't move at all." The running app sat silently on an old service
+   worker while the new version was live, and we had no eyes on what
+   his phone actually runs. This pillar closes that gap:
+   - On EVERY open (and every 5 min, and every foreground return) the
+     running app fetches the LIVE sw.js with a cache-buster (3.5 KB —
+     never the whole 2.6 MB index.html) and parses its CACHE name
+     (claudia-vNN) against the RUNNING version (the badge text). The
+     parse reads ONLY the `const CACHE = 'claudia-vNN'` assignment —
+     sw.js comments mention older versions (v69, v70, v71, v73...), so
+     a loose first-match parse would always read stale.
+   - If they differ, a LOUD line on the main screen says so in plain
+     words — "A new version (vNN) is waiting — tap to update" — with a
+     ONE-TAP Update now button. The line is its own banner right under
+     the status line (never buried in a drawer), persistent until
+     resolved, re-asserted every 500 ms while pending.
+   - The button wakes the waiting worker (postMessage SKIP_WAITING) and
+     reloads — exactly one location.reload() call site in this block,
+     never automatic, never in a loop. A controllerchange fires the
+     reload at once; a 3 s fallback reloads anyway (the new worker
+     skipWaiting()s on install, so by then it is usually already the
+     controller; if the phone is still stale after the reload the
+     banner simply comes back and the tap can repeat).
+   - iOS PWA stickiness: registration.update() is called on open and
+     on the 5 min timer, updatefound/statechange surface a waiting
+     worker the moment it exists, and sw.js answers SKIP_WAITING.
+   - Offline: a failed check is a distinct QUIET state (the banner
+     never shows, no false "up to date") — the diary says "couldn't
+     reach the server to check for updates" and the state is readable
+     at window.__claudiaForcedUpdate.state().
+   PREPARE-ONLY v75: nothing here pushes, deploys, spends, or signs
+   up. herInterrupt() untouched (still DISABLED). No Worker change. */
+(function () {
+  'use strict';
+  var CHECK_EVERY_MS = 5 * 60 * 1000; // re-check on a timer, not just on open
+  var REASSERT_MS = 500;              // v74 pattern: loud lines re-assert
+  var RELOAD_FALLBACK_MS = 3000;      // controllerchange not firing != stuck
+  var state = { status: 'unknown', running: '', server: '', checkedAt: 0, lastError: '' };
+  var reg = null;
+  var waitingWorker = null;
+  var reassertTimer = 0;
+  var reloadCalled = false;
+  var tapArmed = false;
+
+  function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function log(m) { try { if (typeof logSpeech === 'function') logSpeech(m); } catch (e) {} }
+  function runningVersion() {
+    try {
+      var b = document.querySelector('.badge');
+      if (b && b.textContent) {
+        var t = String(b.textContent).trim();
+        if (t.charAt(0) === 'v' || t.charAt(0) === 'V') t = t.slice(1);
+        return t;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function parseCacheName(text) {
+    // STRICT: only the CACHE assignment counts. sw.js comments name
+    // older versions; a loose /claudia-v(\d+)/ first match would read
+    // v69 forever and never see an update.
+    if (!text) return '';
+    var m = /CACHE\s*=\s*['"]claudia-v([0-9]+(?:\.[0-9]+)*)['"]/.exec(String(text));
+    return m ? m[1] : '';
+  }
+  function setCheckDataset(v) {
+    try { if (document.body) { document.body.dataset.updateCheck = v; document.body.setAttribute('data-update-check', v); } } catch (e) {}
+  }
+  function updateLine(ver) {
+    return ver
+      ? 'A new version (v' + ver + ') is waiting \u2014 tap to update'
+      : 'A new version is waiting \u2014 tap to update';
+  }
+  function showUpdate(serverVer) {
+    state.status = 'update-waiting';
+    if (serverVer) state.server = serverVer;
+    var line = updateLine(state.server);
+    var b = el('updateBanner'), t = el('updateBannerText'), btn = el('updateBtn');
+    if (b) b.style.display = '';
+    if (t) t.textContent = line;
+    if (btn && !tapArmed) { btn.style.display = ''; btn.disabled = false; btn.textContent = 'Update now'; }
+    var s = el('status'); if (s) s.textContent = line;
+    setCheckDataset('update-waiting');
+    startReassert();
+    try { window.dispatchEvent(new CustomEvent('claudia:update-waiting', { detail: { server: state.server, running: state.running } })); } catch (e) {}
+    return true;
+  }
+  function hideUpdate() {
+    state.status = 'current';
+    var b = el('updateBanner'); if (b) b.style.display = 'none';
+    stopReassert();
+    setCheckDataset('current');
+    return true;
+  }
+  function startReassert() {
+    // Other writers repaint the page (v74 pattern, same 500 ms): while
+    // an update is pending, the loud line stays on screen.
+    try {
+      if (reassertTimer) return;
+      reassertTimer = setInterval(function () { if (state.status === 'update-waiting') showUpdate(state.server); }, REASSERT_MS);
+      if (reassertTimer && reassertTimer.unref) { try { reassertTimer.unref(); } catch (e) {} }
+    } catch (e) {}
+  }
+  function stopReassert() {
+    try { if (reassertTimer) { clearInterval(reassertTimer); reassertTimer = 0; } } catch (e) {}
+  }
+  function noteUnreachable(reason) {
+    // Distinct QUIET state: never a loud line, never a false "up to
+    // date". A known pending update outranks a failed re-check.
+    if (state.status === 'update-waiting') return;
+    state.status = 'unreachable';
+    state.lastError = String(reason || '');
+    state.checkedAt = Date.now();
+    setCheckDataset('unreachable');
+    log('forced-update: couldn\'t reach the server to check for updates' + (state.lastError ? ' (' + state.lastError + ')' : '') + ' — will try again.');
+  }
+  function checkForUpdate() {
+    var running = runningVersion();
+    if (running) state.running = running;
+    if (!state.running) return Promise.resolve(false); // no badge, nothing to compare — stay quiet
+    if (typeof fetch !== 'function') { noteUnreachable('no fetch'); return Promise.resolve(false); }
+    var url = './sw.js?v=' + Date.now(); // 3.5 KB, cache-busted past the worker's own cache — never the 2.6 MB index
+    var p;
+    try { p = fetch(url, { cache: 'no-store' }); } catch (e) { noteUnreachable(String((e && e.message) || e)); return Promise.resolve(false); }
+    return Promise.resolve(p).then(function (res) {
+      if (!res || typeof res.text !== 'function') throw new Error('bad sw.js response');
+      return res.text();
+    }).then(function (text) {
+      var server = parseCacheName(text);
+      state.checkedAt = Date.now();
+      if (!server) { noteUnreachable('no CACHE name in sw.js'); return false; }
+      state.server = server;
+      if (server !== state.running) {
+        if (state.status !== 'update-waiting') log('forced-update: server is v' + server + ', this phone runs v' + state.running + ' — new version waiting, tap Update now.');
+        showUpdate(server);
+        return true;
+      }
+      hideUpdate();
+      return false;
+    }).catch(function (err) {
+      noteUnreachable(err && err.message ? String(err.message) : String(err || 'fetch failed'));
+      return false;
+    });
+  }
+  function noteWaiting(worker) {
+    waitingWorker = worker || waitingWorker;
+    if (state.status !== 'update-waiting') log('forced-update: a new service worker is installed and waiting — tap Update now to switch to it.');
+    showUpdate(state.server);
+  }
+  function forceRegUpdate() {
+    try { if (reg && typeof reg.update === 'function') { var u = reg.update(); if (u && typeof u.catch === 'function') u.catch(function () {}); } } catch (e) {}
+  }
+  function onRegistration(r) {
+    if (!r) return;
+    reg = r;
+    forceRegUpdate(); // on open: ask the browser for a newer worker now
+    try { if (r.waiting) noteWaiting(r.waiting); } catch (e) {}
+    try {
+      if (typeof r.addEventListener === 'function') {
+        r.addEventListener('updatefound', function () {
+          try {
+            var nw = r.installing;
+            if (nw && typeof nw.addEventListener === 'function') {
+              nw.addEventListener('statechange', function () {
+                try { if (nw.state === 'installed' && navigator.serviceWorker.controller) noteWaiting(nw); } catch (e2) {}
+              });
+            }
+          } catch (e3) {}
+        });
+      }
+    } catch (e4) {}
+  }
+  function bindRegistration() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.__claudiaSWRegistration) { onRegistration(window.__claudiaSWRegistration); return; }
+      if (typeof navigator.serviceWorker.getRegistration === 'function') {
+        navigator.serviceWorker.getRegistration().then(function (r) {
+          if (r) onRegistration(r);
+          else if (typeof navigator.serviceWorker.register === 'function') {
+            navigator.serviceWorker.register('./sw.js').then(onRegistration).catch(function () {});
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function doReload() {
+    // THE only location.reload() in this block. Guarded: even if the
+    // controllerchange listener AND the fallback timer both fire, the
+    // page reloads exactly once. Never automatic — only the tap arms it.
+    if (reloadCalled) return;
+    reloadCalled = true;
+    try { window.location.reload(); } catch (e) {}
+  }
+  function onUpdateTap() {
+    var btn = el('updateBtn');
+    try { if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Updating\u2026'; } } catch (e) {}
+    tapArmed = true;
+    stopReassert();
+    try { if (waitingWorker && typeof waitingWorker.postMessage === 'function') waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    forceRegUpdate();
+    var done = false;
+    function once() { if (done) return; done = true; doReload(); }
+    try {
+      if (navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function')
+        navigator.serviceWorker.addEventListener('controllerchange', once);
+    } catch (e) {}
+    try { setTimeout(once, RELOAD_FALLBACK_MS); } catch (e) { once(); }
+  }
+  function wireUpdateBtn() {
+    var btn = el('updateBtn');
+    if (!btn || btn.__v75wired) return;
+    try { btn.__v75wired = true; btn.addEventListener('click', onUpdateTap); } catch (e) {}
+  }
+  // ---- init: runs on EVERY open (this block executes at parse time) ----
+  try { wireUpdateBtn(); } catch (e) {}
+  try {
+    if (typeof MutationObserver === 'function' && document.body) {
+      var __obs = new MutationObserver(function () { try { wireUpdateBtn(); } catch (e) {} });
+      try { __obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }
+  } catch (e) {}
+  try { bindRegistration(); } catch (e) {}
+  try { checkForUpdate(); } catch (e) {}
+  try { setInterval(function () { forceRegUpdate(); checkForUpdate(); }, CHECK_EVERY_MS); } catch (e) {}
+  try {
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        try { if (document.visibilityState === 'visible') { forceRegUpdate(); checkForUpdate(); } } catch (e) {}
+      });
+    }
+  } catch (e) {}
+  try {
+    window.__claudiaForcedUpdate = {
+      state: function () { return { status: state.status, running: state.running, server: state.server, checkedAt: state.checkedAt, lastError: state.lastError }; },
+      check: checkForUpdate, show: showUpdate, tap: onUpdateTap,
+      onRegistration: onRegistration, parseCacheName: parseCacheName, runningVersion: runningVersion
+    };
+  } catch (e) {}
+})();
+</script>
 <script id="micdiag-js">
 /* ==========================================================================
    v70 MIC DIAGNOSTICS — the mic screen (mic-diag.js, v70-micdiag-1)
@@ -17343,7 +18326,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var m = motion();
     try { if (m && m.isUsable && m.isUsable(name)) return Promise.resolve(true); } catch (e) {}
     if (loaded[name]) return Promise.resolve(true);
-    if (failed[name]) return Promise.resolve(false);
+    if (failed[name]) {
+      /* v75 MOTION-TRUTH: a clip that failed in prefetch (silent,
+         diary-only) and is later ASKED for must not die silently a
+         second time. The failure stays permanent for the session
+         (no re-fetch, no retry storm from the tick's re-ask), but a
+         needed ask re-reports it LOUD with the stored URL + HTTP
+         status - before this, she sat on the old base for the whole
+         reply with no line anywhere. */
+      if (opts && opts.needed) {
+        try {
+          var mm75 = motion();
+          if (mm75 && mm75.reportError) {
+            var st75 = (String(failed[name]).match(/HTTP (\d+)/) || [])[1] || 'n/a';
+            mm75.reportError(name, 'lazy clip failed to load: ' + failed[name], HOST + name + '.mp4' + ' | HTTP ' + st75);
+          }
+        } catch (e75) {}
+      }
+      return Promise.resolve(false);
+    }
     if (inflight[name]) return inflight[name];
     var needed = !!opts.needed;
     var url = HOST + name + '.mp4';
@@ -17384,6 +18385,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       version: 'v72-lazy-clips-2', host: HOST,
       names: NAMES.slice(),
       loaded: Object.keys(loaded), failed: Object.keys(failed),
+      failedDetail: (function(){ var o = {}; for (var k in failed) o[k] = failed[k]; return o; })(),
       pending: Object.keys(inflight), total: NAMES.length
     };
   }
@@ -17828,5 +18830,368 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   } catch (e) {}
 })();
 </script>
+<script id="v75-diag">
+/* v75 SELF-REPORTING DIAGNOSTICS — "How she's doing" (v75-diag-1).
+   The failure this answers (Jacob, Dec 6, 7:09-7:12 PM EST): v74 shipped
+   and verified on the server, but his phone still showed badge v73 and
+   "she doesn't move at all" — and we were BLIND to it, learning only
+   from his screenshots after the fact. This panel is the eyes: a visible
+   readout he can read and paste back, wired to the REAL sources:
+     App     — the badge span on screen (the version this page runs)
+     Saved   — the active service worker's CACHE name, asked over a
+               MessageChannel (sw.js answers 'claudia-sw-version');
+               if the worker does not answer, the line says unknown
+     Moving  — window.__claudiaMotion.status() (enabled / state /
+               current clip / lastSwitch / failed / motionError) plus
+               body[data-motion-error]
+     Mic     — v74 __claudiaAudioDaemon, v73 __claudiaMicResurrect,
+               the ear (__claudiaEar.getState), the duplex
+               (__claudiaFullDuplex.isLive), and the visible ear line
+     Last problem — the motion error verbatim (clip + reason + detail),
+               else the mic failure code, else the failed clips
+     Brain   — the telemetry chips (#tVer / #tWorker / #tNeurons),
+               already fed live from /health; a chip still showing
+               the dash reads unknown, never a guessed value
+   Plain words first, codes in brackets. Unknown is "unknown", never a
+   guess. Re-asserted every second; the worker is re-asked every 30 s
+   and whenever the controller changes. Copy uses navigator.clipboard
+   with a selectable-textarea + execCommand fallback and a visible
+   "Copied" confirmation; if copy is unavailable the full text stays
+   selectable on screen instead of failing silently. $0, no network,
+   no Worker change, no new route. The interrupt stays DISABLED. */
+(function () {
+  'use strict';
+  var SW_TIMEOUT_MS = 2000;   // the worker answers locally; 2 s is generous
+  var SW_REQUERY_MS = 30000;
+  var RENDER_MS = 1000;
+  var swCache = null;         // string once the worker answers
+  var swState = 'not-checked'; // 'ok' | 'unreachable' | 'unsupported' | 'not-checked'
+  var swAskedAt = 0;
+
+  function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function setLine(id, text) { var n = el(id); if (n) n.textContent = text; }
+  function chipText(id) {
+    try {
+      var n = el(id);
+      if (!n) return '';
+      var t = String(n.textContent || '').trim();
+      return (t === '' || t === '\u2014') ? '' : t;
+    } catch (e) { return ''; }
+  }
+
+  var MIC_WORDS = {
+    'mic-audiodaemon': "the phone's audio service died — reload the app",
+    'mic-device-start': "the phone couldn't start the mic — reload the app",
+    'mic-denied': 'mic permission is blocked — tap Allow in the address bar',
+    'mic-session': 'the phone flipped the audio to playback',
+    'mic-lost': 'the mic paused and is being brought back',
+    'mic-unknown': 'the mic failed for an unknown reason'
+  };
+  function micWords(code) {
+    if (!code) return 'the mic failed for an unknown reason';
+    return MIC_WORDS[code] || ('the mic failed (' + code + ')');
+  }
+  var LOST_WORDS = {
+    'track-ended': 'the mic track ended when you switched apps / locked the phone',
+    'track-muted': 'the phone muted the mic when you switched apps / locked it',
+    'ctx-interrupted': 'the phone interrupted the mic (app switch / lock)',
+    'ctx-suspended': 'the audio engine went to sleep when you switched apps / locked the phone',
+    'audio-session-playback': 'the phone flipped the audio to playback',
+    'frames-stopped': 'the mic went silent with no error',
+    'mic-silence': 'I hear digital silence'
+  };
+  function lostWords(reason) {
+    if (!reason) return 'you switched apps / phone locked';
+    return LOST_WORDS[reason] || reason;
+  }
+
+  function badgeVersion() {
+    try {
+      var b = document.querySelector('header .badge') || document.querySelector('.badge');
+      if (b && b.textContent) return String(b.textContent).trim();
+    } catch (e) {}
+    return 'unknown';
+  }
+
+  /* ---- service worker: ask the ACTIVE worker for its CACHE name ---- */
+  function querySw() {
+    swAskedAt = Date.now();
+    var sw = null;
+    try { sw = navigator.serviceWorker; } catch (e) { sw = null; }
+    if (!sw || !sw.controller) { swState = 'unsupported'; swCache = null; render(); return; }
+    var done = false;
+    var timer = 0;
+    try {
+      var ch = new MessageChannel();
+      timer = setTimeout(function () {
+        if (done) return; done = true;
+        try { ch.port1.close(); } catch (e) {}
+        swState = 'unreachable'; swCache = null; render();
+      }, SW_TIMEOUT_MS);
+      ch.port1.onmessage = function (ev) {
+        if (done) return; done = true;
+        try { clearTimeout(timer); } catch (e) {}
+        var d = ev && ev.data;
+        if (d && d.type === 'claudia-sw-version' && d.cache) {
+          swState = 'ok'; swCache = String(d.cache);
+        } else { swState = 'unreachable'; swCache = null; }
+        render();
+      };
+      sw.controller.postMessage({ type: 'claudia-sw-version' }, [ch.port2]);
+    } catch (e) { swState = 'unreachable'; swCache = null; render(); }
+  }
+
+  /* ---- motion: the engine's own status(), never a guess ---- */
+  function motionState() {
+    var m = null;
+    try { m = window.__claudiaMotion; } catch (e) { m = null; }
+    if (!m || typeof m.status !== 'function') {
+      return { line: 'unknown — the motion engine is not answering', raw: null };
+    }
+    var st = null;
+    try { st = m.status(); } catch (e) { st = null; }
+    if (!st) return { line: 'unknown — the motion engine answered nothing', raw: null };
+    var err = st.motionError || null;
+    try {
+      if (!err && document.body && document.body.dataset && document.body.dataset.motionError) {
+        err = String(document.body.dataset.motionError);
+      }
+    } catch (e) {}
+    var failed = [];
+    try { if (st.failed && st.failed.length) failed = st.failed.slice(); } catch (e) {}
+    var last = '';
+    try {
+      if (st.lastSwitch) {
+        var ls = st.lastSwitch;
+        var ago = null;
+        if (typeof ls.landedAt === 'number') ago = Math.max(0, Math.round((Date.now() - ls.landedAt) / 1000));
+        last = ' — last move ' + (ls.name || '') +
+          (ago !== null ? ' ' + ago + 's ago' : '') +
+          (typeof ls.latencyMs === 'number' ? ' (' + ls.latencyMs + ' ms)' : '');
+      }
+    } catch (e) {}
+    if (err) return { line: 'Stopped — ' + err + last, raw: st };
+    if (failed.length) return { line: 'Clip failed — ' + failed.join(', ') + ' would not play' + last, raw: st };
+    if (!st.enabled) {
+      return { line: 'Stopped — the motion engine is off' + (st.videoOn === false ? ' (Video is off)' : ''), raw: st };
+    }
+    var cur = st.current || st.state || 'moving';
+    return { line: 'Moving — clip ' + cur + (st.state ? ' (' + st.state + ')' : '') + last, raw: st };
+  }
+
+  /* ---- mic: daemon first (loudest truth), then resurrect, ear, duplex ---- */
+  function micState() {
+    var anySource = false;
+    try {
+      var ad = window.__claudiaAudioDaemon;
+      if (ad) {
+        anySource = true;
+        var s = (typeof ad.state === 'function') ? ad.state() : null;
+        var code = (s && s.code) || ad.code || '';
+        if (code) return { line: 'Mic broken — ' + micWords(code) + ' (' + code + ')', code: code };
+      }
+    } catch (e) {}
+    try {
+      var mr = window.__claudiaMicResurrect;
+      if (mr) {
+        anySource = true;
+        if (typeof mr.state === 'function') {
+          var rs = mr.state();
+          if (rs) {
+            if (rs.audioDaemon) {
+              return { line: 'Mic broken — ' + micWords(rs.audioDaemon) + ' (' + rs.audioDaemon + ')', code: rs.audioDaemon };
+            }
+            if (rs.lost) {
+              return { line: 'Mic paused — ' + lostWords(rs.lostReason) +
+                (rs.gaveUp ? ' — it did not come back' + (rs.lastFailCode ? ' (' + rs.lastFailCode + ')' : '') : ' — getting it back...'),
+                code: rs.lastFailCode || '' };
+            }
+            if (rs.lastFailCode) {
+              return { line: 'Mic had a problem — ' + micWords(rs.lastFailCode) + ' (' + rs.lastFailCode + ')', code: rs.lastFailCode };
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    try {
+      var ear = window.__claudiaEar;
+      if (ear) {
+        anySource = true;
+        if (typeof ear.getState === 'function') {
+          var es = ear.getState();
+          if (es) {
+            if (es.micLost) return { line: 'Mic paused — the mic dropped, getting it back...', code: '' };
+            if (es.started) return { line: 'Listening — the mic is live and hearing you', code: '' };
+          }
+        }
+      }
+    } catch (e) {}
+    try {
+      var d = window.__claudiaFullDuplex;
+      if (d) {
+        anySource = true;
+        if (typeof d.isLive === 'function' && d.isLive()) {
+          return { line: 'Listening — the mic is live and hearing you', code: '' };
+        }
+      }
+    } catch (e) {}
+    try {
+      var t = el('earStateText');
+      var txt = t ? String(t.textContent || '').trim() : '';
+      if (/listening/i.test(txt)) return { line: 'Listening — the mic is live and hearing you', code: '' };
+      if (txt) return { line: 'Mic: ' + txt, code: '' };
+    } catch (e) {}
+    if (!anySource) return { line: 'unknown — no mic source is answering', code: '' };
+    return { line: 'Mic off — tap the mic to talk', code: '' };
+  }
+
+  /* ---- brain: the telemetry chips, already fed live from /health ---- */
+  function workerState() {
+    var v = chipText('tVer');
+    var w = chipText('tWorker');
+    var n = chipText('tNeurons');
+    if (!v && !w && !n) return { line: 'unknown — the brain has not answered yet', ver: '', worker: '', neurons: '' };
+    var parts = [];
+    if (v) parts.push('Worker ' + v);
+    if (w) parts.push(w.toLowerCase());
+    if (n) parts.push(n + ' neurons today');
+    return { line: parts.join(' — ') || 'unknown — the brain has not answered yet', ver: v, worker: w, neurons: n };
+  }
+
+  /* ---- gather everything once per render ---- */
+  function state() {
+    var mo = motionState();
+    var mi = micState();
+    var wo = workerState();
+    var err = 'None — no failures recorded';
+    try {
+      var raw = mo.raw;
+      if (raw && raw.motionError) err = 'Motion: ' + String(raw.motionError);
+      else if (raw && raw.failed && raw.failed.length) err = 'Motion: clips failed — ' + raw.failed.join(', ');
+      else if (mi.code) err = 'Mic: ' + mi.code + ' — ' + micWords(mi.code);
+      else {
+        var tm = null;
+        try { tm = window.__claudiaTalkMotion; } catch (e) { tm = null; }
+        if (tm && typeof tm.status === 'function') {
+          var ts = null;
+          try { ts = tm.status(); } catch (e) { ts = null; }
+          if (ts && ts.lastFailed) {
+            var lf = ts.lastFailed;
+            err = 'Motion: ' + (lf.name || lf.clip || 'clip') +
+              (lf.reason ? ' — ' + lf.reason : (lf.message ? ' — ' + lf.message : ' failed'));
+          }
+        }
+      }
+    } catch (e) {}
+    var swLine;
+    if (swState === 'ok') swLine = swCache + ' — the saved copy is answering';
+    else if (swState === 'unsupported') swLine = 'unknown — no service worker on this phone';
+    else if (swState === 'unreachable') swLine = 'unknown — the saved app did not answer';
+    else swLine = 'checking...';
+    return {
+      app: badgeVersion(),
+      sw: swLine, swCache: swCache, swState: swState,
+      motion: mo.line, mic: mi.line, micCode: mi.code || '',
+      lastError: err,
+      worker: wo.line, workerVer: wo.ver, workerStatus: wo.worker, neurons: wo.neurons,
+      at: new Date().toISOString()
+    };
+  }
+
+  function buildText() {
+    var st = state();
+    return 'Claudia — how she is doing (' + st.at + ')\n' +
+      'App running: ' + st.app + '\n' +
+      'Saved app (service worker): ' + st.sw + '\n' +
+      'Moving: ' + st.motion + '\n' +
+      'Mic: ' + st.mic + '\n' +
+      'Last problem: ' + st.lastError + '\n' +
+      'Brain: ' + st.worker;
+  }
+
+  function render() {
+    try {
+      var st = state();
+      setLine('diagApp', st.app === 'unknown' ? 'unknown — no version badge on screen' : st.app);
+      setLine('diagSw', st.sw);
+      setLine('diagMotion', st.motion);
+      setLine('diagMic', st.mic);
+      setLine('diagError', st.lastError);
+      setLine('diagWorker', st.worker);
+    } catch (e) {}
+  }
+
+  function hideFallback() {
+    try { var ta = el('diagFallback'); if (ta) ta.hidden = true; } catch (e) {}
+  }
+  function showFallback(text) {
+    try {
+      var ta = el('diagFallback');
+      if (ta) { ta.hidden = false; ta.value = text; }
+    } catch (e) {}
+  }
+  function showCopied() {
+    try {
+      var c = el('diagCopied');
+      if (c) {
+        c.hidden = false;
+        setTimeout(function () { try { c.hidden = true; } catch (e) {} }, 2500);
+      }
+    } catch (e) {}
+  }
+  function fallbackCopy(text) {
+    /* Selectable textarea + execCommand. Returns true only if the
+       platform says the copy landed; otherwise the text stays visible
+       and selectable on screen instead of failing silently. */
+    var ok = false;
+    try {
+      var ta = el('diagFallback');
+      if (ta) { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); }
+      try { ok = !!document.execCommand('copy'); } catch (e) { ok = false; }
+    } catch (e) { ok = false; }
+    if (ok) hideFallback();
+    return ok;
+  }
+  function copyReport() {
+    var text = buildText();
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(function () {
+          showCopied(); return true;
+        }, function () {
+          var ok = fallbackCopy(text);
+          if (ok) showCopied(); else showFallback(text);
+          return ok;
+        });
+      }
+    } catch (e) {}
+    var ok2 = fallbackCopy(text);
+    if (ok2) showCopied(); else showFallback(text);
+    try { return Promise.resolve(ok2); } catch (e) { return ok2; }
+  }
+
+  try {
+    var btn = el('diagCopy');
+    if (btn) btn.addEventListener('click', function () { try { copyReport(); } catch (e) {} });
+  } catch (e) {}
+  try {
+    if (navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function') {
+      navigator.serviceWorker.addEventListener('controllerchange', function () { try { querySw(); } catch (e) {} });
+    }
+  } catch (e) {}
+  try { render(); } catch (e) {}
+  try { querySw(); } catch (e) {}
+  try { setInterval(render, RENDER_MS); } catch (e) {}
+  try { setInterval(function () { try { querySw(); } catch (e) {} }, SW_REQUERY_MS); } catch (e) {}
+  try {
+    window.__claudiaDiag = {
+      version: 'v75-diag-1', state: state, text: buildText, render: render,
+      copy: copyReport, querySw: querySw,
+      _test: { setSwTimeout: function (ms) { if (typeof ms === 'number' && ms > 0) SW_TIMEOUT_MS = ms; } }
+    };
+  } catch (e) {}
+})();
+</script>
+
 </body>
 </html>

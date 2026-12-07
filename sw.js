@@ -19,7 +19,8 @@
 // so they go straight to the Worker (Range 206 + CORS * verified live)
 // and are deliberately NOT cached by this worker. App-shell caching
 // below is unchanged; the 4 inline clips still ride inside index.html.
-const CACHE = 'claudia-v74';
+const CACHE = 'claudia-v75';
+// v75 — FORCED UPDATE: the page may wake a waiting worker via SKIP_WAITING (message listener below). CACHE bump deferred to the integrator.
 // v65.1 — THE CODEC FIX: cache bump only (claudia-v64 → claudia-v65.1).
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './assets/claudia-portrait.jpg', './first-words.mp3', './alien/index.html', './mind/index.html', './gate/index.html', './measure.html', './stt-ear.js', './stt-worker.js', './stt-ear-worklet.js', './hybrid-echo.js', './stt/transformers.web.js'];
 
@@ -33,6 +34,29 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+self.addEventListener('message', function (e) {
+  // v75 — FORCED UPDATE: the page wakes a waiting worker directly
+  // (postMessage {type:'SKIP_WAITING'}) instead of relying on the user
+  // closing every tab. install already skipWaiting()s and activate
+  // already clients.claim()s; this covers the waiting-worker case.
+  if (e && e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+
+/* v75 DIAGNOSTICS — answer the app's "which saved copy are you?" question
+   with this worker's CACHE name, so the "How she's doing" readout can
+   show the TRUE saved-app version (and say unknown if we never answer).
+   Local message only — no network, no new route. */
+self.addEventListener('message', function (e) {
+  if (e && e.data && e.data.type === 'claudia-sw-version') {
+    var payload = { type: 'claudia-sw-version', cache: CACHE };
+    try {
+      if (e.ports && e.ports[0]) { e.ports[0].postMessage(payload); return; }
+    } catch (err) {}
+    try { if (e.source) e.source.postMessage(payload); } catch (err2) {}
+  }
+});
+
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
@@ -42,6 +66,31 @@ self.addEventListener('fetch', function (e) {
      live would lie to him about her health; offline, the fetch fails
      and the app answers STANDBY honestly, as designed. */
   if (/\.json$/i.test(url.pathname) || url.pathname.indexOf('/capri/') !== -1 || url.pathname.indexOf('/heartbeat/') !== -1) return;
+  /* v75-REV — NETWORK-FIRST NAVIGATIONS: the old handler below was
+     cache-first for EVERYTHING, so a frozen tab or an installed app
+     that never re-checked kept serving the saved shell forever —
+     Safari sat on V65 and the installed app on V73 while v74 was
+     live on the server (Dec 6, 7:09-7:18 PM EST), and ?fresh=74
+     changed nothing because the frozen surfaces never re-fetched at
+     all. A navigation (the shell HTML: './', './index.html', any
+     same-origin HTML page, including a ?fresh=NN URL) now goes to
+     the NETWORK first and only falls back to the cache when the
+     network fails, so a fresh shell always wins while she is online
+     and the app still opens offline. A successful network fetch
+     updates the cache with the fresh copy. Assets stay cache-first
+     below (they are versioned by the CACHE name). */
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      return res;
+    }).catch(function () {
+      return caches.match(e.request).then(function (hit) {
+        return hit || caches.match('./index.html');
+      });
+    }));
+    return;
+  }
   e.respondWith(caches.match(e.request).then(function (hit) {
     if (hit) return hit;
     return fetch(e.request).then(function (res) {
