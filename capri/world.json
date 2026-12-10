@@ -1,96 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-07T21:46:41Z",
-  "learned_today": 3,
+  "updated_utc": "2026-12-10T00:55:58Z",
+  "learned_today": 5,
   "entries": [
-    {
-      "id": "2026-12-06-004",
-      "learned_utc": "2026-12-06T15:59:43Z",
-      "date": "2026-12-06",
-      "topic": "On-device speech-to-text in the browser with Whisper",
-      "fact": "A web app can run on-device speech-to-text in the browser by loading OpenAI's Whisper model locally with Transformers.js: a dual approach pairs the Web Speech API for real-time recording with Whisper (via Transformers.js) for high-quality file transcription. Whisper offers state-of-the-art accuracy, supports 99 languages, and generates timestamps; the tiny model is about a 75 MB download.",
-      "source": "https://dev.to/linmingren/building-a-browser-based-speech-to-text-system-with-whisper-ai-23e5",
-      "source_name": "DEV Community \u2014 Building a Browser-Based Speech-to-Text System with Whisper AI",
-      "neurons_used": 77.12,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-005",
-      "learned_utc": "2026-12-06T16:58:00Z",
-      "date": "2026-12-06",
-      "topic": "Moonshine speech-to-text in the browser",
-      "fact": "Moonshine's speech-to-text runs live in the browser: the demo page lets you start listening and shows your words as you speak, with live transcription in your language. Its models run comfortably in real time on a laptop, and bigger models are more accurate but take longer to download.",
-      "source": "https://www.moonshine.ai/stt/",
-      "source_name": "Moonshine Voice \u2014 Speech to Text",
-      "neurons_used": 35.95,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-006",
-      "learned_utc": "2026-12-06T18:01:09Z",
-      "date": "2026-12-06",
-      "topic": "Microphone stops working in iOS PWA",
-      "fact": "In PWA mode on iOS, the microphone stops working when the user switches to another app or locks the iPhone, while the same web app running in Safari keeps the microphone working.",
-      "source": "https://developer.apple.com/forums/thread/733229",
-      "source_name": "Apple Developer Forums \u2014 Microphone stops working in PWA on iOS",
-      "neurons_used": 79.69,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-007",
-      "learned_utc": "2026-12-06T19:01:36Z",
-      "date": "2026-12-06",
-      "topic": "InvalidStateError in Safari Web Audio",
-      "fact": "In Safari, calling stop() or start() on an AudioBufferSourceNode that has already finished playing throws InvalidStateError; an AudioBufferSourceNode can only be played once, so a web app must create a new node for each play, while the underlying AudioBuffer can be reused.",
-      "source": "https://stackoverflow.com/questions/53100047/why-state-can-be-invalid-in-web-audio-in-safari-after-resume",
-      "source_name": "Stack Overflow \u2014 Why state can be invalid in Web Audio in Safari after resume?",
-      "neurons_used": 76.85,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-008",
-      "learned_utc": "2026-12-06T22:49:14Z",
-      "date": "2026-12-06",
-      "topic": "getUserMedia mic failure after iOS audio daemon reset",
-      "fact": "On iOS 26, when the system audio daemon (audiomxd) crashes and resets, Safari's getUserMedia permanently fails to obtain the microphone with 'NotAllowedError: No AVAudioSessionCaptureDevice', even though microphone permission was granted \u2014 video capture still works, and retrying getUserMedia in the same page keeps failing; only a full reload after audiomxd has restarted recovers audio. The same underlying cause also surfaces on the WebAudio path as 'InvalidStateError: Failed to start the audio device'.",
-      "source": "https://bugs.webkit.org/show_bug.cgi?id=319706",
-      "source_name": "WebKit Bug 319706 \u2014 getUserMedia audio permanently fails with NotAllowedError after an audiomxd media-services reset on iOS 26",
-      "neurons_used": 76.34,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-009",
-      "learned_utc": "2026-12-06T23:58:39Z",
-      "date": "2026-12-06",
-      "topic": "Reliable JSON output from LLMs",
-      "fact": "Large language models sometimes return JSON that fails to parse because their default output is human-readable \u2014 paragraphs and bullet points \u2014 which brings extra text, broken syntax, or wrong types. A 4-step prompt pattern reliably produces valid JSON: format instructions, a concrete JSON template, validation rules, and few-shot examples.",
-      "source": "https://dev.to/superorange0707/stop-parsing-nightmares-prompting-llms-to-return-clean-parseable-json-290o",
-      "source_name": "DEV Community \u2014 Stop Parsing Nightmares: Prompting LLMs to Return Clean, Parseable JSON",
-      "neurons_used": 87.57,
-      "verified": true
-    },
-    {
-      "id": "2026-12-06-010",
-      "learned_utc": "2026-12-07T00:58:16Z",
-      "date": "2026-12-06",
-      "topic": "Warm start in a web app",
-      "fact": "A warm start is when an app's main process is still running in memory, but its UI and navigation state have been torn down. The system doesn't need to restart the app process or reinitialize the runtime environment, but it must recreate the app's interface and restore any preserved state. This is faster than a cold start, where the system must allocate memory, start a fresh runtime environment, and load the app's code and resources from disk.",
-      "source": "https://bugsee.com/blog/cold-start-vs-warm-start/",
-      "source_name": "Bugsee \u2014 Optimizing Cold, Warm, and Hot Starts",
-      "neurons_used": 73.28,
-      "verified": true
-    },
-    {
-      "id": "2026-12-07-001",
-      "learned_utc": "2026-12-07T05:57:01Z",
-      "date": "2026-12-07",
-      "topic": "Creating an AudioWorkletNode",
-      "fact": "To create an AudioWorkletNode, first load the worklet module with audioWorklet.addModule() \u2014 the module registers its processor class with registerProcessor() under a name \u2014 and only then construct the node with new AudioWorkletNode(context, \"processor-name\"), passing the registered processor name.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_AudioWorklet",
-      "source_name": "MDN Web Docs \u2014 Background audio processing using AudioWorklet",
-      "neurons_used": 65.91,
-      "verified": true
-    },
     {
       "id": "2026-12-07-002",
       "learned_utc": "2026-12-07T14:14:03Z",
@@ -111,6 +23,94 @@
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/skipWaiting",
       "source_name": "MDN Web Docs",
       "neurons_used": 52.41,
+      "verified": true
+    },
+    {
+      "id": "2026-12-08-001",
+      "learned_utc": "2026-12-08T14:12:39Z",
+      "date": "2026-12-08",
+      "topic": "Code-driven animation with requestAnimationFrame",
+      "fact": "requestAnimationFrame tells the browser to call a user-supplied callback before the next repaint, generally matching the display refresh rate (most commonly 60 cycles per second); it is one-shot, so the callback must call requestAnimationFrame again for another frame, and calls are paused in most browsers in background tabs or hidden iframes to improve performance and battery life.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
+      "source_name": "MDN Web Docs \u2014 Window: requestAnimationFrame() method",
+      "neurons_used": 66.56,
+      "verified": true
+    },
+    {
+      "id": "2026-12-08-002",
+      "learned_utc": "2026-12-08T17:48:31Z",
+      "date": "2026-12-08",
+      "topic": "Muted inline video autoplay on iOS Safari",
+      "fact": "On iOS Safari, a video element can play automatically when it loads only if it also includes the playsinline attribute, and by default autoplay executes only if the video has no audio track or the element includes the muted attribute. Playback pauses if it becomes unmuted without a user gesture.",
+      "source": "https://developer.apple.com/documentation/webkit/delivering-video-content-for-safari",
+      "source_name": "Apple Developer \u2014 Delivering Video Content for Safari",
+      "neurons_used": 66.03,
+      "verified": true
+    },
+    {
+      "id": "2026-12-08-003",
+      "learned_utc": "2026-12-08T23:01:20Z",
+      "date": "2026-12-08",
+      "topic": "Web Animations API element.animate()",
+      "fact": "Element.animate(keyframes, options) immediately creates and plays an animation on an element and returns the created Animation object; keyframes can be an array of keyframe objects, and options can be a duration in milliseconds or an object with timing properties.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Element/animate",
+      "source_name": "MDN Web Docs \u2014 Element: animate() method",
+      "neurons_used": 69.44,
+      "verified": true
+    },
+    {
+      "id": "2026-12-09-001",
+      "learned_utc": "2026-12-09T05:57:45Z",
+      "date": "2026-12-09",
+      "topic": "prefers-reduced-motion media feature",
+      "fact": "The prefers-reduced-motion CSS media feature detects whether a user has enabled a device setting to minimize non-essential motion, conveying that they prefer an interface that removes, reduces, or replaces motion-based animations. Its reduce value evaluates as true, so @media (prefers-reduced-motion) is equivalent to @media (prefers-reduced-motion: reduce).",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+      "source_name": "MDN Web Docs \u2014 prefers-reduced-motion CSS media feature",
+      "neurons_used": 68.88,
+      "verified": true
+    },
+    {
+      "id": "2026-12-09-002",
+      "learned_utc": "2026-12-09T10:29:17Z",
+      "date": "2026-12-09",
+      "topic": "Syncing to video frames with requestVideoFrameCallback",
+      "fact": "HTMLVideoElement.requestVideoFrameCallback() registers a callback that runs when a new video frame is sent to the compositor, giving reliable access to each individual video frame plus useful video metadata. Unlike requestAnimationFrame(), which tries to match the display refresh rate (typically 60Hz), it tries to match the video frame rate, running at the lower of the video frame rate and the browser paint refresh rate.",
+      "source": "https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback",
+      "source_name": "MDN Web Docs \u2014 HTMLVideoElement: requestVideoFrameCallback() method",
+      "neurons_used": 68.99,
+      "verified": true
+    },
+    {
+      "id": "2026-12-09-003",
+      "learned_utc": "2026-12-09T14:34:18Z",
+      "date": "2026-12-09",
+      "topic": "Page Visibility API and hidden-page animation",
+      "fact": "The Page Visibility API fires a visibilitychange event when a document becomes visible or hidden, so a web app can pause work while hidden. Most browsers also stop sending requestAnimationFrame callbacks to background tabs or hidden iframes to improve performance and battery life.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
+      "source_name": "MDN Web Docs \u2014 Page Visibility API",
+      "neurons_used": 64.76,
+      "verified": true
+    },
+    {
+      "id": "2026-12-09-004",
+      "learned_utc": "2026-12-09T19:28:05Z",
+      "date": "2026-12-09",
+      "topic": "Screen Wake Lock API",
+      "fact": "The Screen Wake Lock API prevents a device screen from turning off, dimming, or locking while a visible, active document needs to keep running. A page acquires a WakeLockSentinel by calling navigator.wakeLock.request(); the lock can be released manually with WakeLockSentinel.release(), or by the system if battery is too low or the document is not active or visible.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API",
+      "source_name": "MDN Web Docs \u2014 Screen Wake Lock API",
+      "neurons_used": 71.51,
+      "verified": true
+    },
+    {
+      "id": "2026-12-09-005",
+      "learned_utc": "2026-12-10T00:55:58Z",
+      "date": "2026-12-09",
+      "topic": "Restarting suspended audio with AudioContext.resume()",
+      "fact": "AudioContext.resume() resumes the progression of time in an audio context that has previously been suspended, and returns a Promise that resolves when the context has resumed (rejected if the context has already been closed).",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume",
+      "source_name": "MDN Web Docs \u2014 AudioContext: resume() method",
+      "neurons_used": 53.54,
       "verified": true
     }
   ]
