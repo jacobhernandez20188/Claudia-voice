@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-10T05:56:08Z",
-  "learned_today": 1,
+  "updated_utc": "2026-12-10T06:56:59Z",
+  "learned_today": 2,
   "entries": [
-    {
-      "id": "2026-12-08-002",
-      "learned_utc": "2026-12-08T17:48:31Z",
-      "date": "2026-12-08",
-      "topic": "Muted inline video autoplay on iOS Safari",
-      "fact": "On iOS Safari, a video element can play automatically when it loads only if it also includes the playsinline attribute, and by default autoplay executes only if the video has no audio track or the element includes the muted attribute. Playback pauses if it becomes unmuted without a user gesture.",
-      "source": "https://developer.apple.com/documentation/webkit/delivering-video-content-for-safari",
-      "source_name": "Apple Developer — Delivering Video Content for Safari",
-      "neurons_used": 66.03,
-      "verified": true
-    },
     {
       "id": "2026-12-08-003",
       "learned_utc": "2026-12-08T23:01:20Z",
@@ -111,6 +100,17 @@
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state",
       "source_name": "MDN Web Docs — BaseAudioContext: state property",
       "neurons_used": 64.21,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-002",
+      "learned_utc": "2026-12-10T06:56:59Z",
+      "date": "2026-12-10",
+      "topic": "How touch lamps detect touch and can self-activate",
+      "fact": "Touch-sensitive lamps almost always use the human body's capacitance: touching the lamp adds the body's capacity to hold electrons to the lamp's own, and the circuit detects that difference. Increased moisture in the air can affect the lamp's capacitance and touch sensitivity, potentially leading to unintended activations.",
+      "source": "https://science.howstuffworks.com/innovation/science-questions/touch-sensitive-lamp.htm",
+      "source_name": "HowStuffWorks — How do touch-sensitive lamps work?",
+      "neurons_used": 65.48,
       "verified": true
     }
   ]
