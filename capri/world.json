@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-10T04:56:50Z",
-  "learned_today": 7,
+  "updated_utc": "2026-12-10T05:56:08Z",
+  "learned_today": 1,
   "entries": [
-    {
-      "id": "2026-12-08-001",
-      "learned_utc": "2026-12-08T14:12:39Z",
-      "date": "2026-12-08",
-      "topic": "Code-driven animation with requestAnimationFrame",
-      "fact": "requestAnimationFrame tells the browser to call a user-supplied callback before the next repaint, generally matching the display refresh rate (most commonly 60 cycles per second); it is one-shot, so the callback must call requestAnimationFrame again for another frame, and calls are paused in most browsers in background tabs or hidden iframes to improve performance and battery life.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
-      "source_name": "MDN Web Docs \u2014 Window: requestAnimationFrame() method",
-      "neurons_used": 66.56,
-      "verified": true
-    },
     {
       "id": "2026-12-08-002",
       "learned_utc": "2026-12-08T17:48:31Z",
@@ -21,7 +10,7 @@
       "topic": "Muted inline video autoplay on iOS Safari",
       "fact": "On iOS Safari, a video element can play automatically when it loads only if it also includes the playsinline attribute, and by default autoplay executes only if the video has no audio track or the element includes the muted attribute. Playback pauses if it becomes unmuted without a user gesture.",
       "source": "https://developer.apple.com/documentation/webkit/delivering-video-content-for-safari",
-      "source_name": "Apple Developer \u2014 Delivering Video Content for Safari",
+      "source_name": "Apple Developer — Delivering Video Content for Safari",
       "neurons_used": 66.03,
       "verified": true
     },
@@ -32,7 +21,7 @@
       "topic": "Web Animations API element.animate()",
       "fact": "Element.animate(keyframes, options) immediately creates and plays an animation on an element and returns the created Animation object; keyframes can be an array of keyframe objects, and options can be a duration in milliseconds or an object with timing properties.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Element/animate",
-      "source_name": "MDN Web Docs \u2014 Element: animate() method",
+      "source_name": "MDN Web Docs — Element: animate() method",
       "neurons_used": 69.44,
       "verified": true
     },
@@ -43,7 +32,7 @@
       "topic": "prefers-reduced-motion media feature",
       "fact": "The prefers-reduced-motion CSS media feature detects whether a user has enabled a device setting to minimize non-essential motion, conveying that they prefer an interface that removes, reduces, or replaces motion-based animations. Its reduce value evaluates as true, so @media (prefers-reduced-motion) is equivalent to @media (prefers-reduced-motion: reduce).",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
-      "source_name": "MDN Web Docs \u2014 prefers-reduced-motion CSS media feature",
+      "source_name": "MDN Web Docs — prefers-reduced-motion CSS media feature",
       "neurons_used": 68.88,
       "verified": true
     },
@@ -54,7 +43,7 @@
       "topic": "Syncing to video frames with requestVideoFrameCallback",
       "fact": "HTMLVideoElement.requestVideoFrameCallback() registers a callback that runs when a new video frame is sent to the compositor, giving reliable access to each individual video frame plus useful video metadata. Unlike requestAnimationFrame(), which tries to match the display refresh rate (typically 60Hz), it tries to match the video frame rate, running at the lower of the video frame rate and the browser paint refresh rate.",
       "source": "https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback",
-      "source_name": "MDN Web Docs \u2014 HTMLVideoElement: requestVideoFrameCallback() method",
+      "source_name": "MDN Web Docs — HTMLVideoElement: requestVideoFrameCallback() method",
       "neurons_used": 68.99,
       "verified": true
     },
@@ -65,7 +54,7 @@
       "topic": "Page Visibility API and hidden-page animation",
       "fact": "The Page Visibility API fires a visibilitychange event when a document becomes visible or hidden, so a web app can pause work while hidden. Most browsers also stop sending requestAnimationFrame callbacks to background tabs or hidden iframes to improve performance and battery life.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
-      "source_name": "MDN Web Docs \u2014 Page Visibility API",
+      "source_name": "MDN Web Docs — Page Visibility API",
       "neurons_used": 64.76,
       "verified": true
     },
@@ -76,7 +65,7 @@
       "topic": "Screen Wake Lock API",
       "fact": "The Screen Wake Lock API prevents a device screen from turning off, dimming, or locking while a visible, active document needs to keep running. A page acquires a WakeLockSentinel by calling navigator.wakeLock.request(); the lock can be released manually with WakeLockSentinel.release(), or by the system if battery is too low or the document is not active or visible.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API",
-      "source_name": "MDN Web Docs \u2014 Screen Wake Lock API",
+      "source_name": "MDN Web Docs — Screen Wake Lock API",
       "neurons_used": 71.51,
       "verified": true
     },
@@ -87,7 +76,7 @@
       "topic": "Restarting suspended audio with AudioContext.resume()",
       "fact": "AudioContext.resume() resumes the progression of time in an audio context that has previously been suspended, and returns a Promise that resolves when the context has resumed (rejected if the context has already been closed).",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume",
-      "source_name": "MDN Web Docs \u2014 AudioContext: resume() method",
+      "source_name": "MDN Web Docs — AudioContext: resume() method",
       "neurons_used": 53.54,
       "verified": true
     },
@@ -98,7 +87,7 @@
       "topic": "Media playback with HTMLMediaElement.play()",
       "fact": "HTMLMediaElement.play() returns a Promise that resolves when playback has started and is rejected if playback cannot be started; the rejection handler receives a DOMException, such as NotAllowedError when the browser or operating system does not allow playback in the current context.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play",
-      "source_name": "MDN Web Docs \u2014 HTMLMediaElement: play() method",
+      "source_name": "MDN Web Docs — HTMLMediaElement: play() method",
       "neurons_used": 67.23,
       "verified": true
     },
@@ -109,8 +98,19 @@
       "topic": "Media Session API and setActionHandler",
       "fact": "The Media Session API lets a website provide rich metadata (title, artist, album, artwork) for playing media to the platform UI, and lets users control playback through user-agent interface elements; navigator.mediaSession.setActionHandler() registers handlers for actions such as play, pause, and stop.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Media_Session_API",
-      "source_name": "MDN Web Docs \u2014 Media Session API",
+      "source_name": "MDN Web Docs — Media Session API",
       "neurons_used": 79.99,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-001",
+      "learned_utc": "2026-12-10T05:56:08Z",
+      "date": "2026-12-10",
+      "topic": "AudioContext.state values and interrupted audio",
+      "fact": "BaseAudioContext.state can be closed, interrupted, running, or suspended; state is normally queried inside a statechange handler so changes can be responded to. Interrupted means paused by an occurrence outside the web app's control, and in iOS Safari leaving the page changes the state to interrupted, after which it needs to be resumed.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state",
+      "source_name": "MDN Web Docs — BaseAudioContext: state property",
+      "neurons_used": 64.21,
       "verified": true
     }
   ]
