@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-10T06:56:59Z",
-  "learned_today": 2,
+  "updated_utc": "2026-12-10T09:13:22Z",
+  "learned_today": 3,
   "entries": [
-    {
-      "id": "2026-12-08-003",
-      "learned_utc": "2026-12-08T23:01:20Z",
-      "date": "2026-12-08",
-      "topic": "Web Animations API element.animate()",
-      "fact": "Element.animate(keyframes, options) immediately creates and plays an animation on an element and returns the created Animation object; keyframes can be an array of keyframe objects, and options can be a duration in milliseconds or an object with timing properties.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Element/animate",
-      "source_name": "MDN Web Docs — Element: animate() method",
-      "neurons_used": 69.44,
-      "verified": true
-    },
     {
       "id": "2026-12-09-001",
       "learned_utc": "2026-12-09T05:57:45Z",
@@ -111,6 +100,17 @@
       "source": "https://science.howstuffworks.com/innovation/science-questions/touch-sensitive-lamp.htm",
       "source_name": "HowStuffWorks — How do touch-sensitive lamps work?",
       "neurons_used": 65.48,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-003",
+      "learned_utc": "2026-12-10T09:13:22Z",
+      "date": "2026-12-10",
+      "topic": "Service worker update waiting and skipWaiting()",
+      "fact": "When a new service worker version is fetched and installed, it waits while the old version still controls clients; it activates only once all pages controlled by the old version have closed and pending events finish. The new worker can call skipWaiting() to activate without waiting for open pages to close, taking over pages controlled by the old version.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
+      "source_name": "MDN Web Docs — Using Service Workers",
+      "neurons_used": 71.12,
       "verified": true
     }
   ]
