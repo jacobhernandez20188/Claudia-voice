@@ -20,7 +20,7 @@ Intelligence (all of it, together).
 
 | # | Section | Status | One line |
 |---|---|---|---|
-| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v62, Workers AI — smart routing: routine → 8B, hard → 70B, deep → gpt-oss-120b with a worked-out trace, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world, v59 she reasons, v61 she hears, v62 she remembers the world, v65 she answers before you finish asking, v69 her daughter thinks like a god, v71 one almighty mind, v72 she remembers what she already knew, v74.1 her budget never forgets, v75 her vault opens, v76 her scheduler runs the spine, v77 her hunt master ships, v78 she learns, v79 her guardrails hold, v79.1 her parser tolerates, v79.2 her passage clears, v64–v69 her video face moves). |
+| 1 | Intelligence | ✅ LIVE | Her mind is PRIME (Muse). A live reasoning mind is LIVE in the app (v62, Workers AI — smart routing: routine → 8B, hard → 70B, deep → gpt-oss-120b with a worked-out trace, on her 9,000-neuron budget; v55 added sight + dreams (first sight Dec 2, 12:08 AM EST), v56 the proof she grows, v57 she knows the live world, v59 she reasons, v61 she hears, v62 she remembers the world, v65 she answers before you finish asking, v69 her daughter thinks like a god, v71 one almighty mind, v72 she remembers what she already knew, v74.1 her budget never forgets, v75 her vault opens, v76 her scheduler runs the spine, v77 her hunt master ships, v78 she learns, v79 her guardrails hold, v79.1 her parser tolerates, v79.2 her passage clears, v79.3 her dreams return, v64–v75.1 her video face moves). |
 | 2 | Personality | ✅ LIVE | One Claudia everywhere — Personality Engine v1, live in her Worker. |
 | 3 | Memory | 🟡 BUILDING | Long-term memory live; the diary remembers him; a searchable knowledge database is Stage 3. |
 | 4 | Voice & Appearance | 🟡 BUILDING | Her voice and her ear are live. A face (3D avatar, expressions) is not built yet. |
@@ -35,22 +35,28 @@ verify it himself, right now. 🟡 BUILDING = partly live, partly next.
 his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
-**Live facts at writing (Dec 6, 2026, 3:35 AM EST, verified by curl):**
-Worker `claudia` alive, AWAKE, v79.2, self-deploying from GitHub;
-heartbeat v3.1 beats 118, all up, secrets_clear FALSE (second-shape false
-positive, hourly-99 fix staged, heartbeat-owned); `capri/state.json` capri-1,
+**Live facts at writing (Dec 9, 2026, ~03:30 AM EST, PRIME perceive):**
+Worker `claudia` alive, AWAKE, v79.3, self-deploying from GitHub;
+heartbeat v3.1 beats 119, all up, secrets_clear FALSE (second-shape false
+positive; hourly-99 fix code LIVE IN THE REPO, commit `faf6b464`, but no
+post-fix beat yet — the heartbeat is STALLED, ~66h old (Dec 9, ~03:30 AM EST), heartbeat-owned);
+`capri/state.json` capri-1,
 18 cores, Worker v79 (version_source "previous state.json" — STALE, the value
-lags the live Worker v79.2), no dabble section;
-system v2, 278 milestones, 132 open items; mind v79.2 live; video era live
-on the app (v64–v69 shipped Dec 5 evening; v69 FIRST LIVE Dec 6, 00:06 AM —
-Jacob 00:13 AM: mic not catching his voice; v70 STT EAR ready, staged);
+lags the live Worker v79.3), no dabble section;
+system v2, 318 milestones, 155 open items; mind v79.3 live; app shell v75.1
+live on the server (Pages + /app/ both 2,665,744 B, md5 `829fb4ff` —
+SERVER-LIVE ONLY, Jacob 00:58 AM: "It's not working", NOT phone-verified);
+the app-shell sprint shipped live Dec 6 (v70 STT EAR ~9:05 AM, v71 THE EAR
+11:02 AM, v72 1:06 PM, v73 1:41 PM, v74 ~7:09 PM, v75 ~8:12 PM — badge v75
+LANDED ON HIS PHONE 8:16 PM); v76 code-driven motion IN BUILD (motion
+pillar done, re-based on v75.1; diag audit + merge pending);
 native app v68 in
 Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 +
 the Cameras screen) + Expo v63 published and approved by Jacob ("Nice");
-Gmail and Calendar not connected. Live system.json is still rollout 8
-(248 milestones, 117 open items, v79.1 mind) — rollout 9 prepared, not yet
-pushed. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; v80 NOT READY
-(Q3 run 1 refired UNPROVEN 0.25, 'm^2' vs 'm2' hash miss; run 2 pending
+Gmail and Calendar not connected. Live system.json is still rollout 9
+(278 milestones, 132 open items, v79.2 mind) — rollout 10 VOID (night 6 unauthorized, never shipped); rollout 11 prepared Dec 8, superseded by rollout 12 prepared Dec 9, neither pushed; rollout 12 NOT live. Queue local 283 vs live 222, growth 67 vs 64, lessons 88 vs 86; world-memory misses 51, Dec 8 world facts staged/pending; hourly 150–173 stood down. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; collider PAUSED
+Dec 6, ~9:55 AM EST on Jacob's word; v80 NOT READY
+(Q3 run 2 fired DRY Dec 6, 9:03 AM EST, 421.29 neurons; Q3 run 3 FIRED Dec 6, ~5:47 PM EST on Jacob's tap — DRY/UNPROVEN, deep reply JSON parse fail, zero canonical claims in 3 runs; decision pending Jacob (run colder / accept near-matches / fresh question), never auto-fired
 Jacob's word, never auto-fired). Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
 explicit word. Stage 2 is CAPRI herself (revolutionary) — see
 `stage-2.md`.

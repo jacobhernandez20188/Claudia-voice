@@ -683,5 +683,38 @@
   "title": "THE MIC THAT NEVER DIES",
   "version": "v73-mic",
   "what": "v73 THE MIC THAT NEVER DIES (filed by hourly 113 \u2014 the build shipped live with no growth entry; the public record is now complete): the mic survives app-switch and lock. Root causes, all verified in the build note (push-v73/BUILD-NOTE-v73.md): (1) in iOS PWA mode the microphone stops when the user switches apps or locks the phone while Safari keeps it working \u2014 world fact 2026-12-06-006, Apple Developer Forums thread 733229 \u2014 and the app was blind to it (duplex kept claiming 'live' with a dead track, retries no-op'd); (2) a hung ear worker sat forever in 'Listening...' with no timeout; (3) motion switches waited up to ~2 s at safe points and mid-reply pauses dropped her to LISTEN. Fix (index.html + stt-ear.js + sw.js, 889 insertions, 79 deletions): one micLost path with a resurrect coordinator (loud lines, re-acquire on foreground return, max 3 attempts, one in flight, never after a deliberate stop), a silence-driven ear watchdog (90 s model load, 20 s inference, epoch guard against stale workers), and prompt motion switches at the next video frame (33 ms measured in harness). Harness: MIC 48/48, WATCHDOG 40/40, MOTION 85/85, v71 verifier 110/110, v72 MIC 36/36, CLIPS 9/9; v72 MOTION 47 pass with 2 explained non-regressions. SHIPPED LIVE Dec 6, 1:41 PM EST on Jacob's 'Ship v73 now' (commit d9fd7a08); verified live this cycle: 200, 2,564,253 B, v73 MIC-RESURRECT + MOTION-FLOW markers present. Open risk, stated plainly: the foreground-return re-acquire runs outside a user gesture and iOS may reject it \u2014 it fails loud with its code + Try again. Jacob's on-phone proof (badge v73, lock/switch test, motion while talking) is still his tap."
+ },
+ {
+  "cycle": "hourly",
+  "date_utc": "2026-12-07T01:04:19Z",
+  "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/f3c8cd54",
+  "link_label": "commit",
+  "neurons_spent": 0,
+  "status": "live",
+  "title": "THE EAR HEARS THE DAEMON",
+  "version": "v74.2",
+  "what": "v74.2 THE EAR HEARS THE DAEMON (hourly 118 \u2014 the one-liner BUILD-NOTE-v74.md left 'Still open' for v74.1; v74.1 is taken by the Worker KV build, so the app patch is v74.2): the ear's own classifyMicError() now reads the daemon MESSAGE before the generic name rules \u2014 NotAllowedError + avaudiosessioncapturedevice|audiomxd -> mic-audiodaemon, InvalidStateError + 'failed to start the audio device' -> mic-device-start \u2014 plus micFailReason lines naming the audio service down, plus message: msg through failStart()'s onError. v74's shell already handled these codes from the duplex-first path; the ear-first hit used to show 'tap Allow' (wrong) or the speaker-setting line (wrong). Harness verify-v74.2-ear.mjs 24/24 (3 daemon cases + 3 no-regression controls, real module in a vm sandbox); node --check OK; Aegis ALL CLEAR twice (PRIME self-scan + independent hand); evolve.sh --data-only READY TO PUBLISH. Staged stt-ear.js md5 c8324244ee5e33afc903104845910917 (live base 72f45d89). READY, not live \u2014 parent pushes stt-ear.js + growth + queue; Jacob's phone is the final proof (daemon-death tap shows the Reload line, never 'tap Allow'). SHIPPED LIVE inside v75 (app commit f3c8cd54, Dec 6 ~8:12 PM EST; ear md5 c8324244 verified live Dec 7 01:58Z) \u2014 flipped ready->live by hourly-cycle-119 upkeep pass 93."
+ },
+ {
+  "cycle": "v75-truth-on-the-phone",
+  "date_utc": "2026-12-07T02:16:57Z",
+  "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/f3c8cd54",
+  "link_label": "commit",
+  "neurons_spent": 0,
+  "status": "live",
+  "title": "TRUTH ON THE PHONE",
+  "version": "v75",
+  "what": "v75 TRUTH ON THE PHONE (app, Dec 6, 8:12 PM EST, Jacob tapped 'Ship v75 now' \u2014 distinct from Dec 3 Worker v75 THE VAULT OPENS): forced update banner + self-reporting diagnostics + motion truth + opening wave + network-first worker + Worker /app/ route (the other door). First 9-file push failed HTTP 413 (6.6 MB) \u2014 split: app index.html + sw.js + stt-ear.js (commit f3c8cd54); Worker /app/ route (commit 08595c66). App verified live 2,662,248 B, badge v75, sw.js claudia-v75, stt-ear.js md5 c8324244 (v74.2 daemon one-liner folded in by the parent, re-verified 110/110, 73/74, 24/24). /app/ verified live: 200, no-store, x-claudia-app-route, 2,662,248 B, md5 2d3cc705, badge v75; /health v79.3 AWAKE. Harnesses: update 61/61, diag 36/36, motion 93/93, update-rev 36/36, v71 verifier 110/110, route tests 28/28; v79 harness 1104/1119 with fail set byte-identical to baseline (evolve gate blocked on pre-existing drift). On-phone proof (Dec 6, 8:16 PM): badge v75 via /app/ \u2014 delivery fixed (A); motion failed IDLE_BREATHE clip play() rejected \u2014 (B) confirmed, clips don't play on his phone; v76 code-driven motion follows. v75.1 panel fix pending Jacob's approval."
+ },
+ {
+  "cycle": "v75.1-panel-fix",
+  "date_utc": "2026-12-07T05:56:12Z",
+  "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/bb6af02f",
+  "link_label": "commit",
+  "neurons_spent": 0,
+  "status": "live",
+  "title": "THE REPORT NO LONGER TRAPS HIM",
+  "version": "v75.1",
+  "what": "v75.1 THE PANEL FIX (Dec 6, 8:19 PM Jacob: 'Now fix it' \u2014 the v75 diagnostics report filled the screen with no exit from it). Panel collapsed by default (slim bar 'How she's doing \u2014 Moving \u00b7 Listening \u2014 tap to open'), big 44x44 px x closes, 36vh scroll bound when open, all six lines keep rendering every second while collapsed, panel stays in normal flow before the stage \u2014 never fixed/overlay, cannot cover her face. Badge v75.1, sw.js CACHE claudia-v75.1. Verify-v75.1.mjs 54/54 x2; v75-diag harness verbatim 34/36 (only the 2 intended version pins fail). First push (Dec 6, 8:43 PM) waited on Jacob's approval, then a runtime restart killed it (~10:43 PM) with the card still up; he approved the card at ~00:54 AM Dec 7 but the exec was already dead, so the parent re-ran the push and it landed (commit bb6af02f) \u2014 verified live: Pages + /app/ both 2,665,744 B, md5 829fb4ff, badge v75.1, sw.js claudia-v75.1. v76 code-driven motion still in build (motion pillar done, re-based on v75.1; diag audit + merge pending)."
  }
 ]
