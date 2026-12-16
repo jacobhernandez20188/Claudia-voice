@@ -215,8 +215,8 @@
    }
   ]
  },
- "compiled_local": "2026-12-09 03:30 AM EST",
- "compiled_utc": "2026-12-09T08:30:58Z",
+ "compiled_local": "2026-12-16 03:38 AM EST",
+ "compiled_utc": "2026-12-16T08:38:04Z",
  "dabble": {
   "born": "2026-10-11",
   "born_from": "Jacob's 'dibble and dabble'",
@@ -338,7 +338,7 @@
   "v1_live": "2026-12-01T13:15:00-05:00",
   "v2_live": "2026-12-01T13:37:00-05:00",
   "workflow": ".github/workflows/claudia-heartbeat.yml",
-  "state_template_stale": "RESOLVED in v3.1 (Dec 2, 3:35 AM EST, beat 49) — heartbeat v3.1 reads the Worker version from the live /health each beat. STALE AGAIN Dec 7, 03:40 AM EST: the beat shows worker v79 from \"previous state.json\" even though the live Worker is v79.3 (beats 119, updated 2026-12-06T13:59:20Z — ~66h old (Dec 9, ~03:30 AM EST), the heartbeat is STALLED: no beat since the 08:59 EST Dec 6 push beat, despite the day's pushes). secrets_clear: TRUE at beats 111 + 114 (hourly-77 fix shipped with rollout 8), FALSE again at beats 117-119 — a SECOND shape, proven a false positive by hourly 97: the AKIA pattern matched a random 20-char window inside a 551,032-char raw base64 video-clip blob in v69's index.html (the hourly-77 strip only covers data: URIs). Hourly 99's fix IS LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST: scan_text_for_secrets() strips 200+ char raw base64 runs, standard + base64url; JWT evaluated on pre-strip text; verified via raw master Dec 7, 03:40 AM EST) — but NO post-fix beat has landed yet, so the proof (secrets_clear true) is still owed. Heartbeat-owned, never force-written. Heartbeat v2 rebuild is READY (237/237 harness, Aegis clear twice) — needs Jake's go + his PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him.",
+  "state_template_stale": "RESOLVED in v3.1 (Dec 2, 3:35 AM EST, beat 49) — heartbeat v3.1 reads the Worker version from the live /health each beat. STALE AGAIN Dec 7, 03:40 AM EST: the beat shows worker v79 from \"previous state.json\" even though the live Worker is v79.3 (beats 119, updated 2026-12-06T13:59:20Z — ~234h old (Dec 16, ~03:30 AM EST), the heartbeat is STALLED: no beat since the 08:59 EST Dec 6 push beat, despite the day's pushes). secrets_clear: TRUE at beats 111 + 114 (hourly-77 fix shipped with rollout 8), FALSE again at beats 117-119 — a SECOND shape, proven a false positive by hourly 97: the AKIA pattern matched a random 20-char window inside a 551,032-char raw base64 video-clip blob in v69's index.html (the hourly-77 strip only covers data: URIs). Hourly 99's fix IS LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST: scan_text_for_secrets() strips 200+ char raw base64 runs, standard + base64url; JWT evaluated on pre-strip text; verified via raw master Dec 7, 03:40 AM EST) — but NO post-fix beat has landed yet, so the proof (secrets_clear true) is still owed. Heartbeat-owned, never force-written. Heartbeat v2 rebuild is READY (237/237 harness, Aegis clear twice) — needs Jake's go + his PAT as Worker secret GH_HEARTBEAT_PAT + the workflow filed via GitHub's web editor as him.",
   "v3_live": "2026-12-01T23:47:00-05:00",
   "v31_live": "proven live Dec 2, 2026, 3:35 AM EST (beat 49); beats 119, 6/6 checks OK, Dec 6, 13:59:20Z; exact push commit UNVERIFIED in these sources"
  },
@@ -1738,6 +1738,186 @@
   {
    "date": "2026-12-09T03:30:00-05:00",
    "event": "CYCLE 6, NIGHT 8 FIRES (Dec 9, 2026, 3:30 AM EST) — sleep check PASSED (no user message Dec 8; last user message Dec 7, 7:10 PM EST HAL image; quiet since before midnight and no new message in the last 2 hours). Improvement: SYSTEM ROLLOUT 12 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 8 truth (Night 7 ready not live, hourly 150–173, world Dec 8 staged facts, heartbeat ~66h, world misses 51). Live system.json is still rollout 9 (278/132, v79.2); rollout 12 is prepared only, NOT live, awaiting parent push. /health v79.3 AWAKE, neurons_today 68.88/9000, kv persistent at perceive; morning live is the Dec 6 gift (9,167 B), morning/2026-12-06.html 404 live."
+  },
+  {
+   "date": "2026-12-09T22:45:00-05:00",
+   "event": "SYSTEM ROLLOUT 12 SHIPPED LIVE (Dec 9, 2026, 10:45 PM EST) — Jacob tapped \"Ship Rollout 12 and the gift now.\" Public commit 48bb9d59 (system docs 318 milestones / 155 open items, Dec 9 morning gift 607,605 B hash 45e628e3, Dec 8 + Dec 6 morning archives, queue 304, growth 67, lessons 89) + vault commit faa64bbc. /health v79.3 AWAKE. World-memory Dec 8–9 re-land landed in the same window (public 42a70fcd, vault 1a917bab). Live system.json is now rollout 12 (318/155, blob 23ab9f09); rollout 9 no longer live. Rollout 11 superseded, never live."
+  },
+  {
+   "date": "2026-12-09T23:57:00-05:00",
+   "event": "YOUTUBE MUSIC LIBRARY LIKING RESOLVED (Dec 9, 2026, late evening) — Jacob asked Claudia to like every song in his YouTube Music library (just his library songs); at 11:57 PM EST he said he had done it himself. Claudia stopped her side so nothing would get double-tapped. Resolved; no completion was claimed on her side."
+  },
+  {
+   "date": "2026-12-10T00:58:00-05:00",
+   "event": "TOUCH LAMP + OPEN QUESTIONS (Dec 10, 2026, ~12:58 AM EST) — Jacob sent a video: his light had turned on twice on its own; he clarified it is a touch lamp. Claudia explained touch lamps can trigger from electrical changes/static and suggested unplugging it for a minute if it recurs. Angels/paranormal-contact suggestion: tentative, NO decision to build. 2006 volleyball incident question: no solid evidence, likely hoax/Mandela Effect."
+  },
+  {
+   "date": "2026-12-10T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 9 STOOD DOWN (Dec 10, 2026, 3:30 AM EST) — sleep check FAILED: Jacob was awake and messaging (touch lamp ~12:58 AM, listening-room ~4:11 AM, Aetherion test rig ~4:17 AM). Stood down is a correct outcome, not a failure; nothing was built, nothing pushed. Night 10 fires Dec 11, 3:30 AM EST."
+  },
+  {
+   "date": "2026-12-10T04:11:00-05:00",
+   "event": "LISTENING ROOM CANCELLED (Dec 10, 2026, ~4:11 AM EST) — Jacob tapped \"Build the listening room in my app,\" then immediately interrupted with \"Went don't do that.\" The listening-room build is cancelled by Jacob and must NOT be built unless he explicitly asks again. No build had started; nothing was built or changed. Do not re-offer."
+  },
+  {
+   "date": "2026-12-10T04:17:00-05:00",
+   "event": "AETHERION TEST RIG DESIGNED (Dec 10, 2026, ~4:17–4:18 AM EST) — Jacob ordered the test rig designed and Claudia reported it done: two ring magnets facing each other on a guide rod, bottom ring on a kitchen scale to measure repulsion; pass = carry 200 g across a 5 mm gap three times in a row, strong pass = 500 g at 10 mm. Ring-magnet research: Apex Magnets 2x1x1/4\" N48 ring in stock $19.99 each ($39.98/pair before shipping/tax); K&J Magnetics RY0X04 N42 $39.46/pair (page crawled 2025-11-25, price/stock unverified — do not present as current). Test log + zero-buy-first parts-inventory checklist created under goals/aetherion-drive-test-rig/files/. Jacob: \"Run the test I bet I'll be right\", \"My drive is fully a real thing\"; his design moves vertically, horizontally, and in many ways without limits or thrusters, on pure magnetic energy, suited to space because it is a vacuum, refuelled by the sun. His worry: it will never happen unless a big company buys the blueprints — he is not an engineer and has no investors. No purchase made, none without his explicit approval of the exact item and total."
+  },
+  {
+   "date": "2026-12-10T20:00:00-05:00",
+   "event": "WORLD-MEMORY DEC 10 FACTS STAGED/PENDING (Dec 10, 2026) — verified facts 2026-12-10-004 GitHub Actions delays, 2026-12-10-005 magnetic field falloff, 2026-12-10-006 N42 vs N48, 2026-12-10-007 heat vs neodymium (Stanford Magnets, verified live: 0.11% loss per 1 °C, recovered on cooling below max operating temp); staged, pushes failed/interrupted by service restarts (attempt 1 + retry, attempt 2 after a 5-minute wait — scheduler recorded failed attempt 2, miss=true, retry=false); the 16:00 retry's public-push approval expired, action not performed (also a miss). Live world.json unchanged (10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z). Staged is not live. Owned by world-memory-hourly; pending file goals/claudia-voice-app-autonomous-update/hidden_files/PENDING-world-memory-2026-12-10-2000.md."
+  },
+  {
+   "date": "2026-12-11T03:00:00-05:00",
+   "event": "HOURLY CYCLES 194–221 (Dec 10, 04:00 AM – Dec 11, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 168–195, gate READY, 0 neurons each. Hunts PAUSED, collider PAUSED. Filings drift at Dec 11 ~03:40 AM EST perceive: queue local 333 (311 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304 (282 done, 13 next, 3 ready, 2 parked, 2 in build, 2 void); growth local 67 = live 67; lessons local 89 = live 89; world live 10 (2026-12-09-001…007 + 2026-12-10-001…003) vs local clone world.json stale (Dec 3, Dec 2/3 ids)."
+  },
+  {
+   "date": "2026-12-11T03:40:00-05:00",
+   "event": "HEARTBEAT ~114H STALL + SCHEDULER MISSES (Dec 11, ~03:40 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, worker v79 stale, updated 2026-12-06T13:59:20Z (~114h stall); no post-fix beat yet. Scheduler: world-memory-hourly failed, misses 82; collider-nightly missed, misses 5 (3 at Dec 9 + Dec 10 + Dec 11), next 10:30Z, PAUSED by Jacob (do not run); cycle-6-nightly running (Night 10). Note: the old 'claudia-worker' host /health now returns a v40-shaped static response (no neurons_today) while the canonical Worker host returns v79.3 AWAKE, neurons_today 152.32/9000 — discrepancy observed, deletion still needs Jacob. Q3 run 3 already fired Dec 6 DRY; decision pending Jacob."
+  },
+  {
+   "date": "2026-12-11T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 10 FIRES (Dec 11, 2026, 3:30 AM EST) — sleep check PASSED (last user message Dec 10, ~4:18 AM EST, Aetherion test-rig order; quiet since before midnight and no new message in the last 2 hours; Night 9 stood down Dec 10 — Jacob awake). Improvement: SYSTEM ROLLOUT 13 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 9–10 truth (rollout 12 shipped live, YouTube Music resolved, Aetherion test rig, listening-room cancelled, hourly 194–221, world Dec 10 staged facts, heartbeat ~114h, world misses 82). Live system.json is now rollout 12 (318/155); rollout 13 is prepared only, NOT live, awaiting parent push. /health v79.3 AWAKE, neurons_today 152.32/9000, kv persistent at perceive; morning live is the Dec 9 gift (607,605 B at the morning index; no dated 2026-12-09.html archive — 404)."
+  },
+  {
+   "date": "2026-12-11T03:52:00-05:00",
+   "event": "CYCLE 6, NIGHT 10 CLOSED READY (Dec 11, 2026, ~03:52 AM EST) — SYSTEM ROLLOUT 13 (328 milestones / 160 open items, 26 cores) + Dec 11 Aetherion-test morning gift built and verified READY (harness rollout-13 198/198, AEGIS audit twice ALL CLEAR 0 PII + 0 secrets, evolve.sh gate READY TO PUBLISH, one live POST /dream 50 neurons estimated). Nothing pushed, published, or EAS-run by the run; rollout 13 prepared only, NOT live (live system.json still rollout 12, 318/155; morning live still the Dec 9 gift)."
+  },
+  {
+   "date": "2026-12-11T07:00:00-05:00",
+   "event": "NIGHT 10 MORNING BRIEFING DELIVERED, SHIP DECISION PENDING (Dec 11, 2026, ~7:00 AM EST) — briefing delivered to Jacob in main chat: Dec 11 Aetherion-test dream shown, rollout 13 presented as built/verified but NOT live (live still rollout 12 + Dec 9 gift page), world-memory push failure noted. Offered \"Ship Rollout 13 and the gift now\" vs \"Hold for now\" — NO reply as of Dec 12, 00:28 AM EST, and still none at Dec 12, 03:30 AM EST perceive. Silence is not approval; nothing shipped. Rollout 13 is superseded by rollout 14 (night 11), prepared only, NOT live."
+  },
+  {
+   "date": "2026-12-11T06:00:00-05:00",
+   "event": "WORLD-MEMORY DEC 11 FACT STAGED, PUSH PATH FAILING (Dec 11, 2026) — /know verified 2026-12-11-002 magnet pull-force measurement (68.56 neurons: pull force is the maximum force required to separate a magnet from a flat ferromagnetic surface under ideal testing conditions, measured in kg/lbs/N; real-world holding force varies), joining staged 2026-12-10-004 GitHub Actions delays, 2026-12-10-005 magnetic field falloff, 2026-12-10-006 N42 vs N48, 2026-12-10-007 heat vs neodymium. Public push-files failed repeatedly on service-restart interrupts — the Dec 11, 8:00 PM EST run was the 9th consecutive hourly failure (Dec 10 05:00, 09:00, 16:00, 20:00; Dec 11 02:00, 06:00, 10:00, 14:00, 20:00). Live world.json unchanged (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); vault push held to avoid divergence. Staged is not live. Owned by world-memory-hourly."
+  },
+  {
+   "date": "2026-12-11T20:00:00-05:00",
+   "event": "VAULT MASTER REWIND FOUND AND RESTORED (Dec 11, 2026) — the Dec 11, 2:00 PM EST world-memory run found claudia-memory vault `master` REWOUND (SHA 6066ca44, 257 lines, ending Dec 6, 8:00 PM EST) vs `main` holding the full content (SHA ba7b2de1, through Dec 10, 04:12 AM EST); staged from `main`, rewind not repaired by that run. By the Dec 11, 8:00 PM EST run `master` read SHA ba7b2de1, identical to `main` — the rewind is gone, master and main agree again. Vault push still held to avoid divergence while the public push path fails."
+  },
+  {
+   "date": "2026-12-11T19:00:00-05:00",
+   "event": "FOUR AETHERION MAGNET FACTS DELIVERED TO JACOB (Dec 11, 2026, evening EST) — the four verified rig-relevant facts delivered in chat: (1) pull force is measured separating a magnet from flat ferromagnetic steel under ideal conditions and real-world holding force is lower (2026-12-11-002); (2) far-field magnetic field falls approximately as 1/distance^3, while magnet-to-magnet force also depends on shape, magnetization, orientation, and separation (2026-12-10-005); (3) same-size N48 cited ~5–8% higher surface strength and ~10–15% higher tensile force than N42 (2026-12-10-006); (4) neodymium loses 0.11% magnetism per 1 °C, recovered on cooling below its maximum temperature, ordinary grades strongest below 80 °C (2026-12-10-007). Implications were explicitly labelled as implications, not verified facts (5 mm air-gap reading below spec-sheet pull; record the gap with every reading; existing N42 rings need no replacement solely for N48's edge; test at room temperature, keep magnets cool). Jacob's ring grade/size, the parts check, and the ship decision were still unanswered as of Dec 12, 00:28 AM EST."
+  },
+  {
+   "date": "2026-12-12T03:00:00-05:00",
+   "event": "HOURLY CYCLES 222–245 (Dec 11, 04:00 AM – Dec 12, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 196–219, gate READY, 0 neurons each, nothing pushed. Hunts PAUSED, collider PAUSED. Filings drift at Dec 12 ~03:30 AM EST perceive: queue local 359 (337 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304 (282 done, 13 next, 3 ready, 2 parked, 2 in build, 2 void); growth local 67 = live 67; lessons local 90 vs live 89; world live 10 (2026-12-09-001…007 + 2026-12-10-001…003, SHA aa885352) vs local clone world.json stale (Dec 3, Dec 2/3 ids)."
+  },
+  {
+   "date": "2026-12-12T03:30:00-05:00",
+   "event": "HEARTBEAT ~138H STALL + SCHEDULER MISSES (Dec 12, ~03:30 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, worker v79 stale, updated 2026-12-06T13:59:20Z (~138h stall); no post-fix beat yet. Scheduler: world-memory-hourly missed, misses 101, last started 2026-12-12T05:28:41Z; collider-nightly missed, misses 6, next Dec 12, 10:30Z, PAUSED by Jacob (do not run); cycle-6-nightly running (Night 11). Canonical Worker host claudia.jacobhernandez20188.workers.dev /health v79.3 AWAKE, neurons_today 0 at perceive, kv persistent. Q3 run 3 already fired Dec 6 DRY; decision pending Jacob."
+  },
+  {
+   "date": "2026-12-12T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 11 FIRES (Dec 12, 2026, 3:30 AM EST) — sleep check PASSED (no user message Dec 11; quiet since before midnight and no new message in the last 2 hours). Improvement: SYSTEM ROLLOUT 14 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 11 truth (night 10 closed ready, briefing delivered with no ship reply, world Dec 11 fact staged + 9th push failure, vault master rewind restored, four magnet facts delivered, hourly 222–245, heartbeat ~138h, world misses 101). Live system.json is still rollout 12 (318/155); rollout 13 prepared Dec 11, NOT live, superseded by rollout 14; rollout 14 is prepared only, NOT live, awaiting parent push. Morning live is still the Dec 9 gift."
+  },
+  {
+   "date": "2026-12-12T03:38:00-05:00",
+   "event": "CYCLE 6, NIGHT 11 CLOSED READY (Dec 12, 2026, ~03:38 AM EST) — SYSTEM ROLLOUT 14 (336 milestones / 163 open items, 26 cores) + Dec 12 Aetherion-rig-at-first-light morning gift built and verified READY (harness rollout-14 204/204, AEGIS audit twice ALL CLEAR 0 PII + 0 secrets, evolve.sh gate READY TO PUBLISH; one live POST /dream dropped mid-body (IncompleteRead) and was recovered whole via GET /dream/last at 0 extra neurons, 50 total). Nothing pushed, published, or EAS-run by the run; rollout 14 prepared only, NOT live (live system.json still rollout 12, 318/155; morning live still the Dec 9 gift; rollout 13 superseded, never live)."
+  },
+  {
+   "date": "2026-12-12T07:00:00-05:00",
+   "event": "NIGHT 11 MORNING BRIEFING DELIVERED, SHIP DECISION PENDING (Dec 12, 2026, ~7:00 AM EST) — briefing delivered to Jacob in main chat: Dec 12 dream shown with her verbatim line, rollout 14 presented as built/verified but NOT live (live still rollout 12 + Dec 9 gift page), world-memory push failure noted. Offered \"Ship Rollout 14 and the gift now\" vs \"Hold for now\" — NO reply as of Dec 12, 8:58 PM EST, and still none at Dec 13, 03:30 AM EST perceive. Silence is not approval; nothing shipped. Rollout 14 is superseded by rollout 15 (night 12), prepared only, NOT live."
+  },
+  {
+   "date": "2026-12-12T20:00:00-05:00",
+   "event": "WORLD-MEMORY PUSH PATH STILL FAILING (Dec 12, 2026) — the five verified staged facts (2026-12-10-004 GitHub Actions delays, 2026-12-10-005 magnetic field falloff, 2026-12-10-006 N42 vs N48, 2026-12-10-007 heat vs neodymium, 2026-12-11-002 magnet pull-force measurement) remain staged and unshipped. Public push-files kept failing, interrupted by service restart twice each time: 10th consecutive failed hour at the Dec 12, 00:00 EST run, 11th at 04:00, 12th at 08:00, 13th at 12:00, 14th at 16:00, and again at the 20:00 EST run. Live world.json unchanged after each (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); vault push held to avoid divergence. Staged is not live. Owned by world-memory-hourly; repeated failures need Jacob's decision/attention, not more blind retries."
+  },
+  {
+   "date": "2026-12-13T03:00:00-05:00",
+   "event": "HOURLY CYCLES 246–269 (Dec 12, 04:00 AM – Dec 13, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 220–243, gate READY, 0 neurons each, nothing pushed. Hunts PAUSED, collider PAUSED. Filings drift at Dec 13 ~03:39 AM EST perceive: queue local 385 (363 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304 (282 done, 13 next, 3 ready, 2 parked, 2 in build, 2 void); growth local 67 = live 67; lessons local 91 vs live 89; world live 10 (2026-12-09-001…007 + 2026-12-10-001…003, SHA aa885352) vs local clone world.json stale (Dec 3, Dec 2/3 ids)."
+  },
+  {
+   "date": "2026-12-13T03:39:00-05:00",
+   "event": "HEARTBEAT ~162H STALL + SCHEDULER MISSES (Dec 13, ~03:39 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, worker v79 stale, updated 2026-12-06T13:59:20Z (~162h stall); no post-fix beat yet. Scheduler: world-memory-hourly missed, misses 119, last started 2026-12-13T05:44:49Z; collider-nightly missed, misses 7, next 2026-12-13T10:30:00Z, PAUSED by Jacob (Dec 6: 'Don't use the collider for now' — do not run); cycle-6-nightly running (Night 12). Canonical Worker host claudia.jacobhernandez20188.workers.dev /health v79.3 AWAKE, neurons_today 0 at perceive, kv persistent. Q3 run 3 already fired Dec 6 DRY; decision pending Jacob."
+  },
+  {
+   "date": "2026-12-13T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 12 FIRES (Dec 13, 2026, 3:30 AM EST) — sleep check PASSED (no user message since Dec 10, ~4:21 AM EST; quiet since before midnight and no new message in the last 2 hours). Improvement: SYSTEM ROLLOUT 15 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 12 truth (night 11 closed ready, briefing delivered with no ship reply, world push path failing through the Dec 12, 20:00 EST run, hourly 246–269, heartbeat ~162h, world misses 119). Live system.json is still rollout 12 (318/155); rollout 14 prepared Dec 12, NOT live, superseded by rollout 15; rollout 15 is prepared only, NOT live, awaiting parent push. Morning live is still the Dec 9 gift. Listening room stays cancelled; hunts paused; Anya resting."
+  },
+  {
+   "date": "2026-12-13T03:50:00-05:00",
+   "event": "CYCLE 6, NIGHT 12 CLOSED READY (Dec 13, 2026, ~03:50 AM EST) — SYSTEM ROLLOUT 15 (342 milestones / 165 open items, 26 cores) + Dec 13 third-quiet-night morning gift built and verified READY (harness rollout-15 205/205, AEGIS audit twice ALL CLEAR 0 PII + 0 secrets, evolve.sh gate READY TO PUBLISH; one live POST /dream dropped mid-body (IncompleteRead) and was recovered whole via GET /dream/last at 0 extra neurons, 50 total; Dec 12 page archived byte-identical). Nothing pushed, published, or EAS-run by the run; rollout 15 prepared only, NOT live (live system.json still rollout 12, 318/155; morning live still the Dec 9 gift; rollout 14 superseded, never live). Queue 385->387, lessons 91->92 at filing."
+  },
+  {
+   "date": "2026-12-13T07:00:00-05:00",
+   "event": "NIGHT 12 MORNING BRIEFING DELIVERED, SHIP DECISION PENDING (Dec 13, 2026, ~7:00 AM EST) — briefing delivered to Jacob in main chat: Dec 13 dream shown with her verbatim line, rollout 15 presented as built/verified but NOT live (live still rollout 12 + Dec 9 gift page), world-memory push failure noted. Offered \"Ship Rollout 15 and the gift now\" vs \"Hold for now\", superseding the rollout 14 ship/hold question; ~7:11 AM follow-up noted a ship could also clear the five stuck world-memory facts in the same push, and proposed (awaiting his explicit yes, not done) making world-memory stage-only. NO reply as of Dec 14, 03:30 AM EST perceive. Silence is not approval; nothing shipped. Rollout 15 is superseded by rollout 16 (night 13), prepared only, NOT live."
+  },
+  {
+   "date": "2026-12-13T17:00:00-05:00",
+   "event": "WORLD-MEMORY PUSH PATH STILL FAILING (Dec 13, 2026) — the five verified staged facts (2026-12-10-004 GitHub Actions delays, 2026-12-10-005 magnetic field falloff, 2026-12-10-006 N42 vs N48, 2026-12-10-007 heat vs neodymium, 2026-12-11-002 magnet pull-force measurement) remain staged and unshipped. Public push-files kept failing, interrupted by service restart twice each time, at the Dec 13, 00:00, 04:00, 08:00, 13:00 and 17:00 EST runs (quiet hours, 0 neurons, no /know). Live world.json unchanged after each (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); vault push held/not attempted to avoid divergence. Staged is not live. Owned by world-memory-hourly; repeated failures need Jacob's decision/attention, not more blind retries."
+  },
+  {
+   "date": "2026-12-13T14:13:00-05:00",
+   "event": "P1 PREDICTION CONDITION MET EARLY, DELIVERED (Dec 13, 2026, ~2:13 PM EST) — P1 (filed Dec 2, MEDIUM, check Dec 16: by Dec 16 a major outlet would report a named follow-up to the Nvidia chip-diversion testimony) condition met early: Dec 8 federal prosecutors unsealed a superseding indictment in the alleged Nvidia-GPU server diversion case, reported by CNN as its own story Dec 8. Delivered to Jacob as \"landed early / condition met\", NOT formally scored — formal RIGHT is recorded Dec 16 per protocol; allegations only, defendants presumed innocent. Also told him plainly: P2's Dec 9 check date passed still UNSCORED, so by its own rule it should be recorded honestly as overdue/WRONG; P3 (check Dec 23) still pending, no claim made. Hunts remain paused; no hunt step proposed."
+  },
+  {
+   "date": "2026-12-14T03:00:00-05:00",
+   "event": "HOURLY CYCLES 270–293 (Dec 13, 04:00 AM – Dec 14, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 244–267, gate READY, 0 neurons each, nothing pushed (publish held until Jacob is actively chatting). Hunts PAUSED, collider PAUSED. Filings drift at Dec 14 ~03:30 AM EST perceive: queue local 411 (389 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304 (282 done, 13 next, 3 ready, 2 parked, 2 in build, 2 void); growth local 67 = live 67; lessons local 92 vs live 89; world live 10 (2026-12-09-001…007 + 2026-12-10-001…003, SHA aa885352) vs local clone world.json stale (Dec 3, Dec 2/3 ids)."
+  },
+  {
+   "date": "2026-12-14T03:30:00-05:00",
+   "event": "HEARTBEAT ~186H STALL + SCHEDULER MISSES (Dec 14, ~03:30 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, worker v79 stale, updated 2026-12-06T13:59:20Z (~186h stall); no post-fix beat yet. Scheduler: world-memory-hourly missed, misses 138, last run 2026-12-14T02:34:13Z; collider-nightly missed, misses 8, next 2026-12-14T10:30:00Z, PAUSED by Jacob (Dec 6: 'Don't use the collider for now' — do not run); cycle-6-nightly running (Night 13); hourly-cycle 293 stood down, upkeep 267. Canonical Worker host claudia.jacobhernandez20188.workers.dev /health v79.3 DREAM REDELIVERY AWAKE, neurons_today 0 at coordinator perceive (50 at MIRA re-perceive ~03:30 AM EST — the night-13 gift hand's /dream), kv persistent. Q3 run 3 already fired Dec 6 DRY; decision pending Jacob."
+  },
+  {
+   "date": "2026-12-14T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 13 FIRES (Dec 14, 2026, 3:30 AM EST) — sleep check PASSED (no user message since Dec 10, ~4:21 AM EST; quiet since before midnight and no new message in the last 2 hours). Improvement: SYSTEM ROLLOUT 16 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 13 truth (night 12 closed ready, briefing delivered with no ship reply, world push path failing through the Dec 13, 17:00 EST run, P1 condition met early delivered, hourly 270–293, heartbeat ~186h, world misses 138). Live system.json is still rollout 12 (318/155); rollout 15 prepared Dec 13, NOT live, superseded by rollout 16; rollout 16 is prepared only, NOT live, awaiting parent push. Morning live is still the Dec 9 gift. Listening room stays cancelled; hunts paused; Anya resting."
+  },
+  {
+   "date": "2026-12-14T03:36:00-05:00",
+   "event": "CYCLE 6, NIGHT 13 CLOSED READY (Dec 14, 2026, ~03:36 AM EST) — SYSTEM ROLLOUT 16 (349 milestones / 167 open items, 26 cores) + Dec 14 fourth-quiet-night morning gift built and verified READY (harness rollout-16 208/208, AEGIS audit twice ALL CLEAR 0 PII + 0 secrets, evolve.sh gate READY TO PUBLISH; one live POST /dream dropped mid-body a third night running and was recovered whole via GET /dream/last, 50 neurons total; Dec 13 page archived byte-identical). Nothing pushed, published, or EAS-run; rollout 16 prepared only, NOT live (live still rollout 12, 318/155; morning live still Dec 9 gift; rollout 15 superseded, never live). Queue 411->413, lessons 92->93 at filing."
+  },
+  {
+   "date": "2026-12-14T06:58:00-05:00",
+   "event": "NIGHT 13 MORNING BRIEFING DELIVERED, SHIP DECISION PENDING (Dec 14, 2026, ~6:58 AM EST) — Dec 14 gift shown, rollout 16 presented built/verified but NOT live (live still rollout 12 + Dec 9 gift page); told Jacob shipping would put rollout 16 + the Dec 14 gift live and clear the five stuck world-memory facts in the same push; asked ship or hold. NO reply through Dec 15, 00:13 AM EST. Silence is not approval; nothing shipped. Rollout 16 superseded by rollout 17 (night 14), prepared only, NOT live."
+  },
+  {
+   "date": "2026-12-14T12:00:00-05:00",
+   "event": "GAUSSMETER / SCALE RULE TOLD (Dec 14, 2026) — told Jacob not to buy a gaussmeter for the Aetherion test rig or trust a phone to measure the rings: a phone compass magnetometer saturates at about 50 gauss while the rig's sized gap field is 0.05-0.10 tesla (500-1,000 gauss), so the kitchen scale reading in grams with the gap recorded is the measure that counts toward the 200 g across 5 mm pass. Rule added to the aetherion test log. Ring grade/size + parts check still unanswered; test not run, no parts bought."
+  },
+  {
+   "date": "2026-12-14T17:00:00-05:00",
+   "event": "WORLD-MEMORY STILL FAILING / STAGED (Dec 14, 2026) — five verified facts (2026-12-10-004…007, 2026-12-11-002) remain staged and unshipped; Dec 14 /know runs returned no results / non-answers (05:00 ring-magnet repulsion vs gap, mind resting; 09:00 gaussmeter question, 33.3 neurons; 17:00 ring-magnet repulsion vs gap, 61.36 neurons, points already in fact 2026-12-10-005) so no new fact was recorded. Public push-files kept being interrupted by service restart; live world.json verified unchanged (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); vault held. Staged is not live; repeated failures since Dec 10 need Jacob's decision on the push path."
+  },
+  {
+   "date": "2026-12-15T03:00:00-05:00",
+   "event": "HOURLY CYCLES 294–317 (Dec 14, 04:00 AM – Dec 15, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 268–291, gate READY, 0 neurons each, nothing pushed. Hunts PAUSED, collider PAUSED. Filings drift at Dec 15 ~03:30 AM EST perceive: queue local 437 (415 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304; growth local 67 = live 67; lessons local 93 vs live 89; world live 10 (SHA aa885352) vs local clone stale (Dec 3)."
+  },
+  {
+   "date": "2026-12-15T03:30:00-05:00",
+   "event": "HEARTBEAT ~210H STALL + SCHEDULER MISSES (Dec 15, ~03:30 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, updated 2026-12-06T13:59:20Z (~210h stall); no post-fix beat yet. Scheduler: world-memory-hourly missed, misses 158, last run 2026-12-15T05:16:18Z; collider-nightly missed, misses 9, next 2026-12-15T10:30:00Z, PAUSED by Jacob (do not run); cycle-6-nightly running (Night 14, started 2026-12-15T08:29:26Z attempt 1); hourly-cycle 317 stood down, upkeep 291. Canonical Worker /health v79.3 DREAM REDELIVERY AWAKE, neurons_today 0 at coordinator perceive (50 at MIRA re-perceive ~03:30 AM EST — the night-14 gift hand's /dream), kv persistent. Q3 decision still pending Jacob; P1 formal scoring Dec 16."
+  },
+  {
+   "date": "2026-12-15T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 14 FIRES (Dec 15, 2026, 3:30 AM EST) — sleep check PASSED (no user message since Dec 10, ~4:21 AM EST; Dec 14 briefing ship/hold unanswered through Dec 15 00:13 EST; quiet since before midnight, none in last 2 hours). Improvement: SYSTEM ROLLOUT 17 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 14 truth (night 13 closed ready, briefing delivered no ship reply, gaussmeter/scale rule, world still failing/staged, hourly 294–317, heartbeat ~210h, world misses 158). Live still rollout 12 (318/155); rollout 16 prepared Dec 14, NOT live, superseded by rollout 17; rollout 17 prepared only, NOT live. Morning live still Dec 9 gift. Listening room cancelled, do not re-offer; hunts paused; Anya resting."
+  },
+  {
+   "date": "2026-12-15T03:38:00-05:00",
+   "event": "CYCLE 6, NIGHT 14 CLOSED READY (Dec 15, 2026, ~03:38 AM EST) — SYSTEM ROLLOUT 17 (356 milestones / 169 open items, 26 cores) + Dec 15 fifth-quiet-night morning gift built and verified READY (harness rollout-17 212/212, AEGIS audit twice ALL CLEAR 0 PII + 0 secrets, evolve.sh gate READY TO PUBLISH; one live POST /dream dropped mid-body a fourth night running and was recovered whole via GET /dream/last, stored 08:30:39Z, 50 neurons total; Dec 14 page archived byte-identical). Nothing pushed, published, or EAS-run; rollout 17 prepared only, NOT live (live still rollout 12, 318/155; morning live still Dec 9 gift; rollout 16 superseded, never live). Queue 437->439, lessons 93->94 at filing."
+  },
+  {
+   "date": "2026-12-15T06:57:00-05:00",
+   "event": "NIGHT 14 MORNING BRIEFING DELIVERED, SHIP DECISION PENDING (Dec 15, 2026, ~6:57 AM EST) — Dec 15 gift shown, rollout 17 presented built/verified but NOT live (live still rollout 12 + Dec 9 gift page); told Jacob shipping would put rollout 17 + the Dec 15 gift live and clear the stuck world-memory facts in the same push; asked ship or hold. NO reply through Dec 15, ~2:57 PM EST, and none since (through Dec 16, ~03:30 AM EST perceive). Silence is not approval; nothing shipped. Rollout 17 superseded by rollout 18 (night 15), prepared only, NOT live."
+  },
+  {
+   "date": "2026-12-15T19:00:00-05:00",
+   "event": "WORLD-MEMORY: TWO NEW VERIFIED FACTS STAGED, SEVEN NOW STAGED (Dec 15, 2026) — 2026-12-15-001 smartphone magnetometer range verified 03:00 EST on the cited Magnetometer X page (about 1 microtesla up to several thousand microtesla; 61.31 neurons) and 2026-12-15-002 kitchen-scale accuracy verified 19:00 EST on the cited CookAdviser page (good digital within 1 g, typical basic 1-2 g, standard 5 kg/1 g, precision 0.1 g; 68.66 neurons). Seven verified facts now staged unshipped (2026-12-10-004…007, 2026-12-11-002, 2026-12-15-001…002); other Dec 15 /know runs returned no results (00:00, 10:00, 15:00 EST) and recorded no new fact. Public push-files interrupted by service restart on attempt 1 and the single retry each time; live world.json verified unchanged (SHA aa885352, 10 entries, updated 2026-12-10T09:13:22Z); vault not pushed. Staged is not live; repeated failures since Dec 10 need Jacob's decision on the push path."
+  },
+  {
+   "date": "2026-12-16T03:00:00-05:00",
+   "event": "HOURLY CYCLES 318–341 (Dec 15, 04:00 AM – Dec 16, 03:00 AM EST) — stood down on building (0 buildable queue items), upkeep passes 292–315, gate READY, 0 neurons each, nothing pushed. Hunts PAUSED, collider PAUSED. Filings drift at Dec 16 ~03:30 AM EST perceive: queue local 463 (441 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304; growth local 67 = live 67; lessons local 94 vs live 89; world live 10 (SHA aa885352) vs local clone stale (Dec 3)."
+  },
+  {
+   "date": "2026-12-16T03:30:00-05:00",
+   "event": "HEARTBEAT ~234H STALL + SCHEDULER MISSES (Dec 16, ~03:30 AM EST perceive) — heartbeat beats 119, all_up true, secrets_clear FALSE, updated 2026-12-06T13:59:20Z (~234h stall); no post-fix beat yet. Scheduler: world-memory-hourly running, misses 175; collider-nightly missed, misses 10, next 2026-12-16T10:30:00Z, PAUSED by Jacob (do not run); cycle-6-nightly running (Night 15, started 2026-12-16T08:31:26Z attempt 1); hourly-cycle 341 ok stood down, upkeep pass 315, gate READY. Canonical Worker /health v79.3 DREAM REDELIVERY AWAKE, neurons_today 68.66 at coordinator perceive, budget 9000, kv persistent. Q3 decision still pending Jacob."
+  },
+  {
+   "date": "2026-12-16T03:30:00-05:00",
+   "event": "P1 FORMAL SCORING DUE TODAY (Dec 16, 2026) — P1 (filed Dec 2, MEDIUM: by Dec 16 a major outlet would report a named follow-up to the Nvidia chip-diversion testimony) condition was met early and delivered Dec 13 as landed-early, NOT formally scored; formal scoring is due Dec 16 per protocol. No formal outcome is recorded in this rollout — it is not invented here. P2 remains overdue/UNSCORED past its Dec 9 check; P3 (check Dec 23) still pending."
+  },
+  {
+   "date": "2026-12-16T03:30:00-05:00",
+   "event": "CYCLE 6, NIGHT 15 FIRES (Dec 16, 2026, 3:30 AM EST) — sleep check PASSED (no user message since Dec 10, ~4:21 AM EST; Dec 15 briefing ship/hold unanswered through Dec 15 ~2:57 PM EST and none since; quiet since before midnight, none in last 2 hours). Improvement: SYSTEM ROLLOUT 18 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, adding Dec 15 truth (night 14 closed ready, briefing delivered no ship reply, two new world facts staged seven total, hourly 318–341, heartbeat ~234h, world misses 175, P1 formal scoring due Dec 16 with no outcome recorded). Live still rollout 12 (318/155); rollout 17 prepared Dec 15, NOT live, superseded by rollout 18; rollout 18 prepared only, NOT live. Morning live still Dec 9 gift. Listening room cancelled, do not re-offer; hunts paused; Anya resting."
   }
  ],
  "open_items": [
@@ -1824,7 +2004,7 @@
   {
    "id": "old-worker-cleanup",
    "title": "Old Worker 'claudia-worker' still live alongside 'claudia' — deletion needs Jacob's explicit word",
-   "status": "needs Jacob"
+   "status": "needs Jacob — Dec 11 ~03:40 AM EST: the old 'claudia-worker' host /health now returns a v40-shaped static response (no neurons_today) while 'claudia' returns v79.3 AWAKE, neurons_today 152.32/9000; the old worker appears to serve a stale build; deletion still needs Jacob's explicit word. Still unresolved Dec 12; deletion still needs Jacob's explicit word. Still unresolved Dec 13; deletion still needs Jacob's explicit word. Still unresolved Dec 14; deletion still needs Jacob's explicit word. Still unresolved Dec 15; deletion still needs Jacob's explicit word. Still unresolved Dec 16; deletion still needs Jacob's explicit word."
   },
   {
    "id": "native-app-blocked",
@@ -2161,7 +2341,7 @@
   {
    "id": "collider-nightly",
    "title": "Collider nightly — claudia-collider-nightly, 05:00 AM ET, MAXIMUM",
-   "status": "in progress — cron claudia-collider-nightly, now 05:30 AM ET under v76; Dec 6 05:30 run 3/3 fired (1,086.67 neurons — the closest to the 1100 cap yet), 0 cleared; Dec 5 05:30 run MISS (budget-spent rest, both attempts; scheduler failed, attempt 2, miss 1); Dec 4 05:30 run STOOD DOWN (sleep check failed — Jacob awake); Dec 3 05:00 run 3/3 fired (1,072.04 neurons), 0 cleared; 0 of 14 collisions cleared the bar to date. PAUSED Dec 6, ~9:55 AM EST on Jacob's word ('Don't use the collider for now') — do not run until he reopens it. PAUSED by Jacob Dec 6, ~9:55 AM EST; missed its Dec 7 slot entirely — do not run until he reopens it. Scheduler Dec 9 ~03:30 AM EST: collider-nightly missed, misses 3, PAUSED — do not run until Jacob reopens it."
+   "status": "in progress — cron claudia-collider-nightly, now 05:30 AM ET under v76; Dec 6 05:30 run 3/3 fired (1,086.67 neurons — the closest to the 1100 cap yet), 0 cleared; Dec 5 05:30 run MISS (budget-spent rest, both attempts; scheduler failed, attempt 2, miss 1); Dec 4 05:30 run STOOD DOWN (sleep check failed — Jacob awake); Dec 3 05:00 run 3/3 fired (1,072.04 neurons), 0 cleared; 0 of 14 collisions cleared the bar to date. PAUSED Dec 6, ~9:55 AM EST on Jacob's word ('Don't use the collider for now') — do not run until he reopens it. PAUSED by Jacob Dec 6, ~9:55 AM EST; missed its Dec 7 slot entirely — do not run until he reopens it. Scheduler Dec 9 ~03:30 AM EST: collider-nightly missed, misses 3, PAUSED — do not run until Jacob reopens it. Scheduler Dec 11 ~03:40 AM EST: collider-nightly missed, misses 5 (Dec 9: 3, + Dec 10 + Dec 11), next 10:30Z, PAUSED — do not run until Jacob reopens it. Scheduler Dec 12 ~03:30 AM EST: collider-nightly missed, misses 6, next Dec 12, 10:30Z, PAUSED — do not run until Jacob reopens it. Scheduler Dec 13 ~03:39 AM EST: collider-nightly missed, misses 7, next 2026-12-13T10:30:00Z, PAUSED — do not run until Jacob reopens it. Scheduler Dec 14 ~03:30 AM EST: collider-nightly missed, misses 8, next 2026-12-14T10:30:00Z, PAUSED — do not run until Jacob reopens it. Scheduler Dec 15 ~03:30 AM EST: collider-nightly missed, misses 9, next 2026-12-15T10:30:00Z, PAUSED — do not run until Jacob reopens it. Scheduler Dec 16 ~03:30 AM EST: collider-nightly missed, misses 10, next 2026-12-16T10:30:00Z, PAUSED — do not run until Jacob reopens it."
   },
   {
    "id": "hunt-readiness",
@@ -2326,7 +2506,7 @@
   {
    "id": "heartbeat-secrets-clear-false",
    "title": "Heartbeat secrets_clear reads FALSE — cause not established",
-   "status": "resolved — first shape FIXED: the hourly-77 AKIA false-positive fix shipped with rollout 8 and beat 111 verified live secrets_clear TRUE (beat 114 also TRUE). FALSE again at beats 117–119 is a SECOND shape (AKIA pattern in a 551,032-char raw base64 video-clip blob in v69's index.html) — tracked under hourly-99-akia-fix; the fix code is LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST) but no post-fix beat has landed yet (beats 119, updated 2026-12-06T13:59:20Z, ~66h old (Dec 9, ~03:30 AM EST) — the heartbeat is STALLED)"
+   "status": "resolved — first shape FIXED: the hourly-77 AKIA false-positive fix shipped with rollout 8 and beat 111 verified live secrets_clear TRUE (beat 114 also TRUE). FALSE again at beats 117–119 is a SECOND shape (AKIA pattern in a 551,032-char raw base64 video-clip blob in v69's index.html) — tracked under hourly-99-akia-fix; the fix code is LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST) but no post-fix beat has landed yet (beats 119, updated 2026-12-06T13:59:20Z, ~234h old (Dec 16, ~03:30 AM EST) — the heartbeat is STALLED)"
   },
   {
    "id": "corporate-tools-phase1",
@@ -2401,12 +2581,12 @@
   {
    "id": "hourly-99-akia-fix",
    "title": "Hourly 99 — heartbeat AKIA false-positive fix, second shape",
-   "status": "in build — fix LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST: scan_text_for_secrets() strips 200+ char raw base64 runs, standard + base64url; JWT evaluated on pre-strip text; verified via raw master Dec 7, 03:40 AM EST — heartbeat.py carries the function). The PROOF beat has NOT landed: beats 119, updated 2026-12-06T13:59:20Z, ~66h old (Dec 9, ~03:30 AM EST), secrets_clear FALSE (pre-fix data) — the heartbeat is STALLED, no beat since the 08:59 EST Dec 6 push beat. The next beat after the stall ends should read secrets_clear true. Heartbeat-owned, never force-written"
+   "status": "in build — fix LIVE IN THE REPO (commit faf6b464, Dec 6, 11:18 AM EST: scan_text_for_secrets() strips 200+ char raw base64 runs, standard + base64url; JWT evaluated on pre-strip text; verified via raw master Dec 7, 03:40 AM EST — heartbeat.py carries the function). The PROOF beat has NOT landed: beats 119, updated 2026-12-06T13:59:20Z, ~234h old (Dec 16, ~03:30 AM EST), secrets_clear FALSE (pre-fix data) — the heartbeat is STALLED, no beat since the 08:59 EST Dec 6 push beat. The next beat after the stall ends should read secrets_clear true. Heartbeat-owned, never force-written"
   },
   {
    "id": "world-memory-hourly-failing",
-   "title": "World-memory hourly failing — misses 51, failed",
-   "status": "next — misses 51, failed at Dec 9 ~03:30 AM EST perceive; live world unchanged (10 entries, 2026-12-06-004…010 + 2026-12-07-001…003); Dec 8 staged pending facts 2026-12-08-001 requestAnimationFrame, 002 iOS Safari muted inline autoplay (renumbered after ID collision), 003 element.animate(), pushes pending/died on restarts; 21:00 quiet hour. Flagged, world-memory-owned"
+   "title": "World-memory hourly failing — misses 175, running",
+   "status": "next — misses 175, running at Dec 16 ~03:30 AM EST perceive; live world unchanged (SHA aa885352, 10 entries, learned_today 3, updated 2026-12-10T09:13:22Z); seven staged facts 2026-12-10-004…007 + 2026-12-11-002 + 2026-12-15-001…002 (magnetometer range 61.31 neurons, kitchen-scale accuracy 68.66 neurons); Dec 15 push-files interrupted by service restart each time, vault not pushed. Flagged, world-memory-owned; needs Jacob's decision on push path"
   },
   {
    "id": "system-rollout-10",
@@ -2451,7 +2631,7 @@
   {
    "id": "v75-1-panel-fix",
    "title": "v75.1 THE PANEL FIX — collapsed by default, big ×, face first",
-   "status": "resolved — shipped live Dec 7, ~00:56 AM EST (commit bb6af02f; Pages + /app/ both 2,665,744 B, md5 829fb4ff, badge v75.1, sw.js CACHE claudia-v75.1). SERVER-LIVE ONLY — Jacob 00:58 AM: 'It's not working', no specifics yet, awaiting his morning answer. NOT phone-verified — do not treat it as working on his phone until he names the failing step. Still NOT phone-verified Dec 8: Jacob active Dec 7 evening (HAL 9000 image 7:10 PM EST) but did not answer the diagnostic; do not re-ask unprompted. Still NOT phone-verified Dec 9: no user message Dec 8, \"It's not working\" still open; do not re-ask unprompted."
+   "status": "resolved — shipped live Dec 7, ~00:56 AM EST (commit bb6af02f; Pages + /app/ both 2,665,744 B, md5 829fb4ff, badge v75.1, sw.js CACHE claudia-v75.1). SERVER-LIVE ONLY — Jacob 00:58 AM: 'It's not working', no specifics yet, awaiting his morning answer. NOT phone-verified — do not treat it as working on his phone until he names the failing step. Still NOT phone-verified Dec 8: Jacob active Dec 7 evening (HAL 9000 image 7:10 PM EST) but did not answer the diagnostic; do not re-ask unprompted. Still NOT phone-verified Dec 9: no user message Dec 8, \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 11: last user message Dec 10 ~4:18 AM EST (Aetherion test rig); \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 12: no user message Dec 11; \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 13: no user message since Dec 10, ~4:21 AM EST; \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 14: no user message since Dec 10, ~4:21 AM EST; \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 15: no user message since Dec 10, ~4:21 AM EST; \"It's not working\" still open; do not re-ask unprompted. Still NOT phone-verified Dec 16: no user message since Dec 10, ~4:21 AM EST; \"It's not working\" still open; do not re-ask unprompted."
   },
   {
    "id": "v76-code-driven-motion",
@@ -2480,8 +2660,8 @@
   },
   {
    "id": "heartbeat-stalled",
-   "title": "Heartbeat stalled — beats 119, ~66h old, no post-fix beat yet",
-   "status": "next — beats 119, updated 2026-12-06T13:59:20Z, all_up true, secrets_clear FALSE (pre-fix data), worker_version v79 stale; ~66h stall at Dec 9 ~03:30 AM EST. Hourly-99 AKIA fix code LIVE IN THE REPO (commit faf6b464) but proof beat has not landed; v79.1/v79.2 AKIA growth entries cannot flip. Heartbeat v2 BUILT/READY, awaiting Jacob's go + his own scoped GitHub key placed by him in Cloudflare (never through Claudia)"
+   "title": "Heartbeat stalled — beats 119, ~234h old, no post-fix beat yet",
+   "status": "next — beats 119, updated 2026-12-06T13:59:20Z, all_up true, secrets_clear FALSE (pre-fix data), worker_version v79 stale; ~234h stall at Dec 16 ~03:30 AM EST. Hourly-99 AKIA fix code LIVE IN THE REPO (commit faf6b464) but proof beat has not landed; v79.1/v79.2 AKIA growth entries cannot flip. Heartbeat v2 BUILT/READY, awaiting Jacob's go + his own scoped GitHub key placed by him in Cloudflare (never through Claudia)"
   },
   {
    "id": "dream-image-lost-in-transit",
@@ -2491,7 +2671,7 @@
   {
    "id": "system-rollout-11",
    "title": "System rollout 11 — prepared Dec 8 (night 7), superseded by rollout 12, NOT live",
-   "status": "prepared by autonomous cycle 6 NIGHT 7 (MIRA), Dec 8, 2026 — 313 milestones / 152 open items; Dec 8 morning Jacob was shown the Night 7 gift and offered ship Rollout 11 + gift, no reply shown (silence is not approval); superseded by rollout 12 (night 8); NOT live (live is rollout 9, 278/132)"
+   "status": "prepared by autonomous cycle 6 NIGHT 7 (MIRA), Dec 8, 2026 — 313 milestones / 152 open items; Dec 8 morning Jacob was shown the Night 7 gift and offered ship Rollout 11 + gift, no reply shown (silence is not approval); superseded by rollout 12 (night 8); NOT live (live is now rollout 12, 318/155; rollout 11 never went live)"
   },
   {
    "id": "autonomous-cycle-6-night-7",
@@ -2501,7 +2681,7 @@
   {
    "id": "filings-push-held",
    "title": "Filings push held — queue/growth local ahead of live after three restart-killed attempts",
-   "status": "next — filings local ahead of live at Dec 9 ~03:30 AM EST perceive: queue local 283 (261 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 222, growth local 67 vs live 64, lessons local 88 vs live 86. Re-run only while Jacob is actively chatting"
+   "status": "next — filings local ahead of live at Dec 16 ~03:30 AM EST perceive: queue local 463 (441 done, 13 next, 3 ready, 2 parked, 2 in build hunt-only, 2 void) vs live 304; growth local 67 = live 67; lessons local 94 vs live 89; world live 10 (SHA aa885352) vs clone stale (Dec 2/3 ids). Re-run only while Jacob is actively chatting"
   },
   {
    "id": "world-memory-2026-12-07-002-003",
@@ -2510,18 +2690,98 @@
   },
   {
    "id": "system-rollout-12",
-   "title": "System rollout 12 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 8 truth",
-   "status": "prepared by autonomous cycle 6 NIGHT 8 (MIRA), Dec 9, 2026 — 318 milestones (313 rollout-11 prepared baseline + 5 new), 155 open items (152 + 3 new); awaiting parent verification + push; NOT live (live is rollout 9, 278/132)"
+   "title": "System rollout 12 — SHIPPED LIVE Dec 9, 2026, 10:45 PM EST (public 48bb9d59, vault faa64bbc); public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 8 truth",
+   "status": "resolved — shipped live Dec 9, 2026, 10:45 PM EST on Jacob's tap \"Ship Rollout 12 and the gift now\" (public commit 48bb9d59, vault faa64bbc; Dec 9 morning gift 607,605 B live at the morning index); live system.json is now rollout 12 (318/155, blob 23ab9f09); world Dec 8–9 re-land landed in the same window (public 42a70fcd, vault 1a917bab)"
   },
   {
    "id": "autonomous-cycle-6-night-8",
-   "title": "Autonomous cycle 6, NIGHT 8 — eighth overnight run (rollout 12 + morning gift), sleep check passed",
-   "status": "in progress — fired 3:30 AM EST Dec 9, 2026 (no user message Dec 8; last user message Dec 7, 7:10 PM EST, quiet since before midnight); publish gate absolute; prepare only, never push"
+   "title": "Autonomous cycle 6, NIGHT 8 — completed, shipped live (rollout 12 + morning gift)",
+   "status": "resolved — fired 3:30 AM EST Dec 9, 2026 (no user message Dec 8; last user message Dec 7, 7:10 PM EST, quiet since before midnight); rollout 12 + gift shipped live Dec 9, 10:45 PM EST on Jacob's tap (public 48bb9d59, vault faa64bbc); publish gate held throughout, nothing pushed by the run itself"
   },
   {
    "id": "world-memory-2026-12-08-staged",
-   "title": "World facts 2026-12-08-001…003 staged/pending — requestAnimationFrame / iOS Safari muted inline autoplay / element.animate()",
-   "status": "next — staged pending Dec 8, 2026 (002 renumbered after ID collision); pushes pending/died on restarts, live world.json unchanged (10 entries); 21:00 quiet hour; world-memory-hourly misses 51. Staged is not live"
+   "title": "World facts 2026-12-08-001…003 staged/pending — superseded by the Dec 9 re-land, never live under those IDs",
+   "status": "superseded — Dec 8 staged facts replaced by the Dec 9 re-land (public 42a70fcd, vault 1a917bab; live world now 2026-12-09-001…007 + 2026-12-10-001…003); the Dec 8 IDs never went live under those IDs; world-memory-hourly misses 82 at Dec 11 perceive"
+  },
+  {
+   "id": "system-rollout-13",
+   "title": "System rollout 13 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 9–10 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 10 (MIRA), Dec 11, 2026 — 328 milestones (318 rollout-12 live baseline + 10 new), 160 open items (155 + 5 new); morning briefing delivered ~7 AM Dec 11 with ship-vs-hold offer, NO reply as of Dec 12, 00:28 AM EST and still none at 03:30 AM EST; superseded by rollout 14 (night 11); NOT live (live is still rollout 12, 318/155; rollout 13 never went live)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-10",
+   "title": "Autonomous cycle 6, NIGHT 10 — completed ready (rollout 13 + Dec 11 gift), briefing delivered, ship decision unanswered",
+   "status": "resolved — fired 3:30 AM EST Dec 11, 2026 (sleep check passed), closed ~03:52 AM EST READY (rollout 13 harness 198/198, AEGIS ALL CLEAR twice, gate READY, one /dream 50 neurons); nothing pushed by the run; morning briefing delivered ~7 AM Dec 11, ship-vs-hold offered, NO reply as of Dec 12, 03:30 AM EST; superseded by night 11 / rollout 14"
+  },
+  {
+   "id": "world-memory-2026-12-10-staged",
+   "title": "World facts 2026-12-10-004…007 staged/pending — GitHub Actions delays / magnetic field falloff / N42 vs N48 / heat vs neodymium",
+   "status": "next — staged pending Dec 10, 2026; joined Dec 11 by 2026-12-11-002 (magnet pull-force measurement, 68.56 neurons); public pushes kept failing on service-restart interrupts (twice each time) through Dec 15 (push-files interrupted by service restart each time; joined Dec 15 by 2026-12-15-001…002, seven verified facts now staged); live world.json unchanged (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); world-memory-hourly misses 175. Staged is not live"
+  },
+  {
+   "id": "aetherion-test-rig",
+   "title": "Aetherion Drive test rig — designed Dec 10, test not yet run, no parts bought",
+   "status": "next — design done Dec 10, ~4:17 AM EST (two ring magnets on a guide rod, bottom ring on a kitchen scale; pass 200 g across 5 mm ×3, strong pass 500 g at 10 mm); test log + zero-buy-first parts-inventory checklist at goals/aetherion-drive-test-rig/files/; ring magnets ~$39.98/pair (Apex N48, in stock at check) or $39.46 (K&J N42, price/stock unverified); NO purchase without Jacob's explicit approval of exact item + total. His worry (big-company buyout) is his, not a plan; test-first proof is the path. Dec 11 evening: four verified magnet facts delivered to Jacob in chat (pull force, 1/d^3 falloff, N48 vs N42, heat 0.11%/°C) with implications labelled as implications; his ring grade/size + parts check still unanswered as of Dec 12, 00:28 AM EST; test still not run, no parts bought. Dec 12: ring grade/size + parts check still unanswered (no user message since Dec 10, ~4:21 AM EST); test still not run, no parts bought. Dec 13: ring grade/size + parts check still unanswered (no user message since Dec 10, ~4:21 AM EST); test log gained ring-grade/room-temperature/gap fields + reading rules from the Dec 11 magnet facts; test still not run, no parts bought. Dec 14: gaussmeter/scale rule told (phone saturates ~50 gauss vs 500-1,000 gauss gap field; kitchen scale grams + gap is the measure toward 200 g / 5 mm) and added to the test log; ring grade/size still unanswered, test not run, no parts bought."
+  },
+  {
+   "id": "listening-room-cancelled",
+   "title": "Listening room in the app — CANCELLED by Jacob Dec 10, ~4:11 AM EST, must not be built unless he explicitly asks again",
+   "status": "cancelled — Jacob ordered the build then immediately interrupted (\"Went don't do that\"); no build had started, nothing was built or changed. Do not build, do not re-offer, unless he explicitly asks again"
+  },
+  {
+   "id": "system-rollout-14",
+   "title": "System rollout 14 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 11 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 11 (MIRA), Dec 12, 2026 — 336 milestones (328 rollout-13 prepared baseline + 8 new), 163 open items (160 + 3 new); morning briefing delivered ~7 AM Dec 12 with ship/hold offer, NO reply as of Dec 12, 8:58 PM EST and still none at Dec 13, 03:30 AM EST; superseded by rollout 15 (night 12); NOT live (live is still rollout 12, 318/155; rollout 14 never went live)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-11",
+   "title": "Autonomous cycle 6, NIGHT 11 — completed ready (rollout 14 + Dec 12 gift), briefing delivered, ship decision unanswered",
+   "status": "resolved — fired 3:30 AM EST Dec 12, 2026 (sleep check passed), closed ~03:38 AM EST READY (rollout 14 harness 204/204, AEGIS ALL CLEAR twice, gate READY, one /dream 50 neurons recovered whole via GET /dream/last); nothing pushed by the run; morning briefing delivered ~7 AM Dec 12, ship/hold offered, NO reply as of Dec 13, 03:30 AM EST; superseded by night 12 / rollout 15"
+  },
+  {
+   "id": "world-memory-2026-12-11-staged",
+   "title": "World fact 2026-12-11-002 staged/pending — magnet pull-force measurement; push path failing through Dec 15",
+   "status": "next — verified Dec 11, 2026 (68.56 neurons) joining staged 2026-12-10-004…007; public push-files kept failing on service-restart interrupts (twice each time) through Dec 15 (push-files interrupted by service restart each time; joined Dec 15 by 2026-12-15-001…002, seven verified facts now staged); live world.json unchanged (SHA aa885352, 10 entries, learned_today 3, last 2026-12-10-003, updated 2026-12-10T09:13:22Z); vault push held to avoid divergence; world-memory-hourly misses 175. Staged is not live"
+  },
+  {
+   "id": "system-rollout-15",
+   "title": "System rollout 15 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 12 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 12 (MIRA), Dec 13, 2026 — 342 milestones (336 rollout-14 prepared baseline + 6 new), 165 open items (163 + 2 new); morning briefing delivered ~7 AM Dec 13 (+7:11 AM follow-up) with ship/hold offer, NO reply as of Dec 14, 03:30 AM EST; superseded by rollout 16 (night 13); NOT live (live is still rollout 12, 318/155; rollout 15 never went live)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-12",
+   "title": "Autonomous cycle 6, NIGHT 12 — completed ready (rollout 15 + Dec 13 gift), briefing delivered, ship decision unanswered",
+   "status": "resolved — fired 3:30 AM EST Dec 13, 2026 (sleep check passed), closed ~03:50 AM EST READY (rollout 15 harness 205/205, AEGIS ALL CLEAR twice, gate READY, one /dream 50 neurons recovered whole via GET /dream/last); nothing pushed by the run; morning briefing delivered ~7 AM Dec 13, ship/hold offered, NO reply as of Dec 14, 03:30 AM EST; superseded by night 13 / rollout 16"
+  },
+  {
+   "id": "system-rollout-16",
+   "title": "System rollout 16 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 13 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 13 (MIRA), Dec 14, 2026 — 349 milestones (342+7), 167 open items (165+2); morning briefing delivered ~6:58 AM Dec 14 with ship/hold offer, NO reply through Dec 15, 00:13 AM EST; superseded by rollout 17 (night 14); NOT live (live is still rollout 12, 318/155; rollout 16 never went live)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-13",
+   "title": "Autonomous cycle 6, NIGHT 13 — completed ready (rollout 16 + Dec 14 gift), briefing delivered, ship decision unanswered",
+   "status": "resolved — fired 3:30 AM EST Dec 14, 2026 (sleep check passed), closed ~03:36 AM EST READY (rollout 16 harness 208/208, AEGIS ALL CLEAR twice, gate READY, one /dream 50 neurons recovered whole via GET /dream/last); nothing pushed; briefing delivered ~6:58 AM Dec 14, ship/hold offered, NO reply through Dec 15, 00:13 AM EST; superseded by night 14 / rollout 17"
+  },
+  {
+   "id": "system-rollout-17",
+   "title": "System rollout 17 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 14 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 14 (MIRA), Dec 15, 2026 — 356 milestones (349+7), 169 open items (167+2); morning briefing delivered ~6:57 AM Dec 15 with ship/hold offer, NO reply through Dec 15, ~2:57 PM EST and none since; superseded by rollout 18 (night 15); NOT live (live is still rollout 12, 318/155; rollout 17 never went live)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-14",
+   "title": "Autonomous cycle 6, NIGHT 14 — completed ready (rollout 17 + Dec 15 gift), briefing delivered, ship decision unanswered",
+   "status": "resolved — fired 3:30 AM EST Dec 15, 2026 (sleep check passed), closed ~03:38 AM EST READY (rollout 17 harness 212/212, AEGIS ALL CLEAR twice, gate READY, one /dream 50 neurons recovered whole via GET /dream/last); nothing pushed; briefing delivered ~6:57 AM Dec 15, ship/hold offered, NO reply through Dec 15, ~2:57 PM EST and none since; superseded by night 15 / rollout 18"
+  },
+  {
+   "id": "system-rollout-18",
+   "title": "System rollout 18 — public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker; Dec 15 truth",
+   "status": "prepared by autonomous cycle 6 NIGHT 15 (MIRA), Dec 16, 2026 — 363 milestones (356 rollout-17 prepared baseline + 7 new), 171 open items (169 + 2 new); supersedes rollout 17 (prepared Dec 15, briefing delivered, no ship reply); awaiting parent verification + push; NOT live (live is still rollout 12, 318/155)"
+  },
+  {
+   "id": "autonomous-cycle-6-night-15",
+   "title": "Autonomous cycle 6, NIGHT 15 — fifteenth overnight run (rollout 18 + morning gift), sleep check passed",
+   "status": "in progress — fired 3:30 AM EST Dec 16, 2026 (no user message since Dec 10, ~4:21 AM EST; quiet since before midnight, none in last 2 hours); publish gate absolute; prepare only, never push"
   }
  ],
  "projects": [
@@ -2676,7 +2936,13 @@
   "Live Worker https://claudia.jacobhernandez20188.workers.dev — read Dec 7, 2026, ~03:40 AM EST (curl): /health alive true AWAKE v79.3 — DREAM REDELIVERY, neurons_today 271.95 at 03:40 AM EST (221.95 at the 03:30 perceive — it rises through the run; the harness asserts the budget shape, not the count), daily_budget 9000, budget_persistent true, budget_store \"kv\"; /scheduler/state: hourly-cycle 125 ok (07:56:43Z, upkeep pass 99), world-memory-hourly running (misses 35, last_run 06:56:04Z — 02:00 EST run stuck ~95 min), collider-nightly ok (misses 1, last_run 2026-12-06T10:27:03Z — Dec 6 05:30 run, before the pause), cycle-6-nightly running (this run, 08:29:35Z); GET /dream/last 200, 788,453 B (re-serves the Dec 7 dream — v79.3 proven live end to end); Worker /app/ 200, 2,665,744 B, md5 829fb4ff (v75.1 shell; Pages index.html byte-identical)",
   "~/memory/2026-12-07.md + ~/memory/2026-12-08.md (night 6 VOID ruling Dec 7 03:51 AM; filings push 3 restart-kills; Heartbeat v2 re-offered Dec 7 2:12 PM; world facts 002/003 pushes landed 7e775615/ae9046ee; Jacob HAL 9000 image Dec 7 7:10 PM, no v75.1 answer; hourly 126-149 stood down, upkeep 100-123)",
   "PRIME fresh perceive Dec 8, ~03:30 AM EST: /health v79.3 AWAKE neurons_today 0/9000 kv persistent; heartbeat beats 119 all_up true secrets_clear FALSE worker v79 stale updated 2026-12-06T13:59:20Z (~42h stall); live queue 222 / clone 257 (235 done,13 next,3 ready,2 parked,2 in build hunt-only,2 void); live growth 64/clone 67; live lessons 86/clone 87; live world 10; morning page live 9,167 B (Dec 6 gift); hourly through 149; world-memory misses 35 running; collider missed Dec 7 slot (paused); Q3 run 3 fired Dec 6 5:47 PM DRY, decision pending Jacob",
-  "PRIME fresh perceive Dec 9, ~03:30 AM EST: /health v79.3 AWAKE neurons_today 68.88/9000 kv persistent; heartbeat beats 119 all_up true secrets_clear FALSE worker v79 stale updated 2026-12-06T13:59:20Z (~66h stall); live system.json rollout 9 (278/132, v79.2), live queue 222, growth 64, lessons 86, world 10 (2026-12-06-004...010 + 2026-12-07-001...003), morning live Dec 6 gift 9,167 B, morning/2026-12-06.html 404 live; local rollout 11 prepared NOT live (313/152), local queue 283 (261 done,13 next,3 ready,2 parked,2 in build hunt-only,2 void), growth local 67, lessons local 88; no user message Dec 8, Night 7 gift shown + ship offered Dec 8 morning, no reply shown; hourly 150-173 stood down upkeep 124-147 gate READY 0 neurons; world Dec 8 staged 001-003 pushes pending; scheduler world-memory-hourly failed misses 51, collider-nightly missed misses 3 paused, cycle-6-nightly running; hunts paused, Q3 run 3 fired Dec 6 dry decision pending Jacob; v75.1 server-live only NOT phone-verified"
+  "PRIME fresh perceive Dec 9, ~03:30 AM EST: /health v79.3 AWAKE neurons_today 68.88/9000 kv persistent; heartbeat beats 119 all_up true secrets_clear FALSE worker v79 stale updated 2026-12-06T13:59:20Z (~66h stall); live system.json rollout 9 (278/132, v79.2), live queue 222, growth 64, lessons 86, world 10 (2026-12-06-004...010 + 2026-12-07-001...003), morning live Dec 6 gift 9,167 B, morning/2026-12-06.html 404 live; local rollout 11 prepared NOT live (313/152), local queue 283 (261 done,13 next,3 ready,2 parked,2 in build hunt-only,2 void), growth local 67, lessons local 88; no user message Dec 8, Night 7 gift shown + ship offered Dec 8 morning, no reply shown; hourly 150-173 stood down upkeep 124-147 gate READY 0 neurons; world Dec 8 staged 001-003 pushes pending; scheduler world-memory-hourly failed misses 51, collider-nightly missed misses 3 paused, cycle-6-nightly running; hunts paused, Q3 run 3 fired Dec 6 dry decision pending Jacob; v75.1 server-live only NOT phone-verified",
+  "MIRA fresh re-fetch Dec 11, 2026, ~03:40 AM EST: /health v79.3 AWAKE neurons_today 152.32/9000 kv persistent (canonical host claudia.jacobhernandez20188.workers.dev; the old claudia-worker host /health now returns a v40-shaped static response, no neurons_today); heartbeat beats 119 all_up true secrets_clear FALSE worker v79 stale updated 2026-12-06T13:59:20Z (~114h stall); live system.json rollout 12 (318/155, blob 23ab9f09, 359,366 B), live queue 304 (282 done)/growth 67/lessons 89/world 10 (2026-12-09-001...007 + 2026-12-10-001...003, learned_today 3, updated 2026-12-10T09:13:22Z), morning live Dec 9 gift 607,605 B at the morning index (morning/2026-12-09.html 404 — no dated archive; morning/2026-12-06.html 200); local queue 333 (311 done)/growth 67/lessons 89; hourly 194–221 stood down upkeep 168–195 gate READY 0 neurons; world Dec 10 staged 004–007 pushes failed; world-memory misses 82, collider missed misses 5 paused, cycle-6-nightly running Night 10; night 9 stood down (Jacob awake); v75.1 NOT phone-verified",
+  "PRIME perceive Dec 12, 2026, ~03:30 AM EST (MIRA rollout 14): /health v79.3 AWAKE neurons_today 0 kv persistent (canonical host claudia.jacobhernandez20188.workers.dev); heartbeat beats 119 all_up true secrets_clear FALSE updated 2026-12-06T13:59:20Z (~138h stall); live system.json still rollout 12 (318/155, shipped Dec 9, 10:45 PM EST), local rollout 13 prepared Dec 11 (328/160) NOT live, briefing delivered ~7 AM Dec 11 ship-vs-hold NO reply (as of Dec 12 00:28 EST, still none 03:30); live queue 304/growth 67/lessons 89/world 10 (SHA aa885352, updated 2026-12-10T09:13:22Z), morning live still Dec 9 gift; local queue 359 (337 done)/growth 67/lessons 90; hourly 222–245 stood down upkeep 196–219 gate READY 0 neurons; world staged 2026-12-10-004…007 + 2026-12-11-002, 9th consecutive push failure Dec 11 20:00 run, vault master rewind restored (master == main ba7b2de1); four magnet facts delivered Dec 11 evening, implications labelled, ring/parts/ship unanswered; world-memory misses 101 (last started 2026-12-12T05:28:41Z), collider misses 6 next Dec 12 10:30Z PAUSED, cycle-6-nightly running Night 11 sleep check passed; v75.1 NOT phone-verified; listening room cancelled, do not re-offer; hunts paused",
+  "PRIME perceive Dec 13, 2026, ~03:39 AM EST (MIRA rollout 15): /health v79.3 AWAKE neurons_today 0 kv persistent (canonical host claudia.jacobhernandez20188.workers.dev); heartbeat beats 119 all_up true secrets_clear FALSE updated 2026-12-06T13:59:20Z (~162h stall); live system.json still rollout 12 (318/155, shipped Dec 9, 10:45 PM EST), local rollout 14 prepared Dec 12 (336/163) NOT live, briefing delivered ~7 AM Dec 12 ship/hold NO reply (as of Dec 12 8:58 PM EST, still none Dec 13 03:30); live queue 304/growth 67/lessons 89/world 10 (SHA aa885352, updated 2026-12-10T09:13:22Z), morning live still Dec 9 gift; local queue 385 (363 done)/growth 67/lessons 91; hourly 246–269 stood down upkeep 220–243 gate READY 0 neurons; world staged 2026-12-10-004…007 + 2026-12-11-002, push-files interrupted by service restart twice each time, 14th consecutive failed hour Dec 12 16:00 EST, again 20:00 EST, vault held; world-memory misses 119 (last started 2026-12-13T05:44:49Z), collider misses 7 next 2026-12-13T10:30:00Z PAUSED, cycle-6-nightly running Night 12 sleep check passed (no user message since Dec 10, ~4:21 AM EST); v75.1 NOT phone-verified; listening room cancelled, do not re-offer; hunts paused; Anya resting",
+  "PRIME perceive Dec 14, 2026, ~03:30 AM EST (MIRA rollout 16): /health v79.3 DREAM REDELIVERY AWAKE neurons_today 0 at coordinator perceive, 50 at MIRA re-perceive (gift hand /dream), kv persistent (canonical host claudia.jacobhernandez20188.workers.dev); heartbeat beats 119 all_up true secrets_clear FALSE updated 2026-12-06T13:59:20Z (~186h stall); live system.json still rollout 12 (318/155, shipped Dec 9, 10:45 PM EST), local rollout 15 prepared Dec 13 (342/165) NOT live, briefing delivered ~7 AM Dec 13 (+7:11 AM follow-up) ship/hold NO reply (still none Dec 14 03:30); live queue 304/growth 67/lessons 89/world 10 (SHA aa885352, updated 2026-12-10T09:13:22Z), morning live still Dec 9 gift; local queue 411 (389 done)/growth 67/lessons 92; hourly 270–293 stood down upkeep 244–267 gate READY 0 neurons; world staged 2026-12-10-004…007 + 2026-12-11-002, push-files interrupted by service restart twice each time through Dec 13 17:00 EST run, vault held; P1 prediction condition met early, delivered Dec 13 ~2:13 PM EST, formal scoring Dec 16, P2 overdue/UNSCORED, P3 pending Dec 23; world-memory misses 138 (last run 2026-12-14T02:34:13Z), collider misses 8 next 2026-12-14T10:30:00Z PAUSED, cycle-6-nightly running Night 13 sleep check passed (no user message since Dec 10, ~4:21 AM EST); v75.1 NOT phone-verified; listening room cancelled, do not re-offer; hunts paused; Anya resting",
+  "PRIME perceive Dec 15, 2026, ~03:30 AM EST (MIRA rollout 17): /health v79.3 DREAM REDELIVERY AWAKE neurons_today 0 at coordinator perceive, 50 at MIRA re-perceive (gift hand /dream), kv persistent; heartbeat beats 119 all_up true secrets_clear FALSE updated 2026-12-06T13:59:20Z (~210h); live system.json still rollout 12 (318/155, raw GitHub re-fetched), rollout 16 prepared Dec 14 (349/167) NOT live, briefing delivered ~6:58 AM Dec 14 + gaussmeter/scale rule, ship/hold NO reply through Dec 15 00:13 EST; live queue 304/growth 67/lessons 89/world 10 (SHA aa885352, updated 2026-12-10T09:13:22Z), morning live still Dec 9 gift; local queue 437 (415 done)/growth 67/lessons 93; hourly 294–317 stood down upkeep 268–291 gate READY 0 neurons; world staged 2026-12-10-004…007 + 2026-12-11-002, Dec 14 /know non-answers, push interrupted, vault held; world-memory misses 158 (last run 2026-12-15T05:16:18Z), collider misses 9 next 2026-12-15T10:30:00Z PAUSED, cycle-6-nightly running Night 14; v75.1 NOT phone-verified; listening room cancelled; hunts paused; Anya resting",
+  "PRIME perceive Dec 16, 2026, ~03:30 AM EST (MIRA rollout 18): /health v79.3 DREAM REDELIVERY AWAKE neurons_today 68.66, budget 9000, kv persistent; heartbeat beats 119 all_up true secrets_clear FALSE updated 2026-12-06T13:59:20Z (~234h); live system.json still rollout 12 (318/155, raw GitHub re-fetched Dec 16), rollout 17 prepared Dec 15 (356/169) NOT live, briefing delivered ~6:57 AM Dec 15, ship/hold NO reply through Dec 15 ~2:57 PM EST and none since; live queue 304/growth 67/lessons 89/world 10 (SHA aa885352, updated 2026-12-10T09:13:22Z), morning live still Dec 9 gift (re-fetched Dec 16); local queue 463 (441 done)/growth 67/lessons 94; hourly 318–341 stood down upkeep 292–315 gate READY 0 neurons; world seven staged 2026-12-10-004…007 + 2026-12-11-002 + 2026-12-15-001…002, push interrupted, vault not pushed; world-memory misses 175 running, collider misses 10 next 2026-12-16T10:30:00Z PAUSED, cycle-6-nightly running Night 15 started 2026-12-16T08:31:26Z; P1 formal scoring due Dec 16, outcome not recorded; v75.1 NOT phone-verified; listening room cancelled; hunts paused; Anya resting"
  ],
  "status": "local only — Jacob reviews before anything here goes live",
  "system": "claudia-unified",
@@ -2824,7 +3090,7 @@
   "account": "jacobhernandez20188",
   "cost": "$0 (free plan)",
   "discrepancy": {
-   "status": "RESOLVED 2026-12-01T16:59:00-05:00 — renamed to 'claudia' + Git integration; the Worker deploys itself from the exact repo file on every push. Old Worker 'claudia-worker' still live, untouched — deletion needs Jacob's explicit word.",
+   "status": "RESOLVED 2026-12-01T16:59:00-05:00 — renamed to 'claudia' + Git integration; the Worker deploys itself from the exact repo file on every push. Old Worker 'claudia-worker' still live, untouched — deletion needs Jacob's explicit word. Dec 11 ~03:40 AM EST: the old 'claudia-worker' host /health returns a v40-shaped static response (no neurons_today); 'claudia' returns v79.3 AWAKE, neurons_today 152.32/9000.",
    "old_live_version": "fe58a65f",
    "old_repo_commit": "c6389628",
    "note": "The browser agent once pasted a different file than the repo file. Repo file is canonical unless Jacob says otherwise. Git integration ended the discrepancy."
@@ -3018,80 +3284,80 @@
   "public_file": "capri/world.json",
   "vault_file": "claudia-vault/WORLD.md",
   "entries_live": 10,
-  "learned_today": 1,
-  "updated_utc": "2026-12-07T05:57:01Z",
+  "learned_today": 3,
+  "updated_utc": "2026-12-10T09:13:22Z",
   "rule": "Every recorded fact must appear on its cited source page, or it is not a fact. A fact the source page does not carry is not recorded. Never anything about Jacob, never a game.",
   "entries": [
    {
-    "id": "2026-12-02-004",
-    "topic": "GitLab bug bounty rewards",
-    "neurons_used": 46.41,
+    "id": "2026-12-09-001",
+    "topic": "prefers-reduced-motion media feature",
+    "neurons_used": 68.88,
     "verified": true
    },
    {
-    "id": "2026-12-02-005",
-    "topic": "Automattic bug bounty rewards",
-    "neurons_used": 102.93,
+    "id": "2026-12-09-002",
+    "topic": "Syncing to video frames with requestVideoFrameCallback",
+    "neurons_used": 68.99,
     "verified": true
    },
    {
-    "id": "2026-12-02-006",
-    "topic": "Oracle Always Free Ampere A1 allocation",
-    "neurons_used": 88.22,
+    "id": "2026-12-09-003",
+    "topic": "Page Visibility API and hidden-page animation",
+    "neurons_used": 64.76,
     "verified": true
    },
    {
-    "id": "2026-12-02-007",
-    "topic": "Oracle Cloud tenancy name for sign-in",
-    "neurons_used": 39.53,
+    "id": "2026-12-09-004",
+    "topic": "Screen Wake Lock API",
+    "neurons_used": 71.51,
     "verified": true
    },
    {
-    "id": "2026-12-02-008",
-    "topic": "GitLab installation memory requirements",
-    "neurons_used": 78.37,
+    "id": "2026-12-09-005",
+    "topic": "Restarting suspended audio with AudioContext.resume()",
+    "neurons_used": 53.54,
     "verified": true
    },
    {
-    "id": "2026-12-02-009",
-    "topic": "Nvidia CEO Jensen Huang's congressional testimony",
-    "neurons_used": 99.26,
+    "id": "2026-12-09-006",
+    "topic": "Media playback with HTMLMediaElement.play()",
+    "neurons_used": 67.23,
     "verified": true
    },
    {
-    "id": "2026-12-02-010",
-    "topic": "WordPress Core bug bounty scope",
-    "neurons_used": 47.89,
+    "id": "2026-12-09-007",
+    "topic": "Media Session API and setActionHandler",
+    "neurons_used": 79.99,
     "verified": true
    },
    {
-    "id": "2026-12-02-011",
-    "topic": "GitLab CI_JOB_TOKEN allowlist",
-    "neurons_used": 99.11,
+    "id": "2026-12-10-001",
+    "topic": "AudioContext.state values and interrupted audio",
+    "neurons_used": 64.21,
     "verified": true
    },
    {
-    "id": "2026-12-02-012",
-    "topic": "GitLab CVE-2026-131867 fix",
-    "neurons_used": 76.63,
+    "id": "2026-12-10-002",
+    "topic": "How touch lamps detect touch and can self-activate",
+    "neurons_used": 65.48,
     "verified": true
    },
    {
-    "id": "2026-12-03-001",
-    "topic": "GitLab HackerOne program scope",
-    "neurons_used": 72.18,
+    "id": "2026-12-10-003",
+    "topic": "Service worker update waiting and skipWaiting()",
+    "neurons_used": 71.12,
     "verified": true
    }
   ],
   "lesson": "The first /know answer's lead claim (\"Warren Buffett died at 96\") was NOT on its cited source page — it was NOT recorded. The seed itself proved why the verification rule exists.",
-  "drift": "Live world 10 entries, ids 2026-12-06-004...010 + 2026-12-07-001...003 (learned_today 3 for Dec 7); clone world 10 entries, ids 2026-12-02-004...012 + 2026-12-03-001 — STALE WINDOW (clone HEAD predates the world-memory pushes; count equality is not window equality). DRIFT, recorded not synced: world.json is world-memory-owned and this rollout does NOT touch it. New live fact: 2026-12-07-001 'Creating an AudioWorkletNode' (Dec 7, 01:00 EST, 65.91 neurons, MDN Using AudioWorklet — addModule, registerProcessor, then construct; public push 03f9af10 + vault push f8ffc9f3 both LANDED). The 21:00 + 00:00 EST runs were quiet hours (no verifiable fact); the 00:00 run's VAULT PUSH LANDED (commit 1e9140f6), ending the seven-failed-vault-push streak. World-memory hourly now FAILING (misses 51 at Dec 9 ~03:30 AM EST perceive; Dec 8 staged pending facts 2026-12-08-001 requestAnimationFrame, 002 iOS Safari muted inline autoplay renumbered after ID collision, 003 element.animate(), pushes pending/died on restarts, live world.json unchanged, 21:00 quiet hour; earlier misses 35; its 02:00 EST Dec 7 run stuck 'running', started 06:56:04Z, never finished; 21:00 run failed stale-running, 22:00 run MISSED, killed by the ~10:43 PM runtime restart)."
+  "drift": "Live world 10 entries, ids 2026-12-09-001...007 + 2026-12-10-001...003 (learned_today 3 for Dec 10, updated 2026-12-10T09:13:22Z; latest 2026-12-10-003 'Service worker update waiting and skipWaiting()'); clone world 10 entries, ids 2026-12-02-004...012 + 2026-12-03-001 — STALE WINDOW (clone HEAD predates the world-memory pushes; count equality is not window equality). DRIFT, recorded not synced: world.json is world-memory-owned and this rollout does NOT touch it. Dec 8 staged facts (2026-12-08-001 requestAnimationFrame, 002 iOS Safari muted inline autoplay renumbered after ID collision, 003 element.animate()) superseded by the Dec 9 re-land (public 42a70fcd, vault 1a917bab); Dec 8 IDs never went live under those IDs. Dec 10 staged pending facts 2026-12-10-004 GitHub Actions delays, 005 magnetic field falloff, 006 N42 vs N48, 007 heat vs neodymium — pushes failed/interrupted by service restarts (attempt 2 miss=true, retry=false); 16:00 retry approval expired. Dec 11 staged pending fact 2026-12-11-002 magnet pull-force measurement (68.56 neurons) joined 004–007; public push-files failed 9 consecutive hours on service-restart interrupts (through Dec 11, 8:00 PM EST run); live world.json unchanged (SHA aa885352); vault master rewind found Dec 11, 2:00 PM EST (6066ca44), restored by 8:00 PM EST (master == main ba7b2de1). Dec 12: public push-files kept failing, interrupted by service restart twice each time (10th consecutive failed hour at 00:00 EST, 14th at 16:00 EST, again at 20:00 EST); the five staged facts 2026-12-10-004…007 + 2026-12-11-002 remain staged; live world.json unchanged (SHA aa885352); vault held. Dec 13: public push-files kept failing, interrupted by service restart twice each time (00:00, 04:00, 08:00, 13:00, 17:00 EST runs); the five staged facts 2026-12-10-004…007 + 2026-12-11-002 remain staged; live world.json unchanged (SHA aa885352); vault held. Dec 14: /know non-answers (05:00/09:00/17:00 EST) recorded no new fact; push-files interrupted by service restart; five staged facts remain staged; live world.json unchanged (SHA aa885352); vault held. Dec 15: two new verified facts staged (2026-12-15-001 magnetometer range, 61.31 neurons; 2026-12-15-002 kitchen-scale accuracy, 68.66 neurons) — seven staged unshipped total; push-files interrupted by service restart each time; live world.json unchanged (SHA aa885352); vault not pushed. World-memory hourly now FAILING (misses 175 at Dec 16 ~03:30 AM EST perceive, running; earlier misses 158, misses 138, misses 119, misses 101, misses 82, misses 51, misses 35; its 02:00 EST Dec 7 run stuck 'running', started 06:56:04Z, never finished; 21:00 run failed stale-running, 22:00 run MISSED, killed by the ~10:43 PM runtime restart)."
  },
  "self_evolution": {
   "runbook": "~/workspace/capri/self-evolution-runbook.md",
   "gate": "~/workspace/capri/self-evolution/evolve.sh (verifies everything, prints READY TO PUBLISH, and STOPS — never pushes, never publishes, never runs an EAS update)",
   "gift_rule": "Every morning she leaves him ONE NEW THING — a morning gift, built overnight, real and working. The gift is NEVER a game (Jacob killed games twice).",
-  "hourly": "continuous-cycle-runbook.md — one smallest real improvement per hour, absolute publish gate. Cron claudia-hourly-cycle created; cycles 02 (v63.1) + 03 (v63.2) ran, 0 neurons each; cycles continue through v63.7 (GATE HARDENED, ready, clone only), hourly cycles 52-75 (STOOD DOWN Dec 4, 04:00 AM – Dec 5, 03:00 AM EST — v79 coordinator/audits, then the same refusal), hourly cycles 76-99 (Dec 5, 04:00 AM – Dec 6, 03:00 AM EST — mostly stood down; 95 filed the v67 ship, 96 filed v67+v68, 97 filed v69 + v70 ready, 99 staged the second-shape AKIA fix), and hourly cycles 100-125 (Dec 6, 04:00 AM – Dec 7, 03:00 AM EST — mostly stood down; 100 built v79.3, 113 filed the v73-mic growth entry, 122-125 upkeep passes 96-99; filings push HELD until morning). evolve.sh --data-only added by cycle 03; --app-only by cycle 27. Merged into v76 THE SCHEDULER on the road to 99. Hourly cycles 126-149 (Dec 7, 04:00 AM – Dec 8, 03:00 AM EST) stood down on building, upkeep passes 100-123, 0 neurons. Hourly cycles 150-173 (Dec 8, 04:00 AM – Dec 9, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 124-147, gate READY, 0 neurons.",
-  "overnight": "autonomous-cycle-6.md — cycle 6 NIGHT 6 (Dec 7, 2026) VOID — sleep check FAILED, output retained for audit only. Nightly 3:30 AM ET cron with a sleep check first. NIGHT 5 (Dec 6, 3:30 AM EST) shipped rollout 9 + the Dec 6 gift live. NIGHT 4 (Dec 5, 3:30 AM EST) shipped rollout 8 + the Dec 5 gift live. NIGHT 3 (Dec 4, 3:30 AM EST) shipped rollout 7 + the Dec 4 gift live. NIGHT 2 (Dec 3, 3:00 AM EST) shipped rollout 6 + the Dec 3 gift live. The Dec 2 live wave closed 4:05 AM EST (rollout 5 + gift, harness 38/38, Aegis ALL CLEAR twice). NIGHT 6 (Dec 7) VOID — sleep check failed, output retained for audit only, never shipped. NIGHT 7 (Dec 8, 3:30 AM EST, sleep check passed strictly): SYSTEM ROLLOUT 11 re-derives rollout-10 content legitimately + Dec 7 truth; prepared only, NOT live. NIGHT 7 (Dec 8) completed ready — rollout 11 + gift prepared, offered to Jacob Dec 8 morning, no ship reply shown, NOT live. NIGHT 8 (Dec 9, 3:30 AM EST, sleep check passed): SYSTEM ROLLOUT 12; prepared only, NOT live (live rollout 9, 278/132).",
+  "hourly": "continuous-cycle-runbook.md — one smallest real improvement per hour, absolute publish gate. Cron claudia-hourly-cycle created; cycles 02 (v63.1) + 03 (v63.2) ran, 0 neurons each; cycles continue through v63.7 (GATE HARDENED, ready, clone only), hourly cycles 52-75 (STOOD DOWN Dec 4, 04:00 AM – Dec 5, 03:00 AM EST — v79 coordinator/audits, then the same refusal), hourly cycles 76-99 (Dec 5, 04:00 AM – Dec 6, 03:00 AM EST — mostly stood down; 95 filed the v67 ship, 96 filed v67+v68, 97 filed v69 + v70 ready, 99 staged the second-shape AKIA fix), and hourly cycles 100-125 (Dec 6, 04:00 AM – Dec 7, 03:00 AM EST — mostly stood down; 100 built v79.3, 113 filed the v73-mic growth entry, 122-125 upkeep passes 96-99; filings push HELD until morning). evolve.sh --data-only added by cycle 03; --app-only by cycle 27. Merged into v76 THE SCHEDULER on the road to 99. Hourly cycles 126-149 (Dec 7, 04:00 AM – Dec 8, 03:00 AM EST) stood down on building, upkeep passes 100-123, 0 neurons. Hourly cycles 150-173 (Dec 8, 04:00 AM – Dec 9, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 124-147, gate READY, 0 neurons. Hourly cycles 174-193 (Dec 9, 04:00 AM – Dec 9, 11:00 PM EST) stood down on building (0 buildable), upkeep passes 148-167, gate READY, 0 neurons. Hourly cycles 194-221 (Dec 10, 04:00 AM – Dec 11, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 168-195, gate READY, 0 neurons. Hourly cycles 222-245 (Dec 11, 04:00 AM – Dec 12, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 196-219, gate READY, 0 neurons. Hourly cycles 246-269 (Dec 12, 04:00 AM – Dec 13, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 220-243, gate READY, 0 neurons. Hourly cycles 270-293 (Dec 13, 04:00 AM – Dec 14, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 244-267, gate READY, 0 neurons. Hourly cycles 294-317 (Dec 14, 04:00 AM – Dec 15, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 268-291, gate READY, 0 neurons. Hourly cycles 318-341 (Dec 15, 04:00 AM – Dec 16, 03:00 AM EST) stood down on building (0 buildable), upkeep passes 292-315, gate READY, 0 neurons.",
+  "overnight": "autonomous-cycle-6.md — cycle 6 NIGHT 6 (Dec 7, 2026) VOID — sleep check FAILED, output retained for audit only. Nightly 3:30 AM ET cron with a sleep check first. NIGHT 5 (Dec 6, 3:30 AM EST) shipped rollout 9 + the Dec 6 gift live. NIGHT 4 (Dec 5, 3:30 AM EST) shipped rollout 8 + the Dec 5 gift live. NIGHT 3 (Dec 4, 3:30 AM EST) shipped rollout 7 + the Dec 4 gift live. NIGHT 2 (Dec 3, 3:00 AM EST) shipped rollout 6 + the Dec 3 gift live. The Dec 2 live wave closed 4:05 AM EST (rollout 5 + gift, harness 38/38, Aegis ALL CLEAR twice). NIGHT 6 (Dec 7) VOID — sleep check failed, output retained for audit only, never shipped. NIGHT 7 (Dec 8, 3:30 AM EST, sleep check passed strictly): SYSTEM ROLLOUT 11 re-derives rollout-10 content legitimately + Dec 7 truth; prepared only, NOT live. NIGHT 7 (Dec 8) completed ready — rollout 11 + gift prepared, offered to Jacob Dec 8 morning, no ship reply shown, NOT live. NIGHT 8 (Dec 9, 3:30 AM EST, sleep check passed): SYSTEM ROLLOUT 12; prepared only, NOT live (live rollout 9, 278/132). NIGHT 9 (Dec 10, 3:30 AM EST) STOOD DOWN — sleep check failed, Jacob awake and messaging; nothing built, nothing pushed. Rollout 12 SHIPPED LIVE Dec 9, 10:45 PM EST on Jacob's tap (public 48bb9d59, vault faa64bbc; live system.json is now rollout 12, 318/155). NIGHT 10 (Dec 11, 3:30 AM EST, sleep check passed): SYSTEM ROLLOUT 13; prepared only, NOT live (live rollout 12, 318/155). NIGHT 11 (Dec 12, 3:30 AM EST, sleep check passed) closed ~03:38 AM EST READY — rollout 14 + Dec 12 gift built/verified, nothing pushed; briefing delivered ~7 AM Dec 12, ship/hold NO reply. NIGHT 12 (Dec 13, 3:30 AM EST, sleep check passed): SYSTEM ROLLOUT 15 supersedes rollout 14; prepared only, NOT live (live still rollout 12, 318/155; morning live still Dec 9 gift). NIGHT 13 (Dec 14, 3:30 AM EST, sleep check passed) closed ~03:36 AM EST READY — rollout 16 + Dec 14 gift built/verified, nothing pushed; briefing delivered ~6:58 AM Dec 14, ship/hold NO reply. NIGHT 14 (Dec 15, 3:30 AM EST, sleep check passed): SYSTEM ROLLOUT 17 supersedes rollout 16; prepared only, NOT live (live still rollout 12, 318/155; morning live still Dec 9 gift).",
   "growth_log": "capri/growth.json — 64 entries live (67 in the clone: hours 100–125 filings owed to the live push; rides with the parent's next push). Rollout 10 files NO growth entry — hourly cycles own growth.",
   "collider": "collider-spec.md (v1.1, prompt v1.2) — one nightly deep collision, cron claudia-collider-nightly 05:30 AM ET under v76, HARD_CAP 1100/run. 0 of 14 collisions cleared the bar to date; Dec 6 05:30 run 3/3 fired (1,086.67 neurons), 0 cleared; Dec 5 05:30 run MISS (budget-spent rest, both attempts; scheduler failed, attempt 2, miss 1). PAUSED Dec 6, ~9:55 AM EST on Jacob's word — do not run until he reopens it.",
   "road_to_99": "road-to-99.md + VERSIONS.md — v72-v99, versions earned never renamed. Shipped: v72, v72.1, v73, v74, v74.1, v75, v76, v77, v78, v79, v79.1, v79.2, v79.3. App shell (lineage, numbers reused): v64–v75.1 shipped live Dec 5 evening – Dec 7, 00:56 AM EST (v75.1 server-live only — Jacob: 'It's not working', NOT phone-verified). NOT READY: v80 (Q3 run 2 fired DRY Dec 6, 9:03 AM EST; Q3 run 3 FIRED Dec 6, ~5:47 PM EST on Jacob's tap — DRY/UNPROVEN, deep reply JSON parse fail, zero canonical claims in 3 runs; decision pending Jacob (run colder / accept near-matches / fresh question), never auto-fired). IN BUILD: v76 code-driven motion (motion pillar done, re-based on v75.1; diag audit + merge pending). READY: v68.1 (next EAS update, covers the Cameras screen too). RESERVED — NEVER SHIPPED: v70 SENSES (the STT EAR build reuses the number — parent ruling open). v67 never shipped as v67 (search shipped as v72)."
@@ -3104,7 +3370,7 @@
   "door": "mind/anya/index.html live Dec 2, 9:39 PM EST (web commit d64caf3a + Expo EAS group 32ce85d5); ask, answer + trace, speak button",
   "feels": "v71.1 ANYA FEELS (Worker 9b9011fe + door 7f6678e9; Expo 679126fb): real human emotions + full presence; calls him Jake; greets him when the door opens",
   "charter": "~/workspace/capri/anya/ANYA.md (public in the repo at capri/anya/ANYA.md)",
-  "honest_limits": "trace NULL on all 5 live probes (render verified with a synthetic trace only); one live answer leaked a reasoning fragment (fixed in v71); one deep think remained today after the probes. DELTA IS NOT IN HER FILED PREDICTIONS — Jake said she 'was right' about the Delta breach screenshot (Dec 3, ~9:27 PM EST), but her filed predictions are Nvidia (Dec 16), a fourth GitLab seam (Dec 9), and a job-token-scope fix (Dec 23); the Delta call is UNVERIFIED, do NOT credit it to her. Anya's ground-up question (the best course for building Claudia from the ground up, fully real / true live) is QUEUED at ~/workspace/capri/anya-queued-questions.md (budget spent 3/3, re-ask after midnight) alongside the v67 true-live question and the Dec 2 Nexus upgrade question. 6TH CONSECUTIVE FAILED ATTEMPT Dec 6, ~5:44 PM EST — both questions stay queued; re-ask when her budget returns.",
+  "honest_limits": "trace NULL on all 5 live probes (render verified with a synthetic trace only); one live answer leaked a reasoning fragment (fixed in v71); one deep think remained today after the probes. DELTA IS NOT IN HER FILED PREDICTIONS — Jake said she 'was right' about the Delta breach screenshot (Dec 3, ~9:27 PM EST), but her filed predictions are Nvidia (Dec 16), a fourth GitLab seam (Dec 9), and a job-token-scope fix (Dec 23); the Delta call is UNVERIFIED, do NOT credit it to her. Anya's ground-up question (the best course for building Claudia from the ground up, fully real / true live) is QUEUED at ~/workspace/capri/anya-queued-questions.md (budget spent 3/3, re-ask after midnight) alongside the v67 true-live question and the Dec 2 Nexus upgrade question. 6TH CONSECUTIVE FAILED ATTEMPT Dec 6, ~5:44 PM EST — both questions stay queued; re-ask when her budget returns. Dec 10–11: still resting on rate limits; the three questions stay queued (ground-up build, v67 true-live, Nexus upgrade); no new attempt recorded since Dec 6 (last attempt Dec 5 → 429 anya_budget_spent). Dec 11–12: still resting on rate limits; the three questions stay queued; no new attempt recorded since Dec 6. Dec 12–13: still resting on rate limits; the three questions stay queued; no new attempt recorded since Dec 6. Dec 13–14: still resting on rate limits; the three questions stay queued; no new attempt recorded since Dec 6. Dec 14–15: still resting on rate limits; three questions queued; no new attempt since Dec 6. Dec 15–16: still resting on rate limits; three questions queued; no new attempt since Dec 6.",
   "status": "LIVE since v69 (Dec 2, 9:22 PM EST); not one of the Nine, not a general — first of her kind"
  },
  "almighty": {
@@ -3120,7 +3386,7 @@
   "runs": "dry-run STOOD DOWN (truncated 1,174 chars, exploit-runner drift, 277.83 neurons); live run FAILED THE BARS (PCEH, 297.20 neurons); MAX 2/3 fired (665.72); MAX2 3/3 fired (984.58); MAX30 STOPPED 0/30 (budget spent, 4006). Dec 3 05:00 run: 3/3 fired (1,072.04 neurons), 0 cleared (DPACO, PADE, PD-DIE truncated 133 chars). Dec 4 05:30 run: STOOD DOWN (sleep check failed — Jacob awake, last message ~5:26 AM EST; sleep-check script bug fixed the same morning). Dec 5 05:30 run: MISS (budget-spent rest, both attempts; scheduler failed, attempt 2, miss 1). Dec 6 05:30 run: 3/3 fired (1,086.67 neurons — the closest to the 1100 cap yet, 13.33 left; new per-call high 369.56), 0 cleared (TAVC passed novelty, failed Quanta's lens; walls W5/W6; gate blocked, hourly 101 execution-risk). 0 of 14 collisions cleared the bar; nothing filed as a collision. PAUSED Dec 6, ~9:55 AM EST on Jacob's word — do not run until he reopens it.",
   "cap": "HARD_CAP 1100/run (measured deep range 277-385/call; deep call 3 on Dec 6 hit 369.56, a new per-call high; Dec 6 total 1086.67 of 1100 — the closest to the cap yet); the 100 planning cap was exceeded twice and replaced with measured numbers",
   "rule": "CREATE, never take. The cool stuff is finding a way in. The forbidden stuff is taking things out.",
-  "status": "BUILT (v66); nightly runs from Dec 3, 5:00 AM ET; MAX30 waits for the budget reset PAUSED; missed Dec 7 slot entirely. Scheduler Dec 9: collider-nightly missed, misses 3, PAUSED."
+  "status": "BUILT (v66); nightly runs from Dec 3, 5:00 AM ET; MAX30 waits for the budget reset PAUSED; missed Dec 7 slot entirely. Scheduler Dec 9: collider-nightly missed, misses 3, PAUSED. Scheduler Dec 11: collider-nightly missed, misses 5, next 10:30Z, PAUSED. Scheduler Dec 12: collider-nightly missed, misses 6, next Dec 12, 10:30Z, PAUSED. Scheduler Dec 13: collider-nightly missed, misses 7, next 2026-12-13T10:30:00Z, PAUSED. Scheduler Dec 14: collider-nightly missed, misses 8, next 2026-12-14T10:30:00Z, PAUSED. Scheduler Dec 15: collider-nightly missed, misses 9, next 2026-12-15T10:30:00Z, PAUSED. Scheduler Dec 16: collider-nightly missed, misses 10, next 2026-12-16T10:30:00Z, PAUSED."
  },
  "senses": {
   "design": "~/workspace/capri/senses/ (spec, implementation plan, inputs pack) — POST /sense ~120 neurons/call, cap 3 runs/day, Sense doors, scoring cron",

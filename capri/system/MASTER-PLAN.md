@@ -35,15 +35,15 @@ verify it himself, right now. 🟡 BUILDING = partly live, partly next.
 his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
-**Live facts at writing (Dec 9, 2026, ~03:30 AM EST, PRIME perceive):**
+**Live facts at writing (Dec 16, 2026, ~03:30 AM EST, PRIME perceive / MIRA rollout 18):**
 Worker `claudia` alive, AWAKE, v79.3, self-deploying from GitHub;
 heartbeat v3.1 beats 119, all up, secrets_clear FALSE (second-shape false
 positive; hourly-99 fix code LIVE IN THE REPO, commit `faf6b464`, but no
-post-fix beat yet — the heartbeat is STALLED, ~66h old (Dec 9, ~03:30 AM EST), heartbeat-owned);
+post-fix beat yet — the heartbeat is STALLED, ~234h old (Dec 16, ~03:30 AM EST), heartbeat-owned);
 `capri/state.json` capri-1,
 18 cores, Worker v79 (version_source "previous state.json" — STALE, the value
 lags the live Worker v79.3), no dabble section;
-system v2, 318 milestones, 155 open items; mind v79.3 live; app shell v75.1
+system v2, 363 milestones, 171 open items; mind v79.3 live; app shell v75.1
 live on the server (Pages + /app/ both 2,665,744 B, md5 `829fb4ff` —
 SERVER-LIVE ONLY, Jacob 00:58 AM: "It's not working", NOT phone-verified);
 the app-shell sprint shipped live Dec 6 (v70 STT EAR ~9:05 AM, v71 THE EAR
@@ -53,8 +53,8 @@ pillar done, re-based on v75.1; diag audit + merge pending);
 native app v68 in
 Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 +
 the Cameras screen) + Expo v63 published and approved by Jacob ("Nice");
-Gmail and Calendar not connected. Live system.json is still rollout 9
-(278 milestones, 132 open items, v79.2 mind) — rollout 10 VOID (night 6 unauthorized, never shipped); rollout 11 prepared Dec 8, superseded by rollout 12 prepared Dec 9, neither pushed; rollout 12 NOT live. Queue local 283 vs live 222, growth 67 vs 64, lessons 88 vs 86; world-memory misses 51, Dec 8 world facts staged/pending; hourly 150–173 stood down. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; collider PAUSED
+Gmail and Calendar not connected. Live system.json is still rollout 12
+(318 milestones, 155 open items, v79.3 mind), shipped live Dec 9, 10:45 PM EST (public 48bb9d59, vault faa64bbc) — rollout 10 VOID (night 6 unauthorized, never shipped); rollout 11 prepared Dec 8, superseded by rollout 12, never live; rollout 13 prepared Dec 11, NOT live (briefing delivered, no ship reply), superseded; rollout 14 prepared Dec 12, NOT live (briefing delivered, no ship reply), superseded; rollout 15 prepared Dec 13, NOT live (briefing delivered, no ship reply), superseded; rollout 16 prepared Dec 14, NOT live (briefing delivered, no ship reply), superseded; rollout 17 prepared Dec 15, NOT live (briefing delivered, no ship reply), superseded by rollout 18 prepared Dec 16, NOT live. Queue local 463 vs live 304, growth 67 = 67, lessons 94 vs 89; world-memory misses 175, seven staged facts 2026-12-10-004…007 + 2026-12-11-002 + 2026-12-15-001…002; hourly 318–341 stood down. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; collider PAUSED
 Dec 6, ~9:55 AM EST on Jacob's word; v80 NOT READY
 (Q3 run 2 fired DRY Dec 6, 9:03 AM EST, 421.29 neurons; Q3 run 3 FIRED Dec 6, ~5:47 PM EST on Jacob's tap — DRY/UNPROVEN, deep reply JSON parse fail, zero canonical claims in 3 runs; decision pending Jacob (run colder / accept near-matches / fresh question), never auto-fired
 Jacob's word, never auto-fired). Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's

@@ -457,10 +457,10 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
 - Live facts at writing: Worker `claudia` LIVE (v79.3) and self-deploying from
   GitHub; heartbeat v3.1 beats 119, all up, secrets_clear FALSE (second-shape
   false positive; hourly-99 fix code LIVE IN THE REPO, commit `faf6b464`, but
-  no post-fix beat yet — the heartbeat is STALLED, ~66h old (Dec 9, ~03:30 AM EST),
+  no post-fix beat yet — the heartbeat is STALLED, ~234h old (Dec 16, ~03:30 AM EST),
   heartbeat-owned); PRIME + BLACKWALL
   ONLINE; 18 cores in live state.json (26 in system.json architecture — the
-  Seven Mathematicians joined as cores Dec 4); mind v79.3 live; app shell
+  Seven Mathematicians joined as cores Dec 4; re-verified Dec 11 — live state.json still 18, Worker /status lists the same 18); mind v79.3 live; app shell
   v75.1 live on the server (SERVER-LIVE ONLY — Jacob 00:58 AM: "It's not
   working", NOT phone-verified); the app-shell sprint shipped live Dec 6
   (v70 ~9:05 AM, v71 11:02 AM, v72 1:06 PM, v73 1:41 PM, v74 ~7:09 PM,
@@ -472,9 +472,8 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
   POST /anya + POST /almighty + POST /control + GET /home + GET /vault/memory
   + GET /scheduler/state + POST /accelerator/collide + GET /control/guardrails
   + GET /clips/:name + GET /dream/last proven live; question memory answers at 0 neurons
-  (v72); world memory 10 entries (ids 2026-12-06-004…010 + 2026-12-07-001…003
-  'Creating an AudioWorkletNode'; clone window STALE);
-  queue 222 live / 283 local, growth 64 live / 67 local, lessons 86 live / 88 local; rollout 12 prepared NOT live (live system.json rollout 9, 278/132); world-memory misses 51, Dec 8 facts staged/pending; hourly 150–173 stood down; Gmail and
+  (v72); world memory 10 entries (ids 2026-12-09-001…007 + 2026-12-10-001…003, learned_today 3, updated 2026-12-10T09:13:22Z; clone window STALE — Dec 2/3 ids);
+  queue 304 live / 463 local, growth 67 live / 67 local, lessons 89 live / 94 local; rollout 12 SHIPPED LIVE Dec 9, 10:45 PM EST (live system.json still rollout 12, 318/155); rollout 17 prepared Dec 15 NOT live, superseded by rollout 18 prepared Dec 16 NOT live; world-memory misses 175, seven staged facts 2026-12-10-004…007 + 2026-12-11-002 + 2026-12-15-001…002; hourly 318–341 stood down; Gmail and
   Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
