@@ -1,96 +1,8 @@
 {
   "version": 1,
-  "updated_utc": "2026-12-10T09:13:22Z",
-  "learned_today": 3,
+  "updated_utc": "2026-12-16T09:04:46Z",
+  "learned_today": 1,
   "entries": [
-    {
-      "id": "2026-12-09-001",
-      "learned_utc": "2026-12-09T05:57:45Z",
-      "date": "2026-12-09",
-      "topic": "prefers-reduced-motion media feature",
-      "fact": "The prefers-reduced-motion CSS media feature detects whether a user has enabled a device setting to minimize non-essential motion, conveying that they prefer an interface that removes, reduces, or replaces motion-based animations. Its reduce value evaluates as true, so @media (prefers-reduced-motion) is equivalent to @media (prefers-reduced-motion: reduce).",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
-      "source_name": "MDN Web Docs — prefers-reduced-motion CSS media feature",
-      "neurons_used": 68.88,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-002",
-      "learned_utc": "2026-12-09T10:29:17Z",
-      "date": "2026-12-09",
-      "topic": "Syncing to video frames with requestVideoFrameCallback",
-      "fact": "HTMLVideoElement.requestVideoFrameCallback() registers a callback that runs when a new video frame is sent to the compositor, giving reliable access to each individual video frame plus useful video metadata. Unlike requestAnimationFrame(), which tries to match the display refresh rate (typically 60Hz), it tries to match the video frame rate, running at the lower of the video frame rate and the browser paint refresh rate.",
-      "source": "https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback",
-      "source_name": "MDN Web Docs — HTMLVideoElement: requestVideoFrameCallback() method",
-      "neurons_used": 68.99,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-003",
-      "learned_utc": "2026-12-09T14:34:18Z",
-      "date": "2026-12-09",
-      "topic": "Page Visibility API and hidden-page animation",
-      "fact": "The Page Visibility API fires a visibilitychange event when a document becomes visible or hidden, so a web app can pause work while hidden. Most browsers also stop sending requestAnimationFrame callbacks to background tabs or hidden iframes to improve performance and battery life.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
-      "source_name": "MDN Web Docs — Page Visibility API",
-      "neurons_used": 64.76,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-004",
-      "learned_utc": "2026-12-09T19:28:05Z",
-      "date": "2026-12-09",
-      "topic": "Screen Wake Lock API",
-      "fact": "The Screen Wake Lock API prevents a device screen from turning off, dimming, or locking while a visible, active document needs to keep running. A page acquires a WakeLockSentinel by calling navigator.wakeLock.request(); the lock can be released manually with WakeLockSentinel.release(), or by the system if battery is too low or the document is not active or visible.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API",
-      "source_name": "MDN Web Docs — Screen Wake Lock API",
-      "neurons_used": 71.51,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-005",
-      "learned_utc": "2026-12-10T00:55:58Z",
-      "date": "2026-12-09",
-      "topic": "Restarting suspended audio with AudioContext.resume()",
-      "fact": "AudioContext.resume() resumes the progression of time in an audio context that has previously been suspended, and returns a Promise that resolves when the context has resumed (rejected if the context has already been closed).",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume",
-      "source_name": "MDN Web Docs — AudioContext: resume() method",
-      "neurons_used": 53.54,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-006",
-      "learned_utc": "2026-12-10T03:49:02Z",
-      "date": "2026-12-09",
-      "topic": "Media playback with HTMLMediaElement.play()",
-      "fact": "HTMLMediaElement.play() returns a Promise that resolves when playback has started and is rejected if playback cannot be started; the rejection handler receives a DOMException, such as NotAllowedError when the browser or operating system does not allow playback in the current context.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play",
-      "source_name": "MDN Web Docs — HTMLMediaElement: play() method",
-      "neurons_used": 67.23,
-      "verified": true
-    },
-    {
-      "id": "2026-12-09-007",
-      "learned_utc": "2026-12-10T04:56:50Z",
-      "date": "2026-12-09",
-      "topic": "Media Session API and setActionHandler",
-      "fact": "The Media Session API lets a website provide rich metadata (title, artist, album, artwork) for playing media to the platform UI, and lets users control playback through user-agent interface elements; navigator.mediaSession.setActionHandler() registers handlers for actions such as play, pause, and stop.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Media_Session_API",
-      "source_name": "MDN Web Docs — Media Session API",
-      "neurons_used": 79.99,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-001",
-      "learned_utc": "2026-12-10T05:56:08Z",
-      "date": "2026-12-10",
-      "topic": "AudioContext.state values and interrupted audio",
-      "fact": "BaseAudioContext.state can be closed, interrupted, running, or suspended; state is normally queried inside a statechange handler so changes can be responded to. Interrupted means paused by an occurrence outside the web app's control, and in iOS Safari leaving the page changes the state to interrupted, after which it needs to be resumed.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state",
-      "source_name": "MDN Web Docs — BaseAudioContext: state property",
-      "neurons_used": 64.21,
-      "verified": true
-    },
     {
       "id": "2026-12-10-002",
       "learned_utc": "2026-12-10T06:56:59Z",
@@ -98,7 +10,7 @@
       "topic": "How touch lamps detect touch and can self-activate",
       "fact": "Touch-sensitive lamps almost always use the human body's capacitance: touching the lamp adds the body's capacity to hold electrons to the lamp's own, and the circuit detects that difference. Increased moisture in the air can affect the lamp's capacitance and touch sensitivity, potentially leading to unintended activations.",
       "source": "https://science.howstuffworks.com/innovation/science-questions/touch-sensitive-lamp.htm",
-      "source_name": "HowStuffWorks — How do touch-sensitive lamps work?",
+      "source_name": "HowStuffWorks \u2014 How do touch-sensitive lamps work?",
       "neurons_used": 65.48,
       "verified": true
     },
@@ -109,8 +21,96 @@
       "topic": "Service worker update waiting and skipWaiting()",
       "fact": "When a new service worker version is fetched and installed, it waits while the old version still controls clients; it activates only once all pages controlled by the old version have closed and pending events finish. The new worker can call skipWaiting() to activate without waiting for open pages to close, taking over pages controlled by the old version.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
-      "source_name": "MDN Web Docs — Using Service Workers",
+      "source_name": "MDN Web Docs \u2014 Using Service Workers",
       "neurons_used": 71.12,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-004",
+      "learned_utc": "2026-12-10T09:56:37Z",
+      "date": "2026-12-10",
+      "topic": "GitHub Actions scheduled workflow delays",
+      "fact": "GitHub Actions scheduled workflows can be delayed during periods of high load, especially at the start of every hour, and runs can occasionally be dropped under heavy load. Using an odd minute instead of the top of the hour reduces delay, and scheduled jobs should not rely on exact timing.",
+      "source": "https://compiler.dev/guides/github-actions-cron-schedules",
+      "source_name": "compiler.dev \u2014 Cron Schedules in GitHub Actions: UTC, Delays, Pitfalls",
+      "neurons_used": 76.72,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-005",
+      "learned_utc": "2026-12-10T14:43:30Z",
+      "date": "2026-12-10",
+      "topic": "Magnetic field falloff with distance",
+      "fact": "Far from a magnet, its field is described to a good approximation by a dipole field, and the strength of that field falls off inversely with the cube of the distance from the magnet's center. Calculating the attractive or repulsive force between two magnets in general is complex because it depends on their shape, magnetization, orientation, and separation.",
+      "source": "https://en.wikipedia.org/wiki/Force_between_magnets",
+      "source_name": "Wikipedia \u2014 Force between magnets",
+      "neurons_used": 66.02,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-006",
+      "learned_utc": "2026-12-10T21:14:43Z",
+      "date": "2026-12-10",
+      "topic": "Neodymium magnet grade N42 versus N48",
+      "fact": "For the same size magnet, N48 neodymium has a larger maximum magnetic energy product and remanent magnetization than N42. The cited comparison puts N48 surface magnetic strength about 5-8% higher and tensile force about 10-15% higher than N42.",
+      "source": "https://www.couragemagnet.com/magnet-blog/3185.html",
+      "source_name": "Courage Magnet \u2014 N42 vs N48 Magnets",
+      "neurons_used": 72.72,
+      "verified": true
+    },
+    {
+      "id": "2026-12-10-007",
+      "learned_utc": "2026-12-11T01:57:47Z",
+      "date": "2026-12-10",
+      "topic": "How heat affects neodymium magnets",
+      "fact": "For every 1 \u00b0C rise in temperature, neodymium magnets lose 0.11% of their magnetism; the loss is fully recovered on cooling as long as the maximum operating temperature is not exceeded. Ordinary neodymium magnets are strongest below 80 \u00b0C, while grades with a VH/AH rating can operate at temperatures up to 230 \u00b0C.",
+      "source": "https://www.stanfordmagnets.com/how-does-temperature-affect-neodymium-magnets.html",
+      "source_name": "Stanford Magnets \u2014 How Does Temperature Affect Neodymium Magnets?",
+      "neurons_used": 72.54,
+      "verified": true
+    },
+    {
+      "id": "2026-12-11-002",
+      "learned_utc": "2026-12-11T11:17:01Z",
+      "date": "2026-12-11",
+      "topic": "How magnet pull force is measured",
+      "fact": "The pull force of a neodymium magnet is measured by the maximum force required to separate a magnet from a flat ferromagnetic surface under ideal testing conditions. It is commonly measured in kilograms, pounds, or newtons. The actual holding force in real-world applications may vary depending on environmental and installation conditions.",
+      "source": "https://nextmagnets.com/technical-resources/neodymium-magnet-pull-force-guide/",
+      "source_name": "Next Magnets \u2014 Neodymium Magnet Pull Force Guide",
+      "neurons_used": 68.56,
+      "verified": true
+    },
+    {
+      "id": "2026-12-15-001",
+      "learned_utc": "2026-12-15T08:53:03Z",
+      "date": "2026-12-15",
+      "topic": "Smartphone magnetometer detection range",
+      "fact": "A typical smartphone magnetometer can detect fields from about 1 microtesla up to several thousand microtesla. Earth's magnetic field is roughly 25-65 microtesla depending on location, a small fridge magnet produces about 5,000 microtesla (5 millitesla) at its surface, and an MRI field of 1.5 to 3 tesla would saturate the sensor.",
+      "source": "https://magnetometerx.com/en/learn/what-is-a-magnetometer/",
+      "source_name": "Magnetometer X \u2014 What Is a Magnetometer? Complete Beginner's Guide",
+      "neurons_used": 61.31,
+      "verified": true
+    },
+    {
+      "id": "2026-12-15-002",
+      "learned_utc": "2026-12-16T00:11:26Z",
+      "date": "2026-12-15",
+      "topic": "Digital kitchen scale accuracy and gram increments",
+      "fact": "A good digital kitchen scale is accurate to within 1 gram, with typical basic models accurate to within 1-2 grams of the true weight. The standard format is 5 kg capacity displaying in 1-gram steps, while better precision models read in 0.1 g increments.",
+      "source": "https://cookadviser.com/how-accurate-are-kitchen-scales/",
+      "source_name": "CookAdviser \u2014 How Accurate Are Kitchen Scales? Real Numbers",
+      "neurons_used": 68.66,
+      "verified": true
+    },
+    {
+      "id": "2026-12-16-001",
+      "learned_utc": "2026-12-16T09:04:46Z",
+      "date": "2026-12-16",
+      "topic": "Solar photovoltaic conversion and efficiency limits",
+      "fact": "In a photovoltaic cell, some absorbed photons have the right amount of energy to separate electrons from their atomic bonds, producing charge carriers and electric current. Most sunlight reaching a PV cell is not converted into electricity; efficiency is limited by wavelength, recombination, temperature, and reflection.",
+      "source": "https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics",
+      "source_name": "US Department of Energy \u2014 Solar Photovoltaic Performance and Efficiency Basics",
+      "neurons_used": 66.35,
       "verified": true
     }
   ]
