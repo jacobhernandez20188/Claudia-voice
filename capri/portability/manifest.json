@@ -1,228 +1,228 @@
 {
- "version": 1,
- "generated_utc": "2026-12-25T04:08:27Z",
- "purpose": "Claudia portability bundle manifest: every file needed to restore her on a new platform, tiered public/vault/runtime-only. Hashes verify integrity; runtime-only tier is the trap list to export.",
- "repos": {
-  "public": "jacobhernandez20188/Claudia-voice (master)",
-  "vault": "jacobhernandez20188/claudia-memory (main)"
- },
- "files": [
-  {
-   "path": "workspace/claudia-voice-check/capri/system/SYSTEM.md",
-   "tier": "public",
-   "role": "system doc",
-   "bytes": 259632,
-   "sha256": "871bc761849c019d66b42cc5d11dc85013131c5beaa8ea78afba204bd2d990b6"
+  "version": 1,
+  "generated_utc": "2026-12-25T04:19:51Z",
+  "purpose": "Claudia portability bundle manifest: every file needed to restore her on a new platform, tiered public/vault/runtime-only. Hashes verify integrity; runtime-only tier is the trap list to export.",
+  "repos": {
+    "public": "jacobhernandez20188/Claudia-voice (master)",
+    "vault": "jacobhernandez20188/claudia-memory (main)"
   },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/system.json",
-   "tier": "public",
-   "role": "system state 429/187",
-   "bytes": 492257,
-   "sha256": "380b8dc28372dd89572458e9b8132aebaf7ca8f412533d9eed919b43929f83a4"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/PERSONALITY.md",
-   "tier": "public",
-   "role": "personality",
-   "bytes": 10379,
-   "sha256": "cad77b39d3405d98d10b013b29f960efe1e6d96198c651eb70cf6f9ecc038be7"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/MASTER-PLAN.md",
-   "tier": "public",
-   "role": "master plan",
-   "bytes": 32902,
-   "sha256": "76e768b11bf5df6299a028267e3bac5640f49574d9ea486f9d6833ccab3f28e5"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/ABILITIES.md",
-   "tier": "public",
-   "role": "abilities",
-   "bytes": 25251,
-   "sha256": "5bacbc492ccacc9b4a10f038c242c3b071e1b71d594ff4131e58cb2242b70b37"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/PLAN.md",
-   "tier": "public",
-   "role": "plan",
-   "bytes": 10027,
-   "sha256": "c84dc837e2c0eb55629211be97fb2a590424d37e49ad4670964c72378c9bd99d"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/system/WHITEHAT.md",
-   "tier": "public",
-   "role": "whitehat charter",
-   "bytes": 11838,
-   "sha256": "9efdff46ac5f8a9384c423ae461acac0170fd259cae44523023be7b29618f188"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/queue.json",
-   "tier": "public",
-   "role": "work queue",
-   "bytes": 437676,
-   "sha256": "3359d85d55e7bd5d8370dc61cac0a94c9f4c467cb728a86733ee73fa9edcf3d1"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/lessons.json",
-   "tier": "public",
-   "role": "lessons",
-   "bytes": 58952,
-   "sha256": "0ad6d4702715acb36a6a65186e1269d5b5ea2901307d67620e2cd29fe0e61c2a"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/world.json",
-   "tier": "public",
-   "role": "world memory window",
-   "bytes": 6411,
-   "sha256": "df5ad8208b2c1a0155877b0cbd5954edd4df519236d54ed77a04a72e08cc7447"
-  },
-  {
-   "path": "workspace/claudia-voice-check/capri/growth.json",
-   "tier": "public",
-   "role": "growth log",
-   "bytes": 84977,
-   "sha256": "ee730a6e4535e1dfd9e8cb61120efbb9be426523dc351e90ab37efd3d4e251d7"
-  },
-  {
-   "path": "workspace/claudia-voice-check/index.html",
-   "tier": "public",
-   "role": "app shell",
-   "bytes": 184424,
-   "sha256": "9b199ee26646615ddde639d4d05f0895f043248acf819d688d4766491d7749ca"
-  },
-  {
-   "path": "workspace/claudia-voice-check/sw.js",
-   "tier": "public",
-   "role": "service worker",
-   "bytes": 2388,
-   "sha256": "7d5f15d71df3f4c840edb10c8f8676fbae10b5ed6ba989bb339273dfb030cdba"
-  },
-  {
-   "path": "workspace/claudia-voice-check/manifest.json",
-   "tier": "public",
-   "role": "pwa manifest",
-   "bytes": 319,
-   "sha256": "53748e584e2dcc76e4305e92d5a66ab1edf4a1124c04d576a126892a7d988761"
-  },
-  {
-   "path": "workspace/claudia-voice-check/claudia-worker/worker.js",
-   "tier": "public",
-   "role": "worker source",
-   "bytes": 785499,
-   "sha256": "2d924e3b4eed554de0c463eb8694a6c3b82afa2c2c6cef711f11b4d6a5129cc1"
-  },
-  {
-   "path": "workspace/claudia-voice-check/claudia-worker/wrangler.toml",
-   "tier": "public",
-   "role": "worker config (names only)",
-   "bytes": 2199,
-   "sha256": "da8de2da91b4cfc995fdbc4eebd1063adc643a404c36a4f14306bb3f6ce34a3c"
-  },
-  {
-   "path": "workspace/claudia-voice-check/morning/index.html",
-   "tier": "public",
-   "role": "morning gift page",
-   "bytes": 614622,
-   "sha256": "fd23f029a8cf9e6f6bc025d86dabe320db0c9d376918ea9e9b2f68cf9d4de8f6"
-  },
-  {
-   "path": "workspace/claudia-voice-check/ENTITY.md",
-   "tier": "public",
-   "role": "entity charter",
-   "bytes": 4212,
-   "sha256": "d9f3b919c3a95876d215227e9a250f9463349b95d4830301fdefd4c3a53961e9"
-  },
-  {
-   "path": "workspace/claudia-vault/MEMORY.md",
-   "tier": "vault",
-   "role": "vault memory",
-   "bytes": 21479,
-   "sha256": "28182143d96b5f33316fb6070117c7b76373a5187e0ff1c8d0cb1acab73c595c"
-  },
-  {
-   "path": "workspace/claudia-vault/IDENTITY.md",
-   "tier": "vault",
-   "role": "vault identity",
-   "bytes": 1259,
-   "sha256": "6e17dff9ad2e3d5c517575752a37a2c3ba8deed9b006d031ea131f61cb841614"
-  },
-  {
-   "path": "workspace/claudia-vault/CONTINUITY.md",
-   "tier": "vault",
-   "role": "continuity",
-   "bytes": 3526,
-   "sha256": "14ae39ff4b96a43e82c8abbde56a205b1e9d254dea7b0390cd377e81069738aa"
-  },
-  {
-   "path": "workspace/claudia-vault/HISTORY.md",
-   "tier": "vault",
-   "role": "history",
-   "bytes": 12004,
-   "sha256": "6a855631b6757999f1422b90ae9ec21b9fd8891f186978d37b26be88086c1a55"
-  },
-  {
-   "path": "workspace/claudia-vault/WORLD.md",
-   "tier": "vault",
-   "role": "world record full",
-   "bytes": 14938,
-   "sha256": "370437d995cebc1353c58b8e7bf250dd443fc4cc3a598b705bc8d4786453762d"
-  },
-  {
-   "path": "workspace/claudia-vault/SYSTEM.md",
-   "tier": "vault",
-   "role": "vault system",
-   "bytes": 259692,
-   "sha256": "591e61eac27f7f888493ed1eb4a0a25dfd3a9a69c1c95c33930e12165ece0979"
-  },
-  {
-   "path": "workspace/claudia-vault/system.json",
-   "tier": "vault",
-   "role": "vault system json",
-   "bytes": 492474,
-   "sha256": "865a594981cc3535119058b4f1d8cd2eb971a4f6dfe3afb573b4e3eac65142b0"
-  },
-  {
-   "path": "workspace/claudia-vault/AETHERION.md",
-   "tier": "vault",
-   "role": "aetherion record",
-   "bytes": 2567,
-   "sha256": "188e096bb1f61e3d096f696b7ccca3a39104a62df919366c9f3897e3a5a89442"
-  },
-  {
-   "path": "MEMORY.md",
-   "tier": "runtime-only",
-   "role": "curated long-term memory",
-   "bytes": 20901,
-   "sha256": "c87ccf0033626964c827da90698785a183db533086acc6468b95880e3ed38880"
-  },
-  {
-   "path": "IDENTITY.md",
-   "tier": "runtime-only",
-   "role": "identity",
-   "bytes": 585,
-   "sha256": "cf9fbf0c474346f8d75cbd4c79dd62ee6121dc7e3d9bd20c0f670deae329a761"
-  },
-  {
-   "path": "SOUL.md",
-   "tier": "runtime-only",
-   "role": "soul/persona",
-   "bytes": 1196,
-   "sha256": "4af60eba39e4868029518699cedcddabc15b82c581eea30e2b7a9d854d5e1df5"
-  },
-  {
-   "path": "USER.md",
-   "tier": "runtime-only",
-   "role": "user profile",
-   "bytes": 544,
-   "sha256": "d357a1f525feb2eb7c911c0a48f693f462b0ad45819208187c6f5b1590cc5f9f"
-  },
-  {
-   "path": "AGENTS.md",
-   "tier": "runtime-only",
-   "role": "operating manual",
-   "bytes": 1135,
-   "sha256": "58790ace6556f1d1b778c578d120d8a7dc52b556df22f760eed2b5a49b8e1079"
-  }
- ]
+  "files": [
+    {
+      "path": "workspace/claudia-voice-check/capri/system/SYSTEM.md",
+      "tier": "public",
+      "role": "system doc",
+      "bytes": 259632,
+      "sha256": "871bc761849c019d66b42cc5d11dc85013131c5beaa8ea78afba204bd2d990b6"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/system.json",
+      "tier": "public",
+      "role": "system state 429/187",
+      "bytes": 492257,
+      "sha256": "380b8dc28372dd89572458e9b8132aebaf7ca8f412533d9eed919b43929f83a4"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/PERSONALITY.md",
+      "tier": "public",
+      "role": "personality",
+      "bytes": 10379,
+      "sha256": "cad77b39d3405d98d10b013b29f960efe1e6d96198c651eb70cf6f9ecc038be7"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/MASTER-PLAN.md",
+      "tier": "public",
+      "role": "master plan",
+      "bytes": 32902,
+      "sha256": "76e768b11bf5df6299a028267e3bac5640f49574d9ea486f9d6833ccab3f28e5"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/ABILITIES.md",
+      "tier": "public",
+      "role": "abilities",
+      "bytes": 25251,
+      "sha256": "5bacbc492ccacc9b4a10f038c242c3b071e1b71d594ff4131e58cb2242b70b37"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/PLAN.md",
+      "tier": "public",
+      "role": "plan",
+      "bytes": 10027,
+      "sha256": "c84dc837e2c0eb55629211be97fb2a590424d37e49ad4670964c72378c9bd99d"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/system/WHITEHAT.md",
+      "tier": "public",
+      "role": "whitehat charter",
+      "bytes": 11838,
+      "sha256": "9efdff46ac5f8a9384c423ae461acac0170fd259cae44523023be7b29618f188"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/queue.json",
+      "tier": "public",
+      "role": "work queue",
+      "bytes": 437676,
+      "sha256": "3359d85d55e7bd5d8370dc61cac0a94c9f4c467cb728a86733ee73fa9edcf3d1"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/lessons.json",
+      "tier": "public",
+      "role": "lessons",
+      "bytes": 58952,
+      "sha256": "0ad6d4702715acb36a6a65186e1269d5b5ea2901307d67620e2cd29fe0e61c2a"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/world.json",
+      "tier": "public",
+      "role": "world memory window",
+      "bytes": 8110,
+      "sha256": "86987e51ae37b201525de20da067a2e6f32abdedfd72810989b000a4e728a3bb"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/growth.json",
+      "tier": "public",
+      "role": "growth log",
+      "bytes": 84977,
+      "sha256": "ee730a6e4535e1dfd9e8cb61120efbb9be426523dc351e90ab37efd3d4e251d7"
+    },
+    {
+      "path": "workspace/claudia-voice-check/index.html",
+      "tier": "public",
+      "role": "app shell",
+      "bytes": 2665744,
+      "sha256": "cca565bc6a0582b52c0242340e8cfb0d3c895674256fbe345b50044ae314d0bb"
+    },
+    {
+      "path": "workspace/claudia-voice-check/sw.js",
+      "tier": "public",
+      "role": "service worker",
+      "bytes": 5934,
+      "sha256": "81fea1c5e1164f3183783e80cd6097678e66b6b762350cb51b3836d1f9fa54c8"
+    },
+    {
+      "path": "workspace/claudia-voice-check/manifest.json",
+      "tier": "public",
+      "role": "pwa manifest",
+      "bytes": 319,
+      "sha256": "53748e584e2dcc76e4305e92d5a66ab1edf4a1124c04d576a126892a7d988761"
+    },
+    {
+      "path": "workspace/claudia-voice-check/claudia-worker/worker.js",
+      "tier": "public",
+      "role": "worker source",
+      "bytes": 792912,
+      "sha256": "4fad33b9cff7acb3ed4090dfecfc56b5b77be2229e6be6bf2810432db7334b9d"
+    },
+    {
+      "path": "workspace/claudia-voice-check/claudia-worker/wrangler.toml",
+      "tier": "public",
+      "role": "worker config (names only)",
+      "bytes": 2199,
+      "sha256": "da8de2da91b4cfc995fdbc4eebd1063adc643a404c36a4f14306bb3f6ce34a3c"
+    },
+    {
+      "path": "workspace/claudia-voice-check/morning/index.html",
+      "tier": "public",
+      "role": "morning gift page",
+      "bytes": 614622,
+      "sha256": "fd23f029a8cf9e6f6bc025d86dabe320db0c9d376918ea9e9b2f68cf9d4de8f6"
+    },
+    {
+      "path": "workspace/claudia-voice-check/ENTITY.md",
+      "tier": "public",
+      "role": "entity charter",
+      "bytes": 4220,
+      "sha256": "ab012d3bbd5b009e60ee7a0b07a6deec227a5cf80d992dfddf9c751e13fcd587"
+    },
+    {
+      "path": "workspace/claudia-vault/MEMORY.md",
+      "tier": "vault",
+      "role": "vault memory",
+      "bytes": 21479,
+      "sha256": "28182143d96b5f33316fb6070117c7b76373a5187e0ff1c8d0cb1acab73c595c"
+    },
+    {
+      "path": "workspace/claudia-vault/IDENTITY.md",
+      "tier": "vault",
+      "role": "vault identity",
+      "bytes": 1259,
+      "sha256": "6e17dff9ad2e3d5c517575752a37a2c3ba8deed9b006d031ea131f61cb841614"
+    },
+    {
+      "path": "workspace/claudia-vault/CONTINUITY.md",
+      "tier": "vault",
+      "role": "continuity",
+      "bytes": 3526,
+      "sha256": "14ae39ff4b96a43e82c8abbde56a205b1e9d254dea7b0390cd377e81069738aa"
+    },
+    {
+      "path": "workspace/claudia-vault/HISTORY.md",
+      "tier": "vault",
+      "role": "history",
+      "bytes": 12004,
+      "sha256": "6a855631b6757999f1422b90ae9ec21b9fd8891f186978d37b26be88086c1a55"
+    },
+    {
+      "path": "workspace/claudia-vault/WORLD.md",
+      "tier": "vault",
+      "role": "world record full",
+      "bytes": 14938,
+      "sha256": "370437d995cebc1353c58b8e7bf250dd443fc4cc3a598b705bc8d4786453762d"
+    },
+    {
+      "path": "workspace/claudia-vault/SYSTEM.md",
+      "tier": "vault",
+      "role": "vault system",
+      "bytes": 259692,
+      "sha256": "591e61eac27f7f888493ed1eb4a0a25dfd3a9a69c1c95c33930e12165ece0979"
+    },
+    {
+      "path": "workspace/claudia-vault/system.json",
+      "tier": "vault",
+      "role": "vault system json",
+      "bytes": 492474,
+      "sha256": "865a594981cc3535119058b4f1d8cd2eb971a4f6dfe3afb573b4e3eac65142b0"
+    },
+    {
+      "path": "workspace/claudia-vault/AETHERION.md",
+      "tier": "vault",
+      "role": "aetherion record",
+      "bytes": 2567,
+      "sha256": "188e096bb1f61e3d096f696b7ccca3a39104a62df919366c9f3897e3a5a89442"
+    },
+    {
+      "path": "MEMORY.md",
+      "tier": "runtime-only",
+      "role": "curated long-term memory",
+      "bytes": 20901,
+      "sha256": "c87ccf0033626964c827da90698785a183db533086acc6468b95880e3ed38880"
+    },
+    {
+      "path": "IDENTITY.md",
+      "tier": "runtime-only",
+      "role": "identity",
+      "bytes": 585,
+      "sha256": "cf9fbf0c474346f8d75cbd4c79dd62ee6121dc7e3d9bd20c0f670deae329a761"
+    },
+    {
+      "path": "SOUL.md",
+      "tier": "runtime-only",
+      "role": "soul/persona",
+      "bytes": 1196,
+      "sha256": "4af60eba39e4868029518699cedcddabc15b82c581eea30e2b7a9d854d5e1df5"
+    },
+    {
+      "path": "USER.md",
+      "tier": "runtime-only",
+      "role": "user profile",
+      "bytes": 544,
+      "sha256": "d357a1f525feb2eb7c911c0a48f693f462b0ad45819208187c6f5b1590cc5f9f"
+    },
+    {
+      "path": "AGENTS.md",
+      "tier": "runtime-only",
+      "role": "operating manual",
+      "bytes": 1135,
+      "sha256": "58790ace6556f1d1b778c578d120d8a7dc52b556df22f760eed2b5a49b8e1079"
+    }
+  ]
 }
