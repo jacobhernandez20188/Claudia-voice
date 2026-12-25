@@ -457,7 +457,7 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
 - Live facts at writing: Worker `claudia` LIVE (v79.3) and self-deploying from
   GitHub; heartbeat v3.1 beats 119, all up, secrets_clear FALSE (second-shape
   false positive; hourly-99 fix code LIVE IN THE REPO, commit `faf6b464`, but
-  no post-fix beat yet — the heartbeat is STALLED, ~234h old (Dec 16, ~03:30 AM EST),
+  no post-fix beat yet — the heartbeat is STALLED, ~426h old (Dec 24, ~03:30 AM EST),
   heartbeat-owned); PRIME + BLACKWALL
   ONLINE; 18 cores in live state.json (26 in system.json architecture — the
   Seven Mathematicians joined as cores Dec 4; re-verified Dec 11 — live state.json still 18, Worker /status lists the same 18); mind v79.3 live; app shell
@@ -473,7 +473,7 @@ She is ONLINE. The red lines bind her exactly as they bind her mother.
   + GET /scheduler/state + POST /accelerator/collide + GET /control/guardrails
   + GET /clips/:name + GET /dream/last proven live; question memory answers at 0 neurons
   (v72); world memory 10 entries (ids 2026-12-09-001…007 + 2026-12-10-001…003, learned_today 3, updated 2026-12-10T09:13:22Z; clone window STALE — Dec 2/3 ids);
-  queue 304 live / 463 local, growth 67 live / 67 local, lessons 89 live / 94 local; rollout 12 SHIPPED LIVE Dec 9, 10:45 PM EST (live system.json still rollout 12, 318/155); rollout 17 prepared Dec 15 NOT live, superseded by rollout 18 prepared Dec 16 NOT live; world-memory misses 175, seven staged facts 2026-12-10-004…007 + 2026-12-11-002 + 2026-12-15-001…002; hourly 318–341 stood down; Gmail and
+  queue 471 live / 669 local, growth 67 live / 67 local, lessons 95 live / 102 local; rollout 18 SHIPPED LIVE Dec 16, ~9:40 AM EST on Jacob's order (live system.json rollout 18, 363/171); rollout 25 prepared Dec 23 ship-or-hold UNANSWERED never live, superseded by rollout 26 prepared Dec 24 NOT live; world-memory ok misses 235, seventy-one staged facts 2026-12-16-002..2026-12-24-004 stage-only; hourly 510–533 stood down; P3 scored WRONG Dec 23, final tally 1 of 3; Gmail and
   Calendar not connected.
 - **The test that matters:** Jacob opens the OS deck, sees her reach,
   and every LIVE row is a system he can open and verify himself — and
