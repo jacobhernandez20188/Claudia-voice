@@ -1,19 +1,8 @@
 {
  "version": 1,
- "updated_utc": "2026-12-25T15:25:18Z",
- "learned_today": 6,
+ "updated_utc": "2026-12-25T15:29:06Z",
+ "learned_today": 7,
  "entries": [
-  {
-   "date": "2026-12-24",
-   "fact": "a Halbach array is a permanent-magnet arrangement with a spatially rotating magnetization pattern that augments the field on one side while cancelling it to near zero on the other; any magnetization pattern whose components are pi/2 out of phase gives one-sided flux. Real arrays built from discrete magnets do not cancel perfectly, and finite-length cylindrical versions have end effects that make the field non-uniform; producing a field beyond the magnets' coercivity can demagnetize them.",
-   "id": "2026-12-24-009",
-   "learned_utc": "2026-12-24T17:56:27Z",
-   "neurons_used": 69.49,
-   "source": "https://en.wikipedia.org/wiki/Halbach_array",
-   "source_name": "Wikipedia \u2014 Halbach array",
-   "topic": "Halbach arrays augment flux on one side, cancel on the other",
-   "verified": true
-  },
   {
    "date": "2026-12-24",
    "fact": "in a type-II superconductor, flux vortices are prevented from moving within the bulk, so magnetic field lines are \"pinned\" to those locations; at lower temperatures flux tubes are pinned in place and cannot move, and this pinning holds the superconductor in place, allowing it to levitate. Flux creep can create a pseudo-resistance and depress both critical current density and critical field, limiting high-temperature superconductors.",
@@ -111,6 +100,17 @@
    "source": "https://en.wikipedia.org/wiki/Hall-effect_thruster",
    "source_name": "Hall-effect thruster - Wikipedia",
    "neurons_used": 78.94,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-007",
+   "learned_utc": "2026-12-25T15:29:06Z",
+   "date": "2026-12-25",
+   "topic": "Gridded ion thrusters: Coulomb-force acceleration, high Isp, tiny thrust",
+   "fact": "In a gridded electrostatic ion thruster, propellant ionization is physically separated from ion acceleration: positively charged ions are extracted through 2 or 3 multi-aperture grids and accelerated by the potential difference between the screen and accelerator grids to typically 1-2 keV, with a neutralizer cathode emitting electrons into the beam so the spacecraft does not accumulate charge. Ion thrusters in operation typically consume 1-7 kW, reach exhaust velocities around 20-50 km/s (specific impulse 2000-5000 s), produce 25-250 mN of thrust, and achieve 65-80% propulsive efficiency; their minuscule thrust cannot overcome significant air resistance or achieve liftoff from a body with significant surface gravity.",
+   "source": "https://en.wikipedia.org/wiki/Ion_thruster",
+   "source_name": "Ion thruster - Wikipedia",
+   "neurons_used": 79.95,
    "verified": true
   }
  ]
