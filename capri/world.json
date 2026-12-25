@@ -1,117 +1,117 @@
 {
-  "version": 1,
-  "updated_utc": "2026-12-16T09:04:46Z",
-  "learned_today": 1,
-  "entries": [
-    {
-      "id": "2026-12-10-002",
-      "learned_utc": "2026-12-10T06:56:59Z",
-      "date": "2026-12-10",
-      "topic": "How touch lamps detect touch and can self-activate",
-      "fact": "Touch-sensitive lamps almost always use the human body's capacitance: touching the lamp adds the body's capacity to hold electrons to the lamp's own, and the circuit detects that difference. Increased moisture in the air can affect the lamp's capacitance and touch sensitivity, potentially leading to unintended activations.",
-      "source": "https://science.howstuffworks.com/innovation/science-questions/touch-sensitive-lamp.htm",
-      "source_name": "HowStuffWorks \u2014 How do touch-sensitive lamps work?",
-      "neurons_used": 65.48,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-003",
-      "learned_utc": "2026-12-10T09:13:22Z",
-      "date": "2026-12-10",
-      "topic": "Service worker update waiting and skipWaiting()",
-      "fact": "When a new service worker version is fetched and installed, it waits while the old version still controls clients; it activates only once all pages controlled by the old version have closed and pending events finish. The new worker can call skipWaiting() to activate without waiting for open pages to close, taking over pages controlled by the old version.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers",
-      "source_name": "MDN Web Docs \u2014 Using Service Workers",
-      "neurons_used": 71.12,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-004",
-      "learned_utc": "2026-12-10T09:56:37Z",
-      "date": "2026-12-10",
-      "topic": "GitHub Actions scheduled workflow delays",
-      "fact": "GitHub Actions scheduled workflows can be delayed during periods of high load, especially at the start of every hour, and runs can occasionally be dropped under heavy load. Using an odd minute instead of the top of the hour reduces delay, and scheduled jobs should not rely on exact timing.",
-      "source": "https://compiler.dev/guides/github-actions-cron-schedules",
-      "source_name": "compiler.dev \u2014 Cron Schedules in GitHub Actions: UTC, Delays, Pitfalls",
-      "neurons_used": 76.72,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-005",
-      "learned_utc": "2026-12-10T14:43:30Z",
-      "date": "2026-12-10",
-      "topic": "Magnetic field falloff with distance",
-      "fact": "Far from a magnet, its field is described to a good approximation by a dipole field, and the strength of that field falls off inversely with the cube of the distance from the magnet's center. Calculating the attractive or repulsive force between two magnets in general is complex because it depends on their shape, magnetization, orientation, and separation.",
-      "source": "https://en.wikipedia.org/wiki/Force_between_magnets",
-      "source_name": "Wikipedia \u2014 Force between magnets",
-      "neurons_used": 66.02,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-006",
-      "learned_utc": "2026-12-10T21:14:43Z",
-      "date": "2026-12-10",
-      "topic": "Neodymium magnet grade N42 versus N48",
-      "fact": "For the same size magnet, N48 neodymium has a larger maximum magnetic energy product and remanent magnetization than N42. The cited comparison puts N48 surface magnetic strength about 5-8% higher and tensile force about 10-15% higher than N42.",
-      "source": "https://www.couragemagnet.com/magnet-blog/3185.html",
-      "source_name": "Courage Magnet \u2014 N42 vs N48 Magnets",
-      "neurons_used": 72.72,
-      "verified": true
-    },
-    {
-      "id": "2026-12-10-007",
-      "learned_utc": "2026-12-11T01:57:47Z",
-      "date": "2026-12-10",
-      "topic": "How heat affects neodymium magnets",
-      "fact": "For every 1 \u00b0C rise in temperature, neodymium magnets lose 0.11% of their magnetism; the loss is fully recovered on cooling as long as the maximum operating temperature is not exceeded. Ordinary neodymium magnets are strongest below 80 \u00b0C, while grades with a VH/AH rating can operate at temperatures up to 230 \u00b0C.",
-      "source": "https://www.stanfordmagnets.com/how-does-temperature-affect-neodymium-magnets.html",
-      "source_name": "Stanford Magnets \u2014 How Does Temperature Affect Neodymium Magnets?",
-      "neurons_used": 72.54,
-      "verified": true
-    },
-    {
-      "id": "2026-12-11-002",
-      "learned_utc": "2026-12-11T11:17:01Z",
-      "date": "2026-12-11",
-      "topic": "How magnet pull force is measured",
-      "fact": "The pull force of a neodymium magnet is measured by the maximum force required to separate a magnet from a flat ferromagnetic surface under ideal testing conditions. It is commonly measured in kilograms, pounds, or newtons. The actual holding force in real-world applications may vary depending on environmental and installation conditions.",
-      "source": "https://nextmagnets.com/technical-resources/neodymium-magnet-pull-force-guide/",
-      "source_name": "Next Magnets \u2014 Neodymium Magnet Pull Force Guide",
-      "neurons_used": 68.56,
-      "verified": true
-    },
-    {
-      "id": "2026-12-15-001",
-      "learned_utc": "2026-12-15T08:53:03Z",
-      "date": "2026-12-15",
-      "topic": "Smartphone magnetometer detection range",
-      "fact": "A typical smartphone magnetometer can detect fields from about 1 microtesla up to several thousand microtesla. Earth's magnetic field is roughly 25-65 microtesla depending on location, a small fridge magnet produces about 5,000 microtesla (5 millitesla) at its surface, and an MRI field of 1.5 to 3 tesla would saturate the sensor.",
-      "source": "https://magnetometerx.com/en/learn/what-is-a-magnetometer/",
-      "source_name": "Magnetometer X \u2014 What Is a Magnetometer? Complete Beginner's Guide",
-      "neurons_used": 61.31,
-      "verified": true
-    },
-    {
-      "id": "2026-12-15-002",
-      "learned_utc": "2026-12-16T00:11:26Z",
-      "date": "2026-12-15",
-      "topic": "Digital kitchen scale accuracy and gram increments",
-      "fact": "A good digital kitchen scale is accurate to within 1 gram, with typical basic models accurate to within 1-2 grams of the true weight. The standard format is 5 kg capacity displaying in 1-gram steps, while better precision models read in 0.1 g increments.",
-      "source": "https://cookadviser.com/how-accurate-are-kitchen-scales/",
-      "source_name": "CookAdviser \u2014 How Accurate Are Kitchen Scales? Real Numbers",
-      "neurons_used": 68.66,
-      "verified": true
-    },
-    {
-      "id": "2026-12-16-001",
-      "learned_utc": "2026-12-16T09:04:46Z",
-      "date": "2026-12-16",
-      "topic": "Solar photovoltaic conversion and efficiency limits",
-      "fact": "In a photovoltaic cell, some absorbed photons have the right amount of energy to separate electrons from their atomic bonds, producing charge carriers and electric current. Most sunlight reaching a PV cell is not converted into electricity; efficiency is limited by wavelength, recombination, temperature, and reflection.",
-      "source": "https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics",
-      "source_name": "US Department of Energy \u2014 Solar Photovoltaic Performance and Efficiency Basics",
-      "neurons_used": 66.35,
-      "verified": true
-    }
-  ]
+ "version": 1,
+ "updated_utc": "2026-12-25T04:01:21Z",
+ "learned_today": 12,
+ "entries": [
+  {
+   "id": "2026-12-24-003",
+   "learned_utc": "2026-12-24T06:57:06Z",
+   "date": "2026-12-24",
+   "topic": "Maxwell stress and magnetic tension proportional to B squared",
+   "fact": "The Maxwell stress tensor is the stress tensor of an electromagnetic field, and its elements have units of force per unit area (negative pressure): diagonal elements give the tension acting on a plane, and off-diagonal elements give shear stress. In SI units its magnetic terms are (1/mu0)BiBj minus (B^2/(2mu0)) on the diagonal, so the tension along a magnetic field crossing a surface normally is B^2/(2mu0) per unit area, growing with the square of the flux density.",
+   "source": "https://en.wikipedia.org/wiki/Maxwell_stress_tensor",
+   "source_name": "Wikipedia — Maxwell stress tensor",
+   "neurons_used": 107.34,
+   "verified": true
+  },
+  {
+   "id": "2026-12-24-004",
+   "learned_utc": "2026-12-24T07:57:19Z",
+   "date": "2026-12-24",
+   "topic": "Magnetomotive force and ampere-turns in a magnetic circuit",
+   "fact": "Magnetomotive force (MMF) is the cause of magnetic flux in a magnetic circuit, playing a role analogous to voltage in Ohm's law: for a coil it is F = NI, where N is the number of turns and I is the current, and Hopkinson's law gives F = Phi*R, where Phi is the magnetic flux and R is the circuit reluctance. Its SI unit is the ampere, informally stated as the ampere-turn to avoid confusion with current.",
+   "source": "https://en.wikipedia.org/wiki/Magnetomotive_force",
+   "source_name": "Wikipedia — Magnetomotive force",
+   "neurons_used": 69.64,
+   "verified": true
+  },
+  {
+   "id": "2026-12-24-005",
+   "learned_utc": "2026-12-24T13:56:53Z",
+   "date": "2026-12-24",
+   "topic": "Magnetic leakage flux and fringing at an air gap",
+   "fact": "Most flux in a magnetic circuit follows the intended core path, while a smaller part closes through surrounding air as leakage flux. At a discrete air gap, field lines spread into nearby air; this fringing makes the gap flux density non-uniform and can increase winding loss or radiated field near the gap, and a wider gap generally produces more fringing.",
+   "source": "https://www.electrical4u.com/magnetic-circuit-with-air-gap/",
+   "source_name": "Electrical4U — Magnetic Circuit with Air Gap",
+   "neurons_used": 64.33,
+   "verified": true
+  },
+  {
+   "id": "2026-12-24-006",
+   "learned_utc": "2026-12-24T14:57:17Z",
+   "date": "2026-12-24",
+   "topic": "Magnetic pole pieces and flux concentrators shape the working field",
+   "fact": "Pole pieces are soft magnetic parts near the pole face or air gap that define the effective magnetic pole, changing working pole area and shaping the field across a controlled gap; a wider face spreads the field while a narrower or shaped face can increase local field intensity. Flux concentrators focus flux into a smaller working area to increase local intensity, but forcing flux through smaller cross-section brings the soft magnetic material toward saturation sooner, limiting useful flux.",
+   "source": "https://sdmmagnets.com/magnetic-circuit-components/",
+   "source_name": "SDM Magnetics — Magnetic Circuit Components in Permanent Magnet Assemblies",
+   "neurons_used": 67.93,
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "induced currents in a conductor create drag opposing motion (Lenz's law); slots limit current-loop size and make eddy currents less effective; magnetic damping drag is proportional to speed and becomes zero at zero velocity.",
+   "id": "2026-12-24-007",
+   "learned_utc": "2026-12-24T15:56:20Z",
+   "neurons_used": 77.27,
+   "source": "https://phys.libretexts.org/Bookshelves/College_Physics/College_Physics_1e_(OpenStax)/23%3A_Electromagnetic_Induction_AC_Circuits_and_Electrical_Technologies/23.07%3A_Eddy_Currents_and_Magnetic_Damping",
+   "source_name": "Physics LibreTexts — Eddy Currents and Magnetic Damping",
+   "topic": "Eddy currents and magnetic damping oppose motion, zero at rest",
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "a static magnetic field cannot be blocked or absorbed; a high-permeability shield offers flux a much lower-reluctance path so most flux flows through the shield instead of the protected space. Mu-metal (nickel-iron) has very high permeability but saturates at roughly 0.7-0.8 T; low-carbon steel saturates around 2 T for strong fields; once a shield saturates it behaves like air; gaps/seams/openings leak flux; aluminum/copper/plastic do not shield static fields.",
+   "id": "2026-12-24-008",
+   "learned_utc": "2026-12-24T16:57:28Z",
+   "neurons_used": 60.67,
+   "source": "https://radialmagnet.com/knowledge-base/magnetic-shielding/",
+   "source_name": "Radial Magnets — Magnetic Shielding",
+   "topic": "Magnetic shielding redirects static flux, it does not block it",
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "a Halbach array is a permanent-magnet arrangement with a spatially rotating magnetization pattern that augments the field on one side while cancelling it to near zero on the other; any magnetization pattern whose components are pi/2 out of phase gives one-sided flux. Real arrays built from discrete magnets do not cancel perfectly, and finite-length cylindrical versions have end effects that make the field non-uniform; producing a field beyond the magnets' coercivity can demagnetize them.",
+   "id": "2026-12-24-009",
+   "learned_utc": "2026-12-24T17:56:27Z",
+   "neurons_used": 69.49,
+   "source": "https://en.wikipedia.org/wiki/Halbach_array",
+   "source_name": "Wikipedia — Halbach array",
+   "topic": "Halbach arrays augment flux on one side, cancel on the other",
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "in a type-II superconductor, flux vortices are prevented from moving within the bulk, so magnetic field lines are \"pinned\" to those locations; at lower temperatures flux tubes are pinned in place and cannot move, and this pinning holds the superconductor in place, allowing it to levitate. Flux creep can create a pseudo-resistance and depress both critical current density and critical field, limiting high-temperature superconductors.",
+   "id": "2026-12-24-010",
+   "learned_utc": "2026-12-24T18:56:50Z",
+   "neurons_used": 64.14,
+   "source": "https://en.wikipedia.org/wiki/Flux_pinning",
+   "source_name": "Wikipedia — Flux pinning",
+   "topic": "Flux pinning in type-II superconductors holds stable levitation",
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "sequenced coils launch a magnetic field that travels down a track, dragging a conductive plate in a straight line with no physical contact between powered and moving parts; thrust requires slip (at zero slip, no induced current and zero thrust). The large air gap (typically 5-25 mm vs 0.3-1 mm rotary) demands big magnetizing current, so single-sided full-load efficiency is commonly 30-55%.",
+   "id": "2026-12-24-011",
+   "learned_utc": "2026-12-24T21:56:30Z",
+   "neurons_used": 79.7,
+   "source": "https://unseel.com/engineering/linear-induction-motor",
+   "source_name": "Unseel — Linear Induction Motor",
+   "topic": "Linear induction motors give contactless thrust, requiring slip",
+   "verified": true
+  },
+  {
+   "date": "2026-12-24",
+   "fact": "a voice coil actuator's Lorentz force has a linear relationship with applied current, and its force sensitivity remains constant across different currents, depending solely on coil position; in the studied device force stayed relatively constant over 4-16 mm stroke, with ~33 N maximum at -10 A and 10 mm position (force sensitivity ~3.2 N/amp simulated, 3.1 N/amp measured).",
+   "id": "2026-12-24-012",
+   "learned_utc": "2026-12-24T22:56:55Z",
+   "neurons_used": 82.34,
+   "source": "https://www.emworks.com/application/understanding-voice-coil-actuators-key-performance-characteristics",
+   "source_name": "EMWorks — Understanding Voice Coil Actuators",
+   "topic": "Voice-coil Lorentz force is linear in current",
+   "verified": true
+  }
+ ]
 }
