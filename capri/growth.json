@@ -734,7 +734,7 @@
   "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/244804c782535cdb3362a448ca60dba363a56414",
   "link_label": "commit",
   "neurons_spent": 0,
-  "status": "ready",
+  "status": "live",
   "title": "QUEUE TRUTH \u2014 shipped work no longer waits for a ship tap",
   "version": "hourly-555",
   "what": "Filed by hourly cycle 555 (growth-log upkeep pass 527, Dec 25, 2026, 1:00 AM EST): two queue items still read 'ready' long after shipping \u2014 v70-ready ('waiting on Jacob's ship tap', but growth v70 live since Dec 6, 2026, commit 244804c7; measure.html verified live 200, 54,225 B) and cameras-door ('NEVER live', but growth cameras-door live since Dec 3, 2026, commit 39230fb6; mind/cameras/ verified live 200, 32,187 B, capri/home.json 200 paired:false devices:[]). Both marked done so no future cycle re-picks shipped work; the cameras close condition (Home Link claimed or camera brand answered) is preserved as new queue item cameras-home-link, needs Jacob. Queue 692->694, growth 68->69. 0 neurons. Status ready until this entry's push verifies live, then flipped live."
