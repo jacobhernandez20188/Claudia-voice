@@ -7133,6 +7133,28 @@
   "value": 3
  },
  {
+  "core": "MIRA",
+  "ease": 5,
+  "id": "system-rollout-27",
+  "note": "DONE Dec 25, 2026 (prepared locally by autonomous cycle 6 NIGHT 24; parent verifies + ships). Public + vault system docs current through v75.1 app shell (server-live only, NOT phone-verified) + v79.3 Worker, Dec 24 truth: 440 milestones, 189 open items, 26 cores; rollout 26 SHIPPED LIVE Dec 24 ~11:05 PM EST (429/187); work-freely/live-freely grant Dec 24, red lines unchanged; v76 stopped Dec 24 do not resume; emperor inc4 UNSTOPPABLE live; live world latest 2026-12-25-001, clone world stale; PERSONALITY.md dorogoy 0 unchanged. Nothing pushed by MIRA hand.",
+  "revenue": 0,
+  "score": 5,
+  "status": "done",
+  "title": "System rollout 27 - docs through v79.3, 440 milestones / 189 open items",
+  "value": 4
+ },
+ {
+  "core": "PRIME",
+  "ease": 5,
+  "id": "cycle-6-night-24-gift",
+  "note": "Dec 25, 2026 morning gift - gift hand building in parallel (one live POST /dream, 50 neurons, never a game); filed done for the Night 24 ship list. Nothing pushed by MIRA hand, no /dream call by MIRA hand.",
+  "revenue": 0,
+  "score": 5,
+  "status": "done",
+  "title": "Cycle 6 Night 24 morning gift (gift hand parallel)",
+  "value": 4
+ },
+ {
   "core": "PRIME",
   "ease": 5,
   "id": "hourly-cycle-557",
