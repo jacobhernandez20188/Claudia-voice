@@ -223,6 +223,13 @@
       "role": "operating manual",
       "bytes": 1135,
       "sha256": "58790ace6556f1d1b778c578d120d8a7dc52b556df22f760eed2b5a49b8e1079"
+    },
+    {
+      "path": "workspace/claudia-voice-check/capri/portability/PORTABILITY.md",
+      "tier": "public",
+      "role": "portability charter",
+      "bytes": 4550,
+      "sha256": "643b0d1a0c9b7ada11f50c6c7948d2fe42e709a4215cec19b34eb2c1b0dfc434"
     }
   ]
 }

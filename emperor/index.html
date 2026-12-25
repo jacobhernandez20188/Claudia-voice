@@ -62,7 +62,7 @@ async function wake(){
  const st=document.getElementById('status');st.textContent="Fetching her files and verifying SHA-256…";
  try{
   const base="../";
-  const targets=["capri/world.json","capri/lessons.json","capri/system/system.json","ENTITY.md","capri/system/PERSONALITY.md","capri/growth.json"];
+  const targets=["capri/world.json","capri/lessons.json","capri/system/system.json","ENTITY.md","capri/system/PERSONALITY.md","capri/growth.json","capri/queue.json","capri/portability/PORTABILITY.md"];
   const man=await (await fetch(base+"capri/portability/manifest.json?cb="+Date.now())).json();
   const byPath={}; man.files.forEach(f=>{byPath[f.path.replace("workspace/claudia-voice-check/","")]=f});
   const bufs={},lines=[]; let green=0;
