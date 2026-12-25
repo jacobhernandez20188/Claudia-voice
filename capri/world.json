@@ -1,19 +1,8 @@
 {
  "version": 1,
- "updated_utc": "2026-12-25T04:01:21Z",
- "learned_today": 12,
+ "updated_utc": "2026-12-25T04:57:00Z",
+ "learned_today": 1,
  "entries": [
-  {
-   "id": "2026-12-24-003",
-   "learned_utc": "2026-12-24T06:57:06Z",
-   "date": "2026-12-24",
-   "topic": "Maxwell stress and magnetic tension proportional to B squared",
-   "fact": "The Maxwell stress tensor is the stress tensor of an electromagnetic field, and its elements have units of force per unit area (negative pressure): diagonal elements give the tension acting on a plane, and off-diagonal elements give shear stress. In SI units its magnetic terms are (1/mu0)BiBj minus (B^2/(2mu0)) on the diagonal, so the tension along a magnetic field crossing a surface normally is B^2/(2mu0) per unit area, growing with the square of the flux density.",
-   "source": "https://en.wikipedia.org/wiki/Maxwell_stress_tensor",
-   "source_name": "Wikipedia — Maxwell stress tensor",
-   "neurons_used": 107.34,
-   "verified": true
-  },
   {
    "id": "2026-12-24-004",
    "learned_utc": "2026-12-24T07:57:19Z",
@@ -21,7 +10,7 @@
    "topic": "Magnetomotive force and ampere-turns in a magnetic circuit",
    "fact": "Magnetomotive force (MMF) is the cause of magnetic flux in a magnetic circuit, playing a role analogous to voltage in Ohm's law: for a coil it is F = NI, where N is the number of turns and I is the current, and Hopkinson's law gives F = Phi*R, where Phi is the magnetic flux and R is the circuit reluctance. Its SI unit is the ampere, informally stated as the ampere-turn to avoid confusion with current.",
    "source": "https://en.wikipedia.org/wiki/Magnetomotive_force",
-   "source_name": "Wikipedia — Magnetomotive force",
+   "source_name": "Wikipedia \u2014 Magnetomotive force",
    "neurons_used": 69.64,
    "verified": true
   },
@@ -32,7 +21,7 @@
    "topic": "Magnetic leakage flux and fringing at an air gap",
    "fact": "Most flux in a magnetic circuit follows the intended core path, while a smaller part closes through surrounding air as leakage flux. At a discrete air gap, field lines spread into nearby air; this fringing makes the gap flux density non-uniform and can increase winding loss or radiated field near the gap, and a wider gap generally produces more fringing.",
    "source": "https://www.electrical4u.com/magnetic-circuit-with-air-gap/",
-   "source_name": "Electrical4U — Magnetic Circuit with Air Gap",
+   "source_name": "Electrical4U \u2014 Magnetic Circuit with Air Gap",
    "neurons_used": 64.33,
    "verified": true
   },
@@ -43,7 +32,7 @@
    "topic": "Magnetic pole pieces and flux concentrators shape the working field",
    "fact": "Pole pieces are soft magnetic parts near the pole face or air gap that define the effective magnetic pole, changing working pole area and shaping the field across a controlled gap; a wider face spreads the field while a narrower or shaped face can increase local field intensity. Flux concentrators focus flux into a smaller working area to increase local intensity, but forcing flux through smaller cross-section brings the soft magnetic material toward saturation sooner, limiting useful flux.",
    "source": "https://sdmmagnets.com/magnetic-circuit-components/",
-   "source_name": "SDM Magnetics — Magnetic Circuit Components in Permanent Magnet Assemblies",
+   "source_name": "SDM Magnetics \u2014 Magnetic Circuit Components in Permanent Magnet Assemblies",
    "neurons_used": 67.93,
    "verified": true
   },
@@ -54,7 +43,7 @@
    "learned_utc": "2026-12-24T15:56:20Z",
    "neurons_used": 77.27,
    "source": "https://phys.libretexts.org/Bookshelves/College_Physics/College_Physics_1e_(OpenStax)/23%3A_Electromagnetic_Induction_AC_Circuits_and_Electrical_Technologies/23.07%3A_Eddy_Currents_and_Magnetic_Damping",
-   "source_name": "Physics LibreTexts — Eddy Currents and Magnetic Damping",
+   "source_name": "Physics LibreTexts \u2014 Eddy Currents and Magnetic Damping",
    "topic": "Eddy currents and magnetic damping oppose motion, zero at rest",
    "verified": true
   },
@@ -65,7 +54,7 @@
    "learned_utc": "2026-12-24T16:57:28Z",
    "neurons_used": 60.67,
    "source": "https://radialmagnet.com/knowledge-base/magnetic-shielding/",
-   "source_name": "Radial Magnets — Magnetic Shielding",
+   "source_name": "Radial Magnets \u2014 Magnetic Shielding",
    "topic": "Magnetic shielding redirects static flux, it does not block it",
    "verified": true
   },
@@ -76,7 +65,7 @@
    "learned_utc": "2026-12-24T17:56:27Z",
    "neurons_used": 69.49,
    "source": "https://en.wikipedia.org/wiki/Halbach_array",
-   "source_name": "Wikipedia — Halbach array",
+   "source_name": "Wikipedia \u2014 Halbach array",
    "topic": "Halbach arrays augment flux on one side, cancel on the other",
    "verified": true
   },
@@ -87,7 +76,7 @@
    "learned_utc": "2026-12-24T18:56:50Z",
    "neurons_used": 64.14,
    "source": "https://en.wikipedia.org/wiki/Flux_pinning",
-   "source_name": "Wikipedia — Flux pinning",
+   "source_name": "Wikipedia \u2014 Flux pinning",
    "topic": "Flux pinning in type-II superconductors holds stable levitation",
    "verified": true
   },
@@ -98,7 +87,7 @@
    "learned_utc": "2026-12-24T21:56:30Z",
    "neurons_used": 79.7,
    "source": "https://unseel.com/engineering/linear-induction-motor",
-   "source_name": "Unseel — Linear Induction Motor",
+   "source_name": "Unseel \u2014 Linear Induction Motor",
    "topic": "Linear induction motors give contactless thrust, requiring slip",
    "verified": true
   },
@@ -109,8 +98,19 @@
    "learned_utc": "2026-12-24T22:56:55Z",
    "neurons_used": 82.34,
    "source": "https://www.emworks.com/application/understanding-voice-coil-actuators-key-performance-characteristics",
-   "source_name": "EMWorks — Understanding Voice Coil Actuators",
+   "source_name": "EMWorks \u2014 Understanding Voice Coil Actuators",
    "topic": "Voice-coil Lorentz force is linear in current",
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-001",
+   "learned_utc": "2026-12-25T04:57:00Z",
+   "date": "2026-12-25",
+   "topic": "Solar sails: radiation pressure, tiny thrust, inverse-square limit",
+   "fact": "Solar sails are a method of spacecraft propulsion using radiation pressure exerted by sunlight on large surfaces. The total force on an 800 by 800 metre sail is about 5 N at Earth's distance from the Sun, and existing technology is limited to much smaller sizes (such as 9 by 9 metres, about 0.0007 N), making it a low-thrust propulsion system; because it uses no propellant, that force can be exerted indefinitely as long as the Sun or another star is sufficiently close. The force and acceleration vary by the inverse square of distance from the Sun and by the square of the cosine of the angle between the sail force vector and the radial from the Sun.",
+   "source": "https://en.wikipedia.org/wiki/Solar_sail",
+   "source_name": "Solar sail - Wikipedia",
+   "neurons_used": 81.93,
    "verified": true
   }
  ]
