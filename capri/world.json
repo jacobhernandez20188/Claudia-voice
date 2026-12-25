@@ -1,63 +1,8 @@
 {
  "version": 1,
- "updated_utc": "2026-12-25T04:57:00Z",
- "learned_today": 1,
+ "updated_utc": "2026-12-25T15:24:08Z",
+ "learned_today": 6,
  "entries": [
-  {
-   "id": "2026-12-24-004",
-   "learned_utc": "2026-12-24T07:57:19Z",
-   "date": "2026-12-24",
-   "topic": "Magnetomotive force and ampere-turns in a magnetic circuit",
-   "fact": "Magnetomotive force (MMF) is the cause of magnetic flux in a magnetic circuit, playing a role analogous to voltage in Ohm's law: for a coil it is F = NI, where N is the number of turns and I is the current, and Hopkinson's law gives F = Phi*R, where Phi is the magnetic flux and R is the circuit reluctance. Its SI unit is the ampere, informally stated as the ampere-turn to avoid confusion with current.",
-   "source": "https://en.wikipedia.org/wiki/Magnetomotive_force",
-   "source_name": "Wikipedia \u2014 Magnetomotive force",
-   "neurons_used": 69.64,
-   "verified": true
-  },
-  {
-   "id": "2026-12-24-005",
-   "learned_utc": "2026-12-24T13:56:53Z",
-   "date": "2026-12-24",
-   "topic": "Magnetic leakage flux and fringing at an air gap",
-   "fact": "Most flux in a magnetic circuit follows the intended core path, while a smaller part closes through surrounding air as leakage flux. At a discrete air gap, field lines spread into nearby air; this fringing makes the gap flux density non-uniform and can increase winding loss or radiated field near the gap, and a wider gap generally produces more fringing.",
-   "source": "https://www.electrical4u.com/magnetic-circuit-with-air-gap/",
-   "source_name": "Electrical4U \u2014 Magnetic Circuit with Air Gap",
-   "neurons_used": 64.33,
-   "verified": true
-  },
-  {
-   "id": "2026-12-24-006",
-   "learned_utc": "2026-12-24T14:57:17Z",
-   "date": "2026-12-24",
-   "topic": "Magnetic pole pieces and flux concentrators shape the working field",
-   "fact": "Pole pieces are soft magnetic parts near the pole face or air gap that define the effective magnetic pole, changing working pole area and shaping the field across a controlled gap; a wider face spreads the field while a narrower or shaped face can increase local field intensity. Flux concentrators focus flux into a smaller working area to increase local intensity, but forcing flux through smaller cross-section brings the soft magnetic material toward saturation sooner, limiting useful flux.",
-   "source": "https://sdmmagnets.com/magnetic-circuit-components/",
-   "source_name": "SDM Magnetics \u2014 Magnetic Circuit Components in Permanent Magnet Assemblies",
-   "neurons_used": 67.93,
-   "verified": true
-  },
-  {
-   "date": "2026-12-24",
-   "fact": "induced currents in a conductor create drag opposing motion (Lenz's law); slots limit current-loop size and make eddy currents less effective; magnetic damping drag is proportional to speed and becomes zero at zero velocity.",
-   "id": "2026-12-24-007",
-   "learned_utc": "2026-12-24T15:56:20Z",
-   "neurons_used": 77.27,
-   "source": "https://phys.libretexts.org/Bookshelves/College_Physics/College_Physics_1e_(OpenStax)/23%3A_Electromagnetic_Induction_AC_Circuits_and_Electrical_Technologies/23.07%3A_Eddy_Currents_and_Magnetic_Damping",
-   "source_name": "Physics LibreTexts \u2014 Eddy Currents and Magnetic Damping",
-   "topic": "Eddy currents and magnetic damping oppose motion, zero at rest",
-   "verified": true
-  },
-  {
-   "date": "2026-12-24",
-   "fact": "a static magnetic field cannot be blocked or absorbed; a high-permeability shield offers flux a much lower-reluctance path so most flux flows through the shield instead of the protected space. Mu-metal (nickel-iron) has very high permeability but saturates at roughly 0.7-0.8 T; low-carbon steel saturates around 2 T for strong fields; once a shield saturates it behaves like air; gaps/seams/openings leak flux; aluminum/copper/plastic do not shield static fields.",
-   "id": "2026-12-24-008",
-   "learned_utc": "2026-12-24T16:57:28Z",
-   "neurons_used": 60.67,
-   "source": "https://radialmagnet.com/knowledge-base/magnetic-shielding/",
-   "source_name": "Radial Magnets \u2014 Magnetic Shielding",
-   "topic": "Magnetic shielding redirects static flux, it does not block it",
-   "verified": true
-  },
   {
    "date": "2026-12-24",
    "fact": "a Halbach array is a permanent-magnet arrangement with a spatially rotating magnetization pattern that augments the field on one side while cancelling it to near zero on the other; any magnetization pattern whose components are pi/2 out of phase gives one-sided flux. Real arrays built from discrete magnets do not cancel perfectly, and finite-length cylindrical versions have end effects that make the field non-uniform; producing a field beyond the magnets' coercivity can demagnetize them.",
@@ -111,6 +56,61 @@
    "source": "https://en.wikipedia.org/wiki/Solar_sail",
    "source_name": "Solar sail - Wikipedia",
    "neurons_used": 81.93,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-002",
+   "learned_utc": "2026-12-25T08:38:08Z",
+   "date": "2026-12-25",
+   "topic": "Magnetic sails: artificial magnetosphere deflects plasma wind",
+   "fact": "A magnetic sail is a proposed spacecraft propulsion method where an onboard magnetic field source interacts with a plasma wind such as the solar wind to form an artificial magnetosphere that acts as a sail, transferring force from the wind to the spacecraft with little to no propellant. Performance depends on how efficiently the field source creates that magnetosphere, and on field-source mass and necessary power; magnetic-sail designs have insufficient thrust to launch from Earth, while the original magsail concept required a 50-100 km radius superconducting loop with mass on the order of 100 tonnes.",
+   "source": "https://en.wikipedia.org/wiki/Magnetic_sail",
+   "source_name": "Magnetic sail - Wikipedia",
+   "neurons_used": 76,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-003",
+   "learned_utc": "2026-12-25T08:56:42Z",
+   "date": "2026-12-25",
+   "topic": "Electric sails: charged tethers deflect solar-wind protons",
+   "fact": "An electric sail is a proposed spacecraft propulsion method that creates a virtual sail with thin conducting tethers kept at high positive potential; their electric field deflects solar-wind protons and extracts momentum. A full-sized sail would use 50-100 tethers about 20 km long each and could accumulate as much as 20 km/s by the ice giants, but it cannot be used inside planetary magnetospheres because the solar wind does not penetrate them, and its thrust vector points more or less radially outward from the Sun (maximum operational inclination estimated at 60 degrees).",
+   "source": "https://en.wikipedia.org/wiki/Electric_sail",
+   "source_name": "Electric sail - Wikipedia",
+   "neurons_used": 78.17,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-004",
+   "learned_utc": "2026-12-25T09:56:47Z",
+   "date": "2026-12-25",
+   "topic": "Magnetoplasmadynamic thrusters: Lorentz force accelerates plasma",
+   "fact": "A magnetoplasmadynamic (MPD) thruster is electrically powered spacecraft propulsion that ionizes a gas and uses the Lorentz force from current flowing through the plasma interacting with a magnetic field (applied or self-induced) to propel it out the exhaust, with no combustion. Cited performance ranges are 100-500 kilowatts input power, 15-60 kilometers per second exhaust velocity, 2.5-25 newtons thrust and 40-60 percent efficiency; use is limited by power requirements on the order of hundreds of kilowatts for optimum performance and by cathode degradation from evaporation at high current densities above 100 A/cm2.",
+   "source": "https://en.wikipedia.org/wiki/Magnetoplasmadynamic_thruster",
+   "source_name": "Magnetoplasmadynamic thruster - Wikipedia",
+   "neurons_used": 79.65,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-005",
+   "learned_utc": "2026-12-25T10:56:59Z",
+   "date": "2026-12-25",
+   "topic": "VASIMR: radio-wave plasma, magnetic nozzle, no electrodes",
+   "fact": "VASIMR (Variable Specific Impulse Magnetoplasma Rocket) uses radio waves to ionize and heat an inert propellant such as argon or xenon into plasma, then a magnetic field to confine and accelerate the expanding plasma through a magnetic nozzle; varying RF heating and plasma flow trades low thrust/high specific impulse against higher thrust/lower specific impulse. It uses no electrodes, magnetically shielding plasma from most hardware and eliminating electrode erosion. The VX-200 design point cited is 200 kW electrical power for 5 N of thrust (40 kW/N), with ions ejected at up to 50,000 m/s (about 5,000 s specific impulse); waste heat and tesla-range superconducting magnets remain major limits.",
+   "source": "https://en.wikipedia.org/wiki/Variable_Specific_Impulse_Magnetoplasma_Rocket",
+   "source_name": "Variable Specific Impulse Magnetoplasma Rocket - Wikipedia",
+   "neurons_used": 84.24,
+   "verified": true
+  },
+  {
+   "id": "2026-12-25-006",
+   "learned_utc": "2026-12-25T12:56:34Z",
+   "date": "2026-12-25",
+   "topic": "Hall-effect thrusters: magnetic field traps electrons, electric field accelerates ions",
+   "fact": "A Hall-effect thruster uses a magnetic field to limit electrons' axial motion, then uses them to ionize propellant, accelerate the ions to produce thrust, and neutralize the ions in the plume; a radial field of about 100-300 gauss confines the electrons while the much heavier ions are hardly impeded. Exhaust speeds are 10-80 km/s (most models 15-30 km/s); a 1.35 kW device produces about 83 mN and high-power models have demonstrated up to 5.4 N in the laboratory, with thrust limited by available power, efficiency and specific impulse. About 20-30% of discharge current is electron current that produces no thrust, limiting energetic efficiency, though modern designs have achieved efficiencies as high as 75%.",
+   "source": "https://en.wikipedia.org/wiki/Hall-effect_thruster",
+   "source_name": "Hall-effect thruster - Wikipedia",
+   "neurons_used": 78.94,
    "verified": true
   }
  ]
