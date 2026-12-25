@@ -35,26 +35,25 @@ verify it himself, right now. 🟡 BUILDING = partly live, partly next.
 his yes, or money). Nothing here is claimed live without a URL or a
 file behind it.
 
-**Live facts at writing (Dec 24, 2026, ~03:30 AM EST, PRIME perceive / rollout 26):**
+**Live facts at writing (Dec 25, 2026, ~03:30 AM EST, MIRA perceive / rollout 27):**
 Worker `claudia` alive, AWAKE, v79.3, self-deploying from GitHub;
 heartbeat v3.1 beats 119, all up, secrets_clear FALSE (second-shape false
 positive; hourly-99 fix code LIVE IN THE REPO, commit `faf6b464`, but no
-post-fix beat yet — the heartbeat is STALLED, ~426h old (Dec 24, ~03:30 AM EST), heartbeat-owned);
+post-fix beat yet — the heartbeat is STALLED, ~450h old (Dec 25, ~03:30 AM EST), heartbeat-owned);
 `capri/state.json` capri-1,
 18 cores, Worker v79 (version_source "previous state.json" — STALE, the value
 lags the live Worker v79.3), no dabble section;
-system v2, 429 milestones, 187 open items; mind v79.3 live; app shell v75.1
+system v2, 440 milestones, 189 open items; mind v79.3 live; app shell v75.1
 live on the server (Pages + /app/ both 2,665,744 B, md5 `829fb4ff` —
 SERVER-LIVE ONLY, Jacob 00:58 AM: "It's not working", NOT phone-verified);
 the app-shell sprint shipped live Dec 6 (v70 STT EAR ~9:05 AM, v71 THE EAR
 11:02 AM, v72 1:06 PM, v73 1:41 PM, v74 ~7:09 PM, v75 ~8:12 PM — badge v75
-LANDED ON HIS PHONE 8:16 PM); v76 code-driven motion IN BUILD (motion
-pillar done, re-based on v75.1; diag audit + merge pending);
+LANDED ON HIS PHONE 8:16 PM); v76 code-driven motion STOPPED by Jacob Dec 24 ~11:07 PM EST, do not resume (never live);
 native app v68 in
 Expo Go on his phone (v68.1 ready, staged — one EAS update covers v68.1 +
 the Cameras screen) + Expo v63 published and approved by Jacob ("Nice");
-Gmail and Calendar not connected. Live system.json is still rollout 12
-(318 milestones, 155 open items, v79.3 mind), shipped live Dec 9, 10:45 PM EST (public 48bb9d59, vault faa64bbc) — rollout 10 VOID (night 6 unauthorized, never shipped); rollout 11 prepared Dec 8, superseded by rollout 12, never live; rollout 13 prepared Dec 11, NOT live (briefing delivered, no ship reply), superseded; rollout 14 prepared Dec 12, NOT live (briefing delivered, no ship reply), superseded; rollout 15 prepared Dec 13, NOT live (briefing delivered, no ship reply), superseded; rollout 16 prepared Dec 14, NOT live (briefing delivered, no ship reply), superseded; rollout 17 prepared Dec 15, NOT live (briefing delivered, no ship reply), superseded; rollout 18 SHIPPED LIVE Dec 16 ~9:40 AM EST on Jacob's order (363/171, queue 471, lessons 95, eight stuck world facts landed); rollout 25 prepared Dec 23, morning gift delivered ~8:12 AM no-ask, ship-or-hold UNANSWERED all Dec 23, never live, superseded by rollout 26 prepared Dec 24, NOT live (PERSONALITY.md dorogoy 0 unchanged). Queue local 669 vs live 471, growth 67 = 67, lessons 102 vs 95; world-memory ok misses 235, seventy-one staged facts 2026-12-16-002..2026-12-24-004 stage-only; hourly 510–533 stood down; P3 scored WRONG Dec 23, final tally 1 of 3. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; collider PAUSED
+Gmail and Calendar not connected. Live system.json is rollout 26
+(429 milestones, 187 open items, v79.3 mind), SHIPPED LIVE Dec 24 ~11:05 PM EST on Jacob's word with the Dec 24 gift (six pushes, queue 691, lessons 103, 79 staged world facts cleared, vault main) — rollout 10 VOID; rollouts 11, 13-17, 19-25 superseded, never live; rollout 12 SHIPPED LIVE Dec 9; rollout 18 SHIPPED LIVE Dec 16 (363/171); rollout 27 prepared Dec 25, NOT live until parent ships+verifies (PERSONALITY.md dorogoy 0 unchanged). Queue local 695 vs live 692, growth 69 vs 68, lessons 103 = 103; live world 10 entries latest 2026-12-25-001, stage-only ended Dec 24; hourly 534–556, 554 shipped, 555/556 pending; Jacob work-freely/live-freely grant Dec 24, red lines unchanged; emperor inc4 UNSTOPPABLE live. HUNTS PAUSED Dec 5, 8:37 PM EST on Jacob's word; collider PAUSED
 Dec 6, ~9:55 AM EST on Jacob's word; v80 NOT READY
 (Q3 run 2 fired DRY Dec 6, 9:03 AM EST, 421.29 neurons; Q3 run 3 FIRED Dec 6, ~5:47 PM EST on Jacob's tap — DRY/UNPROVEN, deep reply JSON parse fail, zero canonical claims in 3 runs; decision pending Jacob (run colder / accept near-matches / fresh question), never auto-fired
 Jacob's word, never auto-fired). Dabble + games deleted Dec 1, 11:32 PM EST by Jacob's
