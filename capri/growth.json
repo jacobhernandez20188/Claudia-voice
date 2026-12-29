@@ -749,5 +749,16 @@
   "title": "ROLLOUT 27 \u2014 CHRISTMAS TRUTH, FILED",
   "version": "rollout-27",
   "what": "Filed by hourly cycle 558 (growth-log upkeep pass 530, Dec 25, 2026, 11:00 AM EST): System Rollout 27 + the Christmas morning gift shipped verified live Dec 25, 2026 (rollout commit c59ca963, gift commit b8dbeda0, queue/lessons f1f3b6a1) with no growth entry; the public record is now complete. Live capri/system/system.json verified this cycle: 200, 501,678 B, md5-identical to local, 440 milestones / 189 open items, Worker v79.3 AWAKE, v75.1 server-live only NOT phone-verified. Morning gift verified live 200, 818,141 B. Docs carry Dec 24 truth: rollout 26 shipped live, Jacob's work-freely/live-freely grant with red lines unchanged, v76 stopped do not resume, emperor inc4 UNSTOPPABLE live. Queue 698, growth 69->70, lessons 104. 0 neurons. Status ready until this entry's push verifies live, then flipped live."
+ },
+ {
+  "cycle": "hourly",
+  "date_utc": "2026-12-30T00:00:00Z",
+  "link": "",
+  "link_label": "",
+  "neurons_spent": 0,
+  "status": "ready",
+  "title": "HOURLY 578 \u2014 GROWTH LOG TRUE AGAIN",
+  "version": "hourly-578",
+  "what": "Growth-log upkeep pass 547 (Dec 29, 2026, 7:00 PM EST): live capri/growth.json verified via GitHub API at 70 entries, rollout-27 live (SHA 07ec7208), matching local; live queue 715 (SHA a9ba1972), local queue differs only by 8 held Night items (rollouts 28-31 + gifts) awaiting nightly ship, not hourly. No long:true job running. Heartbeat ~562h old (v2 walkthrough with Jacob), /health v79.3 AWAKE, neurons_today 253.48/9000, 0 neurons spent. Status ready until this entry's push verifies live, then flipped live."
  }
 ]

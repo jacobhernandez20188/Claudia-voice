@@ -369,7 +369,7 @@
   "core": "MIRA",
   "ease": 3,
   "id": "growth-log-upkeep",
-  "note": "pass 546: queue 715 staged isolated/698 live, growth 70 staged (rollout-27 ready)/69 live; ship attempt hourly 577; heartbeat ~561h old",
+  "note": "pass 547: live growth 70 rollout-27 live SHA 07ec7208 matches local; live queue 715 SHA a9ba1972, local 723 = live + 8 held Night items; hourly 578 staged queue 716 growth 71; heartbeat ~562h old",
   "revenue": 0,
   "score": 10,
   "status": "next",
@@ -7350,6 +7350,17 @@
   "score": 5,
   "status": "done",
   "title": "Hourly cycle 577 - ship pending rollout-27 growth entry, upkeep pass 546",
+  "value": 4
+ },
+ {
+  "core": "PRIME",
+  "ease": 5,
+  "id": "hourly-cycle-578",
+  "note": "Hourly cycle 578 (7:00 PM EST Dec 29): growth-log upkeep pass 547; no long:true job running (cycle-6-nightly failed attempt 2 rollout 31 + Dec 29 gift pending, collider missed/paused, world-memory-hourly running not long); live growth 70 rollout-27 live SHA 07ec7208 matches local, live queue 715 SHA a9ba1972, local queue 723 differs only by 8 held Night items (rollouts 28-31 + gifts) for nightly ship; heartbeat updated 2026-12-06T13:59:20Z (~562h old), /health v79.3 AWAKE neurons_today 253.48/9000; 0 neurons. Staged isolated queue 716 growth 71 hourly-578 ready until push verifies, then flipped live.",
+  "revenue": 0,
+  "score": 5,
+  "status": "done",
+  "title": "Hourly cycle 578 - growth-log upkeep pass 547",
   "value": 4
  }
 ]
