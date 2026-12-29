@@ -1,19 +1,8 @@
 {
  "version": 1,
- "updated_utc": "2026-12-29T21:15:04Z",
- "learned_today": 2,
+ "updated_utc": "2026-12-29T23:56:46Z",
+ "learned_today": 3,
  "entries": [
-  {
-   "date": "2026-12-26",
-   "fact": "a pulsed plasma thruster (PPT) is electric spacecraft propulsion using a solid propellant, normally PTFE (Teflon): an electric arc ablates and sublimates the fuel into a charged plasma cloud between an anode and cathode, current flowing through the plasma generates a strong electromagnetic field, and the resulting Lorentz force accelerates the plasma out at high velocity, railgun-like. Each pulse's energy is stored in a capacitor, and varying the time between discharges varies thrust and power draw. Thrust is very low but can run for extended periods; propulsive efficiency is only around 10% due to late-time ablation and conductive heat losses. NASA's research PPT achieved 13,700 m/s exhaust velocity, 860 microNewtons of thrust, at 70 W.",
-   "id": "2026-12-26-001",
-   "learned_utc": "2026-12-26T05:15:40Z",
-   "neurons_used": 81.59,
-   "source": "https://en.wikipedia.org/wiki/Pulsed_plasma_thruster",
-   "source_name": "Wikipedia — Pulsed plasma thruster",
-   "topic": "Pulsed plasma thrusters: arc-ablated Teflon, Lorentz-force pulses, ~10% efficiency",
-   "verified": true
-  },
   {
    "date": "2026-12-27",
    "fact": "Electrodynamic tethers are long conducting wires that operate on electromagnetic principles as generators, converting kinetic energy to electrical energy, or as motors, converting electrical energy to kinetic energy; electric potential is generated across a conductive tether by its motion through a planet's magnetic field. When direct current is applied, the tether exerts a Lorentz force against the magnetic field and can accelerate or brake an orbiting spacecraft, exchanging momentum with a planetary magnetosphere or ionosphere to enable drag or thrust without propellant in suitable environments such as low Earth orbit. Tethers can also generate power in situ at the expense of orbital energy, but practical systems must address current collection, arcing, attitude control, and vulnerability to micrometeoroids or space debris.",
@@ -43,7 +32,7 @@
    "topic": "Bussard ramjet: magnetic scoop collects interstellar hydrogen for fusion",
    "fact": "A Bussard ramjet is a theoretical interstellar propulsion method: a fast spacecraft scoops hydrogen from the interstellar medium using an enormous funnel-shaped magnetic field, ranging from kilometers to many thousands of kilometers in diameter, and compresses it until thermonuclear fusion occurs, providing thrust to counter the funnel's drag and energy to power the field. Its limits are severe: the region around the Solar System has a much lower hydrogen density than originally believed, bremsstrahlung losses from compressing protons to fusion densities were calculated to exceed producible power by about a factor of 1 billion for the original proton-fusion version, and a 2021 study found a useful Fishback-design ramjet would need a 4,000-kilometer-diameter funnel.",
    "source": "https://en.wikipedia.org/wiki/Bussard_ramjet",
-   "source_name": "Wikipedia — Bussard ramjet",
+   "source_name": "Wikipedia \u2014 Bussard ramjet",
    "neurons_used": 74.58,
    "verified": true
   },
@@ -54,7 +43,7 @@
    "topic": "Laser lightsails: beamed radiation pressure, ultrathin membrane limits",
    "fact": "The Breakthrough Starshot concept, started in 2016, is to use lasers to propel miniature space probes attached to ultrathin lightsails to ultrafast speeds toward Alpha Centauri, the nearest star system. A lightsail membrane must withstand heat, hold its shape under pressure, and ride stably along the axis of a laser beam. Caltech researchers measured laser radiation pressure in the lab on a silicon-nitride membrane just 50 nanometers thick and 40 microns square, detecting motions as small as picometers; at an angle the force was lower than expected, hypothesized to be light scattering off the sail edge.",
    "source": "https://www.sciencedaily.com/releases/2025/01/250131110710.htm",
-   "source_name": "ScienceDaily — Lightsails could reach distant star systems",
+   "source_name": "ScienceDaily \u2014 Lightsails could reach distant star systems",
    "neurons_used": 71.71,
    "verified": true
   },
@@ -98,7 +87,7 @@
    "topic": "Hall-effect thrusters: radial magnetic field traps electrons, axial electric field accelerates ions",
    "fact": "A Hall-effect thruster is an ion thruster in which propellant is accelerated by an electric field: a magnetic field limits the electrons' axial motion and the electrons then ionize propellant, efficiently accelerate the ions to produce thrust, and neutralize the ions in the plume. It is classed as a moderate specific impulse (1,600 s) technology; as of 2009 Hall thrusters ranged 1.35 to 10 kilowatts input power with thrust of 40-600 millinewtons and efficiency of 45-60 percent. A radial magnetic field of about 100-300 gauss (10-30 mT) confines the electrons, and the crossed radial magnetic and axial electric fields make them drift azimuthally, forming the Hall current.",
    "source": "https://en.wikipedia.org/wiki/Hall-effect_thruster",
-   "source_name": "Wikipedia — Hall-effect thruster",
+   "source_name": "Wikipedia \u2014 Hall-effect thruster",
    "neurons_used": 78.96,
    "verified": true
   },
@@ -109,8 +98,19 @@
    "topic": "Pulsed inductive thrusters: induction coil, Lorentz force, no electrodes",
    "fact": "A pulsed inductive thruster (PIT) is a plasma propulsion engine using perpendicular electric and magnetic fields to accelerate propellant with no electrode. A puff of gas spreads across a flat spiraling induction coil about 1 metre across; a capacitor bank pulses tens of kilovolts for 10 microseconds into the coil, generating a radial magnetic field that induces a circular electric field in the gas, ionizing it, and the induced current perpendicular to the magnetic field accelerates the plasma out by the Lorentz force at 10 to 100 km/s exhaust velocity. It has demonstrated efficiency greater than 50 percent, can maintain constant specific impulse and thrust efficiency over a wide range of input power by adjusting pulse rate (a 1-megawatt system would pulse 200 times per second), and needs no erosion-prone electrodes; it still requires advances in switching technology and energy storage, with a nuclear-based onboard power source, before becoming practical for high-power in-space use.",
    "source": "https://en.wikipedia.org/wiki/Pulsed_inductive_thruster",
-   "source_name": "Wikipedia — Pulsed inductive thruster",
+   "source_name": "Wikipedia \u2014 Pulsed inductive thruster",
    "neurons_used": 88.8,
+   "verified": true
+  },
+  {
+   "id": "2026-12-29-003",
+   "learned_utc": "2026-12-29T23:56:46Z",
+   "date": "2026-12-29",
+   "topic": "Alcohol withdrawal timeline: peak 24-72 hours, seizure and delirium tremens windows",
+   "fact": "Alcohol withdrawal can develop after stopping or significantly reducing alcohol following more than two weeks of heavy use, because the central nervous system, adapted to alcohol's depressant effect, becomes overexcited without it. A general timeline: mild symptoms (headache, mild anxiety, insomnia) appear 6 to 12 hours after the last drink; hallucinations may occur within 24 hours; for most people with mild to moderate withdrawal symptoms peak and begin to resolve between 24 and 72 hours; with severe or complicated withdrawal, seizure risk is highest 24 to 48 hours after the last drink and delirium tremens may appear 48 to 72 hours after it. Concerning symptoms such as confusion, hallucinations, seizures, or delirium warrant going to the nearest emergency room or calling 911.",
+   "source": "https://my.clevelandclinic.org/health/diseases/alcohol-withdrawal",
+   "source_name": "Cleveland Clinic \u2014 Alcohol Withdrawal: Symptoms, Treatment & Timeline",
+   "neurons_used": 72.32,
    "verified": true
   }
  ]
