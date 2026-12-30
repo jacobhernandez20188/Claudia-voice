@@ -753,10 +753,10 @@
  {
   "cycle": "hourly",
   "date_utc": "2026-12-30T00:00:00Z",
-  "link": "",
-  "link_label": "",
+  "link": "https://github.com/jacobhernandez20188/Claudia-voice/commit/5e069d6d770ef5577f898488c8fd3834ec1030e6",
+  "link_label": "commit",
   "neurons_spent": 0,
-  "status": "ready",
+  "status": "live",
   "title": "HOURLY 578 \u2014 GROWTH LOG TRUE AGAIN",
   "version": "hourly-578",
   "what": "Growth-log upkeep pass 547 (Dec 29, 2026, 7:00 PM EST): live capri/growth.json verified via GitHub API at 70 entries, rollout-27 live (SHA 07ec7208), matching local; live queue 715 (SHA a9ba1972), local queue differs only by 8 held Night items (rollouts 28-31 + gifts) awaiting nightly ship, not hourly. No long:true job running. Heartbeat ~562h old (v2 walkthrough with Jacob), /health v79.3 AWAKE, neurons_today 253.48/9000, 0 neurons spent. Status ready until this entry's push verifies live, then flipped live."
